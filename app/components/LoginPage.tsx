@@ -11,8 +11,7 @@ import {
   KeyRound,
   Sparkles,
   ArrowRight,
-  AlertCircle,
-  CheckCircle2
+  AlertCircle
 } from 'lucide-react';
 import { useAdmin } from '../context/AdminContext';
 

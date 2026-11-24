@@ -14,7 +14,6 @@ import { ToursView } from './components/ToursView';
 import { PhysicalRewardsView } from './components/PhysicalRewardsView';
 import { SettingsView } from './components/SettingsView';
 import { InvoiceModal } from './components/InvoiceModal';
-import { LoginPage } from './components/LoginPage';
 import { CreateProductView } from './components/CreateProductView';
 import { CreateTourView } from './components/CreateTourView';
 import { CreateRewardView } from './components/CreateRewardView';
@@ -23,11 +22,10 @@ import {
   CreateOrderModal,
   AssociateDetailModal
 } from './components/Modals';
-import { CheckCircle2, AlertTriangle, Info, X } from 'lucide-react';
+import { CheckCircle2, AlertTriangle, Info } from 'lucide-react';
 
 const AdminContent: React.FC = () => {
   const {
-    isAuthenticated,
     currentTab,
     setCurrentTab,
     selectedOrder,
@@ -36,9 +34,7 @@ const AdminContent: React.FC = () => {
     setSelectedAssociate,
     invoiceOrder,
     setInvoiceOrder,
-    toast,
-    toursSubTab,
-    setToursSubTab
+    toast
   } = useAdmin();
 
   // Mobile sidebar drawer state
@@ -62,33 +58,6 @@ const AdminContent: React.FC = () => {
           <div className="w-10 h-10 border-3 border-teal-500/30 border-t-teal-400 rounded-full animate-spin" />
           <p className="text-xs font-bold text-teal-300 tracking-wider uppercase">Loading SS Healthcare Portal...</p>
         </div>
-      </div>
-    );
-  }
-
-  if (!isAuthenticated) {
-    return (
-      <div className="relative">
-        {toast && (
-          <div className="fixed bottom-6 right-6 z-50 animate-in fade-in slide-in-from-bottom-5">
-            <div
-              className={`flex items-center gap-2.5 px-4 py-3 rounded-2xl shadow-xl text-xs font-bold border ${toast.type === 'success'
-                ? 'bg-emerald-900 text-emerald-100 border-emerald-500/50'
-                : toast.type === 'error'
-                  ? 'bg-rose-900 text-rose-100 border-rose-500/50'
-                  : toast.type === 'warning'
-                    ? 'bg-amber-900 text-amber-100 border-amber-500/50'
-                    : 'bg-slate-900 text-slate-100 border-slate-700'
-                }`}
-            >
-              {toast.type === 'success' && <CheckCircle2 className="w-4 h-4 text-emerald-400" />}
-              {toast.type === 'error' && <AlertTriangle className="w-4 h-4 text-rose-400" />}
-              {toast.type === 'warning' && <AlertTriangle className="w-4 h-4 text-amber-400" />}
-              {toast.type === 'info' && <Info className="w-4 h-4 text-teal-400" />}
-              <span>{toast.message}</span>
-            </div>
-          </div>
-        )}
       </div>
     );
   }

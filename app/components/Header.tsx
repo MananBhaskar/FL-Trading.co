@@ -1,13 +1,11 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   PanelLeftClose,
   PanelLeftOpen,
   Menu,
-  Clock,
   Plus,
-  Search,
   ChevronDown,
   UserPlus,
   ShoppingBag,
@@ -15,8 +13,7 @@ import {
   ShieldCheck,
   LogOut,
   RefreshCw,
-  Settings,
-  Bell
+  Settings
 } from 'lucide-react';
 import { useAdmin } from '../context/AdminContext';
 
@@ -40,12 +37,41 @@ export const Header: React.FC<HeaderProps> = ({
   const {
     setCurrentTab,
     resetToDefaults,
-    logout,
-    stats
+    logout
   } = useAdmin();
 
   const [quickMenuOpen, setQuickMenuOpen] = useState(false);
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
+
+  const quickMenuRef = useRef<HTMLDivElement>(null);
+  const profileMenuRef = useRef<HTMLDivElement>(null);
+
+  // Close dropdowns when clicking outside or pressing Escape
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      const target = event.target as Node;
+      if (quickMenuRef.current && !quickMenuRef.current.contains(target)) {
+        setQuickMenuOpen(false);
+      }
+      if (profileMenuRef.current && !profileMenuRef.current.contains(target)) {
+        setProfileMenuOpen(false);
+      }
+    };
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setQuickMenuOpen(false);
+        setProfileMenuOpen(false);
+      }
+    };
+
+    document.addEventListener('mousedown', handleClickOutside);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, []);
 
   return (
     <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200 px-4 sm:px-6 py-2.5 flex items-center justify-between gap-4 shadow-xs transition-all duration-300">
@@ -77,17 +103,15 @@ export const Header: React.FC<HeaderProps> = ({
 
       </div>
 
-      {/* Middle Section: Search Bar matching reference UI */}
-      <div className="hidden md:flex items-center flex-1 max-w-md mx-2">
-
-      </div>
-
       {/* Right Section: Actions & Profile */}
       <div className="flex items-center gap-2.5">
 
-        <div className="relative">
+        <div className="relative" ref={quickMenuRef}>
           <button
-            onClick={() => setQuickMenuOpen(!quickMenuOpen)}
+            onClick={() => {
+              setQuickMenuOpen(prev => !prev);
+              setProfileMenuOpen(false);
+            }}
             className="flex items-center gap-1.5 bg-gradient-to-r from-[#0d9488] to-[#14b8a6] hover:from-[#0f766e] hover:to-[#0d9488] text-white px-3 py-2 rounded-xl text-xs font-bold shadow-sm shadow-teal-700/20 transition-all cursor-pointer"
           >
             <Plus className="w-4 h-4" />
@@ -96,54 +120,51 @@ export const Header: React.FC<HeaderProps> = ({
           </button>
 
           {quickMenuOpen && (
-            <>
-              <div
-                className="fixed inset-0 z-30"
-                onClick={() => setQuickMenuOpen(false)}
-              />
-              <div className="absolute right-0 mt-2 w-56 bg-white rounded-2xl shadow-2xl border border-slate-100 py-2 z-40 animate-in fade-in-50 zoom-in-95">
-                <div className="px-3 py-1.5 text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
-                  Create Operations
-                </div>
-                <button
-                  onClick={() => {
-                    setQuickMenuOpen(false);
-                    onOpenRegisterModal();
-                  }}
-                  className="w-full flex items-center gap-2.5 px-4 py-2.5 text-xs text-slate-700 hover:bg-slate-50 font-medium text-left cursor-pointer"
-                >
-                  <UserPlus className="w-4 h-4 text-teal-600" />
-                  <span>Register Associate</span>
-                </button>
-                <button
-                  onClick={() => {
-                    setQuickMenuOpen(false);
-                    onOpenOrderModal();
-                  }}
-                  className="w-full flex items-center gap-2.5 px-4 py-2.5 text-xs text-slate-700 hover:bg-slate-50 font-medium text-left cursor-pointer"
-                >
-                  <ShoppingBag className="w-4 h-4 text-emerald-600" />
-                  <span>Create Direct Order</span>
-                </button>
-                <button
-                  onClick={() => {
-                    setQuickMenuOpen(false);
-                    onOpenProductModal();
-                  }}
-                  className="w-full flex items-center gap-2.5 px-4 py-2.5 text-xs text-slate-700 hover:bg-slate-50 font-medium text-left cursor-pointer"
-                >
-                  <PackagePlus className="w-4 h-4 text-amber-600" />
-                  <span>Add Skyfee Product</span>
-                </button>
+            <div className="absolute right-0 mt-2 w-56 bg-white rounded-2xl shadow-xl border border-slate-200/90 py-2 z-50 animate-in fade-in-50 zoom-in-95">
+              <div className="px-3 py-1.5 text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
+                Create Operations
               </div>
-            </>
+              <button
+                onClick={() => {
+                  setQuickMenuOpen(false);
+                  onOpenRegisterModal();
+                }}
+                className="w-full flex items-center gap-2.5 px-4 py-2.5 text-xs text-slate-700 hover:bg-slate-50 font-medium text-left cursor-pointer"
+              >
+                <UserPlus className="w-4 h-4 text-teal-600" />
+                <span>Register User</span>
+              </button>
+              <button
+                onClick={() => {
+                  setQuickMenuOpen(false);
+                  onOpenOrderModal();
+                }}
+                className="w-full flex items-center gap-2.5 px-4 py-2.5 text-xs text-slate-700 hover:bg-slate-50 font-medium text-left cursor-pointer"
+              >
+                <ShoppingBag className="w-4 h-4 text-emerald-600" />
+                <span>Create Direct Order</span>
+              </button>
+              <button
+                onClick={() => {
+                  setQuickMenuOpen(false);
+                  onOpenProductModal();
+                }}
+                className="w-full flex items-center gap-2.5 px-4 py-2.5 text-xs text-slate-700 hover:bg-slate-50 font-medium text-left cursor-pointer"
+              >
+                <PackagePlus className="w-4 h-4 text-amber-600" />
+                <span>Add Product</span>
+              </button>
+            </div>
           )}
         </div>
 
         {/* Admin Profile Button matching reference screenshots & request 7 */}
-        <div className="relative">
+        <div className="relative" ref={profileMenuRef}>
           <button
-            onClick={() => setProfileMenuOpen(!profileMenuOpen)}
+            onClick={() => {
+              setProfileMenuOpen(prev => !prev);
+              setQuickMenuOpen(false);
+            }}
             className="flex items-center gap-2.5 pl-1.5 pr-3 py-1 rounded-2xl border border-slate-200 hover:border-teal-500/50 hover:bg-slate-50 transition-all cursor-pointer shadow-xs"
             aria-label="Admin Profile Menu"
           >
@@ -162,72 +183,66 @@ export const Header: React.FC<HeaderProps> = ({
           </button>
 
           {profileMenuOpen && (
-            <>
-              <div
-                className="fixed inset-0 z-30"
-                onClick={() => setProfileMenuOpen(false)}
-              />
-              <div className="absolute right-0 mt-2 w-64 bg-white rounded-2xl shadow-2xl border border-slate-100 py-2.5 z-40 animate-in fade-in-50 zoom-in-95">
-                {/* Profile Header Details */}
-                <div className="px-4 py-2.5 border-b border-slate-100">
-                  <div className="flex items-center gap-2.5">
-                    <div className="w-10 h-10 rounded-full bg-teal-700 text-white flex items-center justify-center font-bold text-sm shadow-xs">
-                      FD
-                    </div>
-                    <div>
-                      <h4 className="text-xs font-bold text-slate-900 flex items-center gap-1">
-                        Founder Desk
-                        <ShieldCheck className="w-3.5 h-3.5 text-teal-600" />
-                      </h4>
-                      <p className="text-[11px] text-slate-500">SSH-10001</p>
-                      <span className="inline-block text-[9px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.2 rounded border border-emerald-200 mt-0.5">
-                        Verified Enterprise Master
-                      </span>
-                    </div>
+            <div className="absolute right-0 mt-2 w-64 bg-white rounded-2xl shadow-xl border border-slate-200/90 py-2.5 z-50 animate-in fade-in-50 zoom-in-95">
+              {/* Profile Header Details */}
+              <div className="px-4 py-2.5 border-b border-slate-100">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-10 h-10 rounded-full bg-teal-700 text-white flex items-center justify-center font-bold text-sm shadow-xs">
+                    FD
+                  </div>
+                  <div>
+                    <h4 className="text-xs font-bold text-slate-900 flex items-center gap-1">
+                      Founder Desk
+                      <ShieldCheck className="w-3.5 h-3.5 text-teal-600" />
+                    </h4>
+                    <p className="text-[11px] text-slate-500">SSH-10001</p>
+                    <span className="inline-block text-[9px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.2 rounded border border-emerald-200 mt-0.5">
+                      Verified Enterprise Master
+                    </span>
                   </div>
                 </div>
-
-                {/* Dropdown Options */}
-                <div className="py-1">
-                  <button
-                    onClick={() => {
-                      setProfileMenuOpen(false);
-                      setCurrentTab('settings');
-                    }}
-                    className="w-full flex items-center gap-2.5 px-4 py-2 text-xs text-slate-700 hover:bg-slate-50 font-medium text-left cursor-pointer"
-                  >
-                    <Settings className="w-4 h-4 text-slate-400" />
-                    <span>Company & System Settings</span>
-                  </button>
-
-                  <button
-                    onClick={() => {
-                      setProfileMenuOpen(false);
-                      resetToDefaults();
-                    }}
-                    className="w-full flex items-center gap-2.5 px-4 py-2 text-xs text-slate-700 hover:bg-slate-50 font-medium text-left cursor-pointer"
-                  >
-                    <RefreshCw className="w-4 h-4 text-slate-400" />
-                    <span>Reset Demo Data to Initial</span>
-                  </button>
-
-                  <div className="my-1 border-t border-slate-100" />
-
-                  <button
-                    onClick={() => {
-                      setProfileMenuOpen(false);
-                      if (confirm('Sign out of Admin Console?')) {
-                        logout();
-                      }
-                    }}
-                    className="w-full flex items-center gap-2.5 px-4 py-2 text-xs text-rose-600 hover:bg-rose-50 font-semibold text-left cursor-pointer"
-                  >
-                    <LogOut className="w-4 h-4 text-rose-500" />
-                    <span>Sign Out Session</span>
-                  </button>
-                </div>
               </div>
-            </>
+
+              {/* Dropdown Options */}
+              <div className="py-1">
+                <button
+                  onClick={() => {
+                    setProfileMenuOpen(false);
+                    setCurrentTab('settings');
+                  }}
+                  className="w-full flex items-center gap-2.5 px-4 py-2 text-xs text-slate-700 hover:bg-slate-50 font-medium text-left cursor-pointer"
+                >
+                  <Settings className="w-4 h-4 text-slate-400" />
+                  <span>System Setting</span>
+                </button>
+
+                <button
+                  onClick={() => {
+                    setProfileMenuOpen(false);
+                    resetToDefaults();
+                  }}
+                  className="w-full flex items-center gap-2.5 px-4 py-2 text-xs text-slate-700 hover:bg-slate-50 font-medium text-left cursor-pointer"
+                >
+                  <RefreshCw className="w-4 h-4 text-slate-400" />
+                  <span>Reset Demo Data to Initial</span>
+                </button>
+
+                <div className="my-1 border-t border-slate-100" />
+
+                <button
+                  onClick={() => {
+                    setProfileMenuOpen(false);
+                    if (confirm('Sign out of Admin Console?')) {
+                      logout();
+                    }
+                  }}
+                  className="w-full flex items-center gap-2.5 px-4 py-2 text-xs text-rose-600 hover:bg-rose-50 font-semibold text-left cursor-pointer"
+                >
+                  <LogOut className="w-4 h-4 text-rose-500" />
+                  <span>Sign Out Session</span>
+                </button>
+              </div>
+            </div>
           )}
         </div>
       </div>

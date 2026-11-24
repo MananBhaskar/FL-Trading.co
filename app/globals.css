@@ -1,9 +1,9 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800;900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400;1,700&display=swap');
 @import "tailwindcss";
 
 @theme {
-  --font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --font-heading: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-heading: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
   --color-charcoal-900: #0F172A;
   --color-charcoal-800: #1E293B;
   --color-charcoal-700: #334155;
@@ -14,47 +14,97 @@
   --color-charcoal-200: #E2E8F0;
   --color-charcoal-50: #F8FAFC;
   --color-royal-700: #0d9488;
-  --color-royal-900: #044841;
+  --color-royal-900: #04433d;
 }
 
 @layer base {
   :root {
     --primary-teal: #086d63;
-    --primary-teal-dark: #022420;
+    --primary-teal-dark: #04433d;
     --primary-teal-light: #0d9488;
     --accent-mint: #2dd4bf;
+    --bg-mint-soft: #f0fdf9;
   }
 
-  html, body {
+  html,
+  body {
     scroll-behavior: smooth;
-    font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
     background-color: #f8fafc;
-    color: #0f172a;
+    color: #1e293b;
     margin: 0;
     padding: 0;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
 
-  h1, h2, h3, h4, h5, h6, .brand-font, .font-heading {
-    font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif !important;
+  button, input, select, textarea {
+    font-family: inherit;
   }
 }
 
-/* Reference Exact iCampusPro Neu Classes */
+/* Website Style Cards */
 .neu-card {
   background: #FFFFFF;
-  border: 1px solid #E2E8F0;
-  border-radius: 16px;
-  box-shadow: 0 1px 3px 0 rgba(15, 23, 42, 0.04), 0 4px 14px -2px rgba(13, 148, 136, 0.05);
+  border: 1px solid rgba(226, 232, 240, 0.9);
+  border-radius: 24px;
+  box-shadow: 0 1px 3px 0 rgba(15, 23, 42, 0.04), 0 4px 14px -2px rgba(13, 148, 136, 0.04);
   transition: box-shadow 0.22s ease, border-color 0.22s ease;
 }
 
+/* Website Style Tables: Signature Deep Forest Teal (#04433d) with crisp dividing lines */
+.admin-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  background-color: #FFFFFF;
+}
+
+.admin-table thead th {
+  background-color: #04433d !important;
+  color: #FFFFFF !important;
+  font-weight: 700 !important;
+  font-size: 0.72rem !important;
+  letter-spacing: 0.035em !important;
+  padding: 0.9rem 1.1rem !important;
+  border-right: 1px solid rgba(255, 255, 255, 0.15) !important;
+  border-bottom: 2px solid #032e29 !important;
+  white-space: nowrap;
+}
+
+.admin-table thead th:last-child {
+  border-right: none !important;
+}
+
+.admin-table tbody tr {
+  border-bottom: 1px solid #E2E8F0 !important;
+  transition: background-color 0.15s ease;
+}
+
+.admin-table tbody tr:hover {
+  background-color: rgba(240, 253, 249, 0.65) !important;
+}
+
+.admin-table tbody td {
+  padding: 0.85rem 1.1rem !important;
+  font-size: 0.75rem !important;
+  color: #1E293B !important;
+  border-right: 1px solid #F1F5F9 !important;
+  border-bottom: 1px solid #E2E8F0 !important;
+}
+
+.admin-table tbody td:last-child {
+  border-right: none !important;
+}
+
+/* Website Style Buttons */
 .neu-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.4rem;
   border-radius: 12px;
-  font-weight: 600;
+  font-weight: 700;
   font-size: 0.75rem;
   background: #FFFFFF;
   color: #334155;
@@ -64,11 +114,13 @@
   transition: all 0.18s ease;
   user-select: none;
 }
+
 .neu-btn:hover {
-  background: #F1F5F9;
+  background: #F8FAFC;
   border-color: #CBD5E1;
   color: #0d9488;
 }
+
 .neu-btn:active {
   transform: scale(0.98);
 }
@@ -81,33 +133,52 @@
   border-radius: 12px !important;
   font-weight: 700;
   font-size: 0.75rem !important;
-  background: #0d9488 !important;
+  background: linear-gradient(135deg, #04433d, #0d9488) !important;
   color: #FFFFFF !important;
-  border: 1px solid #0f766e !important;
+  border: 1px solid #04433d !important;
   box-shadow: 0 2px 6px rgba(13, 148, 136, 0.25);
   cursor: pointer;
   transition: all 0.18s ease;
 }
+
 .neu-btn-primary:hover {
-  background: #0f766e !important;
+  background: linear-gradient(135deg, #032e29, #0f766e) !important;
   box-shadow: 0 4px 12px rgba(13, 148, 136, 0.35) !important;
 }
+
 .neu-btn-primary:active {
   transform: scale(0.98);
 }
 
+/* Website Style Form Insets & Inputs */
 .neu-inset {
   background: #F8FAFC;
-  border: 1px solid #E2E8F0;
+  border: 1px solid #CBD5E1;
   border-radius: 12px;
+  transition: all 0.18s ease;
+}
+
+.neu-inset:focus-within {
+  background: #FFFFFF;
+  border-color: #0d9488;
+  box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.15);
 }
 
 .neu-input {
-  background: #FFFFFF;
-  border: 1px solid #E2E8F0;
-  border-radius: 10px;
+  background: #F8FAFC;
+  border: 1px solid #CBD5E1;
+  border-radius: 12px;
+  font-size: 0.8125rem;
+  color: #1E293B;
   box-shadow: 0 1px 2px 0 rgba(15, 23, 42, 0.04);
   outline: none;
+  transition: all 0.18s ease;
+}
+
+.neu-input:focus {
+  background: #FFFFFF;
+  border-color: #0d9488;
+  box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.15);
 }
 
 /* Custom scrollbars */

@@ -10,9 +10,6 @@ import {
   Sparkles,
   Package,
   Layers,
-  Info,
-  Check,
-  ShieldCheck,
   Tag,
   Zap,
   Loader2
@@ -31,27 +28,22 @@ export const CreateProductView: React.FC<CreateProductViewProps> = ({ onBack }) 
   const [tagline, setTagline] = useState('');
   const [description, setDescription] = useState('');
   const [category, setCategory] = useState('Monthly Repurchase');
-  const [price, setPrice] = useState<number>(270);
-  const [mrp, setMrp] = useState<number>(299);
-  const [bv, setBv] = useState<number>(25);
-  const [packCount, setPackCount] = useState<number>(1);
-  const [padCount, setPadCount] = useState<number>(20);
-  const [size, setSize] = useState('XL with Wings (280mm)');
-  const [stockQuantity, setStockQuantity] = useState<number>(1000);
+  const [price, setPrice] = useState<number | ''>('');
+  const [mrp, setMrp] = useState<number | ''>('');
+  const [bv, setBv] = useState<number | ''>('');
+  const [packCount, setPackCount] = useState<number | ''>('');
+  const [padCount, setPadCount] = useState<number | ''>('');
+  const [size, setSize] = useState('');
+  const [stockQuantity, setStockQuantity] = useState<number | ''>('');
   const [inStock, setInStock] = useState(true);
   const [isStarterKit, setIsStarterKit] = useState(false);
-  const [badge, setBadge] = useState('New Launch');
+  const [badge, setBadge] = useState('');
   const [image, setImage] = useState<string>('');
   const [imageError, setImageError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
 
   // Feature bullets
-  const [features, setFeatures] = useState<string[]>([
-    'Anion Chip Negative Ion Technology',
-    '8-Layer Antibacterial Leak Protection',
-    'Super Absorbent Polymer (SAP) Core',
-    '100% Breathable Hypoallergenic Bottom Sheet'
-  ]);
+  const [features, setFeatures] = useState<string[]>([]);
   const [newFeatureText, setNewFeatureText] = useState('');
 
   // Handle Image File selection
@@ -94,8 +86,10 @@ export const CreateProductView: React.FC<CreateProductViewProps> = ({ onBack }) 
     setFeatures(features.filter((_, i) => i !== index));
   };
 
-  const calculatedRetailMargin = Math.max(0, mrp - price);
-  const profitPercentage = mrp > 0 ? Math.round((calculatedRetailMargin / mrp) * 100) : 0;
+  const numMrp = Number(mrp) || 0;
+  const numPrice = Number(price) || 0;
+  const calculatedRetailMargin = Math.max(0, numMrp - numPrice);
+  const profitPercentage = numMrp > 0 ? Math.round((calculatedRetailMargin / numMrp) * 100) : 0;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -138,7 +132,7 @@ export const CreateProductView: React.FC<CreateProductViewProps> = ({ onBack }) 
   return (
     <div className="space-y-6 pb-12">
       {/* Top Breadcrumb & Navigation Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 rounded-2xl border border-slate-300 shadow-sm">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-6 rounded-3xl border border-slate-200/80 shadow-sm">
         <div>
           <button
             type="button"
@@ -146,11 +140,11 @@ export const CreateProductView: React.FC<CreateProductViewProps> = ({ onBack }) 
             className="flex items-center gap-1.5 text-xs font-bold text-teal-700 hover:text-teal-900 mb-1 cursor-pointer transition-colors"
           >
             <ArrowLeft className="w-4 h-4" />
-            <span>Back to Product Catalog</span>
+            <span>Back to Products</span>
           </button>
           <h1 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2">
             <PackagePlus className="w-6 h-6 text-[#0d9488]" />
-            Create New Skyfee Product
+            Create New Product
           </h1>
           <p className="text-xs text-slate-500 mt-0.5">
             Configure product catalog details, distributor DP pricing, MRP, BV points allocation, and pack specifications.
@@ -161,7 +155,7 @@ export const CreateProductView: React.FC<CreateProductViewProps> = ({ onBack }) 
           <button
             type="button"
             onClick={onBack}
-            className="px-4 py-2 text-xs font-bold text-slate-600 hover:bg-slate-100 rounded-xl transition-colors cursor-pointer border border-slate-300"
+            className="px-4 py-2 text-xs font-bold text-slate-600 hover:bg-slate-100 rounded-xl transition-colors cursor-pointer border border-slate-200"
           >
             Cancel
           </button>
@@ -169,7 +163,7 @@ export const CreateProductView: React.FC<CreateProductViewProps> = ({ onBack }) 
             type="button"
             onClick={handleSubmit}
             disabled={isSubmitting}
-            className="flex items-center gap-1.5 px-5 py-2.5 bg-gradient-to-r from-[#0d9488] to-[#14b8a6] hover:from-[#0f766e] hover:to-[#0d9488] text-white text-xs font-bold rounded-xl shadow-md shadow-teal-700/20 transition-all cursor-pointer disabled:opacity-50"
+            className="flex items-center gap-1.5 px-5 py-2.5 bg-gradient-to-r from-[#04433d] to-[#0d9488] hover:from-[#032e29] hover:to-[#0f766e] text-white text-xs font-bold rounded-xl shadow-md transition-all cursor-pointer disabled:opacity-50"
           >
             {isSubmitting ? (
               <Loader2 className="w-4 h-4 animate-spin" />
@@ -186,8 +180,8 @@ export const CreateProductView: React.FC<CreateProductViewProps> = ({ onBack }) 
         {/* Left 2 Columns: Input Cards */}
         <div className="lg:col-span-2 space-y-6">
           {/* Card 1: Basic Information */}
-          <div className="bg-white p-6 rounded-2xl border border-slate-300 shadow-sm space-y-4">
-            <div className="border-b border-slate-200 pb-3">
+          <div className="bg-white p-6 sm:p-7 rounded-3xl border border-slate-200/80 shadow-sm space-y-4">
+            <div className="border-b border-slate-100 pb-3">
               <h2 className="text-sm font-bold text-slate-900 flex items-center gap-2">
                 <Layers className="w-4 h-4 text-teal-600" />
                 1. General Product Details
@@ -205,7 +199,7 @@ export const CreateProductView: React.FC<CreateProductViewProps> = ({ onBack }) 
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="e.g. Skyfee™ Overnight Heavy Flow Sanitary Pads (10 Packs)"
-                  className="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-xl focus:border-[#0d9488] transition-all"
+                  className="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-xl focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none transition-all shadow-xs"
                   required
                 />
               </div>
@@ -218,7 +212,7 @@ export const CreateProductView: React.FC<CreateProductViewProps> = ({ onBack }) 
                   <select
                     value={category}
                     onChange={(e) => setCategory(e.target.value)}
-                    className="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-xl focus:border-[#0d9488]"
+                    className="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-xl focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none transition-all shadow-xs"
                   >
                     <option value="Monthly Repurchase">Monthly Repurchase</option>
                     <option value="Official Starter Kit">Official Starter Kit</option>
@@ -237,7 +231,7 @@ export const CreateProductView: React.FC<CreateProductViewProps> = ({ onBack }) 
                     value={badge}
                     onChange={(e) => setBadge(e.target.value)}
                     placeholder="e.g. Popular, Best Value, New Launch"
-                    className="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-xl focus:border-[#0d9488]"
+                    className="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-xl focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none transition-all shadow-xs"
                   />
                 </div>
               </div>
@@ -251,7 +245,7 @@ export const CreateProductView: React.FC<CreateProductViewProps> = ({ onBack }) 
                   value={tagline}
                   onChange={(e) => setTagline(e.target.value)}
                   placeholder="e.g. 200 Total XL Pads • 250 BV • Anion Sub-layer"
-                  className="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-xl focus:border-[#0d9488]"
+                  className="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-xl focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none transition-all shadow-xs"
                 />
               </div>
 
@@ -264,14 +258,14 @@ export const CreateProductView: React.FC<CreateProductViewProps> = ({ onBack }) 
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   placeholder="Detailed benefits, technology specs, and usage instructions..."
-                  className="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-xl focus:border-[#0d9488]"
+                  className="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-xl focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none transition-all shadow-xs"
                 />
               </div>
             </div>
           </div>
 
           {/* Card 2: Image Upload Section */}
-          <div className="bg-white p-6 rounded-2xl border border-slate-300 shadow-sm space-y-4">
+          <div className="bg-white p-6 sm:p-7 rounded-3xl border border-slate-200/80 shadow-sm space-y-4">
             <div className="border-b border-slate-200 pb-3">
               <h2 className="text-sm font-bold text-slate-900 flex items-center gap-2">
                 <UploadCloud className="w-4 h-4 text-teal-600" />
@@ -355,8 +349,8 @@ export const CreateProductView: React.FC<CreateProductViewProps> = ({ onBack }) 
           </div>
 
           {/* Card 3: Pricing & Compensation Engine */}
-          <div className="bg-white p-6 rounded-2xl border border-slate-300 shadow-sm space-y-4">
-            <div className="border-b border-slate-200 pb-3">
+          <div className="bg-white p-6 sm:p-7 rounded-3xl border border-slate-200/80 shadow-sm space-y-4">
+            <div className="border-b border-slate-100 pb-3">
               <h2 className="text-sm font-bold text-slate-900 flex items-center gap-2">
                 <Zap className="w-4 h-4 text-purple-600" />
                 3. Pricing & Business Volume (BV Engine)
@@ -374,8 +368,9 @@ export const CreateProductView: React.FC<CreateProductViewProps> = ({ onBack }) 
                   <input
                     type="number"
                     value={price}
-                    onChange={(e) => setPrice(Number(e.target.value))}
-                    className="w-full pl-7 pr-3 py-2.5 text-sm bg-white border border-slate-300 rounded-xl focus:border-[#0d9488] font-bold"
+                    onChange={(e) => setPrice(e.target.value === '' ? '' : Number(e.target.value))}
+                    placeholder="270"
+                    className="w-full pl-7 pr-3 py-2.5 text-sm bg-white border border-slate-300 rounded-xl focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none transition-all shadow-xs font-bold"
                     required
                   />
                 </div>
@@ -391,8 +386,9 @@ export const CreateProductView: React.FC<CreateProductViewProps> = ({ onBack }) 
                   <input
                     type="number"
                     value={mrp}
-                    onChange={(e) => setMrp(Number(e.target.value))}
-                    className="w-full pl-7 pr-3 py-2.5 text-sm bg-white border border-slate-300 rounded-xl focus:border-[#0d9488] font-bold"
+                    onChange={(e) => setMrp(e.target.value === '' ? '' : Number(e.target.value))}
+                    placeholder="299"
+                    className="w-full pl-7 pr-3 py-2.5 text-sm bg-white border border-slate-300 rounded-xl focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none transition-all shadow-xs font-bold"
                     required
                   />
                 </div>
@@ -408,7 +404,8 @@ export const CreateProductView: React.FC<CreateProductViewProps> = ({ onBack }) 
                   <input
                     type="number"
                     value={bv}
-                    onChange={(e) => setBv(Number(e.target.value))}
+                    onChange={(e) => setBv(e.target.value === '' ? '' : Number(e.target.value))}
+                    placeholder="25"
                     className="w-full pl-9 pr-3 py-2.5 text-sm bg-purple-50/50 border border-purple-300 rounded-xl focus:border-purple-600 font-black text-purple-800"
                     required
                   />
@@ -431,8 +428,8 @@ export const CreateProductView: React.FC<CreateProductViewProps> = ({ onBack }) 
           </div>
 
           {/* Card 4: Inventory & Packaging Specs */}
-          <div className="bg-white p-6 rounded-2xl border border-slate-300 shadow-sm space-y-4">
-            <div className="border-b border-slate-200 pb-3">
+          <div className="bg-white p-6 sm:p-7 rounded-3xl border border-slate-200/80 shadow-sm space-y-4">
+            <div className="border-b border-slate-100 pb-3">
               <h2 className="text-sm font-bold text-slate-900 flex items-center gap-2">
                 <Package className="w-4 h-4 text-teal-600" />
                 4. Packaging & Warehouse Inventory
@@ -446,9 +443,9 @@ export const CreateProductView: React.FC<CreateProductViewProps> = ({ onBack }) 
                 <input
                   type="number"
                   value={packCount}
-                  onChange={(e) => setPackCount(Number(e.target.value))}
+                  onChange={(e) => setPackCount(e.target.value === '' ? '' : Number(e.target.value))}
                   placeholder="e.g. 1 or 8"
-                  className="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-xl focus:border-[#0d9488]"
+                  className="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-xl focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none transition-all shadow-xs"
                 />
               </div>
 
@@ -457,9 +454,9 @@ export const CreateProductView: React.FC<CreateProductViewProps> = ({ onBack }) 
                 <input
                   type="number"
                   value={padCount}
-                  onChange={(e) => setPadCount(Number(e.target.value))}
+                  onChange={(e) => setPadCount(e.target.value === '' ? '' : Number(e.target.value))}
                   placeholder="e.g. 20 or 160"
-                  className="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-xl focus:border-[#0d9488]"
+                  className="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-xl focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none transition-all shadow-xs"
                 />
               </div>
 
@@ -468,7 +465,7 @@ export const CreateProductView: React.FC<CreateProductViewProps> = ({ onBack }) 
                 <select
                   value={size}
                   onChange={(e) => setSize(e.target.value)}
-                  className="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-xl focus:border-[#0d9488]"
+                  className="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-xl focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none transition-all shadow-xs"
                 >
                   <option value="XL with Wings (280mm)">XL with Wings (280mm)</option>
                   <option value="XXL Overnight with Wings (320mm)">XXL Overnight with Wings (320mm)</option>
@@ -483,8 +480,9 @@ export const CreateProductView: React.FC<CreateProductViewProps> = ({ onBack }) 
                 <input
                   type="number"
                   value={stockQuantity}
-                  onChange={(e) => setStockQuantity(Number(e.target.value))}
-                  className="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-xl focus:border-[#0d9488]"
+                  onChange={(e) => setStockQuantity(e.target.value === '' ? '' : Number(e.target.value))}
+                  placeholder="e.g. 500"
+                  className="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-xl focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none transition-all shadow-xs"
                 />
               </div>
             </div>
@@ -514,8 +512,8 @@ export const CreateProductView: React.FC<CreateProductViewProps> = ({ onBack }) 
           </div>
 
           {/* Card 5: Highlights & Feature Bullets */}
-          <div className="bg-white p-6 rounded-2xl border border-slate-300 shadow-sm space-y-4">
-            <div className="border-b border-slate-200 pb-3">
+          <div className="bg-white p-6 sm:p-7 rounded-3xl border border-slate-200/80 shadow-sm space-y-4">
+            <div className="border-b border-slate-100 pb-3">
               <h2 className="text-sm font-bold text-slate-900 flex items-center gap-2">
                 <Sparkles className="w-4 h-4 text-teal-600" />
                 5. Product Features & Technology Bullets
@@ -535,12 +533,12 @@ export const CreateProductView: React.FC<CreateProductViewProps> = ({ onBack }) 
                   }
                 }}
                 placeholder="Add technology highlight (e.g. 100% Cotton Top Sheet)..."
-                className="flex-1 px-3.5 py-2 text-xs bg-white border border-slate-300 rounded-xl focus:border-[#0d9488]"
+                className="flex-1 px-3.5 py-2 text-xs bg-white border border-slate-300 rounded-xl focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none transition-all shadow-xs"
               />
               <button
                 type="button"
                 onClick={handleAddFeature}
-                className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold rounded-xl cursor-pointer transition-colors border border-slate-300"
+                className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold rounded-xl cursor-pointer transition-colors border border-slate-200"
               >
                 + Add
               </button>
@@ -550,7 +548,7 @@ export const CreateProductView: React.FC<CreateProductViewProps> = ({ onBack }) 
               {features.map((feat, idx) => (
                 <div
                   key={idx}
-                  className="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-300 text-xs shadow-2xs"
+                  className="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs shadow-2xs"
                 >
                   <div className="flex items-center gap-2">
                     <Sparkles className="w-3.5 h-3.5 text-teal-600 shrink-0" />
@@ -581,7 +579,7 @@ export const CreateProductView: React.FC<CreateProductViewProps> = ({ onBack }) 
             </div>
 
             {/* Exact Catalog Card Replica */}
-            <div className="bg-white rounded-2xl border border-slate-300 shadow-md p-6 flex flex-col justify-between relative overflow-hidden">
+            <div className="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-6 flex flex-col justify-between relative overflow-hidden">
               {isStarterKit && (
                 <div className="absolute top-0 right-0 bg-amber-400 text-slate-950 text-[10px] font-black uppercase tracking-wider px-3 py-1 rounded-bl-xl shadow-xs border-b border-l border-amber-500">
                   Official Activation Kit
@@ -616,7 +614,7 @@ export const CreateProductView: React.FC<CreateProductViewProps> = ({ onBack }) 
                 </div>
 
                 {/* Pricing Box */}
-                <div className="grid grid-cols-3 gap-2 bg-slate-50 p-3 rounded-xl border border-slate-300 mt-4 text-center">
+                <div className="grid grid-cols-3 gap-2 bg-slate-50 p-3 rounded-xl border border-slate-200 mt-4 text-center">
                   <div>
                     <span className="text-[9px] text-slate-500 uppercase font-bold">Distributor DP</span>
                     <p className="text-sm font-black text-slate-900">₹{price}</p>
@@ -669,7 +667,7 @@ export const CreateProductView: React.FC<CreateProductViewProps> = ({ onBack }) 
               {/* Bottom Actions inside Preview */}
               <div className="mt-5 pt-3 border-t border-slate-200 flex items-center justify-between text-xs">
                 <span className="font-semibold text-teal-700">Status: {inStock ? 'Active' : 'Draft'}</span>
-                <span className="text-[10px] bg-slate-100 text-slate-700 px-2 py-0.5 rounded font-mono border border-slate-300">
+                <span className="text-[10px] bg-slate-100 text-slate-700 px-2 py-0.5 rounded font-mono border border-slate-200">
                   Auto-ID
                 </span>
               </div>
@@ -680,7 +678,7 @@ export const CreateProductView: React.FC<CreateProductViewProps> = ({ onBack }) 
               type="button"
               onClick={handleSubmit}
               disabled={isSubmitting}
-              className="w-full flex items-center justify-center gap-2 py-3 px-4 bg-[#0d9488] hover:bg-[#0f766e] text-white font-bold rounded-xl shadow-lg transition-all cursor-pointer text-xs disabled:opacity-50"
+              className="w-full flex items-center justify-center gap-2 py-3 px-4 bg-gradient-to-r from-[#04433d] to-[#0d9488] hover:from-[#032e29] hover:to-[#0f766e] text-white font-bold rounded-xl shadow-md transition-all cursor-pointer text-xs disabled:opacity-50"
             >
               {isSubmitting ? (
                 <Loader2 className="w-4 h-4 animate-spin" />

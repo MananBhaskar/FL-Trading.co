@@ -2,7 +2,6 @@
 
 import React, { useState, useMemo, useEffect } from 'react';
 import {
-  Award,
   Palmtree,
   Gift,
   CheckCircle,
@@ -38,7 +37,6 @@ export const ToursAndRewardsView: React.FC<ToursAndRewardsViewProps> = ({
     updateRewardStatus,
     deleteReward,
     setSelectedTour,
-    selectedReward,
     setSelectedReward,
     toursSubTab,
     setToursSubTab

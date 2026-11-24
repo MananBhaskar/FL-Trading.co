@@ -15,7 +15,7 @@ import {
   AlertCircle
 } from 'lucide-react';
 import { useAdmin } from '../context/AdminContext';
-import { RankType, TourQualification, TourPackage } from '../types';
+import { RankType, TourQualification } from '../types';
 
 interface CreateTourViewProps {
   onBack: () => void;
@@ -297,7 +297,7 @@ export const CreateTourView: React.FC<CreateTourViewProps> = ({ onBack }) => {
   return (
     <div className="space-y-6 max-w-7xl mx-auto pb-12">
       {/* Top Header Bar */}
-      <div className="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+      <div className="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           <button
             type="button"
@@ -341,7 +341,7 @@ export const CreateTourView: React.FC<CreateTourViewProps> = ({ onBack }) => {
           <button
             type="button"
             onClick={handleSubmit}
-            className="flex items-center gap-1.5 bg-[#0d9488] hover:bg-[#0f766e] text-white px-5 py-2 rounded-xl text-xs font-bold shadow-md shadow-teal-700/20 transition-all cursor-pointer"
+            className="flex items-center gap-1.5 bg-gradient-to-r from-[#04433d] to-[#0d9488] hover:from-[#032e29] hover:to-[#0f766e] text-white px-5 py-2.5 rounded-xl text-xs font-bold shadow-md transition-all cursor-pointer"
           >
             {editingTourId ? <CheckCircle2 className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
             <span>{editingTourId ? 'Save & Update Package' : 'Publish Tour Package'}</span>
@@ -354,7 +354,7 @@ export const CreateTourView: React.FC<CreateTourViewProps> = ({ onBack }) => {
         {/* Left Form Column (7 Cols) */}
         <form onSubmit={handleSubmit} className="lg:col-span-7 space-y-5">
           {/* Form Fields Card */}
-          <div className="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-xs space-y-5">
+          <div className="bg-white p-6 sm:p-7 rounded-3xl border border-slate-200/80 shadow-sm space-y-5">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <div className="flex items-center gap-2">
                 <Layers className="w-4 h-4 text-[#0d9488]" />
@@ -376,7 +376,7 @@ export const CreateTourView: React.FC<CreateTourViewProps> = ({ onBack }) => {
                 <select
                   value={rankDisplay}
                   onChange={e => handleRankChange(e.target.value)}
-                  className="w-full px-3.5 py-2.5 text-xs font-bold bg-slate-50 border border-slate-200 rounded-xl focus:border-[#0d9488] focus:bg-white outline-none cursor-pointer"
+                  className="w-full px-3.5 py-2.5 text-xs font-bold bg-white border border-slate-300 rounded-xl focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none transition-all shadow-xs cursor-pointer"
                   required
                 >
                   <option value="">Select Rank / Level *</option>
@@ -401,7 +401,7 @@ export const CreateTourView: React.FC<CreateTourViewProps> = ({ onBack }) => {
                   value={duration}
                   onChange={e => setDuration(e.target.value)}
                   placeholder="e.g. 2 Nights / 3 Days"
-                  className="w-full px-3.5 py-2.5 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:border-[#0d9488] focus:bg-white outline-none"
+                  className="w-full px-3.5 py-2.5 text-xs bg-white border border-slate-300 rounded-xl focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none transition-all shadow-xs"
                   required
                 />
                 <p className="text-[10px] text-slate-400 mt-1">Shown on top-right teal pill</p>
@@ -419,7 +419,7 @@ export const CreateTourView: React.FC<CreateTourViewProps> = ({ onBack }) => {
                   value={tourType}
                   onChange={e => setTourType(e.target.value)}
                   placeholder="e.g. NATIONAL HILL RETREAT or TROPICAL BEACH RESORT"
-                  className="w-full px-3.5 py-2.5 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:border-[#0d9488] focus:bg-white outline-none uppercase font-semibold"
+                  className="w-full px-3.5 py-2.5 text-xs bg-white border border-slate-300 rounded-xl focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none transition-all shadow-xs uppercase font-semibold"
                   required
                 />
                 <p className="text-[10px] text-slate-400 mt-1">Displayed in cyan/teal uppercase above destination name</p>
@@ -434,7 +434,7 @@ export const CreateTourView: React.FC<CreateTourViewProps> = ({ onBack }) => {
                   value={destination}
                   onChange={e => setDestination(e.target.value)}
                   placeholder="e.g. Kasauli & Shimla or Goa Beachfront"
-                  className="w-full px-3.5 py-2.5 text-xs font-bold bg-slate-50 border border-slate-200 rounded-xl focus:border-[#0d9488] focus:bg-white outline-none"
+                  className="w-full px-3.5 py-2.5 text-xs font-bold bg-white border border-slate-300 rounded-xl focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none transition-all shadow-xs"
                   required
                 />
                 <p className="text-[10px] text-slate-400 mt-1">Main heading shown in bold white on the card</p>
@@ -540,7 +540,7 @@ export const CreateTourView: React.FC<CreateTourViewProps> = ({ onBack }) => {
                 value={teamNeeded}
                 onChange={e => setTeamNeeded(e.target.value)}
                 placeholder="e.g. 5 Gold Leaders or 5 Ruby Leaders or 5 Platinum Leaders"
-                className="w-full px-3.5 py-2.5 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:border-[#0d9488] focus:bg-white outline-none"
+                className="w-full px-3.5 py-2.5 text-xs bg-white border border-slate-300 rounded-xl focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none transition-all shadow-xs"
                 required
               />
               <p className="text-[10px] text-slate-400 mt-1">Rendered in the gray criteria box on the tour card</p>
@@ -561,7 +561,7 @@ export const CreateTourView: React.FC<CreateTourViewProps> = ({ onBack }) => {
                 value={highlightsText}
                 onChange={e => setHighlightsText(e.target.value)}
                 placeholder={"4-Star Luxury Resort Stay\nPrivate Sunset Yacht Cruise\nAll Inclusive Gourmet Dining\nGrand Leadership Felicitation"}
-                className="w-full px-3.5 py-2.5 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:border-[#0d9488] focus:bg-white outline-none font-mono resize-y"
+                className="w-full px-3.5 py-2.5 text-xs bg-white border border-slate-300 rounded-xl focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none transition-all shadow-xs font-mono resize-y"
               />
               <p className="text-[10px] text-slate-400 mt-1">Each line is rendered with a green checkmark on the card</p>
             </div>
@@ -578,7 +578,7 @@ export const CreateTourView: React.FC<CreateTourViewProps> = ({ onBack }) => {
             </button>
             <button
               type="submit"
-              className="px-6 py-2.5 rounded-xl bg-[#0d9488] hover:bg-[#0f766e] text-white text-xs font-bold shadow-md shadow-teal-700/20 transition-all cursor-pointer flex items-center gap-2"
+              className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-[#04433d] to-[#0d9488] hover:from-[#032e29] hover:to-[#0f766e] text-white text-xs font-bold shadow-md transition-all cursor-pointer flex items-center gap-2"
             >
               <CheckCircle2 className="w-4 h-4" />
               <span>{editingTourId ? 'Save & Update Package' : 'Publish Tour Package'}</span>

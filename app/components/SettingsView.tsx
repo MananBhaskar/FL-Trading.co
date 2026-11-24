@@ -2,15 +2,11 @@
 
 import React, { useState } from 'react';
 import {
-  Settings,
   Building,
   ShieldCheck,
   Percent,
-  Clock,
   RefreshCw,
-  Save,
-  CheckCircle,
-  FileText
+  Save
 } from 'lucide-react';
 import { useAdmin } from '../context/AdminContext';
 import { CompanyConfig } from '../types';
@@ -34,11 +30,11 @@ export const SettingsView: React.FC = () => {
   return (
     <div className="w-full space-y-6">
       {/* Top Header Card */}
-      <div className="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+      <div className="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
           <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2">
             <Building className="w-5 h-5 text-[#0d9488]" />
-            Corporate & System Configurations
+            Setting & System Configurations
           </h2>
           <p className="text-xs text-slate-500 mt-0.5">
             Manage legal credentials, GST tax profile, corporate address, and financial settlement thresholds.
@@ -53,7 +49,7 @@ export const SettingsView: React.FC = () => {
       </div>
 
       {/* Corporate & Legal Profile */}
-      <div className="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-6">
+      <div className="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-6 sm:p-7">
         <div className="pb-4 border-b border-slate-100 flex items-center justify-between">
           <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
             <ShieldCheck className="w-4 h-4 text-teal-600" />
@@ -70,7 +66,7 @@ export const SettingsView: React.FC = () => {
                 type="text"
                 value={formData.name}
                 onChange={e => setFormData({ ...formData, name: e.target.value })}
-                className="w-full px-3.5 py-2.5 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:border-[#0d9488] focus:bg-white outline-none"
+                className="w-full px-3.5 py-2.5 text-xs bg-white border border-slate-300 rounded-xl focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none transition-all shadow-xs"
                 required
               />
             </div>
@@ -81,7 +77,7 @@ export const SettingsView: React.FC = () => {
                 type="text"
                 value={formData.productBrand}
                 onChange={e => setFormData({ ...formData, productBrand: e.target.value })}
-                className="w-full px-3.5 py-2.5 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:border-[#0d9488] focus:bg-white outline-none"
+                className="w-full px-3.5 py-2.5 text-xs bg-white border border-slate-300 rounded-xl focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none transition-all shadow-xs"
                 required
               />
             </div>
@@ -94,7 +90,7 @@ export const SettingsView: React.FC = () => {
                 type="text"
                 value={formData.gstNumber}
                 onChange={e => setFormData({ ...formData, gstNumber: e.target.value })}
-                className="w-full px-3.5 py-2.5 text-xs font-mono bg-slate-50 border border-slate-200 rounded-xl focus:border-[#0d9488] focus:bg-white outline-none uppercase"
+                className="w-full px-3.5 py-2.5 text-xs font-mono bg-white border border-slate-300 rounded-xl focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none transition-all shadow-xs uppercase"
                 required
               />
             </div>
@@ -105,7 +101,7 @@ export const SettingsView: React.FC = () => {
                 type="text"
                 value={formData.cin}
                 onChange={e => setFormData({ ...formData, cin: e.target.value })}
-                className="w-full px-3.5 py-2.5 text-xs font-mono bg-slate-50 border border-slate-200 rounded-xl focus:border-[#0d9488] focus:bg-white outline-none uppercase"
+                className="w-full px-3.5 py-2.5 text-xs font-mono bg-white border border-slate-300 rounded-xl focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none transition-all shadow-xs uppercase"
                 required
               />
             </div>
@@ -116,7 +112,7 @@ export const SettingsView: React.FC = () => {
                 type="text"
                 value={formData.isoNumber}
                 onChange={e => setFormData({ ...formData, isoNumber: e.target.value })}
-                className="w-full px-3.5 py-2.5 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:border-[#0d9488] focus:bg-white outline-none"
+                className="w-full px-3.5 py-2.5 text-xs bg-white border border-slate-300 rounded-xl focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none transition-all shadow-xs"
                 required
               />
             </div>
@@ -129,7 +125,7 @@ export const SettingsView: React.FC = () => {
                 type="email"
                 value={formData.supportEmail}
                 onChange={e => setFormData({ ...formData, supportEmail: e.target.value })}
-                className="w-full px-3.5 py-2.5 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:border-[#0d9488] focus:bg-white outline-none"
+                className="w-full px-3.5 py-2.5 text-xs bg-white border border-slate-300 rounded-xl focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none transition-all shadow-xs"
                 required
               />
             </div>
@@ -140,7 +136,7 @@ export const SettingsView: React.FC = () => {
                 type="text"
                 value={formData.supportPhone}
                 onChange={e => setFormData({ ...formData, supportPhone: e.target.value })}
-                className="w-full px-3.5 py-2.5 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:border-[#0d9488] focus:bg-white outline-none"
+                className="w-full px-3.5 py-2.5 text-xs bg-white border border-slate-300 rounded-xl focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none transition-all shadow-xs"
                 required
               />
             </div>
@@ -152,7 +148,7 @@ export const SettingsView: React.FC = () => {
               type="text"
               value={formData.address}
               onChange={e => setFormData({ ...formData, address: e.target.value })}
-              className="w-full px-3.5 py-2.5 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:border-[#0d9488] focus:bg-white outline-none"
+              className="w-full px-3.5 py-2.5 text-xs bg-white border border-slate-300 rounded-xl focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none transition-all shadow-xs"
               required
             />
           </div>
@@ -160,7 +156,7 @@ export const SettingsView: React.FC = () => {
           <div className="pt-4 border-t border-slate-200 flex justify-end">
             <button
               type="submit"
-              className="flex items-center gap-2 bg-[#0d9488] hover:bg-[#0f766e] text-white font-bold text-xs px-6 py-2.5 rounded-xl shadow-md shadow-teal-700/20 transition-all cursor-pointer"
+              className="flex items-center gap-2 bg-gradient-to-r from-[#04433d] to-[#0d9488] hover:from-[#032e29] hover:to-[#0f766e] text-white font-bold text-xs px-6 py-2.5 rounded-xl shadow-md transition-all cursor-pointer"
             >
               <Save className="w-4 h-4" />
               <span>Save Corporate Profile</span>
@@ -170,7 +166,7 @@ export const SettingsView: React.FC = () => {
       </div>
 
       {/* Payout & Commission Rules */}
-      <div className="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-6">
+      <div className="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-6 sm:p-7">
         <div className="pb-4 border-b border-slate-100 flex items-center justify-between">
           <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
             <Percent className="w-4 h-4 text-teal-600" />
@@ -180,19 +176,19 @@ export const SettingsView: React.FC = () => {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-5 mt-5">
-          <div className="p-5 bg-slate-50/80 rounded-2xl border border-slate-200/80">
+          <div className="p-5 bg-slate-50/80 rounded-2xl border border-slate-200/90 shadow-2xs">
             <span className="text-[11px] font-extrabold text-slate-500 uppercase tracking-wider">TDS Deduction</span>
             <p className="text-2xl font-black text-slate-900 mt-2">{formData.tdsPercent}%</p>
             <p className="text-xs text-slate-500 mt-1">Section 194H Compliant on PAN</p>
           </div>
 
-          <div className="p-5 bg-slate-50/80 rounded-2xl border border-slate-200/80">
+          <div className="p-5 bg-slate-50/80 rounded-2xl border border-slate-200/90 shadow-2xs">
             <span className="text-[11px] font-extrabold text-slate-500 uppercase tracking-wider">Platform & Admin Charge</span>
             <p className="text-2xl font-black text-slate-900 mt-2">{formData.adminChargePercent}%</p>
             <p className="text-xs text-slate-500 mt-1">Platform service & banking fee</p>
           </div>
 
-          <div className="p-5 bg-slate-50/80 rounded-2xl border border-slate-200/80">
+          <div className="p-5 bg-slate-50/80 rounded-2xl border border-slate-200/90 shadow-2xs">
             <span className="text-[11px] font-extrabold text-slate-500 uppercase tracking-wider">Minimum Withdrawal Threshold</span>
             <p className="text-2xl font-black text-teal-700 mt-2">₹{formData.minWithdrawal}</p>
             <p className="text-xs text-slate-500 mt-1">Threshold for associate payout claims</p>
@@ -201,7 +197,7 @@ export const SettingsView: React.FC = () => {
       </div>
 
       {/* Reset State Option */}
-      <div className="bg-rose-50 border border-rose-200/80 rounded-2xl p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+      <div className="bg-rose-50/80 border border-rose-200/90 rounded-3xl p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
           <h3 className="text-sm font-bold text-rose-950">Reset Browser Demo Data</h3>
           <p className="text-xs text-rose-700 mt-0.5 max-w-xl">

@@ -3,23 +3,14 @@
 import React, { useState } from 'react';
 import {
   Network,
-  Users,
   ChevronDown,
   ChevronRight,
-  ShieldCheck,
-  Star,
-  Award,
-  Sparkles,
-  Layers,
-  ArrowRight,
-  TrendingUp,
-  CheckCircle2
+  Layers
 } from 'lucide-react';
 import { useAdmin } from '../context/AdminContext';
-import { Associate } from '../types';
 
 export const GenealogyView: React.FC = () => {
-  const { associates, setSelectedAssociate } = useAdmin();
+  const { associates } = useAdmin();
 
   // Root associate selection
   const [selectedRootId, setSelectedRootId] = useState<string>(

@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { X, Printer, Download, CheckCircle, ShieldCheck } from 'lucide-react';
+import { X, Printer } from 'lucide-react';
 import { useAdmin } from '../context/AdminContext';
 import { Order } from '../types';
 

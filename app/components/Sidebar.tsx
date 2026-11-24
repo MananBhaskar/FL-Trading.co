@@ -7,12 +7,9 @@ import {
   ShoppingBag,
   Package,
   CreditCard,
-  Award,
   Settings,
   ShieldCheck,
   LogOut,
-  ChevronRight,
-  Sparkles,
   Palmtree,
   Gift
 } from 'lucide-react';
@@ -31,7 +28,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   isCollapsed,
   setIsCollapsed
 }) => {
-  const { currentTab, setCurrentTab, stats, logout, setToursSubTab } = useAdmin();
+  const { currentTab, setCurrentTab, stats, logout } = useAdmin();
 
   const navItems = [
     {
@@ -81,7 +78,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
     },
     {
       id: 'settings',
-      label: 'Settings',
+      label: 'Setting',
       icon: Settings,
       badge: null
     }
@@ -110,7 +107,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           {isCollapsed ? (
             /* Collapsed Brand Emblem */
             <div
-              className="w-10 h-10 rounded-xl bg-gradient-to-tr from-[#0d9488] to-[#2dd4bf] flex items-center justify-center text-white shadow-lg shadow-teal-900/50 font-black text-lg tracking-wider border border-white/20 cursor-pointer"
+              className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-[#14b8a6] to-[#04433d] flex items-center justify-center text-white shadow-lg shadow-teal-950/60 font-black text-lg tracking-wider border border-[#2dd4bf]/40 cursor-pointer"
               title="SS Healthcare Admin"
               onClick={() => setIsCollapsed(false)}
             >
@@ -119,19 +116,19 @@ export const Sidebar: React.FC<SidebarProps> = ({
           ) : (
             /* Expanded Brand Header */
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-[#0d9488] to-[#2dd4bf] flex items-center justify-center text-white shadow-lg shadow-teal-900/50 font-black text-lg tracking-wider border border-white/20 shrink-0">
+              <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-[#14b8a6] to-[#04433d] flex items-center justify-center text-white shadow-lg shadow-teal-950/60 font-black text-lg tracking-wider border border-[#2dd4bf]/40 shrink-0">
                 SS
               </div>
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-1.5">
-                  <span className="font-extrabold text-white text-sm tracking-tight truncate">
+                  <span className="font-black text-white text-sm tracking-tight truncate">
                     SS HEALTHCARE
                   </span>
-                  <span className="bg-[#14b8a6]/20 text-[#2dd4bf] text-[9px] font-bold px-1.5 py-0.5 rounded border border-[#2dd4bf]/30 shrink-0">
+                  <span className="bg-[#14b8a6]/20 text-[#2dd4bf] text-[9px] font-extrabold px-1.5 py-0.5 rounded-full border border-[#2dd4bf]/40 shrink-0">
                     ADMIN
                   </span>
                 </div>
-                <p className="text-[11px] text-teal-300/80 font-medium truncate">
+                <p className="text-[10px] text-teal-300 font-bold uppercase tracking-wider truncate">
                   Skyfee™ Enterprise Portal
                 </p>
               </div>
@@ -166,12 +163,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     setIsOpen(false);
                   }}
                   className={`relative transition-all duration-200 cursor-pointer ${isCollapsed
-                      ? `w-11 h-11 mx-auto flex items-center justify-center rounded-xl ${isActive
-                        ? 'bg-white text-teal-950 shadow-md font-bold'
+                      ? `w-11 h-11 mx-auto flex items-center justify-center rounded-2xl ${isActive
+                        ? 'bg-white text-[#04433d] shadow-md font-bold'
                         : 'text-teal-200/80 hover:text-white hover:bg-[#032e29]'
                       }`
-                      : `w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl font-medium text-sm ${isActive
-                        ? 'bg-white text-teal-950 shadow-md font-bold'
+                      : `w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl font-medium text-sm ${isActive
+                        ? 'bg-white text-[#04433d] shadow-md font-bold'
                         : 'text-slate-300 hover:bg-[#032e29] hover:text-white'
                       }`
                     }`}
@@ -181,12 +178,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     /* Collapsed Icon-Only View */
                     <div className="relative flex items-center justify-center">
                       <Icon
-                        className={`w-5 h-5 transition-transform group-hover:scale-110 ${isActive ? 'text-teal-950 stroke-[2.5]' : 'text-teal-300'
+                        className={`w-5 h-5 transition-transform group-hover:scale-110 ${isActive ? 'text-[#04433d] stroke-[2.5]' : 'text-teal-300'
                           }`}
                       />
                       {/* Active Yellow Accent Bar on Right Edge matching reference screenshot */}
                       {isActive && (
-                        <span className="absolute -right-[7px] top-1/2 -translate-y-1/2 w-1.5 h-5 bg-amber-500 rounded-l-full shadow-sm" />
+                        <span className="absolute -right-[7px] top-1/2 -translate-y-1/2 w-1.5 h-5 bg-gradient-to-b from-amber-400 to-amber-600 rounded-l-full shadow-sm" />
                       )}
                       {/* Notification Dot if Badge */}
                       {!isActive && item.badge && (
@@ -201,7 +198,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     <>
                       <div className="flex items-center gap-3 min-w-0">
                         <Icon
-                          className={`w-5 h-5 shrink-0 ${isActive ? 'text-teal-950 stroke-[2.5]' : 'text-teal-400'
+                          className={`w-5 h-5 shrink-0 ${isActive ? 'text-[#04433d] stroke-[2.5]' : 'text-teal-400'
                             }`}
                         />
                         <span className="truncate">{item.label}</span>
@@ -209,7 +206,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
                       {/* Active Yellow Accent Bar on Right Edge matching reference screenshot */}
                       {isActive && (
-                        <span className="absolute right-0 top-1/2 -translate-y-1/2 w-1.5 h-6 bg-amber-500 rounded-l-full shadow-sm" />
+                        <span className="absolute right-0 top-1/2 -translate-y-1/2 w-1.5 h-6 bg-gradient-to-b from-amber-400 to-amber-600 rounded-l-full shadow-sm" />
                       )}
 
                       {/* Badge if present and not active */}

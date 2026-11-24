@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import {
   Gift,
   Trophy,
@@ -12,9 +12,9 @@ import {
   Search,
   PackageCheck,
   Clock,
-  Sparkles,
   LayoutGrid,
-  List
+  List,
+  RefreshCw
 } from 'lucide-react';
 import { useAdmin } from '../context/AdminContext';
 import { FastTrackRewardClaim, PhysicalRewardMilestone } from '../types';
@@ -33,8 +33,14 @@ export const PhysicalRewardsView: React.FC<PhysicalRewardsViewProps> = ({ onOpen
     deleteReward,
     deleteRewardMilestone,
     setSelectedReward,
-    setSelectedMilestone
+    setSelectedMilestone,
+    refreshRewards,
+    isRewardsLoading
   } = useAdmin();
+
+  useEffect(() => {
+    refreshRewards();
+  }, []);
 
   // Active Sub-tab: 'rewards' (Reward List) vs 'winners' (Winners List)
   const [activeTab, setActiveTab] = useState<'rewards' | 'winners'>('rewards');
@@ -145,7 +151,6 @@ export const PhysicalRewardsView: React.FC<PhysicalRewardsViewProps> = ({ onOpen
   };
 
   const pendingDispatches = rewards.filter(r => r.status === 'Claimed').length;
-  const dispatchedCount = rewards.filter(r => r.status === 'Dispatched').length;
   const deliveredCount = rewards.filter(r => r.status === 'Delivered').length;
 
   return (
@@ -229,13 +234,13 @@ export const PhysicalRewardsView: React.FC<PhysicalRewardsViewProps> = ({ onOpen
 
           <div className="flex items-center gap-2.5 flex-wrap">
             {/* Separate Sub-tabs: Reward List vs Winners List */}
-            <div className="flex items-center gap-1.5 bg-slate-100 p-1 rounded-2xl border border-slate-200/80">
+            <div className="flex items-center gap-1.5 bg-slate-100 p-1 rounded-2xl border border-slate-200/90">
               <button
                 onClick={() => { setActiveTab('rewards'); setRewardPage(1); }}
                 className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                   activeTab === 'rewards'
-                    ? 'bg-royal-700 text-white shadow-xs'
-                    : 'text-charcoal-700 hover:text-charcoal-900'
+                    ? 'bg-[#04433d] text-white shadow-2xs'
+                    : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
                 <Gift className="w-3.5 h-3.5" />
@@ -246,14 +251,24 @@ export const PhysicalRewardsView: React.FC<PhysicalRewardsViewProps> = ({ onOpen
                 onClick={() => { setActiveTab('winners'); setWinnerPage(1); }}
                 className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                   activeTab === 'winners'
-                    ? 'bg-royal-700 text-white shadow-xs'
-                    : 'text-charcoal-700 hover:text-charcoal-900'
+                    ? 'bg-[#04433d] text-white shadow-2xs'
+                    : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
                 <Trophy className="w-3.5 h-3.5" />
                 <span>Winners List ({rewards.length})</span>
               </button>
             </div>
+
+            {/* Refresh Button */}
+            <button
+              onClick={() => refreshRewards()}
+              disabled={isRewardsLoading}
+              title="Refresh rewards from live API"
+              className="p-2 rounded-xl text-xs font-bold text-slate-600 hover:text-slate-900 bg-white hover:bg-slate-50 border border-slate-300 cursor-pointer flex items-center gap-1.5 transition-all disabled:opacity-50 shadow-xs"
+            >
+              <RefreshCw className={`w-3.5 h-3.5 ${isRewardsLoading ? 'animate-spin text-teal-600' : ''}`} />
+            </button>
 
             {/* Create Reward Button */}
             <button
@@ -280,18 +295,18 @@ export const PhysicalRewardsView: React.FC<PhysicalRewardsViewProps> = ({ onOpen
                   value={rewardSearch}
                   onChange={e => { setRewardSearch(e.target.value); setRewardPage(1); }}
                   placeholder="Search reward by title, category, or month..."
-                  className="w-full pl-9 pr-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:border-teal-600 outline-none"
+                  className="w-full pl-9 pr-3 py-2 text-xs bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 outline-none transition-all shadow-xs"
                 />
               </div>
 
               <div className="flex items-center gap-2 self-end sm:self-auto">
                 <span className="text-[11px] text-slate-500 font-bold">View:</span>
-                <div className="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200">
+                <div className="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200/90">
                   <button
                     onClick={() => setRewardViewMode('grid')}
                     className={`p-1.5 rounded-lg text-xs transition-all cursor-pointer ${
                       rewardViewMode === 'grid'
-                        ? 'bg-white text-teal-700 shadow-xs'
+                        ? 'bg-white text-[#04433d] shadow-xs'
                         : 'text-slate-500 hover:text-slate-800'
                     }`}
                     title="Grid Cards View (Website Style)"
@@ -302,7 +317,7 @@ export const PhysicalRewardsView: React.FC<PhysicalRewardsViewProps> = ({ onOpen
                     onClick={() => setRewardViewMode('table')}
                     className={`p-1.5 rounded-lg text-xs transition-all cursor-pointer ${
                       rewardViewMode === 'table'
-                        ? 'bg-white text-teal-700 shadow-xs'
+                        ? 'bg-white text-[#04433d] shadow-xs'
                         : 'text-slate-500 hover:text-slate-800'
                     }`}
                     title="Table Ledger View"
@@ -319,7 +334,7 @@ export const PhysicalRewardsView: React.FC<PhysicalRewardsViewProps> = ({ onOpen
                 {paginatedMilestones.map(m => (
                   <div
                     key={m.id}
-                    className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs hover:shadow-md transition-all flex flex-col justify-between group"
+                    className="bg-white rounded-3xl border border-slate-200/90 overflow-hidden shadow-sm hover:shadow-md transition-all flex flex-col justify-between group"
                   >
                     <div className="relative h-40 bg-slate-100 overflow-hidden">
                       <img
@@ -366,7 +381,7 @@ export const PhysicalRewardsView: React.FC<PhysicalRewardsViewProps> = ({ onOpen
                       <div className="pt-2 border-t border-slate-100 flex items-center justify-end gap-2">
                         <button
                           onClick={() => handleEditMilestone(m)}
-                          className="neu-btn px-2.5 py-1 rounded-xl text-[11px] font-bold text-teal-700 hover:text-teal-900 cursor-pointer flex items-center gap-1"
+                          className="px-2.5 py-1 rounded-xl text-[11px] font-bold text-teal-700 hover:text-teal-900 bg-teal-50 border border-teal-200/80 cursor-pointer flex items-center gap-1 shadow-2xs transition-all"
                           title="Edit Reward in Builder"
                         >
                           <Edit2 className="w-3 h-3 text-teal-600" />
@@ -378,7 +393,7 @@ export const PhysicalRewardsView: React.FC<PhysicalRewardsViewProps> = ({ onOpen
                               deleteRewardMilestone(m.id);
                             }
                           }}
-                          className="neu-btn px-2 py-1 rounded-xl text-[11px] font-bold text-rose-700 hover:text-rose-900 cursor-pointer flex items-center"
+                          className="px-2 py-1 rounded-xl text-[11px] font-bold text-rose-700 hover:text-rose-900 bg-rose-50 border border-rose-200/80 cursor-pointer flex items-center shadow-2xs transition-all"
                           title="Delete Milestone"
                         >
                           <Trash2 className="w-3 h-3" />
@@ -392,9 +407,9 @@ export const PhysicalRewardsView: React.FC<PhysicalRewardsViewProps> = ({ onOpen
 
             {/* Table View */}
             {rewardViewMode === 'table' && (
-              <div className="overflow-x-auto rounded-2xl border border-charcoal-300/30">
-                <table className="w-full text-left border-collapse text-xs">
-                  <thead className="bg-[#E4ECF4] text-charcoal-600 font-extrabold uppercase text-[10px] tracking-wider border-b border-charcoal-300/30">
+              <div className="overflow-x-auto rounded-3xl border border-slate-200/80 shadow-sm overflow-hidden">
+                <table className="admin-table">
+                  <thead className="bg-[#04433d] text-white uppercase text-[11px] font-bold tracking-wider">
                     <tr>
                       <th className="p-3.5 w-12 text-center">#</th>
                       <th className="p-3.5">Milestone Month</th>
@@ -433,7 +448,7 @@ export const PhysicalRewardsView: React.FC<PhysicalRewardsViewProps> = ({ onOpen
                           <div className="flex items-center justify-end gap-1.5">
                             <button
                               onClick={() => handleEditMilestone(m)}
-                              className="neu-btn px-2.5 py-1 rounded-xl text-[11px] font-bold text-teal-700 hover:text-teal-900 cursor-pointer flex items-center gap-1"
+                              className="px-2.5 py-1 rounded-xl text-[11px] font-bold text-teal-700 hover:text-teal-900 bg-teal-50 border border-teal-200/80 cursor-pointer flex items-center gap-1 shadow-2xs transition-all"
                               title="Edit Reward"
                             >
                               <Edit2 className="w-3.5 h-3.5 text-teal-600" />
@@ -445,7 +460,7 @@ export const PhysicalRewardsView: React.FC<PhysicalRewardsViewProps> = ({ onOpen
                                   deleteRewardMilestone(m.id);
                                 }
                               }}
-                              className="neu-btn px-2 py-1 rounded-xl text-[11px] font-bold text-rose-700 hover:text-rose-900 cursor-pointer flex items-center"
+                              className="px-2 py-1 rounded-xl text-[11px] font-bold text-rose-700 hover:text-rose-900 bg-rose-50 border border-rose-200/80 cursor-pointer flex items-center shadow-2xs transition-all"
                               title="Delete Milestone"
                             >
                               <Trash2 className="w-3.5 h-3.5" />
@@ -485,7 +500,7 @@ export const PhysicalRewardsView: React.FC<PhysicalRewardsViewProps> = ({ onOpen
                   value={winnerSearch}
                   onChange={e => { setWinnerSearch(e.target.value); setWinnerPage(1); }}
                   placeholder="Search winner by associate name, ID, or claim ID..."
-                  className="w-full pl-9 pr-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:border-teal-600 outline-none"
+                  className="w-full pl-9 pr-3 py-2 text-xs bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 outline-none transition-all shadow-xs"
                 />
               </div>
 
@@ -495,9 +510,9 @@ export const PhysicalRewardsView: React.FC<PhysicalRewardsViewProps> = ({ onOpen
                   <button
                     key={st}
                     onClick={() => { setWinnerStatusFilter(st); setWinnerPage(1); }}
-                    className={`px-3 py-1 rounded-lg text-[10px] font-bold transition-all cursor-pointer ${
+                    className={`px-3 py-1.5 rounded-xl text-[11px] font-bold transition-all cursor-pointer ${
                       winnerStatusFilter === st
-                        ? 'bg-royal-700 text-white shadow-xs'
+                        ? 'bg-[#04433d] text-white shadow-2xs'
                         : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
                     }`}
                   >
@@ -508,9 +523,9 @@ export const PhysicalRewardsView: React.FC<PhysicalRewardsViewProps> = ({ onOpen
             </div>
 
             {/* Winners Table */}
-            <div className="overflow-x-auto rounded-2xl border border-charcoal-300/30">
-              <table className="w-full text-left border-collapse">
-                <thead className="bg-[#E4ECF4] text-charcoal-600 font-extrabold uppercase text-[10px] tracking-wider border-b border-charcoal-300/30">
+            <div className="overflow-x-auto rounded-3xl border border-slate-200/80 shadow-sm overflow-hidden">
+              <table className="admin-table">
+                <thead className="bg-[#04433d] text-white uppercase text-[11px] font-bold tracking-wider">
                   <tr>
                     <th className="p-4">Claim ID</th>
                     <th className="p-4">Winner Associate</th>
@@ -587,7 +602,7 @@ export const PhysicalRewardsView: React.FC<PhysicalRewardsViewProps> = ({ onOpen
                           <div className="flex items-center justify-end gap-1.5">
                             <button
                               onClick={() => handleEditWinner(rew)}
-                              className="neu-btn px-2.5 py-1 rounded-xl text-[11px] font-bold text-teal-700 hover:text-teal-900 cursor-pointer flex items-center gap-1"
+                              className="px-2.5 py-1 rounded-xl text-[11px] font-bold text-teal-700 hover:text-teal-900 bg-teal-50 border border-teal-200/80 cursor-pointer flex items-center gap-1 shadow-2xs transition-all"
                               title="Edit Winner Claim"
                             >
                               <Edit2 className="w-3.5 h-3.5 text-teal-600" />
@@ -600,7 +615,7 @@ export const PhysicalRewardsView: React.FC<PhysicalRewardsViewProps> = ({ onOpen
                                   setEditingReward(rew);
                                   setCourierInput('Delhivery Safe Express (DEL9021920IN)');
                                 }}
-                                className="neu-btn px-2.5 py-1 text-xs font-bold text-amber-700 hover:text-amber-900 rounded-xl cursor-pointer"
+                                className="px-2.5 py-1 text-xs font-bold text-amber-800 hover:text-amber-950 bg-amber-50 border border-amber-200/80 rounded-xl cursor-pointer shadow-2xs transition-all"
                               >
                                 Dispatch Gift
                               </button>
@@ -609,7 +624,7 @@ export const PhysicalRewardsView: React.FC<PhysicalRewardsViewProps> = ({ onOpen
                             {rew.status === 'Dispatched' && (
                               <button
                                 onClick={() => updateRewardStatus(rew.id, 'Delivered')}
-                                className="neu-btn px-2.5 py-1 text-xs font-bold text-emerald-700 hover:text-emerald-900 rounded-xl cursor-pointer"
+                                className="px-2.5 py-1 text-xs font-bold text-emerald-800 hover:text-emerald-950 bg-emerald-50 border border-emerald-200/80 rounded-xl cursor-pointer shadow-2xs transition-all"
                               >
                                 Mark Delivered
                               </button>
@@ -627,7 +642,7 @@ export const PhysicalRewardsView: React.FC<PhysicalRewardsViewProps> = ({ onOpen
                                   deleteReward(rew.id);
                                 }
                               }}
-                              className="neu-btn px-2 py-1 rounded-xl text-[11px] font-bold text-rose-700 hover:text-rose-900 cursor-pointer flex items-center"
+                              className="px-2 py-1 rounded-xl text-[11px] font-bold text-rose-700 hover:text-rose-900 bg-rose-50 border border-rose-200/80 cursor-pointer flex items-center shadow-2xs transition-all"
                               title="Delete Winner Claim"
                             >
                               <Trash2 className="w-3.5 h-3.5" />
@@ -657,7 +672,7 @@ export const PhysicalRewardsView: React.FC<PhysicalRewardsViewProps> = ({ onOpen
       {/* Reward Dispatch Modal */}
       {editingReward && (
         <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 animate-in fade-in-50 zoom-in-95">
+          <div className="bg-white rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl border border-slate-200/90 animate-in fade-in-50 zoom-in-95">
             <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
               <Truck className="w-5 h-5 text-amber-500" />
               Dispatch Reward #{editingReward.id}
@@ -677,22 +692,22 @@ export const PhysicalRewardsView: React.FC<PhysicalRewardsViewProps> = ({ onOpen
                   value={courierInput}
                   onChange={e => setCourierInput(e.target.value)}
                   placeholder="e.g. DTDC Express (DTDC892019IN)"
-                  className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:border-[#0d9488] outline-none"
+                  className="w-full px-3.5 py-2.5 text-xs bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none transition-all shadow-xs"
                   required
                 />
               </div>
 
-              <div className="flex items-center justify-end gap-3 pt-3 border-t border-slate-200">
+              <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-200">
                 <button
                   type="button"
                   onClick={() => setEditingReward(null)}
-                  className="px-4 py-2 text-xs font-bold text-slate-600 hover:bg-slate-100 rounded-xl border border-slate-200 cursor-pointer"
+                  className="px-4 py-2 text-xs font-bold text-slate-600 hover:bg-slate-100 rounded-xl border border-slate-300 cursor-pointer shadow-xs transition-colors"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 text-xs font-bold bg-amber-500 hover:bg-amber-600 text-white rounded-xl shadow-md cursor-pointer"
+                  className="px-5 py-2.5 text-xs font-bold bg-amber-500 hover:bg-amber-600 text-white rounded-xl shadow-md cursor-pointer transition-all"
                 >
                   Mark Dispatched
                 </button>

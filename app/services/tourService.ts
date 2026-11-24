@@ -4,7 +4,7 @@ const getApiBase = () => {
   if (typeof window !== 'undefined') {
     return process.env.NEXT_PUBLIC_API_URL || '';
   }
-  return process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/';
+  return process.env.NEXT_PUBLIC_API_URL || process.env.BACKEND_API_URL || 'http://192.168.1.11:4000';
 };
 
 export interface ToursResponse {

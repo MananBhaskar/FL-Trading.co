@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import {
   Palmtree,
   CheckCircle,
@@ -13,13 +13,7 @@ import {
   Sparkles,
   Trophy,
   Search,
-  LayoutGrid,
-  List,
-  Check,
-  ShieldCheck,
-  Award,
-  ChevronDown,
-  ChevronUp
+  RefreshCw
 } from 'lucide-react';
 import { useAdmin } from '../context/AdminContext';
 import { TourQualification, TourPackage, RankType } from '../types';
@@ -59,40 +53,35 @@ export const ToursView: React.FC<ToursViewProps> = ({ onOpenCreateTour }) => {
     updateTourStatus,
     setSelectedTour,
     deleteTourPackage,
-    setSelectedTourPackage
+    setSelectedTourPackage,
+    refreshTours,
+    isToursLoading
   } = useAdmin();
+
+  useEffect(() => {
+    refreshTours();
+  }, []);
 
   // Active Sub-tab: 'tours' (Tour Packages catalog) vs 'winners' (Qualified Leaders list)
   // Default is 'tours' so when clicking on Leadership Tours ONLY tours are shown
   const [activeTab, setActiveTab] = useState<'tours' | 'winners'>('tours');
-  const [tourViewMode, setTourViewMode] = useState<'grid' | 'table'>('grid');
 
   // Search & Filter for Tour Packages
   const [tourSearch, setTourSearch] = useState('');
   const [tourRankFilter, setTourRankFilter] = useState('ALL');
   const [pkgPage, setPkgPage] = useState<number>(1);
-  const [pkgPerPage, setPkgPerPage] = useState<number>(6);
+  const [pkgPerPage, setPkgPerPage] = useState<number>(10);
 
   // Search & Filter for Winners List
   const [winnerSearch, setWinnerSearch] = useState('');
   const [winnerRankFilter, setWinnerRankFilter] = useState('ALL');
-  const [winnerStatusFilter, setWinnerStatusFilter] = useState('ALL');
+  const winnerStatusFilter = 'ALL';
   const [winnerPage, setWinnerPage] = useState<number>(1);
-  const [winnerPerPage, setWinnerPerPage] = useState<number>(6);
+  const [winnerPerPage, setWinnerPerPage] = useState<number>(10);
 
   // Modal State for Voucher Issuance
   const [editingTour, setEditingTour] = useState<TourQualification | null>(null);
   const [voucherInput, setVoucherInput] = useState('');
-
-  // Track expanded highlights per tour package card
-  const [expandedHighlights, setExpandedHighlights] = useState<Record<string, boolean>>({});
-
-  const toggleHighlights = (pkgId: string) => {
-    setExpandedHighlights(prev => ({
-      ...prev,
-      [pkgId]: !prev[pkgId]
-    }));
-  };
 
   // Filtered Tour Packages (Catalog)
   const filteredPackages = useMemo(() => {
@@ -265,13 +254,13 @@ export const ToursView: React.FC<ToursViewProps> = ({ onOpenCreateTour }) => {
 
           <div className="flex items-center gap-2.5 flex-wrap">
             {/* Separate Sub-tabs: Tour Packages vs Winners List */}
-            <div className="flex items-center gap-1.5 bg-slate-100 p-1 rounded-2xl border border-slate-200/80">
+            <div className="flex items-center gap-1.5 bg-slate-100 p-1 rounded-2xl border border-slate-200/90">
               <button
                 onClick={() => { setActiveTab('tours'); setPkgPage(1); }}
                 className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                   activeTab === 'tours'
-                    ? 'bg-royal-700 text-white shadow-xs'
-                    : 'text-charcoal-700 hover:text-charcoal-900'
+                    ? 'bg-[#04433d] text-white shadow-2xs'
+                    : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
                 <Palmtree className="w-3.5 h-3.5" />
@@ -282,14 +271,24 @@ export const ToursView: React.FC<ToursViewProps> = ({ onOpenCreateTour }) => {
                 onClick={() => { setActiveTab('winners'); setWinnerPage(1); }}
                 className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                   activeTab === 'winners'
-                    ? 'bg-royal-700 text-white shadow-xs'
-                    : 'text-charcoal-700 hover:text-charcoal-900'
+                    ? 'bg-[#04433d] text-white shadow-2xs'
+                    : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
                 <Trophy className="w-3.5 h-3.5" />
                 <span>Winners List ({tours.length})</span>
               </button>
             </div>
+
+            {/* Refresh Button */}
+            <button
+              onClick={() => refreshTours()}
+              disabled={isToursLoading}
+              title="Refresh tours from live API"
+              className="p-2 rounded-xl text-xs font-bold text-slate-600 hover:text-slate-900 bg-white hover:bg-slate-50 border border-slate-300 cursor-pointer flex items-center gap-1.5 transition-all disabled:opacity-50 shadow-xs"
+            >
+              <RefreshCw className={`w-3.5 h-3.5 ${isToursLoading ? 'animate-spin text-teal-600' : ''}`} />
+            </button>
 
             {/* Create Tour Button */}
             <button
@@ -316,302 +315,159 @@ export const ToursView: React.FC<ToursViewProps> = ({ onOpenCreateTour }) => {
                   value={tourSearch}
                   onChange={e => { setTourSearch(e.target.value); setPkgPage(1); }}
                   placeholder="Search tours by destination, category, or rank..."
-                  className="w-full pl-9 pr-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:border-teal-600 outline-none"
+                  className="w-full pl-9 pr-3 py-2 text-xs bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 outline-none transition-all shadow-xs"
                 />
               </div>
 
-              {/* Rank Filter Chips & View Mode Toggle */}
-              <div className="flex items-center gap-2.5 flex-wrap justify-between sm:justify-end">
-                <div className="flex items-center gap-1 flex-wrap">
-                  {['ALL', 'Ruby', 'Platinum', 'Diamond', 'Crown', 'King'].map(rk => (
-                    <button
-                      key={rk}
-                      onClick={() => { setTourRankFilter(rk); setPkgPage(1); }}
-                      className={`px-2.5 py-1 rounded-lg text-[10px] font-bold transition-all cursor-pointer ${
-                        tourRankFilter === rk
-                          ? 'bg-teal-700 text-white shadow-xs'
-                          : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-                      }`}
-                    >
-                      {rk === 'ALL' ? 'All Ranks' : rk}
-                    </button>
-                  ))}
-                </div>
-
-                <div className="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200">
+              {/* Rank Filter Chips */}
+              <div className="flex items-center gap-1.5 flex-wrap self-start sm:self-auto">
+                {['ALL', 'Ruby', 'Platinum', 'Diamond', 'Crown', 'King'].map(rk => (
                   <button
-                    onClick={() => setTourViewMode('grid')}
-                    className={`p-1.5 rounded-lg text-xs transition-all cursor-pointer ${
-                      tourViewMode === 'grid'
-                        ? 'bg-white text-teal-700 shadow-xs'
-                        : 'text-slate-500 hover:text-slate-800'
+                    key={rk}
+                    onClick={() => { setTourRankFilter(rk); setPkgPage(1); }}
+                    className={`px-3 py-1.5 rounded-xl text-[11px] font-bold transition-all cursor-pointer ${
+                      tourRankFilter === rk
+                        ? 'bg-[#04433d] text-white shadow-2xs'
+                        : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
                     }`}
-                    title="Grid Cards View (Website Style)"
                   >
-                    <LayoutGrid className="w-4 h-4" />
+                    {rk === 'ALL' ? 'All Ranks' : rk}
                   </button>
-                  <button
-                    onClick={() => setTourViewMode('table')}
-                    className={`p-1.5 rounded-lg text-xs transition-all cursor-pointer ${
-                      tourViewMode === 'table'
-                        ? 'bg-white text-teal-700 shadow-xs'
-                        : 'text-slate-500 hover:text-slate-800'
-                    }`}
-                    title="Table Ledger View"
-                  >
-                    <List className="w-4 h-4" />
-                  </button>
-                </div>
+                ))}
               </div>
             </div>
 
-            {/* Grid Cards View */}
-            {tourViewMode === 'grid' && (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-                {paginatedPackages.length === 0 ? (
-                  <div className="col-span-full text-center py-12 text-slate-400 bg-slate-50/50 rounded-2xl border border-slate-200">
-                    <Palmtree className="w-10 h-10 mx-auto mb-2 text-slate-300" />
-                    <p className="font-semibold text-slate-600 text-sm">No tour packages match criteria</p>
-                    <p className="text-xs text-slate-400 mt-0.5">Try resetting the search or filter.</p>
-                  </div>
-                ) : (
-                  paginatedPackages.map(pkg => {
-                    const isExpanded = !!expandedHighlights[pkg.id];
-                    const visibleHighlights = isExpanded
-                      ? (pkg.highlights || [])
-                      : (pkg.highlights || []).slice(0, 3);
+            {/* Tour Packages Table (Dedicated Admin Table) */}
+            <div className="overflow-x-auto rounded-3xl border border-slate-200/90 shadow-sm overflow-hidden">
+              <table className="admin-table">
+                <thead className="bg-[#04433d] text-white uppercase text-[11px] font-bold tracking-wider">
+                  <tr>
+                    <th className="p-3.5 w-12 text-center">#</th>
+                    <th className="p-3.5 min-w-[240px]">Package & Destination</th>
+                    <th className="p-3.5">Rank Perk</th>
+                    <th className="p-3.5">Duration</th>
+                    <th className="p-3.5 min-w-[180px]">Qualification Criteria</th>
+                    <th className="p-3.5 min-w-[220px]">Highlights & Inclusions</th>
+                    <th className="p-3.5 text-center">Status</th>
+                    <th className="p-3.5 text-right w-28">Actions</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-charcoal-300/20 font-medium">
+                  {paginatedPackages.length === 0 ? (
+                    <tr>
+                      <td colSpan={8} className="p-8 text-center text-charcoal-400">
+                        <Palmtree className="w-8 h-8 mx-auto mb-2 text-charcoal-300" />
+                        <p className="font-semibold text-charcoal-600">No tour packages found</p>
+                        <p className="text-xs text-charcoal-400 mt-0.5">Try resetting the search or rank filter.</p>
+                      </td>
+                    </tr>
+                  ) : (
+                    paginatedPackages.map((pkg, idx) => (
+                      <tr key={pkg.id || idx} className="hover:bg-white/60 transition-colors">
+                        <td className="p-3.5 text-center font-mono text-charcoal-500 text-xs">
+                          {(pkgPage - 1) * pkgPerPage + idx + 1}
+                        </td>
 
-                    return (
-                      <div
-                        key={pkg.id}
-                        className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs hover:shadow-md transition-all flex flex-col justify-between group"
-                      >
-                        {/* Image Header with Badges */}
-                        <div className="relative h-48 bg-slate-900 overflow-hidden">
-                          {pkg.image ? (
-                            <img
-                              src={pkg.image}
-                              alt={pkg.destination}
-                              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 opacity-90"
-                            />
-                          ) : (
-                            <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-teal-800 to-slate-900 text-teal-300">
-                              <Palmtree className="w-12 h-12 opacity-60" />
+                        {/* Image & Destination */}
+                        <td className="p-3.5">
+                          <div className="flex items-center gap-3">
+                            <div className="w-14 h-11 rounded-xl overflow-hidden border border-slate-200 bg-slate-100 shrink-0 shadow-2xs">
+                              {pkg.image ? (
+                                <img
+                                  src={pkg.image}
+                                  alt={pkg.destination}
+                                  className="w-full h-full object-cover"
+                                />
+                              ) : (
+                                <div className="w-full h-full flex items-center justify-center text-slate-400 bg-slate-100">
+                                  <Palmtree className="w-4 h-4 text-teal-600" />
+                                </div>
+                              )}
                             </div>
-                          )}
-                          <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent" />
-
-                          {/* Top Badges */}
-                          <div className="absolute top-3 left-3 right-3 flex items-center justify-between">
-                            <span className={`px-2.5 py-0.5 rounded-full font-extrabold text-[10px] tracking-wider uppercase border shadow-sm ${getRankColorClass(pkg.rank)}`}>
-                              {pkg.rank} Perk
-                            </span>
-                            <span className="px-2.5 py-0.5 rounded-full bg-black/60 backdrop-blur-md text-white font-bold text-[10px] border border-white/20">
-                              {pkg.duration}
-                            </span>
-                          </div>
-
-                          {/* Bottom Overlay Info */}
-                          <div className="absolute bottom-3 left-3 right-3">
-                            <span className="text-[10px] font-extrabold text-teal-300 block uppercase tracking-wider">
-                              {pkg.tourType || 'LEADERSHIP TOUR'}
-                            </span>
-                            <h4 className="text-base font-black text-white leading-tight drop-shadow-sm">
-                              {pkg.destination}
-                            </h4>
-                          </div>
-                        </div>
-
-                        {/* Card Body */}
-                        <div className="p-4 space-y-3 flex-1 flex flex-col justify-between">
-                          <div className="space-y-2.5">
-                            {/* Qualification Criteria */}
-                            <div className="p-2.5 rounded-xl bg-teal-50/70 border border-teal-100">
-                              <span className="text-[9px] font-black uppercase tracking-wider text-teal-800 block">
-                                Qualification Criteria
-                              </span>
-                              <p className="text-xs font-bold text-teal-950 mt-0.5">
-                                {pkg.teamNeeded || '5 Direct Leaders'}
+                            <div className="min-w-0">
+                              <p className="font-bold text-slate-900 truncate">{pkg.destination}</p>
+                              <p className="text-[10px] text-teal-700 font-bold uppercase tracking-wider truncate">
+                                {pkg.tourType || 'Leadership Tour'}
                               </p>
                             </div>
+                          </div>
+                        </td>
 
-                            {/* Highlights */}
-                            {pkg.highlights && pkg.highlights.length > 0 && (
-                              <div className="space-y-1 pt-1">
-                                <span className="text-[10px] font-extrabold text-slate-500 uppercase tracking-wider block">
-                                  Tour Highlights:
+                        {/* Rank Badge */}
+                        <td className="p-3.5 whitespace-nowrap">
+                          <span className={`inline-block text-[10px] font-extrabold px-2.5 py-0.5 rounded-full border ${getRankColorClass(pkg.rank)}`}>
+                            {pkg.rank} Perk
+                          </span>
+                        </td>
+
+                        {/* Duration */}
+                        <td className="p-3.5 whitespace-nowrap font-bold text-slate-800 text-xs">
+                          {pkg.duration}
+                        </td>
+
+                        {/* Qualification Criteria */}
+                        <td className="p-3.5 font-semibold text-slate-700 text-xs">
+                          {pkg.teamNeeded || '5 Direct Leaders'}
+                        </td>
+
+                        {/* Highlights & Inclusions */}
+                        <td className="p-3.5 text-xs text-slate-600">
+                          {pkg.highlights && pkg.highlights.length > 0 ? (
+                            <div className="flex flex-wrap gap-1 max-w-xs">
+                              {pkg.highlights.slice(0, 2).map((h, i) => (
+                                <span
+                                  key={i}
+                                  className="inline-flex items-center gap-1 text-[10px] bg-slate-100 text-slate-700 px-2 py-0.5 rounded-md border border-slate-200 truncate max-w-[150px]"
+                                  title={h}
+                                >
+                                  <Sparkles className="w-2.5 h-2.5 text-teal-600 shrink-0" />
+                                  <span className="truncate">{h}</span>
                                 </span>
-                                <div className="space-y-1">
-                                  {visibleHighlights.map((hl, i) => (
-                                    <div key={i} className="flex items-start gap-1.5 text-xs text-slate-700">
-                                      <Check className="w-3.5 h-3.5 text-teal-600 shrink-0 mt-0.5" />
-                                      <span className={isExpanded ? '' : 'line-clamp-1'}>{hl}</span>
-                                    </div>
-                                  ))}
-                                  {pkg.highlights.length > 3 && (
-                                    <button
-                                      type="button"
-                                      onClick={(e) => {
-                                        e.stopPropagation();
-                                        toggleHighlights(pkg.id);
-                                      }}
-                                      className="text-[10px] text-teal-700 hover:text-teal-900 font-bold pl-5 flex items-center gap-1 cursor-pointer transition-colors hover:underline focus:outline-none"
-                                    >
-                                      {isExpanded ? (
-                                        <>
-                                          <ChevronUp className="w-3 h-3 text-teal-700" />
-                                          <span>Show less</span>
-                                        </>
-                                      ) : (
-                                        <>
-                                          <ChevronDown className="w-3 h-3 text-teal-700" />
-                                          <span>+{pkg.highlights.length - 3} more highlights</span>
-                                        </>
-                                      )}
-                                    </button>
-                                  )}
-                                </div>
-                              </div>
-                            )}
-                          </div>
-
-                          {/* Card Actions: Edit & Delete */}
-                          <div className="pt-3 border-t border-slate-100 flex items-center justify-between">
-                            <span className="text-[10px] text-slate-400 font-medium">
-                              Lifetime Validity
-                            </span>
-                            <div className="flex items-center gap-1.5">
-                              <button
-                                onClick={() => handleEditPackage(pkg)}
-                                className="neu-btn px-2.5 py-1 rounded-xl text-[11px] font-bold text-teal-700 hover:text-teal-900 cursor-pointer flex items-center gap-1"
-                                title="Edit Tour Package in Builder"
-                              >
-                                <Edit2 className="w-3 h-3 text-teal-600" />
-                                <span>Edit</span>
-                              </button>
-                              <button
-                                onClick={() => handleDeletePackage(pkg)}
-                                className="neu-btn px-2 py-1 rounded-xl text-[11px] font-bold text-rose-700 hover:text-rose-900 cursor-pointer flex items-center"
-                                title="Delete Tour Package"
-                              >
-                                <Trash2 className="w-3 h-3" />
-                              </button>
+                              ))}
+                              {pkg.highlights.length > 2 && (
+                                <span className="text-[10px] font-bold text-teal-700 px-1 py-0.5">
+                                  +{pkg.highlights.length - 2} more
+                                </span>
+                              )}
                             </div>
-                          </div>
-                        </div>
-                      </div>
-                    );
-                  })
-                )}
-              </div>
-            )}
+                          ) : (
+                            <span className="text-slate-400 italic text-[11px]">Lifetime Tour Validity</span>
+                          )}
+                        </td>
 
-            {/* Table View */}
-            {tourViewMode === 'table' && (
-              <div className="overflow-x-auto rounded-2xl border border-charcoal-300/30">
-                <table className="w-full text-left border-collapse text-xs">
-                  <thead className="bg-[#E4ECF4] text-charcoal-600 font-extrabold uppercase text-[10px] tracking-wider border-b border-charcoal-300/30">
-                    <tr>
-                      <th className="p-3.5 w-12 text-center">#</th>
-                      <th className="p-3.5 min-w-[220px]">Package & Destination</th>
-                      <th className="p-3.5">Rank Perk</th>
-                      <th className="p-3.5">Duration</th>
-                      <th className="p-3.5 min-w-[180px]">Qualification Criteria</th>
-                      <th className="p-3.5 text-center">Status</th>
-                      <th className="p-3.5 text-right w-28">Actions</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-charcoal-300/20 font-medium">
-                    {paginatedPackages.length === 0 ? (
-                      <tr>
-                        <td colSpan={7} className="p-8 text-center text-charcoal-400">
-                          <Palmtree className="w-8 h-8 mx-auto mb-2 text-charcoal-300" />
-                          <p className="font-semibold text-charcoal-600">No tour packages found</p>
+                        {/* Status */}
+                        <td className="p-3.5 text-center whitespace-nowrap">
+                          <span className="inline-block text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                            Active
+                          </span>
+                        </td>
+
+                        {/* Actions */}
+                        <td className="p-3.5 text-right whitespace-nowrap">
+                          <div className="flex items-center justify-end gap-1.5">
+                            <button
+                              onClick={() => handleEditPackage(pkg)}
+                              className="px-2.5 py-1 rounded-xl text-[11px] font-bold text-teal-700 hover:text-teal-900 bg-teal-50 border border-teal-200/80 cursor-pointer flex items-center gap-1 shadow-2xs transition-all"
+                              title="Edit this tour package"
+                            >
+                              <Edit2 className="w-3 h-3 text-teal-600" />
+                              <span>Edit</span>
+                            </button>
+                            <button
+                              onClick={() => handleDeletePackage(pkg)}
+                              className="px-2 py-1 rounded-xl text-[11px] font-bold text-rose-700 hover:text-rose-900 bg-rose-50 border border-rose-200/80 cursor-pointer flex items-center shadow-2xs transition-all"
+                              title="Delete tour package"
+                            >
+                              <Trash2 className="w-3 h-3" />
+                            </button>
+                          </div>
                         </td>
                       </tr>
-                    ) : (
-                      paginatedPackages.map((pkg, idx) => (
-                        <tr key={pkg.id} className="hover:bg-white/60 transition-colors">
-                          <td className="p-3.5 text-center font-mono text-charcoal-500 text-xs">
-                            {(pkgPage - 1) * pkgPerPage + idx + 1}
-                          </td>
-
-                          {/* Image & Destination */}
-                          <td className="p-3.5">
-                            <div className="flex items-center gap-3">
-                              <div className="w-12 h-10 rounded-lg overflow-hidden border border-slate-200 bg-slate-100 shrink-0">
-                                {pkg.image ? (
-                                  <img
-                                    src={pkg.image}
-                                    alt={pkg.destination}
-                                    className="w-full h-full object-cover"
-                                  />
-                                ) : (
-                                  <div className="w-full h-full flex items-center justify-center text-slate-400 bg-slate-100">
-                                    <Palmtree className="w-4 h-4 text-teal-600" />
-                                  </div>
-                                )}
-                              </div>
-                              <div className="min-w-0">
-                                <p className="font-bold text-charcoal-900 truncate">{pkg.destination}</p>
-                                <p className="text-[10px] text-teal-700 font-semibold uppercase truncate">
-                                  {pkg.tourType || 'Leadership Tour'}
-                                </p>
-                              </div>
-                            </div>
-                          </td>
-
-                          {/* Rank Badge */}
-                          <td className="p-3.5 whitespace-nowrap">
-                            <span className={`inline-block text-[10px] font-extrabold px-2.5 py-0.5 rounded-full border ${getRankColorClass(pkg.rank)}`}>
-                              {pkg.rank} Perk
-                            </span>
-                          </td>
-
-                          {/* Duration */}
-                          <td className="p-3.5 whitespace-nowrap font-semibold text-slate-700">
-                            {pkg.duration}
-                          </td>
-
-                          {/* Qualification Criteria */}
-                          <td className="p-3.5 font-medium text-slate-600">
-                            {pkg.teamNeeded || '5 Direct Leaders'}
-                          </td>
-
-                          {/* Status */}
-                          <td className="p-3.5 text-center whitespace-nowrap">
-                            <span className="inline-block text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
-                              Configured
-                            </span>
-                          </td>
-
-                          {/* Actions */}
-                          <td className="p-3.5 text-right whitespace-nowrap">
-                            <div className="flex items-center justify-end gap-1.5">
-                              <button
-                                onClick={() => handleEditPackage(pkg)}
-                                className="neu-btn px-2.5 py-1 rounded-xl text-[11px] font-bold text-teal-700 hover:text-teal-900 cursor-pointer flex items-center gap-1"
-                                title="Edit this tour package"
-                              >
-                                <Edit2 className="w-3 h-3 text-teal-600" />
-                                <span>Edit</span>
-                              </button>
-                              <button
-                                onClick={() => handleDeletePackage(pkg)}
-                                className="neu-btn px-2 py-1 rounded-xl text-[11px] font-bold text-rose-700 hover:text-rose-900 cursor-pointer flex items-center"
-                                title="Delete tour package"
-                              >
-                                <Trash2 className="w-3 h-3" />
-                              </button>
-                            </div>
-                          </td>
-                        </tr>
-                      ))
-                    )}
-                  </tbody>
-                </table>
-              </div>
-            )}
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
 
             {/* Pagination for Tour Packages */}
             <TablePagination
@@ -639,7 +495,7 @@ export const ToursView: React.FC<ToursViewProps> = ({ onOpenCreateTour }) => {
                   value={winnerSearch}
                   onChange={e => { setWinnerSearch(e.target.value); setWinnerPage(1); }}
                   placeholder="Search by qualified leader, ID, or destination..."
-                  className="w-full pl-9 pr-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:border-teal-600 outline-none"
+                  className="w-full pl-9 pr-3 py-2 text-xs bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 outline-none transition-all shadow-xs"
                 />
               </div>
 
@@ -648,9 +504,9 @@ export const ToursView: React.FC<ToursViewProps> = ({ onOpenCreateTour }) => {
                   <button
                     key={rk}
                     onClick={() => { setWinnerRankFilter(rk); setWinnerPage(1); }}
-                    className={`px-2.5 py-1 rounded-lg text-[10px] font-bold transition-all cursor-pointer ${
+                    className={`px-3 py-1.5 rounded-xl text-[11px] font-bold transition-all cursor-pointer ${
                       winnerRankFilter === rk
-                        ? 'bg-teal-700 text-white shadow-xs'
+                        ? 'bg-[#04433d] text-white shadow-2xs'
                         : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
                     }`}
                   >
@@ -661,9 +517,9 @@ export const ToursView: React.FC<ToursViewProps> = ({ onOpenCreateTour }) => {
             </div>
 
             {/* Winners List Table */}
-            <div className="overflow-x-auto rounded-2xl border border-charcoal-300/30">
-              <table className="w-full text-left border-collapse text-xs">
-                <thead className="bg-[#E4ECF4] text-charcoal-600 font-extrabold uppercase text-[10px] tracking-wider border-b border-charcoal-300/30">
+            <div className="overflow-x-auto rounded-3xl border border-slate-200/80 shadow-sm overflow-hidden">
+              <table className="admin-table">
+                <thead className="bg-[#04433d] text-white uppercase text-[11px] font-bold tracking-wider">
                   <tr>
                     <th className="p-4 w-14 text-center">#</th>
                     <th className="p-4">Qualified Leader</th>
@@ -740,7 +596,7 @@ export const ToursView: React.FC<ToursViewProps> = ({ onOpenCreateTour }) => {
                           <div className="flex items-center justify-end gap-1.5">
                             <button
                               onClick={() => handleEditWinner(tour)}
-                              className="neu-btn px-2.5 py-1 rounded-xl text-[11px] font-bold text-teal-700 hover:text-teal-900 cursor-pointer flex items-center gap-1"
+                              className="px-2.5 py-1 rounded-xl text-[11px] font-bold text-teal-700 hover:text-teal-900 bg-teal-50 border border-teal-200/80 cursor-pointer flex items-center gap-1 shadow-2xs transition-all"
                               title="Edit Tour Qualification"
                             >
                               <Edit2 className="w-3.5 h-3.5 text-teal-600" />
@@ -753,9 +609,9 @@ export const ToursView: React.FC<ToursViewProps> = ({ onOpenCreateTour }) => {
                                   setEditingTour(tour);
                                   setVoucherInput(`SSH-TRV-${Math.floor(1000 + Math.random() * 9000)}`);
                                 }}
-                                className="neu-btn px-2.5 py-1 rounded-xl text-[11px] font-bold text-royal-700 hover:text-royal-900 cursor-pointer flex items-center gap-1"
+                                className="px-2.5 py-1 rounded-xl text-[11px] font-bold text-[#04433d] hover:text-teal-950 bg-teal-50 border border-teal-200/80 cursor-pointer flex items-center gap-1 shadow-2xs transition-all"
                               >
-                                <Plane className="w-3.5 h-3.5 text-royal-600" />
+                                <Plane className="w-3.5 h-3.5 text-teal-700" />
                                 <span>Issue Voucher</span>
                               </button>
                             ) : (
@@ -769,7 +625,7 @@ export const ToursView: React.FC<ToursViewProps> = ({ onOpenCreateTour }) => {
                                   deleteTour(tour.id);
                                 }
                               }}
-                              className="neu-btn px-2 py-1 rounded-xl text-[11px] font-bold text-rose-700 hover:text-rose-900 cursor-pointer flex items-center"
+                              className="px-2 py-1 rounded-xl text-[11px] font-bold text-rose-700 hover:text-rose-900 bg-rose-50 border border-rose-200/80 cursor-pointer flex items-center shadow-2xs transition-all"
                               title="Delete Tour Qualification"
                             >
                               <Trash2 className="w-3.5 h-3.5" />
@@ -799,7 +655,7 @@ export const ToursView: React.FC<ToursViewProps> = ({ onOpenCreateTour }) => {
       {/* Tour Voucher Modal */}
       {editingTour && (
         <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 animate-in fade-in-50 zoom-in-95">
+          <div className="bg-white rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl border border-slate-200/90 animate-in fade-in-50 zoom-in-95">
             <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
               <Plane className="w-5 h-5 text-[#0d9488]" />
               Issue Luxury Tour Voucher
@@ -817,22 +673,22 @@ export const ToursView: React.FC<ToursViewProps> = ({ onOpenCreateTour }) => {
                   type="text"
                   value={voucherInput}
                   onChange={e => setVoucherInput(e.target.value)}
-                  className="w-full px-3 py-2 text-xs font-mono bg-slate-50 border border-slate-200 rounded-xl focus:border-[#0d9488] outline-none"
+                  className="w-full px-3.5 py-2.5 text-xs font-mono bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none transition-all shadow-xs"
                   required
                 />
               </div>
 
-              <div className="flex items-center justify-end gap-3 pt-3 border-t border-slate-200">
+              <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-200">
                 <button
                   type="button"
                   onClick={() => setEditingTour(null)}
-                  className="px-4 py-2 text-xs font-bold text-slate-600 hover:bg-slate-100 rounded-xl border border-slate-200 cursor-pointer"
+                  className="px-4 py-2 text-xs font-bold text-slate-600 hover:bg-slate-100 rounded-xl border border-slate-300 cursor-pointer shadow-xs transition-colors"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 text-xs font-bold bg-[#0d9488] hover:bg-[#0f766e] text-white rounded-xl shadow-md cursor-pointer"
+                  className="px-5 py-2.5 text-xs font-bold bg-gradient-to-r from-[#04433d] to-[#0d9488] hover:from-[#032e29] hover:to-[#0f766e] text-white rounded-xl shadow-md cursor-pointer transition-all"
                 >
                   Confirm & Send Voucher
                 </button>

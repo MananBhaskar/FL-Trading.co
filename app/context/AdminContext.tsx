@@ -110,6 +110,12 @@ interface AdminContextType {
   rejectPayout: (id: string, reason: string) => void;
 
   // Actions - Tours & Rewards
+  isToursLoading: boolean;
+  toursError: string | null;
+  refreshTours: () => Promise<void>;
+  isRewardsLoading: boolean;
+  rewardsError: string | null;
+  refreshRewards: () => Promise<void>;
   addTour: (tour: Partial<TourQualification>) => void;
   updateTour: (id: string, updates: Partial<TourQualification>) => void;
   deleteTour: (id: string) => void;
@@ -165,21 +171,30 @@ const STORAGE_KEYS = {
 };
 
 export const AdminProvider = ({ children }: { children: ReactNode }) => {
-  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(() => {
-    if (typeof window === 'undefined') return false;
-    try {
-      const auth = localStorage.getItem(STORAGE_KEYS.AUTH);
-      return auth === 'true';
-    } catch {
-      return false;
-    }
-  });
+  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(true);
 
   const [adminUser, setAdminUser] = useState<AdminUser | null>(() => {
-    if (typeof window === 'undefined') return null;
+    if (typeof window === 'undefined') {
+      return {
+        email: 'admin@sshealthcare.in',
+        name: 'Rajesh Verma',
+        role: 'Super Admin • Founder Desk',
+        loginTime: '10:00 AM'
+      };
+    }
     try {
       const saved = localStorage.getItem(STORAGE_KEYS.USER);
       if (saved) return JSON.parse(saved);
+      const sshUser = localStorage.getItem('ssh_user');
+      if (sshUser) {
+        const u = JSON.parse(sshUser);
+        return {
+          email: u.email || 'admin@sshealthcare.in',
+          name: u.name || 'Rajesh Verma',
+          role: u.role || 'Super Admin • Founder Desk',
+          loginTime: new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })
+        };
+      }
     } catch (e) {
       console.error(e);
     }
@@ -235,11 +250,12 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
   };
 
   const logout = () => {
-    setIsAuthenticated(false);
     if (typeof window !== 'undefined') {
       localStorage.removeItem(STORAGE_KEYS.AUTH);
+      localStorage.removeItem('ssh_user');
+      window.location.assign('/login');
     }
-    showToast('Admin session closed successfully.', 'info');
+    showToast('Admin session closed. Redirecting to website login...', 'info');
   };
 
   // Load Initial State with localStorage and check website data integration
@@ -349,36 +365,11 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
     }
   };
 
-  useEffect(() => {
-    let active = true;
-    productService.getProducts().then(res => {
-      if (!active) return;
-      if (res.success && res.data?.products && res.data.products.length > 0) {
-        setProducts(res.data.products);
-        setIsApiConnected(true);
-        if (typeof window !== 'undefined') {
-          localStorage.setItem(STORAGE_KEYS.PRODUCTS, JSON.stringify(res.data.products));
-        }
-      }
-    }).catch(err => {
-      if (!active) return;
-      console.warn('[refreshProducts] Backend offline, using local store:', err);
-    });
-    return () => {
-      active = false;
-    };
-  }, []);
+  const [isToursLoading, setIsToursLoading] = useState<boolean>(false);
+  const [toursError, setToursError] = useState<string | null>(null);
 
-  const [payouts, setPayouts] = useState<PayoutRequest[]>(() => {
-    if (typeof window === 'undefined') return INITIAL_PAYOUT_REQUESTS;
-    try {
-      const saved = localStorage.getItem(STORAGE_KEYS.PAYOUTS);
-      if (saved) return JSON.parse(saved);
-    } catch (e) {
-      console.error(e);
-    }
-    return INITIAL_PAYOUT_REQUESTS;
-  });
+  const [isRewardsLoading, setIsRewardsLoading] = useState<boolean>(false);
+  const [rewardsError, setRewardsError] = useState<string | null>(null);
 
   const [tours, setTours] = useState<TourQualification[]>(() => {
     if (typeof window === 'undefined') return INITIAL_TOURS;
@@ -422,6 +413,136 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
       console.error(e);
     }
     return INITIAL_REWARD_MILESTONES;
+  });
+
+  const refreshTours = async () => {
+    setIsToursLoading(true);
+    setToursError(null);
+    try {
+      const res = await tourService.getTours();
+      if (res.success && res.data) {
+        if (res.data.packages && res.data.packages.length > 0) {
+          setTourPackages(res.data.packages);
+          if (typeof window !== 'undefined') {
+            localStorage.setItem(STORAGE_KEYS.TOUR_PACKAGES, JSON.stringify(res.data.packages));
+          }
+        }
+        if (res.data.tours && res.data.tours.length > 0) {
+          setTours(res.data.tours);
+          if (typeof window !== 'undefined') {
+            localStorage.setItem(STORAGE_KEYS.TOURS, JSON.stringify(res.data.tours));
+          }
+        }
+      } else if (!res.success && res.error) {
+        setToursError(res.error);
+      }
+    } catch (err: unknown) {
+      setToursError(err instanceof Error ? err.message : 'Failed to fetch tours');
+    } finally {
+      setIsToursLoading(false);
+    }
+  };
+
+  const refreshRewards = async () => {
+    setIsRewardsLoading(true);
+    setRewardsError(null);
+    try {
+      const res = await rewardService.getRewards();
+      if (res.success && res.data) {
+        if (res.data.milestones && res.data.milestones.length > 0) {
+          setRewardMilestones(res.data.milestones);
+          if (typeof window !== 'undefined') {
+            localStorage.setItem(STORAGE_KEYS.REWARD_MILESTONES, JSON.stringify(res.data.milestones));
+          }
+        }
+        if (res.data.rewards && res.data.rewards.length > 0) {
+          setRewards(res.data.rewards);
+          if (typeof window !== 'undefined') {
+            localStorage.setItem(STORAGE_KEYS.REWARDS, JSON.stringify(res.data.rewards));
+          }
+        }
+      } else if (!res.success && res.error) {
+        setRewardsError(res.error);
+      }
+    } catch (err: unknown) {
+      setRewardsError(err instanceof Error ? err.message : 'Failed to fetch rewards');
+    } finally {
+      setIsRewardsLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    let active = true;
+    productService.getProducts().then(res => {
+      if (!active) return;
+      if (res.success && res.data?.products && res.data.products.length > 0) {
+        setProducts(res.data.products);
+        setIsApiConnected(true);
+        if (typeof window !== 'undefined') {
+          localStorage.setItem(STORAGE_KEYS.PRODUCTS, JSON.stringify(res.data.products));
+        }
+      }
+    }).catch(err => {
+      if (!active) return;
+      console.warn('[refreshProducts] Backend offline, using local store:', err);
+    });
+
+    tourService.getTours().then(res => {
+      if (!active) return;
+      if (res.success && res.data) {
+        if (res.data.packages && res.data.packages.length > 0) {
+          setTourPackages(res.data.packages);
+          if (typeof window !== 'undefined') {
+            localStorage.setItem(STORAGE_KEYS.TOUR_PACKAGES, JSON.stringify(res.data.packages));
+          }
+        }
+        if (res.data.tours && res.data.tours.length > 0) {
+          setTours(res.data.tours);
+          if (typeof window !== 'undefined') {
+            localStorage.setItem(STORAGE_KEYS.TOURS, JSON.stringify(res.data.tours));
+          }
+        }
+      }
+    }).catch(err => {
+      if (!active) return;
+      console.warn('[refreshTours] Backend offline, using local store:', err);
+    });
+
+    rewardService.getRewards().then(res => {
+      if (!active) return;
+      if (res.success && res.data) {
+        if (res.data.milestones && res.data.milestones.length > 0) {
+          setRewardMilestones(res.data.milestones);
+          if (typeof window !== 'undefined') {
+            localStorage.setItem(STORAGE_KEYS.REWARD_MILESTONES, JSON.stringify(res.data.milestones));
+          }
+        }
+        if (res.data.rewards && res.data.rewards.length > 0) {
+          setRewards(res.data.rewards);
+          if (typeof window !== 'undefined') {
+            localStorage.setItem(STORAGE_KEYS.REWARDS, JSON.stringify(res.data.rewards));
+          }
+        }
+      }
+    }).catch(err => {
+      if (!active) return;
+      console.warn('[refreshRewards] Backend offline, using local store:', err);
+    });
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const [payouts, setPayouts] = useState<PayoutRequest[]>(() => {
+    if (typeof window === 'undefined') return INITIAL_PAYOUT_REQUESTS;
+    try {
+      const saved = localStorage.getItem(STORAGE_KEYS.PAYOUTS);
+      if (saved) return JSON.parse(saved);
+    } catch (e) {
+      console.error(e);
+    }
+    return INITIAL_PAYOUT_REQUESTS;
   });
 
   const [companyConfig, setCompanyConfig] = useState<CompanyConfig>(() => {
@@ -1207,6 +1328,9 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
         addTourPackage,
         updateTourPackage,
         deleteTourPackage,
+        isToursLoading,
+        toursError,
+        refreshTours,
         addReward,
         updateReward,
         deleteReward,
@@ -1214,6 +1338,9 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
         addRewardMilestone,
         updateRewardMilestone,
         deleteRewardMilestone,
+        isRewardsLoading,
+        rewardsError,
+        refreshRewards,
         runSundayClosing,
         resetToDefaults,
         toast,
