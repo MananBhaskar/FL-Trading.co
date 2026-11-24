@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import {
   ShoppingBag,
   Search,
@@ -13,12 +13,12 @@ import {
   ChevronRight,
   ExternalLink,
   Package,
-  Calendar,
   XCircle,
   Plus
 } from 'lucide-react';
 import { useAdmin } from '../context/AdminContext';
 import { Order } from '../types';
+import { TablePagination } from './TablePagination';
 
 export const OrdersView: React.FC = () => {
   const {
@@ -26,7 +26,8 @@ export const OrdersView: React.FC = () => {
     setSelectedOrder,
     setInvoiceOrder,
     updateOrderStatus,
-    cancelOrder
+    cancelOrder,
+    setCurrentTab
   } = useAdmin();
 
   const [searchTerm, setSearchTerm] = useState('');
@@ -34,20 +35,29 @@ export const OrdersView: React.FC = () => {
   const [selectedForShipping, setSelectedForShipping] = useState<Order | null>(null);
   const [courierInput, setCourierInput] = useState('DTDC Express');
   const [trackingInput, setTrackingInput] = useState('');
+  const [currentPage, setCurrentPage] = useState<number>(1);
+  const [itemsPerPage, setItemsPerPage] = useState<number>(6);
 
-  const filteredOrders = orders.filter(o => {
-    const matchesSearch =
-      o.orderId.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      o.invoiceNo.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      o.shippingAddress.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      o.shippingAddress.phone.includes(searchTerm) ||
-      (o.trackingNo && o.trackingNo.toLowerCase().includes(searchTerm.toLowerCase()));
+  const filteredOrders = useMemo(() => {
+    return orders.filter(o => {
+      const matchesSearch =
+        o.orderId.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        o.invoiceNo.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        o.shippingAddress.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        o.shippingAddress.phone.includes(searchTerm) ||
+        (o.trackingNo && o.trackingNo.toLowerCase().includes(searchTerm.toLowerCase()));
 
-    const matchesStatus =
-      statusFilter === 'all' || o.fulfillmentStatus === statusFilter;
+      const matchesStatus =
+        statusFilter === 'all' || o.fulfillmentStatus === statusFilter;
 
-    return matchesSearch && matchesStatus;
-  });
+      return matchesSearch && matchesStatus;
+    });
+  }, [orders, searchTerm, statusFilter]);
+
+  const paginatedOrders = useMemo(() => {
+    const start = (currentPage - 1) * itemsPerPage;
+    return filteredOrders.slice(start, start + itemsPerPage);
+  }, [filteredOrders, currentPage, itemsPerPage]);
 
   const handleShipSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -64,40 +74,57 @@ export const OrdersView: React.FC = () => {
   const getStatusBadge = (status: Order['fulfillmentStatus']) => {
     switch (status) {
       case 'Confirmed - Packaging in Progress':
-        return 'bg-amber-50 text-amber-800 border-amber-300';
+        return 'bg-amber-100 text-amber-800 border-amber-200';
       case 'Shipped':
-        return 'bg-blue-50 text-blue-800 border-blue-300';
+        return 'bg-blue-100 text-blue-800 border-blue-200';
       case 'Delivered':
-        return 'bg-emerald-50 text-emerald-800 border-emerald-300';
+        return 'bg-emerald-100 text-emerald-800 border-emerald-200';
       case 'Cancelled':
-        return 'bg-rose-50 text-rose-800 border-rose-300';
+        return 'bg-rose-100 text-rose-800 border-rose-200';
       default:
-        return 'bg-slate-100 text-slate-700 border-slate-300';
+        return 'bg-charcoal-100 text-charcoal-700 border-charcoal-200';
     }
   };
 
   return (
     <div className="space-y-6">
-      {/* Search & Tabs */}
-      <div className="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-5 space-y-4">
-        <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4">
-          <div className="relative flex-1">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-            <input
-              type="text"
-              value={searchTerm}
-              onChange={e => setSearchTerm(e.target.value)}
-              placeholder="Search by Order ID, Invoice #, Customer name, Phone, Tracking #..."
-              className="w-full pl-10 pr-4 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-hidden focus:border-[#0d9488]"
-            />
+      {/* Orders Table Card (Exact iCampus Neu Syntax) */}
+      <div className="neu-card p-6 space-y-4">
+        {/* Table Header Controls */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h3 className="text-base font-black text-charcoal-900 tracking-tight">
+              Customer Orders & Invoicing Ledger
+            </h3>
+            <p className="text-[11px] text-charcoal-500 font-medium">
+              Real-time order fulfillment, tracking numbers, and GST tax invoice generation.
+            </p>
           </div>
 
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-semibold text-slate-500">Filter Status:</span>
+          <div className="flex items-center gap-2.5 flex-wrap">
+            {/* Search */}
+            <div className="relative">
+              <Search className="absolute left-3 top-2.5 w-3.5 h-3.5 text-charcoal-400" />
+              <input
+                type="text"
+                placeholder="Search orders, invoice, customer..."
+                value={searchTerm}
+                onChange={(e) => {
+                  setSearchTerm(e.target.value);
+                  setCurrentPage(1);
+                }}
+                className="neu-inset pl-8 pr-3 py-1.5 text-xs font-semibold rounded-xl w-48 sm:w-60 placeholder:text-charcoal-400 text-charcoal-800"
+              />
+            </div>
+
+            {/* Filter */}
             <select
               value={statusFilter}
-              onChange={e => setStatusFilter(e.target.value)}
-              className="px-3 py-2 text-xs font-bold bg-slate-50 border border-slate-200 rounded-xl text-slate-800 focus:outline-hidden focus:border-[#0d9488]"
+              onChange={(e) => {
+                setStatusFilter(e.target.value);
+                setCurrentPage(1);
+              }}
+              className="neu-btn px-3 py-1.5 rounded-xl text-xs font-bold text-charcoal-700 cursor-pointer"
             >
               <option value="all">All Orders ({orders.length})</option>
               <option value="Confirmed - Packaging in Progress">Packaging in Progress</option>
@@ -107,134 +134,125 @@ export const OrdersView: React.FC = () => {
             </select>
           </div>
         </div>
-      </div>
 
-      {/* Orders List */}
-      <div className="bg-white rounded-2xl border border-slate-300 shadow-xs overflow-hidden">
-        <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse text-sm border border-slate-300">
-            <thead>
-              <tr className="bg-slate-100 text-[11px] font-bold text-slate-700 uppercase tracking-wider border-b-2 border-slate-300">
-                <th className="py-3 px-4 border-r border-slate-300">Order & Invoice ID</th>
-                <th className="py-3 px-4 border-r border-slate-300">Customer & Destination</th>
-                <th className="py-3 px-4 border-r border-slate-300">Ordered Products</th>
-                <th className="py-3 px-4 text-center border-r border-slate-300">Amount / BV</th>
-                <th className="py-3 px-4 text-center border-r border-slate-300">Payment</th>
-                <th className="py-3 px-4 text-center border-r border-slate-300">Fulfillment Status</th>
-                <th className="py-3 px-4 text-right border-r border-slate-300">Actions</th>
+        {/* Orders Table */}
+        <div className="overflow-x-auto rounded-2xl border border-charcoal-300/30">
+          <table className="w-full text-left border-collapse">
+            <thead className="bg-[#E4ECF4] text-charcoal-600 font-extrabold uppercase text-[10px] tracking-wider border-b border-charcoal-300/30">
+              <tr>
+                <th className="p-4">Customer</th>
+                <th className="p-4">Ordered Products</th>
+                <th className="p-4 text-center">Amount / BV</th>
+                <th className="p-4 text-center">Payment</th>
+                <th className="p-4 text-center">Fulfillment Status</th>
+                <th className="p-4 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody>
-              {filteredOrders.length === 0 ? (
+            <tbody className="divide-y divide-charcoal-300/20 font-medium text-xs">
+              {paginatedOrders.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="py-12 text-center text-slate-400">
-                    No orders found matching the search criteria.
+                  <td colSpan={6} className="p-8 text-center text-charcoal-400">
+                    <ShoppingBag className="w-8 h-8 mx-auto mb-2 text-charcoal-300" />
+                    <p className="font-semibold text-charcoal-600">No orders found matching criteria</p>
+                    <p className="text-[11px] text-charcoal-400 mt-0.5">Try clearing search or filter options</p>
                   </td>
                 </tr>
               ) : (
-                filteredOrders.map(order => (
-                  <tr key={order.orderId} className="border-b border-slate-300 hover:bg-teal-50/40 even:bg-slate-50/50 transition-colors">
-                    {/* Order ID */}
-                    <td className="py-3 px-4 border-r border-slate-300">
-                      <div>
-                        <span className="font-mono text-xs font-black text-slate-900 bg-slate-100 px-2 py-0.5 rounded border border-slate-300">
-                          {order.orderId}
-                        </span>
-                        <p className="font-mono text-[11px] text-teal-700 font-bold mt-0.5">{order.invoiceNo}</p>
-                        <p className="text-[11px] text-slate-400 flex items-center gap-1 mt-0.5">
-                          <Calendar className="w-3 h-3" /> {order.date}
-                        </p>
-                      </div>
-                    </td>
-
+                paginatedOrders.map((order) => (
+                  <tr key={order.orderId} className="hover:bg-white/60 transition-colors">
                     {/* Customer */}
-                    <td className="py-3 px-4 border-r border-slate-300">
-                      <p className="font-bold text-slate-900">{order.shippingAddress.name}</p>
-                      <p className="text-xs text-slate-500">{order.shippingAddress.phone}</p>
-                      <p className="text-[11px] text-slate-400 truncate max-w-xs">
-                        {order.shippingAddress.city}, {order.shippingAddress.state} ({order.shippingAddress.pincode})
-                      </p>
+                    <td className="p-4">
+                      <p className="font-bold text-charcoal-900">{order.shippingAddress.name}</p>
                     </td>
 
                     {/* Items */}
-                    <td className="py-3 px-4 border-r border-slate-300">
+                    <td className="p-4 max-w-[280px]">
                       <div className="space-y-1">
                         {order.items.map((item, idx) => (
-                          <div key={idx} className="text-xs font-medium text-slate-700">
-                            <span className="font-bold text-slate-900">{item.quantity}×</span> {item.name}
+                          <div
+                            key={idx}
+                            className="text-xs font-medium text-charcoal-700 flex items-center gap-1.5 truncate whitespace-nowrap"
+                            title={`${item.quantity}× ${item.name}`}
+                          >
+                            <span className="font-bold text-charcoal-900 shrink-0">{item.quantity}×</span>
+                            <button
+                              type="button"
+                              onClick={() => setCurrentTab('products')}
+                              className="text-royal-700 hover:text-royal-900 hover:underline font-semibold truncate cursor-pointer text-left transition-colors"
+                              title={`View ${item.name} in Products Catalog`}
+                            >
+                              {item.name}
+                            </button>
                           </div>
                         ))}
                       </div>
                     </td>
 
                     {/* Amount & BV */}
-                    <td className="py-3 px-4 text-center border-r border-slate-300">
-                      <p className="font-black text-slate-900 text-sm">₹{order.amount.toLocaleString('en-IN')}</p>
+                    <td className="p-4 text-center whitespace-nowrap">
+                      <p className="font-black text-charcoal-900 text-sm">₹{order.amount.toLocaleString('en-IN')}</p>
                       <span className="inline-block text-[10px] font-bold text-purple-700 bg-purple-50 px-1.5 py-0.2 rounded border border-purple-200 mt-0.5">
                         +{order.bv} BV
                       </span>
                     </td>
 
                     {/* Payment */}
-                    <td className="py-3 px-4 text-center border-r border-slate-300">
-                      <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-300">
+                    <td className="p-4 text-center whitespace-nowrap">
+                      <span className="inline-flex items-center gap-1 text-[10px] font-extrabold text-emerald-800 bg-emerald-100 px-2.5 py-0.5 rounded-full border border-emerald-200">
                         <CheckCircle className="w-3 h-3 text-emerald-600" />
                         {order.paymentStatus}
                       </span>
-                      <p className="text-[10px] text-slate-400 mt-0.5">{order.paymentMethod}</p>
+                      <p className="text-[10px] text-charcoal-400 mt-1">{order.paymentMethod}</p>
                     </td>
 
                     {/* Fulfillment */}
-                    <td className="py-3 px-4 text-center border-r border-slate-300">
+                    <td className="p-4 text-center whitespace-nowrap">
                       <span
-                        className={`inline-block text-[11px] font-bold px-2.5 py-1 rounded-full border ${getStatusBadge(
+                        className={`inline-block text-[10px] font-extrabold px-2.5 py-0.5 rounded-full border ${getStatusBadge(
                           order.fulfillmentStatus
                         )}`}
                       >
                         {order.fulfillmentStatus}
                       </span>
                       {order.trackingNo && (
-                        <p className="font-mono text-[10px] text-slate-500 mt-1">
+                        <p className="font-mono text-[10px] text-charcoal-500 mt-1">
                           {order.courierName}: <strong>{order.trackingNo}</strong>
                         </p>
                       )}
                     </td>
 
                     {/* Actions */}
-                    <td className="py-3 px-4 text-right border-r border-slate-300">
+                    <td className="p-4 text-right whitespace-nowrap">
                       <div className="flex items-center justify-end gap-1.5">
-                        {/* Dispatch Button if packaging */}
                         {order.fulfillmentStatus === 'Confirmed - Packaging in Progress' && (
                           <button
                             onClick={() => {
                               setSelectedForShipping(order);
                               setTrackingInput(`DTDC${Math.floor(100000000 + Math.random() * 900000000)}IN`);
                             }}
-                            className="bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs px-2.5 py-1 rounded-lg flex items-center gap-1 shadow-2xs cursor-pointer"
+                            className="neu-btn px-2.5 py-1 text-xs font-bold text-amber-700 hover:text-amber-900 rounded-xl flex items-center gap-1 cursor-pointer"
                             title="Dispatch Order"
                           >
-                            <Truck className="w-3.5 h-3.5" /> Ship
+                            <Truck className="w-3.5 h-3.5 text-amber-600" /> Ship
                           </button>
                         )}
 
-                        {/* Delivered button if shipped */}
                         {order.fulfillmentStatus === 'Shipped' && (
                           <button
                             onClick={() => updateOrderStatus(order.orderId, 'Delivered')}
-                            className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs px-2.5 py-1 rounded-lg flex items-center gap-1 shadow-2xs cursor-pointer"
+                            className="neu-btn px-2.5 py-1 text-xs font-bold text-emerald-700 hover:text-emerald-900 rounded-xl flex items-center gap-1 cursor-pointer"
                             title="Mark Delivered"
                           >
-                            <CheckCircle className="w-3.5 h-3.5" /> Mark Delivered
+                            <CheckCircle className="w-3.5 h-3.5 text-emerald-600" /> Delivered
                           </button>
                         )}
 
-                        {/* Invoice Button */}
                         <button
                           onClick={() => setInvoiceOrder(order)}
-                          className="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs px-2.5 py-1 rounded-lg flex items-center gap-1 border border-slate-300 shadow-2xs cursor-pointer"
+                          className="neu-btn px-2.5 py-1 rounded-xl text-[11px] font-bold text-royal-700 hover:text-royal-900 cursor-pointer flex items-center gap-1"
                           title="Generate GST Tax Invoice"
                         >
-                          <FileText className="w-3.5 h-3.5 text-[#0d9488]" />
+                          <FileText className="w-3.5 h-3.5 text-royal-600" />
                           Invoice
                         </button>
                       </div>
@@ -244,6 +262,16 @@ export const OrdersView: React.FC = () => {
               )}
             </tbody>
           </table>
+
+          {/* Table Pagination Component */}
+          <TablePagination
+            currentPage={currentPage}
+            setCurrentPage={setCurrentPage}
+            itemsPerPage={itemsPerPage}
+            setItemsPerPage={setItemsPerPage}
+            totalItems={filteredOrders.length}
+            itemLabel="Orders"
+          />
         </div>
       </div>
 

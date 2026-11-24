@@ -57,43 +57,6 @@ export const DashboardView: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      {/* Sunday Midnight Closing Action Alert */}
-      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#032e29] via-[#044841] to-[#0d9488] p-6 text-white shadow-xl border border-teal-500/30">
-        <div className="relative z-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-          <div className="space-y-1">
-            <div className="flex items-center gap-2">
-              <span className="bg-amber-400 text-slate-900 font-extrabold text-[11px] px-2 py-0.5 rounded-full uppercase tracking-wider flex items-center gap-1">
-                <Zap className="w-3 h-3 fill-slate-900" /> Closing Engine
-              </span>
-              <span className="text-teal-200 text-xs">Every Sunday 12:00 AM Midnight</span>
-            </div>
-            <h2 className="text-xl sm:text-2xl font-black tracking-tight text-white">
-              Weekly Generation & BV Payout Settlement
-            </h2>
-            <p className="text-sm text-teal-100 max-w-2xl leading-relaxed">
-              Automatic calculation of 5-level generation entries, 8% BV repurchase bonuses, and fast-track rank milestone pools.
-            </p>
-          </div>
-
-          <div className="flex items-center gap-3">
-            <button
-              onClick={runSundayClosing}
-              className="flex items-center gap-2 bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold px-5 py-3 rounded-xl shadow-lg transition-transform hover:scale-[1.02] active:scale-[0.98] text-sm"
-            >
-              <Zap className="w-4 h-4 fill-slate-950" />
-              <span>Simulate Sunday Closing</span>
-            </button>
-            <button
-              onClick={() => setCurrentTab('payouts')}
-              className="bg-white/10 hover:bg-white/20 text-white font-medium px-4 py-3 rounded-xl text-sm border border-white/20 transition-all"
-            >
-              View Settlements
-            </button>
-          </div>
-        </div>
-      </div>
-
-      {/* 4 Metric Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
         {/* Revenue */}
         <div className="bg-white p-5 rounded-2xl border border-slate-300 shadow-sm hover:shadow-md transition-shadow">

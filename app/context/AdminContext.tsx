@@ -21,6 +21,7 @@ import {
   INITIAL_TOURS,
   INITIAL_REWARDS
 } from '../data/adminData';
+import { productService } from '../services/productService';
 
 export interface AdminUser {
   email: string;
@@ -53,7 +54,7 @@ interface AdminContextType {
   rewards: FastTrackRewardClaim[];
   companyConfig: CompanyConfig;
   updateCompanyConfig: (cfg: Partial<CompanyConfig>) => void;
-  
+
   // Selection
   selectedOrder: Order | null;
   setSelectedOrder: (order: Order | null) => void;
@@ -61,6 +62,8 @@ interface AdminContextType {
   setSelectedAssociate: (assoc: Associate | null) => void;
   invoiceOrder: Order | null;
   setInvoiceOrder: (order: Order | null) => void;
+  selectedTour: TourQualification | null;
+  setSelectedTour: (tour: TourQualification | null) => void;
 
   // Actions - Associates
   addAssociate: (data: Partial<Associate>) => void;
@@ -76,10 +79,14 @@ interface AdminContextType {
   addOrder: (order: Partial<Order>) => void;
 
   // Actions - Products
-  addProduct: (product: Partial<ProductItem>) => void;
-  updateProduct: (id: string, updates: Partial<ProductItem>) => void;
-  toggleProductStock: (id: string) => void;
-  deleteProduct: (id: string) => void;
+  isProductsLoading: boolean;
+  productsError: string | null;
+  isApiConnected: boolean;
+  refreshProducts: () => Promise<void>;
+  addProduct: (product: Partial<ProductItem>) => Promise<boolean>;
+  updateProduct: (id: string, updates: Partial<ProductItem>) => Promise<boolean>;
+  toggleProductStock: (id: string) => Promise<boolean>;
+  deleteProduct: (id: string) => Promise<boolean>;
 
   // Actions - Payouts
   approvePayout: (id: string) => void;
@@ -88,6 +95,7 @@ interface AdminContextType {
 
   // Actions - Tours & Rewards
   addTour: (tour: Partial<TourQualification>) => void;
+  updateTour: (id: string, updates: Partial<TourQualification>) => void;
   deleteTour: (id: string) => void;
   updateTourStatus: (id: string, status: TourQualification['status'], voucher?: string) => void;
   updateRewardStatus: (id: string, status: FastTrackRewardClaim['status'], courierDetails?: string) => void;
@@ -162,6 +170,7 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
   const [selectedAssociate, setSelectedAssociate] = useState<Associate | null>(null);
   const [invoiceOrder, setInvoiceOrder] = useState<Order | null>(null);
+  const [selectedTour, setSelectedTour] = useState<TourQualification | null>(null);
 
   const login = (email: string, pass: string): boolean => {
     const trimmedEmail = email.trim().toLowerCase();
@@ -281,6 +290,37 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
     }
     return INITIAL_PRODUCTS;
   });
+
+  const [isProductsLoading, setIsProductsLoading] = useState<boolean>(false);
+  const [productsError, setProductsError] = useState<string | null>(null);
+  const [isApiConnected, setIsApiConnected] = useState<boolean>(false);
+
+  const refreshProducts = async () => {
+    setIsProductsLoading(true);
+    setProductsError(null);
+    try {
+      const res = await productService.getProducts();
+      if (res.success && res.data?.products && res.data.products.length > 0) {
+        setProducts(res.data.products);
+        setIsApiConnected(true);
+        if (typeof window !== 'undefined') {
+          localStorage.setItem(STORAGE_KEYS.PRODUCTS, JSON.stringify(res.data.products));
+        }
+      } else if (!res.success && res.error) {
+        setProductsError(res.error);
+        setIsApiConnected(false);
+      }
+    } catch (err: any) {
+      setProductsError(err.message || 'API connection unavailable');
+      setIsApiConnected(false);
+    } finally {
+      setIsProductsLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    refreshProducts();
+  }, []);
 
   const [payouts, setPayouts] = useState<PayoutRequest[]>(() => {
     if (typeof window === 'undefined') return INITIAL_PAYOUT_REQUESTS;
@@ -502,7 +542,7 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
   const addOrder = (data: Partial<Order>) => {
     const orderNum = `SSH-ORD-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`;
     const invoiceNum = `INV-SSH-${new Date().getFullYear()}-${Math.floor(10000 + Math.random() * 90000)}`;
-    
+
     const newOrder: Order = {
       orderId: orderNum,
       invoiceNo: invoiceNum,
@@ -541,26 +581,26 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
     showToast(`Manual Order #${orderNum} created!`, 'success');
   };
 
-  // Products Actions
-  const addProduct = (prod: Partial<ProductItem>) => {
-    const newId = `skyfee-${(prod.name || 'product').toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${Date.now().toString().slice(-4)}`;
+  // Products Actions (API Integrated with Local Fallback)
+  const addProduct = async (prod: Partial<ProductItem>): Promise<boolean> => {
+    const tempId = `skyfee-${(prod.name || 'product').toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${Date.now().toString().slice(-4)}`;
     const newProduct: ProductItem = {
-      id: newId,
+      id: tempId,
       name: prod.name || 'Skyfee New Product',
       tagline: prod.tagline || 'Essential Hygiene Care',
       category: prod.category || 'Hygiene Care',
-      price: prod.price || 300,
-      mrp: prod.mrp || 350,
-      retailMargin: Math.max(0, (prod.mrp || 350) - (prod.price || 300)),
-      bv: prod.bv || 25,
-      packCount: prod.packCount || 1,
-      padCount: prod.padCount || 20,
+      price: Number(prod.price) || 300,
+      mrp: Number(prod.mrp) || 350,
+      retailMargin: Math.max(0, (Number(prod.mrp) || 350) - (Number(prod.price) || 300)),
+      bv: Number(prod.bv) || 25,
+      packCount: Number(prod.packCount) || 1,
+      padCount: Number(prod.padCount) || 20,
       size: prod.size || 'XL with Wings (280mm)',
       image: prod.image || '/skyfee-product.jpg',
       isStarterKit: prod.isStarterKit || false,
       badge: prod.badge || 'Popular',
       inStock: prod.inStock ?? true,
-      stockQuantity: prod.stockQuantity || 500,
+      stockQuantity: Number(prod.stockQuantity) || 500,
       description: prod.description || 'Premium Skyfee sanitary care product designed for women hygiene.',
       features: prod.features || [
         'Anion Anti-Bacterial Strip',
@@ -569,11 +609,26 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
       ]
     };
 
-    setProducts(prev => [...prev, newProduct]);
+    try {
+      const apiRes = await productService.createProduct(newProduct);
+      if (apiRes.success && apiRes.data) {
+        const serverProduct = { ...newProduct, ...apiRes.data };
+        setProducts(prev => [serverProduct, ...prev]);
+        setIsApiConnected(true);
+        showToast(`Product "${serverProduct.name}" created on server!`, 'success');
+        return true;
+      }
+    } catch (err) {
+      console.warn('Backend create product failed, falling back to local storage:', err);
+    }
+
+    setProducts(prev => [newProduct, ...prev]);
     showToast(`Product ${newProduct.name} added to catalog!`, 'success');
+    return true;
   };
 
-  const updateProduct = (id: string, updates: Partial<ProductItem>) => {
+  const updateProduct = async (id: string, updates: Partial<ProductItem>): Promise<boolean> => {
+    // Optimistic local update
     setProducts(prev =>
       prev.map(p => {
         if (p.id === id) {
@@ -584,19 +639,65 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
         return p;
       })
     );
+
+    try {
+      const res = await productService.updateProduct(id, updates);
+      if (res.success && res.data) {
+        setProducts(prev =>
+          prev.map(p => (p.id === id ? { ...p, ...res.data! } : p))
+        );
+        setIsApiConnected(true);
+        showToast(`Product updated successfully`, 'success');
+        return true;
+      }
+    } catch (err) {
+      console.warn('Backend update product failed:', err);
+    }
+
     showToast(`Product updated successfully`, 'info');
+    return true;
   };
 
-  const toggleProductStock = (id: string) => {
+  const toggleProductStock = async (id: string): Promise<boolean> => {
+    const current = products.find(p => p.id === id);
+    const newStockStatus = current ? !current.inStock : true;
+
+    // Optimistic local update
     setProducts(prev =>
-      prev.map(p => (p.id === id ? { ...p, inStock: !p.inStock } : p))
+      prev.map(p => (p.id === id ? { ...p, inStock: newStockStatus } : p))
     );
+
+    try {
+      const res = await productService.updateProduct(id, { inStock: newStockStatus });
+      if (res.success) {
+        setIsApiConnected(true);
+        showToast(`Product stock status updated: ${newStockStatus ? 'In Stock' : 'Out of Stock'}`, 'success');
+        return true;
+      }
+    } catch (err) {
+      console.warn('Backend toggle stock failed:', err);
+    }
+
     showToast(`Product stock status updated`, 'info');
+    return true;
   };
 
-  const deleteProduct = (id: string) => {
+  const deleteProduct = async (id: string): Promise<boolean> => {
     setProducts(prev => prev.filter(p => p.id !== id));
+
+    try {
+      const res = await productService.deleteProduct(id);
+      if (res.success) {
+        setIsApiConnected(true);
+        showToast(`Product removed from catalog`, 'warning');
+        return true;
+      }
+    } catch (err) {
+      console.warn('Backend delete product failed:', err);
+    }
+
     showToast(`Product removed from catalog`, 'warning');
+    return true;
   };
 
   // Payouts Actions
@@ -636,15 +737,19 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
     const newId = `TQ-${Math.floor(100 + Math.random() * 900)}`;
     const newTour: TourQualification = {
       id: newId,
-      associateId: data.associateId || 'SSH-1001',
-      associateName: data.associateName || 'Associate Leader',
+      associateId: data.associateId || 'ALL-LEADERS',
+      associateName: data.associateName || 'All Qualified Associates',
       rank: (data.rank || 'Ruby') as RankType,
-      destination: data.destination || 'Shimla & Kasauli (2N/3D)',
+      destination: data.destination || 'Shimla & Kasauli',
       duration: data.duration || '2 Nights / 3 Days',
-      qualifiedDate: data.qualifiedDate || new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }),
+      qualifiedDate: data.qualifiedDate || 'Lifetime Validity',
       status: data.status || 'Qualified',
       travelVoucherNo: data.travelVoucherNo || '',
-      notes: data.notes || '100% Fully Company Sponsored Luxury Leadership Tour.'
+      notes: data.notes || '',
+      tourType: data.tourType || '',
+      image: data.image || '',
+      teamNeeded: data.teamNeeded || '',
+      highlights: data.highlights || []
     };
 
     setTours(prev => {
@@ -654,8 +759,19 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
       }
       return updated;
     });
-    showToast(`Tour qualification #${newId} for ${newTour.associateName} created!`, 'success');
+    showToast(`Tour package "${newTour.destination}" published!`, 'success');
     triggerConfetti();
+  };
+
+  const updateTour = (id: string, updates: Partial<TourQualification>) => {
+    setTours(prev => {
+      const updated = prev.map(t => (t.id === id ? { ...t, ...updates } : t));
+      if (typeof window !== 'undefined') {
+        localStorage.setItem(STORAGE_KEYS.TOURS, JSON.stringify(updated));
+      }
+      return updated;
+    });
+    showToast(`Tour package "${updates.destination || id}" updated!`, 'success');
   };
 
   const deleteTour = (id: string) => {
@@ -666,7 +782,7 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
       }
       return updated;
     });
-    showToast(`Tour qualification #${id} removed`, 'info');
+    showToast(`Tour package removed`, 'info');
   };
 
   const updateTourStatus = (id: string, status: TourQualification['status'], voucher?: string) => {
@@ -702,7 +818,7 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
     // 1. Calculate generation incomes for active leaders
     const activeCount = associates.filter(a => a.isActivated).length;
     const generatedIncomeBonus = activeCount * 450;
-    
+
     // 2. Create simulated pending payout batch
     const pendingBatchId = `TXN-WTH-CLS-${Date.now().toString().slice(-4)}`;
     const newPayout: PayoutRequest = {
@@ -760,7 +876,7 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
   const totalAssociates = associates.length;
   const activeAssociates = associates.filter(a => a.isActivated).length;
   const totalBV = associates.reduce((sum, a) => sum + a.bvPoints, 0) + orders.reduce((sum, o) => sum + o.bv, 0);
-  
+
   const pendingPayouts = payouts.filter(p => p.status === 'Pending');
   const pendingPayoutTotal = pendingPayouts.reduce((sum, p) => sum + p.netPayable, 0);
   const pendingPayoutCount = pendingPayouts.length;
@@ -791,6 +907,8 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
         setSelectedAssociate,
         invoiceOrder,
         setInvoiceOrder,
+        selectedTour,
+        setSelectedTour,
         addAssociate,
         updateAssociate,
         toggleAssociateActivation,
@@ -804,10 +922,15 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
         updateProduct,
         toggleProductStock,
         deleteProduct,
+        isProductsLoading,
+        productsError,
+        isApiConnected,
+        refreshProducts,
         approvePayout,
         markPayoutProcessed,
         rejectPayout,
         addTour,
+        updateTour,
         deleteTour,
         updateTourStatus,
         updateRewardStatus,

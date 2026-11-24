@@ -1,4 +1,4 @@
-export type RankType = 
+export type RankType =
   | 'Registered Associate'
   | 'Star'
   | 'Silver'
@@ -130,6 +130,10 @@ export interface TourQualification {
   status: 'Qualified' | 'Confirmed' | 'Completed' | 'Deferred';
   travelVoucherNo?: string;
   notes?: string;
+  tourType?: string;
+  image?: string;
+  teamNeeded?: string;
+  highlights?: string[];
 }
 
 export interface FastTrackRewardClaim {

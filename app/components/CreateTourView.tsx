@@ -1,140 +1,280 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useMemo, useRef, useEffect } from 'react';
 import {
   ArrowLeft,
   Palmtree,
-  Plane,
-  Award,
   Sparkles,
   MapPin,
-  Calendar,
+  Check,
   CheckCircle2,
-  ShieldCheck,
-  UserCheck,
-  Globe,
-  Tag,
-  Building,
   Clock,
-  FileText
+  Layers,
+  Award,
+  Globe,
+  Plus,
+  UploadCloud,
+  Trash2,
+  Edit2,
+  X,
+  AlertCircle
 } from 'lucide-react';
 import { useAdmin } from '../context/AdminContext';
-import { TourQualification, RankType } from '../types';
+import { RankType, TourQualification } from '../types';
 
 interface CreateTourViewProps {
   onBack: () => void;
 }
 
+const getTourType = (tour: TourQualification) => {
+  if (tour.tourType && tour.tourType.trim()) return tour.tourType.trim();
+  if (tour.notes && tour.notes.includes('• Criteria:')) {
+    return tour.notes.split('• Criteria:')[0].trim();
+  }
+  return tour.notes || 'NATIONAL LEADERSHIP RETREAT';
+};
+
+const getTeamNeeded = (tour: TourQualification) => {
+  if (tour.teamNeeded && tour.teamNeeded.trim()) return tour.teamNeeded.trim();
+  if (tour.notes && tour.notes.includes('• Criteria:')) {
+    return tour.notes.split('• Criteria:')[1].trim();
+  }
+  return '5 Direct Leaders';
+};
+
+const getRankDisplay = (r: RankType) => {
+  switch (r) {
+    case 'Ruby': return 'Ruby (Level 4)';
+    case 'Platinum': return 'Platinum (Level 5)';
+    case 'Diamond': return 'Diamond (Level 6)';
+    case 'Crown': return 'Crown (Level 7)';
+    case 'King': return 'King (Level 8)';
+    case 'Gold': return 'Gold (Level 3)';
+    case 'Silver': return 'Silver (Level 2)';
+    default: return `${r} (Level 1)`;
+  }
+};
+
 export const CreateTourView: React.FC<CreateTourViewProps> = ({ onBack }) => {
-  const { associates, addTour, showToast } = useAdmin();
+  const { tours, addTour, updateTour, deleteTour, showToast, selectedTour, setSelectedTour } = useAdmin();
+  const formRef = useRef<HTMLDivElement>(null);
 
-  // Form State - Empty by default (no prefilled user info)
-  const [associateId, setAssociateId] = useState('');
-  const [associateName, setAssociateName] = useState('');
-  const [rank, setRank] = useState<RankType>('Ruby');
-  const [destination, setDestination] = useState('');
-  const [duration, setDuration] = useState('2 Nights / 3 Days');
-  const [qualifiedDate, setQualifiedDate] = useState(
-    new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })
+  // Form State - Pre-populated if selectedTour exists or loaded for edit
+  const [editingTourId, setEditingTourId] = useState<string | null>(selectedTour ? selectedTour.id : null);
+  const [rank, setRank] = useState<RankType>(selectedTour ? selectedTour.rank : 'Ruby');
+  const [rankDisplay, setRankDisplay] = useState(selectedTour ? getRankDisplay(selectedTour.rank) : 'Ruby (Level 4)');
+  const [duration, setDuration] = useState(selectedTour ? selectedTour.duration || '' : '');
+  const [tourType, setTourType] = useState(selectedTour ? getTourType(selectedTour) : '');
+  const [destination, setDestination] = useState(selectedTour ? selectedTour.destination || '' : '');
+  const [teamNeeded, setTeamNeeded] = useState(selectedTour ? getTeamNeeded(selectedTour) : '');
+  const [highlightsText, setHighlightsText] = useState(
+    selectedTour?.highlights && selectedTour.highlights.length > 0
+      ? selectedTour.highlights.join('\n')
+      : ''
   );
-  const [status, setStatus] = useState<TourQualification['status']>('Qualified');
-  const [travelVoucherNo, setTravelVoucherNo] = useState('');
-  const [notes, setNotes] = useState('');
 
-  const tourPresets = [
-    {
-      destination: 'Kasauli & Shimla (2N/3D)',
-      rank: 'Ruby' as RankType,
-      duration: '2 Nights / 3 Days',
-      notes: 'Luxury Stay at The Oberoi Cecil Shimla. 100% Company Sponsored. Zero time expiry.'
-    },
-    {
-      destination: 'Goa Beach Resort & Leadership Summit (3N/4D)',
-      rank: 'Diamond' as RankType,
-      duration: '3 Nights / 4 Days',
-      notes: '5-Star Beachfront Resort Goa + Annual Leaders Gala Dinner & Awards Night.'
-    },
-    {
-      destination: 'Bangkok & Pattaya International (4N/5D)',
-      rank: 'Platinum' as RankType,
-      duration: '4 Nights / 5 Days',
-      notes: 'International Flights, Visa Assistance & 4-Star Stay Included.'
-    },
-    {
-      destination: 'Dubai Mega Leadership Summit (4N/5D)',
-      rank: 'Crown' as RankType,
-      duration: '4 Nights / 5 Days',
-      notes: 'Desert Safari, Burj Khalifa Private Dinner & 5-Star Luxury Downtown Stay.'
-    },
-    {
-      destination: 'Grand Europe - Switzerland & Paris (6N/7D)',
-      rank: 'King' as RankType,
-      duration: '6 Nights / 7 Days',
-      notes: 'Swiss Alps, Paris Seine River Dinner Cruise & 5-Star European Accommodations.'
+  // Drag and Drop Image Upload State
+  const [image, setImage] = useState<string>(selectedTour ? selectedTour.image || '' : '');
+  const [imageError, setImageError] = useState<string | null>(null);
+  const [isDragging, setIsDragging] = useState<boolean>(false);
+
+  // Automatically sync whenever selectedTour changes in AdminContext
+  useEffect(() => {
+    if (selectedTour) {
+      setEditingTourId(selectedTour.id);
+      setRank(selectedTour.rank);
+      setRankDisplay(getRankDisplay(selectedTour.rank));
+      setDuration(selectedTour.duration || '');
+      setTourType(getTourType(selectedTour));
+      setDestination(selectedTour.destination || '');
+      setTeamNeeded(getTeamNeeded(selectedTour));
+      setImage(selectedTour.image || '');
+      setHighlightsText(
+        selectedTour.highlights && selectedTour.highlights.length > 0
+          ? selectedTour.highlights.join('\n')
+          : '4-Star Resort Stay\nAll Inclusive Gourmet Dining\nLeadership Recognition Dinner'
+      );
     }
-  ];
+  }, [selectedTour]);
 
-  const handleSelectAssociate = (id: string) => {
-    if (!id || id === 'manual') {
-      setAssociateId('');
-      setAssociateName('');
+  // Parse lines from textarea into array
+  const parsedHighlights = useMemo(() => {
+    return highlightsText
+      .split('\n')
+      .map(line => line.trim())
+      .filter(line => line.length > 0);
+  }, [highlightsText]);
+
+  // Handle Drag & Drop File Upload
+  const handleImageFile = (file: File) => {
+    if (!file.type.startsWith('image/')) {
+      setImageError('Please drop or select a valid image file (PNG, JPG, JPEG, WEBP).');
       return;
     }
-    const found = associates.find(a => a.id === id);
-    if (found) {
-      setAssociateId(found.id);
-      setAssociateName(found.name);
-      setRank((found.rank || 'Ruby') as RankType);
+    if (file.size > 5 * 1024 * 1024) {
+      setImageError('File size should be less than 5MB.');
+      return;
+    }
+    setImageError(null);
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      setImage(reader.result as string);
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) handleImageFile(file);
+  };
+
+  const handleDragOver = (e: React.DragEvent) => {
+    e.preventDefault();
+    setIsDragging(true);
+  };
+
+  const handleDragLeave = (e: React.DragEvent) => {
+    e.preventDefault();
+    setIsDragging(false);
+  };
+
+  const handleDrop = (e: React.DragEvent) => {
+    e.preventDefault();
+    setIsDragging(false);
+    const file = e.dataTransfer.files?.[0];
+    if (file) handleImageFile(file);
+  };
+
+  const handleRankChange = (selectedRankDisplay: string) => {
+    setRankDisplay(selectedRankDisplay);
+    if (selectedRankDisplay.includes('Ruby')) setRank('Ruby');
+    else if (selectedRankDisplay.includes('Platinum')) setRank('Platinum');
+    else if (selectedRankDisplay.includes('Diamond')) setRank('Diamond');
+    else if (selectedRankDisplay.includes('Crown')) setRank('Crown');
+    else if (selectedRankDisplay.includes('King')) setRank('King');
+    else if (selectedRankDisplay.includes('Gold')) setRank('Gold');
+    else if (selectedRankDisplay.includes('Silver')) setRank('Silver');
+    else setRank('Star');
+  };
+
+  // Reset form to blank create state
+  const resetForm = () => {
+    setEditingTourId(null);
+    setSelectedTour(null);
+    setRank('Ruby');
+    setRankDisplay('Ruby (Level 4)');
+    setDuration('');
+    setTourType('');
+    setDestination('');
+    setTeamNeeded('');
+    setHighlightsText('');
+    setImage('');
+    setImageError(null);
+  };
+
+  const handleBack = () => {
+    setSelectedTour(null);
+    resetForm();
+    onBack();
+  };
+
+  // Start Editing an Existing Tour
+  const handleStartEdit = (tour: TourQualification) => {
+    setEditingTourId(tour.id);
+    setSelectedTour(tour);
+    setRank(tour.rank);
+    setRankDisplay(getRankDisplay(tour.rank));
+    setDuration(tour.duration || '');
+    setTourType(getTourType(tour));
+    setDestination(tour.destination || '');
+    setTeamNeeded(getTeamNeeded(tour));
+    setImage(tour.image || '');
+    setHighlightsText(
+      tour.highlights && tour.highlights.length > 0
+        ? tour.highlights.join('\n')
+        : '4-Star Resort Stay\nAll Inclusive Gourmet Dining\nLeadership Recognition Dinner'
+    );
+
+    // Scroll smoothly to form
+    formRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    showToast(`Editing tour "${tour.destination}"`, 'info');
+  };
+
+  // Delete Tour
+  const handleDeleteTour = (tour: TourQualification) => {
+    if (confirm(`Are you sure you want to delete tour "${tour.destination}"?`)) {
+      deleteTour(tour.id);
+      if (editingTourId === tour.id) {
+        resetForm();
+      }
     }
   };
 
-  const handlePresetSelect = (preset: typeof tourPresets[0]) => {
-    setDestination(preset.destination);
-    setRank(preset.rank);
-    setDuration(preset.duration);
-    setNotes(preset.notes);
-  };
-
+  // Submit Handler (Create or Update)
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (!associateName.trim()) {
-      showToast('Leader full name is required.', 'error');
-      return;
-    }
     if (!destination.trim()) {
       showToast('Destination title is required.', 'error');
       return;
     }
+    if (!duration.trim()) {
+      showToast('Duration of stay is required (e.g. 2 Nights / 3 Days).', 'error');
+      return;
+    }
+    if (!tourType.trim()) {
+      showToast('Tour category / type is required.', 'error');
+      return;
+    }
+    if (!teamNeeded.trim()) {
+      showToast('Qualification criteria is required.', 'error');
+      return;
+    }
 
-    const finalVoucher =
-      status === 'Confirmed'
-        ? travelVoucherNo.trim() || `SSH-TRV-${Math.floor(1000 + Math.random() * 9000)}`
-        : undefined;
-
-    addTour({
-      associateId: associateId.trim() || `SSH-${Math.floor(1000 + Math.random() * 9000)}`,
-      associateName: associateName.trim(),
-      rank,
-      destination: destination.trim(),
-      duration: duration.trim() || '2 Nights / 3 Days',
-      qualifiedDate: qualifiedDate.trim() || new Date().toLocaleDateString('en-IN'),
-      status,
-      travelVoucherNo: finalVoucher,
-      notes: notes.trim()
-    });
-
-    onBack();
+    if (editingTourId) {
+      // Update existing tour
+      updateTour(editingTourId, {
+        rank,
+        destination: destination.trim(),
+        duration: duration.trim(),
+        tourType: tourType.trim(),
+        image: image.trim(),
+        teamNeeded: teamNeeded.trim(),
+        highlights: parsedHighlights,
+        notes: `${tourType.trim()} • Criteria: ${teamNeeded.trim()}`
+      });
+      setSelectedTour(null);
+      resetForm();
+      onBack();
+    } else {
+      // Create new tour
+      addTour({
+        associateId: 'ALL-LEADERS',
+        associateName: 'All Qualified Associates',
+        rank,
+        destination: destination.trim(),
+        duration: duration.trim(),
+        qualifiedDate: 'Lifetime Validity',
+        status: 'Qualified',
+        notes: `${tourType.trim()} • Criteria: ${teamNeeded.trim()}`,
+        tourType: tourType.trim(),
+        image: image.trim(),
+        teamNeeded: teamNeeded.trim(),
+        highlights: parsedHighlights
+      });
+      resetForm();
+      onBack();
+    }
   };
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto">
-      {/* Top Bar with Back Navigation */}
+    <div className="space-y-6 max-w-7xl mx-auto pb-12">
+      {/* Top Header Bar */}
       <div className="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           <button
             type="button"
-            onClick={onBack}
+            onClick={handleBack}
             className="flex items-center justify-center w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors cursor-pointer"
             title="Return to Tours & Rewards"
           >
@@ -143,143 +283,119 @@ export const CreateTourView: React.FC<CreateTourViewProps> = ({ onBack }) => {
           <div>
             <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2">
               <Palmtree className="w-5 h-5 text-[#0d9488]" />
-              Create Lifetime Tour Qualification
+              {editingTourId ? 'Edit Tour Package' : 'Create Lifetime Tour Package'}
             </h2>
             <p className="text-xs text-slate-500 mt-0.5">
-              Issue an official luxury domestic or international leadership tour incentive.
+              {editingTourId
+                ? `Updating package "${destination || editingTourId}". Save to update website ledger.`
+                : 'Configure new leadership tour packages manually with custom drag & drop image and qualification rules.'}
             </p>
           </div>
         </div>
 
         <div className="flex items-center gap-2">
+          {editingTourId && (
+            <button
+              type="button"
+              onClick={resetForm}
+              className="px-4 py-2 text-xs font-bold text-slate-600 hover:bg-slate-100 rounded-xl border border-slate-200 transition-colors cursor-pointer flex items-center gap-1.5"
+            >
+              <X className="w-3.5 h-3.5" />
+              <span>Cancel Edit</span>
+            </button>
+          )}
           <button
             type="button"
-            onClick={onBack}
+            onClick={handleBack}
             className="px-4 py-2 text-xs font-bold text-slate-600 hover:bg-slate-100 rounded-xl border border-slate-200 transition-colors cursor-pointer"
           >
-            Cancel
+            Back to Catalog
           </button>
           <button
             type="button"
             onClick={handleSubmit}
             className="flex items-center gap-1.5 bg-[#0d9488] hover:bg-[#0f766e] text-white px-5 py-2 rounded-xl text-xs font-bold shadow-md shadow-teal-700/20 transition-all cursor-pointer"
           >
-            <Plane className="w-4 h-4" />
-            <span>Confirm & Issue Tour</span>
+            {editingTourId ? <CheckCircle2 className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
+            <span>{editingTourId ? 'Save & Update Package' : 'Publish Tour Package'}</span>
           </button>
         </div>
       </div>
 
-      {/* Main Grid: Form on Left, Live Ticket Preview on Right */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      {/* Main Grid: Form on Left, Website Card Preview on Right */}
+      <div ref={formRef} className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Left Form Column (7 Cols) */}
         <form onSubmit={handleSubmit} className="lg:col-span-7 space-y-5">
-          {/* Section 1: Leader Selection */}
-          <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs space-y-4">
-            <div className="flex items-center gap-2 pb-2 border-b border-slate-100">
-              <UserCheck className="w-4 h-4 text-teal-600" />
-              <h3 className="text-sm font-bold text-slate-900">Qualifying Leader Information</h3>
+          {/* Form Fields Card */}
+          <div className="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-xs space-y-5">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+              <div className="flex items-center gap-2">
+                <Layers className="w-4 h-4 text-[#0d9488]" />
+                <h3 className="text-sm font-bold text-slate-900">
+                  {editingTourId ? 'Edit Tour Specifications' : 'Tour Specifications & Inclusions'}
+                </h3>
+              </div>
+              <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+                Manual Entry Only
+              </span>
             </div>
 
-            <div>
-              <label className="text-xs font-bold text-slate-700 block mb-1">
-                Select Leader from Associates Roster:
-              </label>
-              <select
-                value={associateId}
-                onChange={e => handleSelectAssociate(e.target.value)}
-                className="w-full px-3.5 py-2.5 text-xs font-medium bg-slate-50 border border-slate-200 rounded-xl focus:border-[#0d9488] focus:bg-white outline-none cursor-pointer"
-              >
-                <option value="">-- Select a Registered Leader --</option>
-                <option value="manual">-- Enter Custom Leader (Not in List) --</option>
-                {associates.map(a => (
-                  <option key={a.id} value={a.id}>
-                    {a.name} ({a.id}) • {a.rank} ({a.city || 'India'})
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            {/* Row 1: Rank / Level & Duration of Stay */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label className="text-xs font-bold text-slate-700 block mb-1">
-                  Leader Full Name: *
+                  Rank / Level Badge: *
+                </label>
+                <select
+                  value={rankDisplay}
+                  onChange={e => handleRankChange(e.target.value)}
+                  className="w-full px-3.5 py-2.5 text-xs font-bold bg-slate-50 border border-slate-200 rounded-xl focus:border-[#0d9488] focus:bg-white outline-none cursor-pointer"
+                >
+                  <option value="Ruby (Level 4)">Ruby (Level 4)</option>
+                  <option value="Platinum (Level 5)">Platinum (Level 5)</option>
+                  <option value="Diamond (Level 6)">Diamond (Level 6)</option>
+                  <option value="Crown (Level 7)">Crown (Level 7)</option>
+                  <option value="King (Level 8)">King (Level 8)</option>
+                  <option value="Gold (Level 3)">Gold (Level 3)</option>
+                  <option value="Silver (Level 2)">Silver (Level 2)</option>
+                  <option value="Star (Level 1)">Star (Level 1)</option>
+                </select>
+                <p className="text-[10px] text-slate-400 mt-1">Appears on top-left of website tour card</p>
+              </div>
+
+              <div>
+                <label className="text-xs font-bold text-slate-700 block mb-1">
+                  Duration of Stay Badge: *
                 </label>
                 <input
                   type="text"
-                  value={associateName}
-                  onChange={e => setAssociateName(e.target.value)}
-                  placeholder="e.g. Ananya Deshmukh"
-                  className="w-full px-3.5 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:border-[#0d9488] focus:bg-white outline-none"
+                  value={duration}
+                  onChange={e => setDuration(e.target.value)}
+                  placeholder="e.g. 2 Nights / 3 Days"
+                  className="w-full px-3.5 py-2.5 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:border-[#0d9488] focus:bg-white outline-none"
                   required
                 />
+                <p className="text-[10px] text-slate-400 mt-1">Shown on top-right teal pill</p>
               </div>
+            </div>
 
+            {/* Row 2: Tour Category Sub-heading & Destination Title */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label className="text-xs font-bold text-slate-700 block mb-1">
-                  Associate ID Code:
+                  Tour Type / Subheading Category: *
                 </label>
                 <input
                   type="text"
-                  value={associateId}
-                  onChange={e => setAssociateId(e.target.value)}
-                  placeholder="e.g. SSH-1013"
-                  className="w-full px-3.5 py-2 text-xs font-mono bg-slate-50 border border-slate-200 rounded-xl focus:border-[#0d9488] focus:bg-white outline-none"
+                  value={tourType}
+                  onChange={e => setTourType(e.target.value)}
+                  placeholder="e.g. NATIONAL HILL RETREAT"
+                  className="w-full px-3.5 py-2.5 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:border-[#0d9488] focus:bg-white outline-none uppercase font-semibold"
+                  required
                 />
+                <p className="text-[10px] text-slate-400 mt-1">Displayed in cyan/teal uppercase above destination name</p>
               </div>
-            </div>
 
-            <div>
-              <label className="text-xs font-bold text-slate-700 block mb-1">
-                Qualifying Leadership Tier / Perk Level:
-              </label>
-              <select
-                value={rank}
-                onChange={e => setRank(e.target.value as RankType)}
-                className="w-full px-3.5 py-2 text-xs font-bold bg-slate-50 border border-slate-200 rounded-xl focus:border-[#0d9488] outline-none cursor-pointer"
-              >
-                <option value="Star">Star Leadership (Tier 1)</option>
-                <option value="Silver">Silver Leader (Tier 2)</option>
-                <option value="Gold">Gold Leader (Tier 3)</option>
-                <option value="Ruby">Ruby Leader (Tier 4 - National Retreat)</option>
-                <option value="Platinum">Platinum Leader (Tier 5 - Manali / Asia Tour)</option>
-                <option value="Diamond">Diamond Leader (Tier 6 - Goa Conference)</option>
-                <option value="Crown">Crown Ambassador (Tier 7 - Dubai Summit)</option>
-                <option value="King">King Legend (Tier 8 - Grand Europe Tour)</option>
-              </select>
-            </div>
-          </div>
-
-          {/* Section 2: Destination & Travel Details */}
-          <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs space-y-4">
-            <div className="flex items-center gap-2 pb-2 border-b border-slate-100">
-              <Globe className="w-4 h-4 text-teal-600" />
-              <h3 className="text-sm font-bold text-slate-900">Destination & Package Details</h3>
-            </div>
-
-            <div>
-              <label className="text-xs font-bold text-slate-700 block mb-1.5">
-                Quick Preset Packages:
-              </label>
-              <div className="flex flex-wrap gap-1.5">
-                {tourPresets.map((preset, idx) => (
-                  <button
-                    type="button"
-                    key={idx}
-                    onClick={() => handlePresetSelect(preset)}
-                    className={`text-[10px] font-bold px-3 py-1.5 rounded-xl border transition-all cursor-pointer ${
-                      destination === preset.destination
-                        ? 'bg-[#0d9488] text-white border-[#0d9488] shadow-2xs'
-                        : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
-                    }`}
-                  >
-                    {preset.destination.split('(')[0].trim()} ({preset.rank})
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label className="text-xs font-bold text-slate-700 block mb-1">
                   Destination Title: *
@@ -288,211 +404,401 @@ export const CreateTourView: React.FC<CreateTourViewProps> = ({ onBack }) => {
                   type="text"
                   value={destination}
                   onChange={e => setDestination(e.target.value)}
-                  placeholder="e.g. Kasauli & Shimla (2N/3D)"
-                  className="w-full px-3.5 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:border-[#0d9488] focus:bg-white outline-none"
+                  placeholder="e.g. Kasauli & Shimla"
+                  className="w-full px-3.5 py-2.5 text-xs font-bold bg-slate-50 border border-slate-200 rounded-xl focus:border-[#0d9488] focus:bg-white outline-none"
                   required
                 />
-              </div>
-
-              <div>
-                <label className="text-xs font-bold text-slate-700 block mb-1">
-                  Duration of Stay:
-                </label>
-                <input
-                  type="text"
-                  value={duration}
-                  onChange={e => setDuration(e.target.value)}
-                  placeholder="e.g. 2 Nights / 3 Days"
-                  className="w-full px-3.5 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:border-[#0d9488] focus:bg-white outline-none"
-                />
+                <p className="text-[10px] text-slate-400 mt-1">Main heading shown in bold white on the card</p>
               </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label className="text-xs font-bold text-slate-700 block mb-1">
-                  Qualification Date:
-                </label>
-                <input
-                  type="text"
-                  value={qualifiedDate}
-                  onChange={e => setQualifiedDate(e.target.value)}
-                  placeholder="e.g. 23 Nov 2026"
-                  className="w-full px-3.5 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:border-[#0d9488] focus:bg-white outline-none"
-                />
-              </div>
+            {/* Row 3: Drag & Drop Image Upload (Replaces text URL) */}
+            <div>
+              <label className="text-xs font-bold text-slate-700 block mb-1.5">
+                Destination Image (Drag & Drop or Browse):
+              </label>
 
-              <div>
-                <label className="text-xs font-bold text-slate-700 block mb-1">
-                  Tour Status:
-                </label>
-                <select
-                  value={status}
-                  onChange={e => {
-                    const nextStatus = e.target.value as TourQualification['status'];
-                    setStatus(nextStatus);
-                    if (nextStatus === 'Confirmed' && !travelVoucherNo) {
-                      setTravelVoucherNo(`SSH-TRV-${Math.floor(1000 + Math.random() * 9000)}`);
-                    }
-                  }}
-                  className="w-full px-3.5 py-2 text-xs font-bold bg-slate-50 border border-slate-200 rounded-xl focus:border-[#0d9488] outline-none cursor-pointer"
+              {image ? (
+                /* Uploaded Image Preview & Actions */
+                <div className="border border-slate-200 rounded-2xl p-4 bg-slate-50/70 flex flex-col sm:flex-row items-center gap-4">
+                  <div className="w-28 h-20 rounded-xl overflow-hidden border border-slate-300 shadow-xs shrink-0 bg-slate-200">
+                    <img
+                      src={image}
+                      alt="Uploaded Tour"
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
+                  <div className="flex-1 text-center sm:text-left space-y-1">
+                    <p className="text-xs font-bold text-slate-800 flex items-center justify-center sm:justify-start gap-1.5">
+                      <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+                      Image Uploaded Successfully
+                    </p>
+                    <p className="text-[11px] text-slate-500">
+                      High-resolution image rendered on the website preview card.
+                    </p>
+                    <div className="flex items-center justify-center sm:justify-start gap-3 pt-1">
+                      <label className="text-xs font-bold text-teal-700 bg-white px-3 py-1.5 rounded-xl border border-teal-300 hover:bg-teal-50 cursor-pointer shadow-2xs transition-colors">
+                        Change Image
+                        <input
+                          type="file"
+                          accept="image/*"
+                          onChange={handleFileChange}
+                          className="hidden"
+                        />
+                      </label>
+                      <button
+                        type="button"
+                        onClick={() => setImage('')}
+                        className="text-xs font-bold text-rose-600 hover:text-rose-700 flex items-center gap-1 cursor-pointer transition-colors"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                        Remove
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              ) : (
+                /* Drag & Drop Dropzone */
+                <div
+                  onDragOver={handleDragOver}
+                  onDragLeave={handleDragLeave}
+                  onDrop={handleDrop}
+                  className={`border-2 border-dashed rounded-2xl p-7 text-center transition-all cursor-pointer ${
+                    isDragging
+                      ? 'border-[#0d9488] bg-teal-50/60'
+                      : 'border-slate-300 hover:border-teal-500 bg-slate-50/50 hover:bg-teal-50/20'
+                  }`}
                 >
-                  <option value="Qualified">Qualified (Voucher Pending)</option>
-                  <option value="Confirmed">Confirmed (Issue Voucher Now)</option>
-                  <option value="Completed">Completed</option>
-                  <option value="Deferred">Deferred</option>
-                </select>
-              </div>
+                  <div className="flex flex-col items-center justify-center gap-2">
+                    <div className="w-12 h-12 rounded-2xl bg-teal-50 text-[#0d9488] flex items-center justify-center shadow-xs border border-teal-200">
+                      <UploadCloud className="w-6 h-6" />
+                    </div>
+                    <div>
+                      <label className="text-xs font-bold text-teal-700 hover:underline cursor-pointer">
+                        Click to browse image file
+                        <input
+                          type="file"
+                          accept="image/*"
+                          onChange={handleFileChange}
+                          className="hidden"
+                        />
+                      </label>
+                      <span className="text-xs text-slate-500"> or drag and drop image here</span>
+                    </div>
+                    <p className="text-[11px] text-slate-400">
+                      Supports high-resolution PNG, JPG, JPEG, WEBP up to 5MB
+                    </p>
+                  </div>
+                </div>
+              )}
+
+              {imageError && (
+                <div className="flex items-center gap-1.5 text-xs text-rose-600 mt-2 font-semibold">
+                  <AlertCircle className="w-4 h-4 shrink-0" />
+                  <span>{imageError}</span>
+                </div>
+              )}
             </div>
 
+            {/* Row 4: Qualification Criteria */}
             <div>
               <label className="text-xs font-bold text-slate-700 block mb-1">
-                Travel Voucher PNR / Reference Code (Optional):
+                Qualification Criteria: *
               </label>
               <input
                 type="text"
-                value={travelVoucherNo}
-                onChange={e => setTravelVoucherNo(e.target.value)}
-                placeholder="e.g. SSH-TRV-SHM-0082"
-                className="w-full px-3.5 py-2 text-xs font-mono bg-slate-50 border border-slate-200 rounded-xl focus:border-[#0d9488] focus:bg-white outline-none"
+                value={teamNeeded}
+                onChange={e => setTeamNeeded(e.target.value)}
+                placeholder="e.g. 5 Gold Leaders"
+                className="w-full px-3.5 py-2.5 text-xs font-bold text-slate-900 bg-slate-50 border border-slate-200 rounded-xl focus:border-[#0d9488] focus:bg-white outline-none"
+                required
               />
-              <p className="text-[11px] text-slate-400 mt-1">
-                Leave empty to automatically generate a voucher code upon confirmation.
+              <p className="text-[10px] text-slate-400 mt-1">
+                Rendered inside the &ldquo;QUALIFICATION CRITERIA:&rdquo; grey box on the website card
               </p>
             </div>
 
+            {/* Row 5: Tour Highlights Included */}
             <div>
-              <label className="text-xs font-bold text-slate-700 block mb-1">
-                Stay Inclusions & Hotel Remarks:
-              </label>
+              <div className="flex items-center justify-between mb-1">
+                <label className="text-xs font-bold text-slate-700 block">
+                  Tour Highlights Included (One item per line): *
+                </label>
+                <span className="text-[10px] text-[#0d9488] font-bold">
+                  {parsedHighlights.length} highlights defined
+                </span>
+              </div>
               <textarea
-                value={notes}
-                onChange={e => setNotes(e.target.value)}
-                rows={3}
-                placeholder="e.g. Assigned 5-Star Stay at The Oberoi Cecil Shimla. All meals, gala dinner, and transfers included."
-                className="w-full px-3.5 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:border-[#0d9488] focus:bg-white outline-none resize-none"
+                value={highlightsText}
+                onChange={e => setHighlightsText(e.target.value)}
+                rows={4}
+                placeholder="4-Star Resort Stay&#10;Heritage Toy Train Ride&#10;Mall Road Shimla & Sunset Point&#10;Leadership Gala Dinner"
+                className="w-full px-3.5 py-2.5 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:border-[#0d9488] focus:bg-white outline-none leading-relaxed"
+                required
               />
+              <p className="text-[10px] text-slate-400 mt-1">
+                Each line will render with a green checkmark (✓) under &ldquo;TOUR HIGHLIGHTS INCLUDED:&rdquo;
+              </p>
             </div>
           </div>
 
-          {/* Form Actions Bar */}
-          <div className="flex items-center justify-between pt-2">
+          {/* Form Action Buttons */}
+          <div className="flex items-center justify-between pt-1">
             <button
               type="button"
-              onClick={onBack}
+              onClick={editingTourId ? resetForm : handleBack}
               className="px-5 py-2.5 text-xs font-bold text-slate-600 hover:bg-slate-100 rounded-xl border border-slate-200 transition-colors cursor-pointer"
             >
-              Cancel
+              {editingTourId ? 'Cancel Edit' : 'Cancel'}
             </button>
             <button
               type="submit"
               className="flex items-center gap-2 bg-[#0d9488] hover:bg-[#0f766e] text-white px-6 py-2.5 rounded-xl text-xs font-bold shadow-md shadow-teal-700/20 transition-all cursor-pointer"
             >
               <CheckCircle2 className="w-4 h-4" />
-              <span>Save & Issue Tour Qualification</span>
+              <span>{editingTourId ? 'Save & Update Package' : 'Publish Tour Package'}</span>
             </button>
           </div>
         </form>
 
-        {/* Right Preview Column (5 Cols) */}
-        <div className="lg:col-span-5 space-y-5">
-          <div className="sticky top-6 space-y-5">
-            {/* Live Boarding Pass / Luxury Voucher Preview */}
-            <div className="bg-gradient-to-br from-[#022420] via-[#033a34] to-[#044c44] text-white rounded-3xl p-6 shadow-xl border border-teal-500/30 relative overflow-hidden">
-              {/* Background watermark badge */}
-              <div className="absolute -right-8 -bottom-8 opacity-10 pointer-events-none">
-                <Palmtree className="w-48 h-48 text-teal-200" />
-              </div>
-
-              {/* Header */}
-              <div className="flex items-center justify-between pb-4 border-b border-teal-500/30">
-                <div className="flex items-center gap-2">
-                  <div className="w-9 h-9 rounded-xl bg-teal-500/20 border border-teal-400/30 flex items-center justify-center">
-                    <Plane className="w-5 h-5 text-teal-300" />
-                  </div>
-                  <div>
-                    <span className="text-[10px] font-extrabold text-teal-300 uppercase tracking-widest block">
-                      Skyfee™ Lifetime Incentive
-                    </span>
-                    <h4 className="text-sm font-black text-white">Official Leadership Travel Voucher</h4>
-                  </div>
-                </div>
-                <span className="bg-amber-400 text-slate-950 font-black text-[10px] px-2.5 py-0.5 rounded-full shadow-2xs">
-                  {rank} Tier
-                </span>
-              </div>
-
-              {/* Destination */}
-              <div className="my-5">
-                <span className="text-[11px] text-teal-200/80 font-medium flex items-center gap-1">
-                  <MapPin className="w-3.5 h-3.5 text-teal-400" /> Destination
-                </span>
-                <h3 className="text-xl font-black text-white mt-0.5">
-                  {destination || 'Destination Name'}
-                </h3>
-                <p className="text-xs text-teal-200 mt-1 font-medium flex items-center gap-1.5">
-                  <Clock className="w-3.5 h-3.5" />
-                  <span>{duration || '2 Nights / 3 Days'}</span>
-                  <span>•</span>
-                  <span className="text-emerald-300 font-bold">Lifetime Validity Window</span>
-                </p>
-              </div>
-
-              {/* Leader & Date Box */}
-              <div className="bg-[#021f1c]/80 rounded-2xl p-4 border border-teal-500/30 space-y-2 text-xs">
-                <div className="flex items-center justify-between">
-                  <span className="text-teal-300/80">Qualified Leader:</span>
-                  <strong className="text-white font-bold">{associateName || 'Leader Name'}</strong>
-                </div>
-                <div className="flex items-center justify-between">
-                  <span className="text-teal-300/80">Associate ID:</span>
-                  <span className="font-mono text-teal-200 font-bold">{associateId || 'SSH-0000'}</span>
-                </div>
-                <div className="flex items-center justify-between">
-                  <span className="text-teal-300/80">Qualification Date:</span>
-                  <span className="text-slate-200 font-medium">{qualifiedDate}</span>
-                </div>
-                <div className="flex items-center justify-between pt-2 border-t border-teal-800/60">
-                  <span className="text-teal-300/80">Voucher / PNR:</span>
-                  <span className="font-mono text-amber-300 font-black">
-                    {travelVoucherNo || (status === 'Confirmed' ? 'SSH-TRV-AUTO' : 'Voucher Pending')}
-                  </span>
-                </div>
-              </div>
-
-              {/* Notes */}
-              {notes && (
-                <div className="mt-4 p-3 bg-teal-950/40 rounded-xl border border-teal-500/20 text-[11px] text-teal-200/90 italic">
-                  &ldquo;{notes}&rdquo;
-                </div>
-              )}
-
-              {/* Footer */}
-              <div className="mt-5 pt-3 border-t border-teal-500/30 flex items-center justify-between text-[11px] text-teal-300">
-                <div className="flex items-center gap-1">
-                  <ShieldCheck className="w-4 h-4 text-emerald-400" />
-                  <span>100% Fully Company Sponsored</span>
-                </div>
-                <span className="font-mono text-[10px] text-teal-400">IS 5405:2019 Certified</span>
-              </div>
+        {/* Right Preview Column (5 Cols) - Exact Website Tour Card Preview */}
+        <div className="lg:col-span-5 space-y-4">
+          <div className="sticky top-6 space-y-4">
+            <div className="flex items-center justify-between px-1">
+              <span className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+                <Globe className="w-4 h-4 text-[#0d9488]" />
+                Live Website Trip Card Preview
+              </span>
+              <span className="text-[10px] font-bold text-[#0d9488] bg-teal-50 border border-teal-200 px-2.5 py-0.5 rounded-full">
+                localhost:3001/ranks-rewards
+              </span>
             </div>
 
-            {/* Quick Helper Card */}
-            <div className="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-xs space-y-3 text-xs">
-              <h4 className="font-bold text-slate-900 flex items-center gap-2">
-                <Sparkles className="w-4 h-4 text-amber-500" />
-                Lifetime Validity Policy
-              </h4>
-              <p className="text-slate-600 leading-relaxed">
-                Skyfee™ leadership tours are <strong>100% lifetime qualified</strong> with zero monthly expiration windows.
-                Once an associate achieves their 5×5 power leg milestone, they can redeem their tour voucher anytime during official company retreat seasons.
-              </p>
-              <div className="p-3 bg-teal-50/70 rounded-xl border border-teal-200/80 text-[11px] text-teal-900 font-medium">
-                Tip: Selecting &ldquo;Confirmed&rdquo; automatically allocates travel booking credits in the associate portal ledger.
+            {/* The Exact Website Card Component */}
+            <div className="bg-white rounded-3xl border border-slate-200 shadow-md hover:shadow-xl transition-all flex flex-col justify-between overflow-hidden">
+              {/* Tour Image Banner */}
+              <div className="relative h-56 bg-slate-900 overflow-hidden group">
+                {image ? (
+                  <img
+                    src={image}
+                    alt={destination || 'Tour Destination'}
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                  />
+                ) : (
+                  <div className="w-full h-full flex flex-col items-center justify-center text-slate-500 bg-gradient-to-br from-slate-900 to-slate-800">
+                    <Palmtree className="w-10 h-10 text-teal-400 mb-2 opacity-60" />
+                    <span className="text-xs font-semibold text-slate-400">Drag & Drop Image to Preview</span>
+                  </div>
+                )}
+                <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-transparent" />
+
+                {/* Top Rank & Duration Badges */}
+                <div className="absolute top-4 left-4 right-4 flex items-center justify-between">
+                  <span className="px-3 py-1 rounded-full bg-black/70 backdrop-blur-md text-white font-black text-xs border border-white/20">
+                    {rankDisplay || `${rank} (Level)`}
+                  </span>
+                  <span className="px-3 py-1 rounded-full bg-[#0d9488] text-white font-extrabold text-xs shadow">
+                    {duration || 'Duration of Stay'}
+                  </span>
+                </div>
+
+                {/* Bottom Destination Title */}
+                <div className="absolute bottom-4 left-4 right-4 space-y-1">
+                  <span className="text-xs font-bold text-[#5eead4] uppercase tracking-wider block">
+                    {tourType || 'TOUR CATEGORY'}
+                  </span>
+                  <h4 className="text-2xl font-black text-white leading-tight">
+                    {destination || 'Destination Name'}
+                  </h4>
+                </div>
+              </div>
+
+              {/* Tour Content */}
+              <div className="p-6 space-y-5 flex-1 flex flex-col justify-between">
+                <div className="space-y-4">
+                  {/* Criteria Badge */}
+                  <div className="p-3 bg-slate-50 rounded-2xl border border-slate-200 text-xs text-slate-700 space-y-1">
+                    <span className="font-bold text-slate-500 block uppercase text-[10px]">
+                      Qualification Criteria:
+                    </span>
+                    <span className="font-extrabold text-slate-900 block">
+                      {teamNeeded || 'Requirements not specified yet'}
+                    </span>
+                  </div>
+
+                  {/* Highlights List */}
+                  <div className="space-y-2">
+                    <span className="text-[11px] font-black text-slate-400 uppercase tracking-wider block">
+                      Tour Highlights Included:
+                    </span>
+                    <ul className="space-y-1.5">
+                      {parsedHighlights.length === 0 ? (
+                        <li className="text-xs text-slate-400 italic">No highlights added yet</li>
+                      ) : (
+                        parsedHighlights.map((h, i) => (
+                          <li key={i} className="text-xs text-slate-600 flex items-start gap-2">
+                            <Check className="w-3.5 h-3.5 text-[#0d9488] shrink-0 mt-0.5" />
+                            <span>{h}</span>
+                          </li>
+                        ))
+                      )}
+                    </ul>
+                  </div>
+
+                  {/* Progress Towards Tour */}
+                  <div className="space-y-1.5 pt-2">
+                    <div className="flex items-center justify-between text-xs font-bold">
+                      <span className="text-slate-500">Milestone Progress:</span>
+                      <span className="text-slate-800">100% Configured</span>
+                    </div>
+                    <div className="w-full h-2 bg-slate-100 rounded-full overflow-hidden border border-slate-200">
+                      <div
+                        className="h-full rounded-full bg-[#0d9488] transition-all duration-700"
+                        style={{ width: '100%' }}
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                {/* Tour Action Button */}
+                <div className="pt-4 border-t border-slate-100">
+                  <div className="w-full py-2.5 bg-teal-50 text-[#0d9488] border border-teal-200/80 rounded-2xl text-xs font-bold text-center flex items-center justify-center gap-1.5">
+                    <CheckCircle2 className="w-3.5 h-3.5 text-[#0d9488]" />
+                    <span>In Progress (Website View)</span>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
         </div>
+      </div>
+
+      {/* Complete CRUD Section: All Published Tour Packages Ledger */}
+      <div className="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-6 space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-100">
+          <div>
+            <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
+              <Palmtree className="w-4 h-4 text-[#0d9488]" />
+              Configured Tour Packages Ledger ({tours.length})
+            </h3>
+            <p className="text-xs text-slate-500 mt-0.5">
+              Live catalogue of lifetime tour packages. Click Edit to load into the form above, or Delete to remove.
+            </p>
+          </div>
+          <span className="text-xs font-bold text-[#0d9488] bg-teal-50 px-3 py-1 rounded-full border border-teal-200">
+            CRUD Managed
+          </span>
+        </div>
+
+        {tours.length === 0 ? (
+          <div className="text-center py-12 text-slate-400">
+            <Palmtree className="w-10 h-10 mx-auto mb-2 text-slate-300" />
+            <p className="font-semibold text-slate-600 text-sm">No tour packages configured yet</p>
+            <p className="text-xs text-slate-400 mt-0.5">Use the form above to add your first tour package.</p>
+          </div>
+        ) : (
+          <div className="overflow-x-auto rounded-xl border border-slate-200">
+            <table className="w-full text-left border-collapse text-xs">
+              <thead className="bg-slate-50 text-slate-600 font-extrabold uppercase text-[10px] tracking-wider border-b border-slate-200">
+                <tr>
+                  <th className="p-3.5 w-12 text-center">#</th>
+                  <th className="p-3.5 min-w-[200px]">Package & Destination</th>
+                  <th className="p-3.5">Rank Perk</th>
+                  <th className="p-3.5">Duration</th>
+                  <th className="p-3.5">Qualification Criteria</th>
+                  <th className="p-3.5 text-center">Status</th>
+                  <th className="p-3.5 text-right w-28">Actions</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100 font-medium">
+                {tours.map((tour, idx) => (
+                  <tr
+                    key={tour.id}
+                    className={`transition-colors hover:bg-slate-50/80 ${
+                      editingTourId === tour.id ? 'bg-teal-50/60' : ''
+                    }`}
+                  >
+                    <td className="p-3.5 text-center font-mono text-slate-400 text-xs">
+                      {idx + 1}
+                    </td>
+
+                    {/* Image & Destination */}
+                    <td className="p-3.5">
+                      <div className="flex items-center gap-3">
+                        <div className="w-12 h-10 rounded-lg overflow-hidden border border-slate-200 bg-slate-100 shrink-0">
+                          {tour.image ? (
+                            <img
+                              src={tour.image}
+                              alt={tour.destination}
+                              className="w-full h-full object-cover"
+                            />
+                          ) : (
+                            <div className="w-full h-full flex items-center justify-center text-slate-400 bg-slate-100">
+                              <Palmtree className="w-4 h-4 text-teal-600" />
+                            </div>
+                          )}
+                        </div>
+                        <div className="min-w-0">
+                          <p className="font-bold text-slate-900 truncate">{tour.destination}</p>
+                          <p className="text-[10px] text-teal-700 font-semibold uppercase truncate">
+                            {tour.tourType || 'Leadership Tour'}
+                          </p>
+                        </div>
+                      </div>
+                    </td>
+
+                    {/* Rank Badge */}
+                    <td className="p-3.5 whitespace-nowrap">
+                      <span className="inline-block text-[10px] font-extrabold px-2.5 py-0.5 rounded-full border bg-amber-50 text-amber-900 border-amber-200">
+                        {tour.rank}
+                      </span>
+                    </td>
+
+                    {/* Duration */}
+                    <td className="p-3.5 whitespace-nowrap font-semibold text-slate-700">
+                      {tour.duration}
+                    </td>
+
+                    {/* Qualification Criteria */}
+                    <td className="p-3.5 font-medium text-slate-600">
+                      {tour.teamNeeded || tour.notes || '5 Direct Leaders'}
+                    </td>
+
+                    {/* Status */}
+                    <td className="p-3.5 text-center whitespace-nowrap">
+                      <span className="inline-block text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                        {tour.status || 'Qualified'}
+                      </span>
+                    </td>
+
+                    {/* Actions: Edit & Delete */}
+                    <td className="p-3.5 text-right whitespace-nowrap">
+                      <div className="flex items-center justify-end gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => handleStartEdit(tour)}
+                          className="px-2.5 py-1 rounded-lg text-[11px] font-bold text-teal-700 bg-teal-50 hover:bg-teal-100 border border-teal-200 cursor-pointer flex items-center gap-1 transition-colors"
+                          title="Edit this tour package"
+                        >
+                          <Edit2 className="w-3 h-3" />
+                          <span>Edit</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteTour(tour)}
+                          className="px-2 py-1 rounded-lg text-[11px] font-bold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 cursor-pointer flex items-center transition-colors"
+                          title="Delete tour package"
+                        >
+                          <Trash2 className="w-3 h-3" />
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
       </div>
     </div>
   );

@@ -1,0 +1,242 @@
+import { ProductItem } from '../types';
+
+// Supports relative path /api (via Next.js rewrites) or direct full backend URL
+const getApiBase = () => {
+  if (typeof window !== 'undefined') {
+    // In browser: relative URL works seamlessly with Next.js rewrites or same-origin
+    return process.env.NEXT_PUBLIC_API_URL || '';
+  }
+  return process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001';
+};
+
+export interface ProductsFilterParams {
+  category?: string;
+  search?: string;
+  inStockOnly?: boolean;
+}
+
+export interface ProductsResponse {
+  success: boolean;
+  data?: {
+    products: ProductItem[];
+    total: number;
+    categories: string[];
+    starterKit?: ProductItem;
+    repurchasePack?: ProductItem;
+  };
+  error?: string;
+}
+
+export interface SingleProductResponse {
+  success: boolean;
+  message?: string;
+  data?: ProductItem;
+  error?: string;
+}
+
+export interface DeleteProductResponse {
+  success: boolean;
+  message?: string;
+  error?: string;
+}
+
+/**
+ * Skyfee Products CRUD Service
+ * Communicates with backend endpoints:
+ * - GET  /api/member/products      (Fetch products list with filters)
+ * - GET  /api/member/products/:id  (Fetch single product details)
+ * - POST /api/admin/products       (Create new product)
+ * - PUT  /api/admin/products/:id   (Update product details / stock toggle)
+ * - DELETE /api/admin/products/:id (Delete product)
+ */
+export const productService = {
+  /**
+   * 1. GET Products List
+   * Endpoint: /api/member/products
+   */
+  async getProducts(params?: ProductsFilterParams): Promise<ProductsResponse> {
+    try {
+      const searchParams = new URLSearchParams();
+      if (params?.category && params.category !== 'All' && params.category !== 'ALL') {
+        searchParams.append('category', params.category);
+      }
+      if (params?.search) {
+        searchParams.append('search', params.search);
+      }
+      if (params?.inStockOnly) {
+        searchParams.append('inStockOnly', 'true');
+      }
+
+      const queryString = searchParams.toString();
+      const base = getApiBase();
+      const url = `${base}/api/member/products${queryString ? `?${queryString}` : ''}`;
+
+      const res = await fetch(url, {
+        method: 'GET',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        cache: 'no-store',
+      });
+
+      if (!res.ok) {
+        const errorData = await res.json().catch(() => ({}));
+        throw new Error(errorData.error || `Server responded with status ${res.status}`);
+      }
+
+      return await res.json();
+    } catch (err: any) {
+      console.warn('[productService.getProducts] Backend fetch failed:', err.message);
+      return {
+        success: false,
+        error: err.message || 'Failed to fetch products from backend server',
+      };
+    }
+  },
+
+  /**
+   * 2. GET Single Product
+   * Endpoint: /api/member/products/:id
+   */
+  async getProductById(id: string): Promise<SingleProductResponse> {
+    try {
+      const base = getApiBase();
+      const url = `${base}/api/member/products/${encodeURIComponent(id)}`;
+
+      const res = await fetch(url, {
+        method: 'GET',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        cache: 'no-store',
+      });
+
+      if (!res.ok) {
+        const errorData = await res.json().catch(() => ({}));
+        throw new Error(errorData.error || `Server responded with status ${res.status}`);
+      }
+
+      return await res.json();
+    } catch (err: any) {
+      console.warn(`[productService.getProductById] Failed for ID ${id}:`, err.message);
+      return {
+        success: false,
+        error: err.message || 'Failed to fetch product details',
+      };
+    }
+  },
+
+  /**
+   * 3. POST Create Product
+   * Endpoint: /api/admin/products
+   */
+  async createProduct(product: Partial<ProductItem>): Promise<SingleProductResponse> {
+    try {
+      const base = getApiBase();
+      const url = `${base}/api/admin/products`;
+
+      const payload = {
+        name: product.name,
+        tagline: product.tagline || '',
+        category: product.category || 'Monthly Repurchase',
+        price: Number(product.price) || 0,
+        mrp: Number(product.mrp) || Number(product.price) || 0,
+        bv: Number(product.bv) || 0,
+        packCount: Number(product.packCount) || 1,
+        padCount: Number(product.padCount) || 20,
+        size: product.size || 'XL with Wings (280mm)',
+        image: product.image || '/skyfee-product.jpg',
+        isStarterKit: Boolean(product.isStarterKit),
+        badge: product.badge || '',
+        inStock: product.inStock !== undefined ? Boolean(product.inStock) : true,
+        stockQuantity: Number(product.stockQuantity) || 100,
+        description: product.description || '',
+        features: Array.isArray(product.features) ? product.features : [],
+      };
+
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(payload),
+      });
+
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data.error || `Server responded with status ${res.status}`);
+      }
+
+      return data;
+    } catch (err: any) {
+      console.warn('[productService.createProduct] Failed:', err.message);
+      return {
+        success: false,
+        error: err.message || 'Failed to create product on backend server',
+      };
+    }
+  },
+
+  /**
+   * 4. PUT Update Product & Stock Toggle
+   * Endpoint: /api/admin/products/:id
+   */
+  async updateProduct(id: string, updates: Partial<ProductItem>): Promise<SingleProductResponse> {
+    try {
+      const base = getApiBase();
+      const url = `${base}/api/admin/products/${encodeURIComponent(id)}`;
+
+      const res = await fetch(url, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(updates),
+      });
+
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data.error || `Server responded with status ${res.status}`);
+      }
+
+      return data;
+    } catch (err: any) {
+      console.warn(`[productService.updateProduct] Failed for ID ${id}:`, err.message);
+      return {
+        success: false,
+        error: err.message || 'Failed to update product on backend server',
+      };
+    }
+  },
+
+  /**
+   * 5. DELETE Product
+   * Endpoint: /api/admin/products/:id
+   */
+  async deleteProduct(id: string): Promise<DeleteProductResponse> {
+    try {
+      const base = getApiBase();
+      const url = `${base}/api/admin/products/${encodeURIComponent(id)}`;
+
+      const res = await fetch(url, {
+        method: 'DELETE',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+      });
+
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data.error || `Server responded with status ${res.status}`);
+      }
+
+      return data;
+    } catch (err: any) {
+      console.warn(`[productService.deleteProduct] Failed for ID ${id}:`, err.message);
+      return {
+        success: false,
+        error: err.message || 'Failed to delete product on backend server',
+      };
+    }
+  },
+};

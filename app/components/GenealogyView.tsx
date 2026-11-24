@@ -183,7 +183,7 @@ export const GenealogyView: React.FC = () => {
               </div>
               <h4 className="font-black text-white text-base mt-2.5">{rootUser?.name}</h4>
               <p className="text-xs text-teal-300 font-mono mt-0.5">{rootUser?.id}</p>
-              
+
               <div className="flex items-center gap-2 mt-2">
                 <span className="bg-amber-400 text-slate-950 font-black text-[10px] px-2.5 py-0.5 rounded-full">
                   {rootUser?.rank} Leader
@@ -302,31 +302,31 @@ export const GenealogyView: React.FC = () => {
           </span>
         </div>
 
-        <div className="overflow-x-auto mt-4 rounded-xl border border-slate-300 shadow-xs">
-          <table className="w-full text-left border-collapse text-sm border border-slate-300">
-            <thead>
-              <tr className="bg-slate-100 text-[11px] font-bold text-slate-700 uppercase tracking-wider border-b-2 border-slate-300">
-                <th className="py-3 px-4 border-r border-slate-300">Level</th>
-                <th className="py-3 px-4 border-r border-slate-300">Leadership Rank</th>
-                <th className="py-3 px-4 border-r border-slate-300 text-center">Required Team Size</th>
-                <th className="py-3 px-4 border-r border-slate-300 text-right">Generation Income</th>
-                <th className="py-3 px-4 border-r border-slate-300 text-right">Rank Milestone Pool</th>
-                <th className="py-3 px-4 text-left border-r border-slate-300">Tours & Physical Rewards</th>
+        <div className="overflow-x-auto mt-4 rounded-2xl border border-charcoal-300/30">
+          <table className="w-full text-left border-collapse">
+            <thead className="bg-[#E4ECF4] text-charcoal-600 font-extrabold uppercase text-[10px] tracking-wider border-b border-charcoal-300/30">
+              <tr>
+                <th className="p-4">Level</th>
+                <th className="p-4">Leadership Rank</th>
+                <th className="p-4 text-center">Required Team Size</th>
+                <th className="p-4 text-right">Generation Income</th>
+                <th className="p-4 text-right">Rank Milestone Pool</th>
+                <th className="p-4 text-left">Tours & Physical Rewards</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-200">
+            <tbody className="divide-y divide-charcoal-300/20 font-medium text-xs">
               {levelsMilestones.map(m => (
-                <tr key={m.level} className="hover:bg-slate-50 border-b border-slate-300 transition-colors">
-                  <td className="py-3 px-4 font-mono font-bold text-slate-700 border-r border-slate-300">L{m.level}</td>
-                  <td className="py-3 px-4 font-bold text-slate-900 border-r border-slate-300">{m.rank}</td>
-                  <td className="py-3 px-4 text-center border-r border-slate-300">
-                    <span className="font-mono font-bold bg-slate-100 px-2 py-0.5 rounded text-slate-800 border border-slate-300">
+                <tr key={m.level} className="hover:bg-white/60 transition-colors">
+                  <td className="p-4 font-mono font-bold text-charcoal-700">L{m.level}</td>
+                  <td className="p-4 font-bold text-charcoal-900">{m.rank}</td>
+                  <td className="p-4 text-center">
+                    <span className="font-mono font-bold bg-charcoal-100 px-2 py-0.5 rounded text-charcoal-800 border border-charcoal-200/60">
                       {m.team.toLocaleString('en-IN')} associates
                     </span>
                   </td>
-                  <td className="py-3 px-4 text-right font-black text-emerald-700 border-r border-slate-300">{m.generation}</td>
-                  <td className="py-3 px-4 text-right font-black text-teal-700 border-r border-slate-300">{m.pool}</td>
-                  <td className="py-3 px-4 text-xs font-semibold text-slate-700 border-r border-slate-300">{m.reward}</td>
+                  <td className="p-4 text-right font-black text-emerald-700">{m.generation}</td>
+                  <td className="p-4 text-right font-black text-royal-700">{m.pool}</td>
+                  <td className="p-4 text-xs font-semibold text-charcoal-700">{m.reward}</td>
                 </tr>
               ))}
             </tbody>

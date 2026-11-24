@@ -14,7 +14,8 @@ import {
   Check,
   ShieldCheck,
   Tag,
-  Zap
+  Zap,
+  Loader2
 } from 'lucide-react';
 import { useAdmin } from '../context/AdminContext';
 
@@ -42,6 +43,7 @@ export const CreateProductView: React.FC<CreateProductViewProps> = ({ onBack }) 
   const [badge, setBadge] = useState('New Launch');
   const [image, setImage] = useState<string>('');
   const [imageError, setImageError] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
 
   // Feature bullets
   const [features, setFeatures] = useState<string[]>([
@@ -95,7 +97,7 @@ export const CreateProductView: React.FC<CreateProductViewProps> = ({ onBack }) 
   const calculatedRetailMargin = Math.max(0, mrp - price);
   const profitPercentage = mrp > 0 ? Math.round((calculatedRetailMargin / mrp) * 100) : 0;
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
     if (!name.trim()) {
@@ -103,28 +105,33 @@ export const CreateProductView: React.FC<CreateProductViewProps> = ({ onBack }) 
       return;
     }
 
-    addProduct({
-      name: name.trim(),
-      tagline: tagline.trim() || 'Premium Hygiene Care',
-      category,
-      price: Number(price) || 270,
-      mrp: Number(mrp) || 299,
-      retailMargin: calculatedRetailMargin,
-      bv: Number(bv) || 25,
-      packCount: Number(packCount) || 1,
-      padCount: Number(padCount) || 20,
-      size,
-      stockQuantity: Number(stockQuantity) || 1000,
-      inStock,
-      isStarterKit,
-      badge: badge.trim() || 'Popular',
-      image: image || '/skyfee-product.jpg',
-      description: description.trim() || 'Skyfee™ sanitary care product engineered for advanced hygiene and comfort.',
-      features
-    });
-
-    showToast(`Product "${name}" successfully created and published!`, 'success');
-    onBack();
+    setIsSubmitting(true);
+    try {
+      await addProduct({
+        name: name.trim(),
+        tagline: tagline.trim() || 'Premium Hygiene Care',
+        category,
+        price: Number(price) || 270,
+        mrp: Number(mrp) || 299,
+        retailMargin: calculatedRetailMargin,
+        bv: Number(bv) || 25,
+        packCount: Number(packCount) || 1,
+        padCount: Number(padCount) || 20,
+        size,
+        stockQuantity: Number(stockQuantity) || 1000,
+        inStock,
+        isStarterKit,
+        badge: badge.trim() || 'Popular',
+        image: image || '/skyfee-product.jpg',
+        description: description.trim() || 'Skyfee™ sanitary care product engineered for advanced hygiene and comfort.',
+        features
+      });
+      onBack();
+    } catch (err: any) {
+      showToast(err.message || 'Failed to create product', 'error');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -160,10 +167,15 @@ export const CreateProductView: React.FC<CreateProductViewProps> = ({ onBack }) 
           <button
             type="button"
             onClick={handleSubmit}
-            className="flex items-center gap-1.5 px-5 py-2.5 bg-gradient-to-r from-[#0d9488] to-[#14b8a6] hover:from-[#0f766e] hover:to-[#0d9488] text-white text-xs font-bold rounded-xl shadow-md shadow-teal-700/20 transition-all cursor-pointer"
+            disabled={isSubmitting}
+            className="flex items-center gap-1.5 px-5 py-2.5 bg-gradient-to-r from-[#0d9488] to-[#14b8a6] hover:from-[#0f766e] hover:to-[#0d9488] text-white text-xs font-bold rounded-xl shadow-md shadow-teal-700/20 transition-all cursor-pointer disabled:opacity-50"
           >
-            <CheckCircle2 className="w-4 h-4" />
-            <span>Publish Product to Catalog</span>
+            {isSubmitting ? (
+              <Loader2 className="w-4 h-4 animate-spin" />
+            ) : (
+              <CheckCircle2 className="w-4 h-4" />
+            )}
+            <span>{isSubmitting ? 'Publishing to Server...' : 'Publish Product to Catalog'}</span>
           </button>
         </div>
       </div>
@@ -666,10 +678,15 @@ export const CreateProductView: React.FC<CreateProductViewProps> = ({ onBack }) 
             <button
               type="button"
               onClick={handleSubmit}
-              className="w-full flex items-center justify-center gap-2 py-3 px-4 bg-[#0d9488] hover:bg-[#0f766e] text-white font-bold rounded-xl shadow-lg transition-all cursor-pointer text-xs"
+              disabled={isSubmitting}
+              className="w-full flex items-center justify-center gap-2 py-3 px-4 bg-[#0d9488] hover:bg-[#0f766e] text-white font-bold rounded-xl shadow-lg transition-all cursor-pointer text-xs disabled:opacity-50"
             >
-              <CheckCircle2 className="w-4 h-4" />
-              <span>Save & Publish Product</span>
+              {isSubmitting ? (
+                <Loader2 className="w-4 h-4 animate-spin" />
+              ) : (
+                <CheckCircle2 className="w-4 h-4" />
+              )}
+              <span>{isSubmitting ? 'Publishing to Server...' : 'Save & Publish Product'}</span>
             </button>
           </div>
         </div>

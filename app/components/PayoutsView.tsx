@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import {
   CreditCard,
   CheckCircle,
@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { useAdmin } from '../context/AdminContext';
 import { PayoutRequest } from '../types';
+import { TablePagination } from './TablePagination';
 
 export const PayoutsView: React.FC = () => {
   const {
@@ -34,12 +35,21 @@ export const PayoutsView: React.FC = () => {
   const [utrInput, setUtrInput] = useState('');
   const [rejectId, setRejectId] = useState<string | null>(null);
   const [rejectReason, setRejectReason] = useState('');
+  const [currentPage, setCurrentPage] = useState<number>(1);
+  const [itemsPerPage, setItemsPerPage] = useState<number>(6);
 
-  const filteredPayouts = payouts.filter(p => {
-    if (activeTab === 'pending') return p.status === 'Pending' || p.status === 'Approved';
-    if (activeTab === 'processed') return p.status === 'Processed';
-    return true;
-  });
+  const filteredPayouts = useMemo(() => {
+    return payouts.filter(p => {
+      if (activeTab === 'pending') return p.status === 'Pending' || p.status === 'Approved';
+      if (activeTab === 'processed') return p.status === 'Processed';
+      return true;
+    });
+  }, [payouts, activeTab]);
+
+  const paginatedPayouts = useMemo(() => {
+    const start = (currentPage - 1) * itemsPerPage;
+    return filteredPayouts.slice(start, start + itemsPerPage);
+  }, [filteredPayouts, currentPage, itemsPerPage]);
 
   const handleUTRSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -125,147 +135,160 @@ export const PayoutsView: React.FC = () => {
         </div>
       </div>
 
-      {/* Tabs & CSV Export */}
-      <div className="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-        <div className="flex items-center gap-2">
-          <button
-            onClick={() => setActiveTab('pending')}
-            className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all ${
-              activeTab === 'pending'
-                ? 'bg-[#0d9488] text-white shadow-xs'
-                : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-            }`}
-          >
-            Pending Claims ({payouts.filter(p => p.status === 'Pending' || p.status === 'Approved').length})
-          </button>
-          <button
-            onClick={() => setActiveTab('processed')}
-            className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all ${
-              activeTab === 'processed'
-                ? 'bg-[#0d9488] text-white shadow-xs'
-                : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-            }`}
-          >
-            Processed Payouts ({payouts.filter(p => p.status === 'Processed').length})
-          </button>
-          <button
-            onClick={() => setActiveTab('all')}
-            className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all ${
-              activeTab === 'all'
-                ? 'bg-[#0d9488] text-white shadow-xs'
-                : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-            }`}
-          >
-            All Ledger ({payouts.length})
-          </button>
+      {/* Payouts Table Card (Exact iCampus Neu Syntax) */}
+      <div className="neu-card p-6 space-y-4">
+        {/* Table Header Controls & Tabs */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h3 className="text-base font-black text-charcoal-900 tracking-tight">
+              Associate Payout Ledger & Settlement
+            </h3>
+            <p className="text-[11px] text-charcoal-500 font-medium">
+              Direct NEFT / IMPS / UPI disbursement ledger with automated 5% TDS and 5% admin charges.
+            </p>
+          </div>
+
+          <div className="flex items-center gap-2.5 flex-wrap">
+            <div className="flex items-center gap-1.5">
+              <button
+                onClick={() => { setActiveTab('pending'); setCurrentPage(1); }}
+                className={`neu-btn px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                  activeTab === 'pending'
+                    ? 'bg-royal-700 text-white shadow-xs'
+                    : 'text-charcoal-700'
+                }`}
+              >
+                Pending ({payouts.filter(p => p.status === 'Pending' || p.status === 'Approved').length})
+              </button>
+              <button
+                onClick={() => { setActiveTab('processed'); setCurrentPage(1); }}
+                className={`neu-btn px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                  activeTab === 'processed'
+                    ? 'bg-royal-700 text-white shadow-xs'
+                    : 'text-charcoal-700'
+                }`}
+              >
+                Processed ({payouts.filter(p => p.status === 'Processed').length})
+              </button>
+              <button
+                onClick={() => { setActiveTab('all'); setCurrentPage(1); }}
+                className={`neu-btn px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                  activeTab === 'all'
+                    ? 'bg-royal-700 text-white shadow-xs'
+                    : 'text-charcoal-700'
+                }`}
+              >
+                All ({payouts.length})
+              </button>
+            </div>
+
+            <button
+              onClick={exportToCSV}
+              className="neu-btn px-3 py-1.5 rounded-xl text-xs font-bold text-charcoal-700 hover:text-charcoal-900 cursor-pointer flex items-center gap-1.5"
+            >
+              <Download className="w-3.5 h-3.5 text-royal-700" />
+              <span>Export CSV</span>
+            </button>
+          </div>
         </div>
 
-        <button
-          onClick={exportToCSV}
-          className="flex items-center gap-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-3.5 py-2 rounded-xl text-xs border border-slate-200 transition-colors"
-        >
-          <Download className="w-3.5 h-3.5 text-[#0d9488]" />
-          <span>Export Bank CSV</span>
-        </button>
-      </div>
-
-      {/* Payouts Table */}
-      <div className="bg-white rounded-2xl border border-slate-300 shadow-xs overflow-hidden">
-        <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse text-sm border border-slate-300">
-            <thead>
-              <tr className="bg-slate-100 text-[11px] font-bold text-slate-700 uppercase tracking-wider border-b-2 border-slate-300">
-                <th className="py-3 px-4 border-r border-slate-300">Claim ID & Date</th>
-                <th className="py-3 px-4 border-r border-slate-300">Associate & PAN</th>
-                <th className="py-3 px-4 border-r border-slate-300">Bank & UPI Account</th>
-                <th className="py-3 px-4 text-right border-r border-slate-300">Gross Claim</th>
-                <th className="py-3 px-4 text-center border-r border-slate-300">Deductions (10%)</th>
-                <th className="py-3 px-4 text-right border-r border-slate-300">Net Payable</th>
-                <th className="py-3 px-4 text-center border-r border-slate-300">Status</th>
-                <th className="py-3 px-4 text-right border-r border-slate-300">Settlement Actions</th>
+        {/* Payouts Table */}
+        <div className="overflow-x-auto rounded-2xl border border-charcoal-300/30">
+          <table className="w-full text-left border-collapse">
+            <thead className="bg-[#E4ECF4] text-charcoal-600 font-extrabold uppercase text-[10px] tracking-wider border-b border-charcoal-300/30">
+              <tr>
+                <th className="p-4">Claim ID & Date</th>
+                <th className="p-4">Associate & PAN</th>
+                <th className="p-4">Bank & UPI Account</th>
+                <th className="p-4 text-right">Gross Claim</th>
+                <th className="p-4 text-center">Deductions (10%)</th>
+                <th className="p-4 text-right">Net Payable</th>
+                <th className="p-4 text-center">Status</th>
+                <th className="p-4 text-right">Settlement Actions</th>
               </tr>
             </thead>
-            <tbody>
-              {filteredPayouts.length === 0 ? (
+            <tbody className="divide-y divide-charcoal-300/20 font-medium text-xs">
+              {paginatedPayouts.length === 0 ? (
                 <tr>
-                  <td colSpan={8} className="py-12 text-center text-slate-400">
-                    No payout records found in this view.
+                  <td colSpan={8} className="p-8 text-center text-charcoal-400">
+                    <CreditCard className="w-8 h-8 mx-auto mb-2 text-charcoal-300" />
+                    <p className="font-semibold text-charcoal-600">No payout records found in this view</p>
                   </td>
                 </tr>
               ) : (
-                filteredPayouts.map(p => (
-                  <tr key={p.id} className="border-b border-slate-300 hover:bg-teal-50/40 even:bg-slate-50/50 transition-colors">
-                    <td className="py-3 px-4 border-r border-slate-300">
-                      <span className="font-mono text-xs font-bold text-slate-900 bg-slate-100 px-1.5 py-0.5 rounded border border-slate-300">
+                paginatedPayouts.map(p => (
+                  <tr key={p.id} className="hover:bg-white/60 transition-colors">
+                    <td className="p-4 whitespace-nowrap">
+                      <span className="font-mono text-xs font-bold text-charcoal-900 bg-charcoal-100 px-2 py-0.5 rounded border border-charcoal-200/60">
                         {p.id}
                       </span>
-                      <p className="text-[11px] text-slate-400 mt-1">{p.requestDate}</p>
+                      <p className="text-[10px] text-charcoal-400 mt-1">{p.requestDate}</p>
                     </td>
 
-                    <td className="py-3 px-4 border-r border-slate-300">
-                      <p className="font-bold text-slate-900">{p.associateName}</p>
-                      <p className="font-mono text-[11px] text-teal-700 font-semibold">{p.associateId}</p>
-                      <p className="font-mono text-[10px] text-slate-500">PAN: {p.pan}</p>
+                    <td className="p-4">
+                      <p className="font-bold text-charcoal-900">{p.associateName}</p>
+                      <p className="font-mono text-[11px] text-royal-700 font-semibold">{p.associateId}</p>
+                      <p className="font-mono text-[10px] text-charcoal-400 mt-0.5">PAN: {p.pan}</p>
                     </td>
 
-                    <td className="py-3 px-4 border-r border-slate-300">
-                      <span className="inline-block text-[10px] font-bold text-slate-700 bg-slate-100 px-1.5 py-0.5 rounded uppercase border border-slate-300">
+                    <td className="p-4">
+                      <span className="inline-block text-[10px] font-bold text-charcoal-700 bg-charcoal-100 px-2 py-0.5 rounded uppercase border border-charcoal-200/60">
                         {p.withdrawalMode}
                       </span>
                       {p.withdrawalMode === 'UPI' ? (
-                        <p className="font-mono text-xs font-bold text-slate-900 mt-0.5">{p.bankDetails.upi || 'UPI on file'}</p>
+                        <p className="font-mono text-xs font-bold text-charcoal-900 mt-0.5">{p.bankDetails.upi || 'UPI on file'}</p>
                       ) : (
                         <div>
-                          <p className="text-xs font-bold text-slate-900">{p.bankDetails.bankName}</p>
-                          <p className="font-mono text-[11px] text-slate-500">
+                          <p className="text-xs font-bold text-charcoal-900 mt-0.5">{p.bankDetails.bankName}</p>
+                          <p className="font-mono text-[10px] text-charcoal-500">
                             A/c: {p.bankDetails.account} • IFSC: {p.bankDetails.ifsc}
                           </p>
                         </div>
                       )}
                     </td>
 
-                    <td className="py-3 px-4 text-right font-black text-slate-900 border-r border-slate-300">
+                    <td className="p-4 text-right font-black text-charcoal-900 whitespace-nowrap">
                       ₹{p.amount.toLocaleString('en-IN')}
                     </td>
 
-                    <td className="py-3 px-4 text-center border-r border-slate-300">
-                      <span className="text-[11px] text-slate-700 font-semibold">
+                    <td className="p-4 text-center whitespace-nowrap">
+                      <span className="text-[11px] text-charcoal-700 font-semibold">
                         -₹{p.tdsDeduction + p.adminCharge}
                       </span>
-                      <p className="text-[9px] text-slate-400">(TDS ₹{p.tdsDeduction} + Fee ₹{p.adminCharge})</p>
+                      <p className="text-[9px] text-charcoal-400">(TDS ₹{p.tdsDeduction} + Fee ₹{p.adminCharge})</p>
                     </td>
 
-                    <td className="py-3 px-4 text-right border-r border-slate-300">
-                      <span className="font-black text-emerald-700 text-base">
+                    <td className="p-4 text-right whitespace-nowrap">
+                      <span className="font-black text-emerald-700 text-sm">
                         ₹{p.netPayable.toLocaleString('en-IN')}
                       </span>
                     </td>
 
-                    <td className="py-3 px-4 text-center border-r border-slate-300">
+                    <td className="p-4 text-center whitespace-nowrap">
                       <span
-                        className={`inline-block text-[11px] font-bold px-2 py-0.5 rounded-full border ${
+                        className={`inline-block text-[10px] font-extrabold px-2.5 py-0.5 rounded-full border ${
                           p.status === 'Processed'
-                            ? 'bg-emerald-50 text-emerald-800 border-emerald-300'
+                            ? 'bg-emerald-100 text-emerald-800 border-emerald-200'
                             : p.status === 'Approved'
-                            ? 'bg-blue-50 text-blue-800 border-blue-300'
+                            ? 'bg-blue-100 text-blue-800 border-blue-200'
                             : p.status === 'Pending'
-                            ? 'bg-amber-50 text-amber-800 border-amber-300'
-                            : 'bg-rose-50 text-rose-800 border-rose-300'
+                            ? 'bg-amber-100 text-amber-800 border-amber-200'
+                            : 'bg-rose-100 text-rose-800 border-rose-200'
                         }`}
                       >
                         {p.status}
                       </span>
                       {p.utrNumber && (
-                        <p className="font-mono text-[10px] text-slate-500 mt-0.5">UTR: {p.utrNumber}</p>
+                        <p className="font-mono text-[10px] text-charcoal-500 mt-1">UTR: {p.utrNumber}</p>
                       )}
                     </td>
 
-                    <td className="py-3 px-4 text-right border-r border-slate-300">
+                    <td className="p-4 text-right whitespace-nowrap">
                       <div className="flex items-center justify-end gap-1.5">
                         {p.status === 'Pending' && (
                           <button
                             onClick={() => approvePayout(p.id)}
-                            className="bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs px-2.5 py-1 rounded-lg cursor-pointer"
+                            className="neu-btn px-2.5 py-1 text-xs font-bold text-royal-700 hover:text-royal-900 rounded-xl cursor-pointer"
                           >
                             Approve
                           </button>
@@ -278,13 +301,13 @@ export const PayoutsView: React.FC = () => {
                                 setSelectedForUTR(p);
                                 setUtrInput(`UTR${Date.now().toString().slice(-8)}`);
                               }}
-                              className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs px-2.5 py-1 rounded-lg flex items-center gap-1 cursor-pointer"
+                              className="neu-btn px-2.5 py-1 text-xs font-bold text-emerald-700 hover:text-emerald-900 rounded-xl flex items-center gap-1 cursor-pointer"
                             >
-                              <Send className="w-3 h-3" /> Mark Paid
+                              <Send className="w-3 h-3 text-emerald-600" /> Mark Paid
                             </button>
                             <button
                               onClick={() => setRejectId(p.id)}
-                              className="text-rose-600 hover:bg-rose-50 font-bold text-xs px-2 py-1 rounded-lg"
+                              className="neu-btn px-2.5 py-1 text-xs font-bold text-rose-700 hover:text-rose-900 rounded-xl cursor-pointer"
                             >
                               Reject
                             </button>
@@ -303,6 +326,16 @@ export const PayoutsView: React.FC = () => {
               )}
             </tbody>
           </table>
+
+          {/* Table Pagination */}
+          <TablePagination
+            currentPage={currentPage}
+            setCurrentPage={setCurrentPage}
+            itemsPerPage={itemsPerPage}
+            setItemsPerPage={setItemsPerPage}
+            totalItems={filteredPayouts.length}
+            itemLabel="Payout Claims"
+          />
         </div>
       </div>
 

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import {
   Award,
   Palmtree,
@@ -9,10 +9,12 @@ import {
   Plane,
   Truck,
   Plus,
-  Trash2
+  Trash2,
+  Edit2
 } from 'lucide-react';
 import { useAdmin } from '../context/AdminContext';
 import { TourQualification, FastTrackRewardClaim } from '../types';
+import { TablePagination } from './TablePagination';
 
 interface ToursAndRewardsViewProps {
   onOpenCreateTour?: () => void;
@@ -25,7 +27,8 @@ export const ToursAndRewardsView: React.FC<ToursAndRewardsViewProps> = ({ onOpen
     setCurrentTab,
     deleteTour,
     updateTourStatus,
-    updateRewardStatus
+    updateRewardStatus,
+    setSelectedTour
   } = useAdmin();
 
   const [activeTab, setActiveTab] = useState<'tours' | 'rewards'>('tours');
@@ -34,7 +37,24 @@ export const ToursAndRewardsView: React.FC<ToursAndRewardsViewProps> = ({ onOpen
   const [editingReward, setEditingReward] = useState<FastTrackRewardClaim | null>(null);
   const [courierInput, setCourierInput] = useState('');
 
+  const [tourPage, setTourPage] = useState<number>(1);
+  const [tourPerPage, setTourPerPage] = useState<number>(6);
+
+  const [rewardPage, setRewardPage] = useState<number>(1);
+  const [rewardPerPage, setRewardPerPage] = useState<number>(6);
+
+  const paginatedTours = useMemo(() => {
+    const start = (tourPage - 1) * tourPerPage;
+    return tours.slice(start, start + tourPerPage);
+  }, [tours, tourPage, tourPerPage]);
+
+  const paginatedRewards = useMemo(() => {
+    const start = (rewardPage - 1) * rewardPerPage;
+    return rewards.slice(start, start + rewardPerPage);
+  }, [rewards, rewardPage, rewardPerPage]);
+
   const handleOpenCreate = () => {
+    setSelectedTour(null);
     if (onOpenCreateTour) {
       onOpenCreateTour();
     } else {
@@ -58,271 +78,256 @@ export const ToursAndRewardsView: React.FC<ToursAndRewardsViewProps> = ({ onOpen
 
   return (
     <div className="space-y-6">
-      {/* Top Banner */}
-      <div className="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-        <div>
-          <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2">
-            <Award className="w-5 h-5 text-amber-500" />
-            Lifetime Luxury Tours & Fast-Track Milestone Rewards
-          </h2>
-          <p className="text-xs text-slate-500 mt-0.5">
-            Zero time pressure lifetime validity on all national & international leadership tours and gifts.
-          </p>
-        </div>
-
-        <div className="flex items-center gap-2.5 flex-wrap">
-          <button
-            onClick={() => setActiveTab('tours')}
-            className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold transition-all border ${activeTab === 'tours'
-              ? 'bg-[#0d9488] text-white border-teal-700 shadow-xs'
-              : 'bg-slate-100 text-slate-600 border-slate-200 hover:bg-slate-200'
-              }`}
-          >
-            <Plane className="w-3.5 h-3.5" />
-            <span>National & Global Tours ({tours.length})</span>
-          </button>
-          <button
-            onClick={() => setActiveTab('rewards')}
-            className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold transition-all border ${activeTab === 'rewards'
-              ? 'bg-[#0d9488] text-white border-teal-700 shadow-xs'
-              : 'bg-slate-100 text-slate-600 border-slate-200 hover:bg-slate-200'
-              }`}
-          >
-            <Gift className="w-3.5 h-3.5" />
-            <span>Physical Rewards ({rewards.length})</span>
-          </button>
-          <button
-            onClick={handleOpenCreate}
-            className="flex items-center gap-1.5 bg-[#0d9488] hover:bg-[#0f766e] text-white px-4 py-2 rounded-xl text-xs font-bold shadow-md shadow-teal-700/20 transition-all cursor-pointer"
-          >
-            <Plus className="w-4 h-4" />
-            <span>Create Tour</span>
-          </button>
-        </div>
-      </div>
-
-      {/* Tours Tab Content (Rendered as Table in place of cards) */}
-      {activeTab === 'tours' && (
-        <div className="space-y-4">
-          {/* Action & Stats Strip */}
-          <div className="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-            <div className="flex items-center gap-3">
-              <span className="text-xs font-bold text-slate-700">
-                Active Tours: <strong className="text-teal-700">{tours.length}</strong>
-              </span>
-              <span className="text-slate-300">•</span>
-              <span className="text-xs text-slate-500">
-                Confirmed: <strong className="text-emerald-700">{tours.filter(t => t.status === 'Confirmed').length}</strong>
-              </span>
-              <span className="text-slate-300">•</span>
-              <span className="text-xs text-slate-500">
-                Pending Voucher: <strong className="text-blue-700">{tours.filter(t => t.status === 'Qualified').length}</strong>
-              </span>
-            </div>
+      {/* Tours & Rewards Table Card (Unified iCampus Neu Syntax) */}
+      <div className="neu-card p-6 space-y-4">
+        {/* Card Header Controls */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h3 className="text-base font-black text-charcoal-900 tracking-tight">
+              Lifetime Luxury Tours & Fast-Track Milestone Rewards
+            </h3>
+            <p className="text-[11px] text-charcoal-500 font-medium">
+              Zero time pressure lifetime validity on all national & international leadership tours and gifts.
+            </p>
           </div>
 
-          {/* Tours Table (Unified reference style) */}
-          <div className="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
-            <div className="overflow-x-auto">
-              <table className="w-full text-left border-collapse text-xs">
-                <thead className="bg-[#E4ECF4] border-b border-slate-200">
-                  <tr className="text-[10px] font-extrabold text-slate-600 uppercase tracking-wider">
-                    <th className="py-3.5 px-4 w-14 text-center">#</th>
-                    <th className="py-3.5 px-4">Qualified Leader</th>
-                    <th className="py-3.5 px-4">Perk / Rank</th>
-                    <th className="py-3.5 px-4 min-w-[260px]">Destination & Stay</th>
-                    <th className="py-3.5 px-4">Qualification Date</th>
-                    <th className="py-3.5 px-4 text-center">Voucher / Status</th>
-                    <th className="py-3.5 px-4 text-right">Actions</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-200/70 text-xs font-medium">
-                  {tours.length === 0 ? (
-                    <tr>
-                      <td colSpan={7} className="py-12 text-center text-slate-400">
-                        <Palmtree className="w-10 h-10 text-slate-300 mx-auto mb-2" />
-                        <p className="font-semibold text-slate-600">No tour qualifications issued yet</p>
-                        <p className="text-[11px] text-slate-400 mt-0.5">Click &ldquo;Create Tour&rdquo; to open the tour creation page</p>
-                      </td>
-                    </tr>
-                  ) : (
-                    tours.map(tour => (
-                      <tr key={tour.id} className="hover:bg-slate-50/70 transition-colors">
-                        <td className="py-3.5 px-4 text-center font-mono text-slate-500">
-                          {tour.id}
-                        </td>
-                        <td className="py-3.5 px-4">
-                          <div className="flex items-center gap-3">
-                            <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-[#0d9488] to-[#14b8a6] text-white flex items-center justify-center font-bold text-xs shadow-xs shrink-0">
-                              {tour.associateName.charAt(0)}
-                            </div>
-                            <div>
-                              <p className="font-bold text-slate-900">{tour.associateName}</p>
-                              <span className="font-mono text-[10px] text-teal-700 font-semibold">{tour.associateId}</span>
-                            </div>
-                          </div>
-                        </td>
-                        <td className="py-3.5 px-4 whitespace-nowrap">
-                          <span className="inline-block text-[10px] font-extrabold px-2.5 py-0.5 rounded-full border bg-amber-100 text-amber-900 border-amber-200 shadow-2xs">
-                            {tour.rank} Leadership Perk
-                          </span>
-                        </td>
-                        <td className="py-3.5 px-4">
-                          <p className="font-bold text-slate-900 flex items-center gap-1.5">
-                            <Palmtree className="w-3.5 h-3.5 text-teal-600 shrink-0" />
-                            <span>{tour.destination}</span>
-                          </p>
-                          <p className="text-[11px] text-slate-500 mt-0.5">{tour.duration} • Lifetime Validity</p>
-                          {tour.notes && (
-                            <p className="text-[10px] text-slate-400 italic mt-0.5 truncate max-w-sm">&ldquo;{tour.notes}&rdquo;</p>
-                          )}
-                        </td>
-                        <td className="py-3.5 px-4 text-slate-700 font-medium whitespace-nowrap">
-                          {tour.qualifiedDate}
-                        </td>
-                        <td className="py-3.5 px-4 text-center whitespace-nowrap">
-                          <span
-                            className={`inline-block text-[10px] font-extrabold px-2.5 py-0.5 rounded-full border ${tour.status === 'Confirmed'
-                              ? 'bg-emerald-100/80 text-emerald-800 border-emerald-200'
-                              : tour.status === 'Qualified'
-                                ? 'bg-blue-100/80 text-blue-800 border-blue-200'
-                                : 'bg-slate-100 text-slate-700 border-slate-200'
-                              }`}
-                          >
-                            {tour.status}
-                          </span>
-                          {tour.travelVoucherNo && (
-                            <p className="font-mono text-[10px] text-teal-700 font-bold mt-0.5">{tour.travelVoucherNo}</p>
-                          )}
-                        </td>
-                        <td className="py-3.5 px-4 text-right whitespace-nowrap">
-                          <div className="flex items-center justify-end gap-1.5">
-                            {tour.status === 'Qualified' ? (
-                              <button
-                                onClick={() => {
-                                  setEditingTour(tour);
-                                  setVoucherInput(`SSH-TRV-${Math.floor(1000 + Math.random() * 9000)}`);
-                                }}
-                                className="inline-flex items-center gap-1 bg-white hover:bg-slate-50 text-slate-700 font-bold text-xs px-3 py-1.5 rounded-xl border border-slate-200 hover:border-slate-300 shadow-2xs transition-colors cursor-pointer"
-                              >
-                                <Plane className="w-3.5 h-3.5 text-teal-600" />
-                                <span>Issue Voucher</span>
-                              </button>
-                            ) : (
-                              <span className="text-xs font-bold text-emerald-700 flex items-center gap-1">
-                                <CheckCircle className="w-3.5 h-3.5" /> Issued
-                              </span>
-                            )}
-                            <button
-                              onClick={() => {
-                                if (confirm(`Remove tour qualification for ${tour.associateName}?`)) {
-                                  deleteTour(tour.id);
-                                }
-                              }}
-                              className="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors cursor-pointer"
-                              title="Delete Tour"
-                            >
-                              <Trash2 className="w-3.5 h-3.5" />
-                            </button>
-                          </div>
-                        </td>
-                      </tr>
-                    ))
-                  )}
-                </tbody>
-              </table>
+          <div className="flex items-center gap-2.5 flex-wrap">
+            <div className="flex items-center gap-1.5">
+              <button
+                onClick={() => { setActiveTab('tours'); setTourPage(1); }}
+                className={`neu-btn px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${activeTab === 'tours'
+                  ? 'bg-royal-700 text-white shadow-xs'
+                  : 'text-charcoal-700'
+                  }`}
+              >
+                <Plane className="w-3.5 h-3.5" />
+                <span>Leadership Tours ({tours.length})</span>
+              </button>
+
+              <button
+                onClick={() => { setActiveTab('rewards'); setRewardPage(1); }}
+                className={`neu-btn px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${activeTab === 'rewards'
+                  ? 'bg-royal-700 text-white shadow-xs'
+                  : 'text-charcoal-700'
+                  }`}
+              >
+                <Gift className="w-3.5 h-3.5" />
+                <span>Physical Rewards ({rewards.length})</span>
+              </button>
             </div>
 
-            {/* Table Footer matching reference */}
-            <div className="px-5 py-4 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-4 bg-white text-xs text-slate-500 font-medium">
-              <div>
-                Showing <strong>1 - {tours.length}</strong> of <strong>{tours.length}</strong> Tour Qualifications
-              </div>
-              <div className="flex items-center gap-4">
-                <div className="flex items-center gap-1.5 text-xs text-slate-500">
-                  <span>Per page:</span>
-                  <span className="font-bold text-slate-700 px-2 py-0.5 bg-slate-50 border border-slate-200 rounded-lg shadow-2xs">
-                    {tours.length}
-                  </span>
-                </div>
-                <div className="flex items-center gap-1 text-xs">
-                  <span className="px-2.5 py-1 text-slate-400 cursor-not-allowed">Previous</span>
-                  <span className="px-2.5 py-1 rounded-lg bg-[#0d9488] text-white font-bold shadow-2xs">1</span>
-                  <span className="px-2.5 py-1 text-slate-400 cursor-not-allowed">Next</span>
-                </div>
-              </div>
-            </div>
+            <button
+              onClick={handleOpenCreate}
+              className="neu-btn-primary px-3.5 py-1.5 rounded-xl text-xs font-black cursor-pointer flex items-center gap-1.5"
+            >
+              <Plus className="w-3.5 h-3.5" />
+              <span>Create Tour</span>
+            </button>
           </div>
         </div>
-      )}
 
-      {/* Rewards Tab Content */}
-      {activeTab === 'rewards' && (
-        <div className="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse text-xs">
-              <thead className="bg-[#E4ECF4] border-b border-slate-200">
-                <tr className="text-[10px] font-extrabold text-slate-600 uppercase tracking-wider">
-                  <th className="py-3.5 px-4">Claim ID</th>
-                  <th className="py-3.5 px-4">Associate</th>
-                  <th className="py-3.5 px-4">Milestone</th>
-                  <th className="py-3.5 px-4">Reward Item</th>
-                  <th className="py-3.5 px-4">Category / Value</th>
-                  <th className="py-3.5 px-4 text-center">Status</th>
-                  <th className="py-3.5 px-4 text-right">Dispatch Actions</th>
+        {/* Tours Tab Content */}
+        {activeTab === 'tours' && (
+          <div className="overflow-x-auto rounded-2xl border border-charcoal-300/30">
+            <table className="w-full text-left border-collapse">
+              <thead className="bg-[#E4ECF4] text-charcoal-600 font-extrabold uppercase text-[10px] tracking-wider border-b border-charcoal-300/30">
+                <tr>
+                  <th className="p-4 w-14 text-center">#</th>
+                  <th className="p-4">Qualified Leader</th>
+                  <th className="p-4">Perk / Rank</th>
+                  <th className="p-4 min-w-[260px]">Destination & Stay</th>
+                  <th className="p-4">Qualification Date</th>
+                  <th className="p-4 text-center">Voucher / Status</th>
+                  <th className="p-4 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-200/70 text-xs font-medium">
-                {rewards.map(rew => (
-                  <tr key={rew.id} className="hover:bg-slate-50/70 transition-colors">
-                    <td className="py-3.5 px-4 font-mono font-bold text-slate-700 text-xs">
+              <tbody className="divide-y divide-charcoal-300/20 font-medium text-xs">
+                {paginatedTours.length === 0 ? (
+                  <tr>
+                    <td colSpan={7} className="p-8 text-center text-charcoal-400">
+                      <Palmtree className="w-8 h-8 mx-auto mb-2 text-charcoal-300" />
+                      <p className="font-semibold text-charcoal-600">No tour qualifications issued yet</p>
+                      <p className="text-[11px] text-charcoal-400 mt-0.5">Click &ldquo;Create Tour&rdquo; to open the tour creation page</p>
+                    </td>
+                  </tr>
+                ) : (
+                  paginatedTours.map((tour, idx) => (
+                    <tr key={tour.id} className="hover:bg-white/60 transition-colors">
+                      <td className="p-4 text-center font-mono text-charcoal-500 text-xs">
+                        {(tourPage - 1) * tourPerPage + idx + 1}
+                      </td>
+                      <td className="p-4">
+                        <div className="flex items-center gap-3">
+                          <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-teal-600 to-teal-400 text-white flex items-center justify-center font-bold text-xs shadow-xs shrink-0">
+                            {tour.associateName.charAt(0)}
+                          </div>
+                          <div>
+                            <p className="font-bold text-charcoal-900">{tour.associateName}</p>
+                            <span className="font-mono text-[10px] text-royal-700 font-semibold">{tour.associateId}</span>
+                          </div>
+                        </div>
+                      </td>
+                      <td className="p-4 whitespace-nowrap">
+                        <span className="inline-block text-[10px] font-extrabold px-2.5 py-0.5 rounded-full border bg-amber-100 text-amber-900 border-amber-200">
+                          {tour.rank} Leadership Perk
+                        </span>
+                      </td>
+                      <td className="p-4">
+                        <p className="font-bold text-charcoal-900 flex items-center gap-1.5">
+                          <Palmtree className="w-3.5 h-3.5 text-teal-600 shrink-0" />
+                          <span>{tour.destination}</span>
+                        </p>
+                        <p className="text-[11px] text-charcoal-500 mt-0.5">{tour.duration} • Lifetime Validity</p>
+                        {tour.notes && (
+                          <p className="text-[10px] text-charcoal-400 italic mt-0.5 truncate max-w-sm">&ldquo;{tour.notes}&rdquo;</p>
+                        )}
+                      </td>
+                      <td className="p-4 text-charcoal-700 font-medium whitespace-nowrap">
+                        {tour.qualifiedDate}
+                      </td>
+                      <td className="p-4 text-center whitespace-nowrap">
+                        <span
+                          className={`inline-block text-[10px] font-extrabold px-2.5 py-0.5 rounded-full border ${tour.status === 'Confirmed'
+                            ? 'bg-emerald-100 text-emerald-800 border-emerald-200'
+                            : tour.status === 'Qualified'
+                              ? 'bg-blue-100 text-blue-800 border-blue-200'
+                              : 'bg-charcoal-100 text-charcoal-700 border-charcoal-200'
+                            }`}
+                        >
+                          {tour.status}
+                        </span>
+                        {tour.travelVoucherNo && (
+                          <p className="font-mono text-[10px] text-royal-700 font-bold mt-0.5">{tour.travelVoucherNo}</p>
+                        )}
+                      </td>
+                      <td className="p-4 text-right whitespace-nowrap">
+                        <div className="flex items-center justify-end gap-1.5">
+                          <button
+                            onClick={() => {
+                              setSelectedTour(tour);
+                              if (onOpenCreateTour) onOpenCreateTour();
+                              else setCurrentTab('create-tour');
+                            }}
+                            className="neu-btn px-2.5 py-1 rounded-xl text-[11px] font-bold text-teal-700 hover:text-teal-900 cursor-pointer flex items-center gap-1"
+                            title="Edit Tour Package in Builder"
+                          >
+                            <Edit2 className="w-3.5 h-3.5 text-teal-600" />
+                            <span>Edit</span>
+                          </button>
+
+                          {tour.status === 'Qualified' ? (
+                            <button
+                              onClick={() => {
+                                setEditingTour(tour);
+                                setVoucherInput(`SSH-TRV-${Math.floor(1000 + Math.random() * 9000)}`);
+                              }}
+                              className="neu-btn px-2.5 py-1 rounded-xl text-[11px] font-bold text-royal-700 hover:text-royal-900 cursor-pointer flex items-center gap-1"
+                            >
+                              <Plane className="w-3.5 h-3.5 text-royal-600" />
+                              <span>Issue Voucher</span>
+                            </button>
+                          ) : (
+                            <span className="text-xs font-bold text-emerald-600 flex items-center gap-1">
+                              <CheckCircle className="w-3.5 h-3.5" /> Issued
+                            </span>
+                          )}
+                          <button
+                            onClick={() => {
+                              if (confirm(`Remove tour qualification for ${tour.associateName}?`)) {
+                                deleteTour(tour.id);
+                              }
+                            }}
+                            className="neu-btn px-2 py-1 rounded-xl text-[11px] font-bold text-rose-700 hover:text-rose-900 cursor-pointer flex items-center"
+                            title="Delete Tour"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+
+            {/* Table Pagination */}
+            <TablePagination
+              currentPage={tourPage}
+              setCurrentPage={setTourPage}
+              itemsPerPage={tourPerPage}
+              setItemsPerPage={setTourPerPage}
+              totalItems={tours.length}
+              itemLabel="Tour Qualifications"
+            />
+          </div>
+        )}
+
+        {/* Rewards Tab Content */}
+        {activeTab === 'rewards' && (
+          <div className="overflow-x-auto rounded-2xl border border-charcoal-300/30">
+            <table className="w-full text-left border-collapse">
+              <thead className="bg-[#E4ECF4] text-charcoal-600 font-extrabold uppercase text-[10px] tracking-wider border-b border-charcoal-300/30">
+                <tr>
+                  <th className="p-4">Claim ID</th>
+                  <th className="p-4">Associate</th>
+                  <th className="p-4">Milestone</th>
+                  <th className="p-4">Reward Item</th>
+                  <th className="p-4">Category / Value</th>
+                  <th className="p-4 text-center">Status</th>
+                  <th className="p-4 text-right">Dispatch Actions</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-charcoal-300/20 font-medium text-xs">
+                {paginatedRewards.map((rew) => (
+                  <tr key={rew.id} className="hover:bg-white/60 transition-colors">
+                    <td className="p-4 font-mono font-bold text-charcoal-700 text-xs">
                       {rew.id}
                     </td>
 
-                    <td className="py-3.5 px-4">
-                      <p className="font-bold text-slate-900">{rew.associateName}</p>
-                      <p className="font-mono text-[11px] text-teal-700">{rew.associateId}</p>
+                    <td className="p-4">
+                      <p className="font-bold text-charcoal-900">{rew.associateName}</p>
+                      <p className="font-mono text-[11px] text-royal-700">{rew.associateId}</p>
                     </td>
 
-                    <td className="py-3.5 px-4">
-                      <span className="text-[10px] font-bold text-slate-700 bg-slate-100 px-2.5 py-0.5 rounded-full border border-slate-200">
+                    <td className="p-4 whitespace-nowrap">
+                      <span className="text-[10px] font-bold text-charcoal-700 bg-charcoal-100 px-2.5 py-0.5 rounded-full border border-charcoal-200/50">
                         {rew.milestone}
                       </span>
                     </td>
 
-                    <td className="py-3.5 px-4 font-bold text-slate-800">
+                    <td className="p-4 font-bold text-charcoal-900">
                       {rew.reward}
                     </td>
 
-                    <td className="py-3.5 px-4">
-                      <p className="text-xs text-slate-600">{rew.category}</p>
+                    <td className="p-4 whitespace-nowrap">
+                      <p className="text-xs text-charcoal-600">{rew.category}</p>
                       <p className="text-xs font-black text-emerald-700">{rew.value}</p>
                     </td>
 
-                    <td className="py-3.5 px-4 text-center">
+                    <td className="p-4 text-center whitespace-nowrap">
                       <span
                         className={`inline-block text-[10px] font-extrabold px-2.5 py-0.5 rounded-full border ${rew.status === 'Delivered'
-                          ? 'bg-emerald-100/80 text-emerald-800 border-emerald-200'
+                          ? 'bg-emerald-100 text-emerald-800 border-emerald-200'
                           : rew.status === 'Dispatched'
-                            ? 'bg-blue-100/80 text-blue-800 border-blue-200'
-                            : 'bg-amber-100/80 text-amber-800 border-amber-200'
+                            ? 'bg-blue-100 text-blue-800 border-blue-200'
+                            : 'bg-amber-100 text-amber-800 border-amber-200'
                           }`}
                       >
                         {rew.status}
                       </span>
                       {rew.courierDetails && (
-                        <p className="text-[10px] text-slate-500 mt-0.5">{rew.courierDetails}</p>
+                        <p className="text-[10px] text-charcoal-500 mt-0.5">{rew.courierDetails}</p>
                       )}
                     </td>
 
-                    <td className="py-3.5 px-4 text-right">
+                    <td className="p-4 text-right whitespace-nowrap">
                       {rew.status === 'Claimed' && (
                         <button
                           onClick={() => {
                             setEditingReward(rew);
                             setCourierInput('Delhivery Safe Express (DEL9021920IN)');
                           }}
-                          className="bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs px-2.5 py-1.5 rounded-xl shadow-2xs cursor-pointer"
+                          className="neu-btn px-2.5 py-1 text-xs font-bold text-amber-700 hover:text-amber-900 rounded-xl cursor-pointer"
                         >
                           Dispatch Gift
                         </button>
@@ -331,14 +336,14 @@ export const ToursAndRewardsView: React.FC<ToursAndRewardsViewProps> = ({ onOpen
                       {rew.status === 'Dispatched' && (
                         <button
                           onClick={() => updateRewardStatus(rew.id, 'Delivered')}
-                          className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs px-2.5 py-1.5 rounded-xl shadow-2xs cursor-pointer"
+                          className="neu-btn px-2.5 py-1 text-xs font-bold text-emerald-700 hover:text-emerald-900 rounded-xl cursor-pointer"
                         >
                           Mark Delivered
                         </button>
                       )}
 
                       {rew.status === 'Delivered' && (
-                        <span className="text-xs font-bold text-emerald-700 flex items-center justify-end gap-1">
+                        <span className="text-xs font-bold text-emerald-600 flex items-center justify-end gap-1">
                           <CheckCircle className="w-3.5 h-3.5" /> Completed
                         </span>
                       )}
@@ -347,29 +352,19 @@ export const ToursAndRewardsView: React.FC<ToursAndRewardsViewProps> = ({ onOpen
                 ))}
               </tbody>
             </table>
-          </div>
 
-          {/* Table Footer matching reference */}
-          <div className="px-5 py-4 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-4 bg-white text-xs text-slate-500 font-medium">
-            <div>
-              Showing <strong>1 - {rewards.length}</strong> of <strong>{rewards.length}</strong> Rewards
-            </div>
-            <div className="flex items-center gap-4">
-              <div className="flex items-center gap-1.5 text-xs text-slate-500">
-                <span>Per page:</span>
-                <span className="font-bold text-slate-700 px-2 py-0.5 bg-slate-50 border border-slate-200 rounded-lg shadow-2xs">
-                  {rewards.length}
-                </span>
-              </div>
-              <div className="flex items-center gap-1 text-xs">
-                <span className="px-2.5 py-1 text-slate-400 cursor-not-allowed">Previous</span>
-                <span className="px-2.5 py-1 rounded-lg bg-[#0d9488] text-white font-bold shadow-2xs">1</span>
-                <span className="px-2.5 py-1 text-slate-400 cursor-not-allowed">Next</span>
-              </div>
-            </div>
+            {/* Table Pagination */}
+            <TablePagination
+              currentPage={rewardPage}
+              setCurrentPage={setRewardPage}
+              itemsPerPage={rewardPerPage}
+              setItemsPerPage={setRewardPerPage}
+              totalItems={rewards.length}
+              itemLabel="Rewards"
+            />
           </div>
-        </div>
-      )}
+        )}
+      </div>
 
       {/* Tour Voucher Modal */}
       {editingTour && (

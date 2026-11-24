@@ -74,17 +74,7 @@ export const Header: React.FC<HeaderProps> = ({
           <Menu className="w-5 h-5" />
         </button>
 
-        {/* Organization Badge matching reference UI */}
-        <div className="flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-slate-100 border border-slate-200 text-xs">
-          <span className="w-6 h-6 rounded-lg bg-teal-800 text-teal-100 font-black text-[10px] flex items-center justify-center shrink-0">
-            SS
-          </span>
-          <span className="font-semibold text-slate-800 text-xs">SS Healthcare & Lifesciences</span>
-          <span className="inline-flex items-center gap-1 text-[10px] font-bold text-teal-700 bg-teal-50 px-2 py-0.5 rounded-md border border-teal-200">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-            Admin Hub
-          </span>
-        </div>
+
       </div>
 
       {/* Middle Section: Search Bar matching reference UI */}
@@ -94,13 +84,7 @@ export const Header: React.FC<HeaderProps> = ({
 
       {/* Right Section: Actions & Profile */}
       <div className="flex items-center gap-2.5">
-        {/* Weekly Closing Countdown Banner */}
-        <div className="hidden xl:flex items-center gap-2 bg-emerald-50 text-emerald-800 px-3 py-1.5 rounded-xl border border-emerald-200 text-xs font-medium">
-          <Clock className="w-4 h-4 text-emerald-600 animate-spin-slow shrink-0" />
-          <span>Next Closing: <strong>Sunday Midnight (12:00 AM)</strong></span>
-        </div>
 
-        {/* Quick Add Dropdown */}
         <div className="relative">
           <button
             onClick={() => setQuickMenuOpen(!quickMenuOpen)}
