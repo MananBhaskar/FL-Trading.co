@@ -19,7 +19,7 @@ import {
   Truck
 } from 'lucide-react';
 import { useAdmin } from '../context/AdminContext';
-import { FastTrackRewardClaim } from '../types';
+import { FastTrackRewardClaim, PhysicalRewardMilestone } from '../types';
 
 interface CreateRewardViewProps {
   onBack: () => void;
@@ -49,49 +49,66 @@ const CATEGORY_OPTIONS = [
 export const CreateRewardView: React.FC<CreateRewardViewProps> = ({ onBack }) => {
   const {
     rewards,
+    rewardMilestones,
     addReward,
     updateReward,
     deleteReward,
+    addRewardMilestone,
+    updateRewardMilestone,
+    deleteRewardMilestone,
     showToast,
     selectedReward,
-    setSelectedReward
+    setSelectedReward,
+    selectedMilestone,
+    setSelectedMilestone
   } = useAdmin();
 
   const formRef = useRef<HTMLDivElement>(null);
 
   // Form State - EXACT card fields only (no extra fields)
   const [editingRewardId, setEditingRewardId] = useState<string | null>(
-    selectedReward ? selectedReward.id : null
+    selectedMilestone ? selectedMilestone.id : (selectedReward ? selectedReward.id : null)
   );
   const [month, setMonth] = useState<string>(
-    selectedReward?.milestone ? selectedReward.milestone.split(' ')[0] + ' ' + (selectedReward.milestone.split(' ')[1] || '1') : 'Month 1'
+    selectedMilestone?.month || (selectedReward?.milestone ? selectedReward.milestone.split(' ')[0] + ' ' + (selectedReward.milestone.split(' ')[1] || '1') : 'Month 1')
   );
   const [value, setValue] = useState<string>(
-    selectedReward?.value ? selectedReward.value.replace(/[^0-9,]/g, '') : '299'
+    selectedMilestone?.value
+      ? selectedMilestone.value.replace(/[^0-9,]/g, '')
+      : (selectedReward?.value ? selectedReward.value.replace(/[^0-9,]/g, '') : '299')
   );
   const [category, setCategory] = useState<string>(
-    selectedReward?.category || 'Product Stock'
+    selectedMilestone?.category || selectedReward?.category || 'Product Stock'
   );
   const [rewardTitle, setRewardTitle] = useState<string>(
-    selectedReward?.reward || ''
+    selectedMilestone?.reward || selectedReward?.reward || ''
   );
   const [secondaryBonus, setSecondaryBonus] = useState<string>(
-    selectedReward?.secondaryBonus || ''
+    selectedMilestone?.secondaryBonus || selectedReward?.secondaryBonus || ''
   );
   const [teamTarget, setTeamTarget] = useState<string>(
-    selectedReward?.teamTarget || '5 Active'
+    selectedMilestone?.teamTarget || selectedReward?.teamTarget || '5 Active'
   );
 
   // Drag and Drop Image Upload State
   const [image, setImage] = useState<string>(
-    selectedReward?.image || ''
+    selectedMilestone?.image || selectedReward?.image || ''
   );
   const [imageError, setImageError] = useState<string | null>(null);
   const [isDragging, setIsDragging] = useState<boolean>(false);
 
-  // Sync with selectedReward when it changes
+  // Sync with selectedMilestone or selectedReward when either changes
   useEffect(() => {
-    if (selectedReward) {
+    if (selectedMilestone) {
+      setEditingRewardId(selectedMilestone.id);
+      setMonth(selectedMilestone.month);
+      setValue(selectedMilestone.value.replace(/[^0-9,]/g, ''));
+      setCategory(selectedMilestone.category || 'Product Stock');
+      setRewardTitle(selectedMilestone.reward || '');
+      setSecondaryBonus(selectedMilestone.secondaryBonus || '');
+      setTeamTarget(selectedMilestone.teamTarget || '5 Active');
+      setImage(selectedMilestone.image || '');
+    } else if (selectedReward) {
       setEditingRewardId(selectedReward.id);
       const mMatch = selectedReward.milestone.match(/Month\s*\d+/i);
       setMonth(mMatch ? mMatch[0] : selectedReward.milestone);
@@ -102,7 +119,7 @@ export const CreateRewardView: React.FC<CreateRewardViewProps> = ({ onBack }) =>
       setTeamTarget(selectedReward.teamTarget || '5 Active');
       setImage(selectedReward.image || '');
     }
-  }, [selectedReward]);
+  }, [selectedMilestone, selectedReward]);
 
   // Handle Drag & Drop File Upload
   const handleImageFile = (file: File) => {
@@ -153,6 +170,7 @@ export const CreateRewardView: React.FC<CreateRewardViewProps> = ({ onBack }) =>
   const resetForm = () => {
     setEditingRewardId(null);
     setSelectedReward(null);
+    setSelectedMilestone(null);
     setMonth('Month 1');
     setValue('299');
     setCategory('Product Stock');
@@ -164,11 +182,10 @@ export const CreateRewardView: React.FC<CreateRewardViewProps> = ({ onBack }) =>
   };
 
   // Edit an existing reward from the ledger
-  const handleEditReward = (rew: FastTrackRewardClaim) => {
+  const handleEditReward = (rew: PhysicalRewardMilestone) => {
     setEditingRewardId(rew.id);
-    setSelectedReward(rew);
-    const mMatch = rew.milestone.match(/Month\s*\d+/i);
-    setMonth(mMatch ? mMatch[0] : rew.milestone);
+    setSelectedMilestone(rew);
+    setMonth(rew.month);
     setValue(rew.value.replace(/[^0-9,]/g, ''));
     setCategory(rew.category || 'Product Stock');
     setRewardTitle(rew.reward || '');
@@ -182,8 +199,9 @@ export const CreateRewardView: React.FC<CreateRewardViewProps> = ({ onBack }) =>
   };
 
   // Delete Reward
-  const handleDeleteReward = (rew: FastTrackRewardClaim) => {
+  const handleDeleteReward = (rew: PhysicalRewardMilestone) => {
     if (confirm(`Are you sure you want to delete reward "${rew.reward}"?`)) {
+      deleteRewardMilestone(rew.id);
       deleteReward(rew.id);
       if (editingRewardId === rew.id) {
         resetForm();
@@ -210,8 +228,19 @@ export const CreateRewardView: React.FC<CreateRewardViewProps> = ({ onBack }) =>
 
     const formattedValue = value.trim().startsWith('₹') ? value.trim() : `₹${value.trim()}`;
     const formattedMilestone = `${month} (${teamTarget.trim()})`;
+    const monthNum = parseInt(month.replace(/[^0-9]/g, '')) || 1;
 
     if (editingRewardId) {
+      updateRewardMilestone(editingRewardId, {
+        month,
+        monthNumber: monthNum,
+        reward: rewardTitle.trim(),
+        category: category.trim(),
+        value: formattedValue,
+        secondaryBonus: secondaryBonus.trim(),
+        teamTarget: teamTarget.trim(),
+        image: image.trim()
+      });
       updateReward(editingRewardId, {
         milestone: formattedMilestone,
         reward: rewardTitle.trim(),
@@ -221,10 +250,21 @@ export const CreateRewardView: React.FC<CreateRewardViewProps> = ({ onBack }) =>
         teamTarget: teamTarget.trim(),
         image: image.trim()
       });
+      setSelectedMilestone(null);
       setSelectedReward(null);
       resetForm();
       onBack();
     } else {
+      addRewardMilestone({
+        month,
+        monthNumber: monthNum,
+        reward: rewardTitle.trim(),
+        category: category.trim(),
+        value: formattedValue,
+        secondaryBonus: secondaryBonus.trim(),
+        teamTarget: teamTarget.trim(),
+        image: image.trim()
+      });
       addReward({
         associateId: 'SSH-849204',
         associateName: 'Pooja Sharma',
@@ -666,7 +706,7 @@ export const CreateRewardView: React.FC<CreateRewardViewProps> = ({ onBack }) =>
           <div>
             <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
               <Layers className="w-4 h-4 text-[#0d9488]" />
-              Configured Physical Milestone Rewards ({rewards.length})
+              Configured Physical Milestone Rewards ({rewardMilestones.length})
             </h3>
             <p className="text-[11px] text-slate-500 mt-0.5">
               Live catalogue of physical gifts, electronics, and vehicles eligible across months 1 to 8.
@@ -683,19 +723,18 @@ export const CreateRewardView: React.FC<CreateRewardViewProps> = ({ onBack }) =>
                 <th className="p-3">Reward Item & Category</th>
                 <th className="p-3">Value</th>
                 <th className="p-3">Team Target</th>
-                <th className="p-3 text-center">Status</th>
                 <th className="p-3 text-right">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 font-medium">
-              {rewards.length === 0 ? (
+              {rewardMilestones.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="p-8 text-center text-slate-400">
+                  <td colSpan={6} className="p-8 text-center text-slate-400">
                     No physical rewards configured. Use the form above to add one.
                   </td>
                 </tr>
               ) : (
-                rewards.map((rew, index) => (
+                rewardMilestones.map((rew, index) => (
                   <tr
                     key={rew.id}
                     className={`hover:bg-slate-50/80 transition-colors ${
@@ -707,7 +746,7 @@ export const CreateRewardView: React.FC<CreateRewardViewProps> = ({ onBack }) =>
                     </td>
                     <td className="p-3 whitespace-nowrap">
                       <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-teal-50 text-[#0d9488] border border-teal-200">
-                        {rew.milestone}
+                        {rew.month}
                       </span>
                     </td>
                     <td className="p-3">
@@ -717,21 +756,8 @@ export const CreateRewardView: React.FC<CreateRewardViewProps> = ({ onBack }) =>
                     <td className="p-3 whitespace-nowrap font-black text-emerald-700">
                       {rew.value}
                     </td>
-                    <td className="p-3 whitespace-nowrap text-slate-700">
-                      {rew.teamTarget || rew.milestone}
-                    </td>
-                    <td className="p-3 text-center whitespace-nowrap">
-                      <span
-                        className={`inline-block text-[10px] font-extrabold px-2 py-0.5 rounded-full border ${
-                          rew.status === 'Delivered'
-                            ? 'bg-emerald-100 text-emerald-800 border-emerald-200'
-                            : rew.status === 'Dispatched'
-                            ? 'bg-blue-100 text-blue-800 border-blue-200'
-                            : 'bg-amber-100 text-amber-800 border-amber-200'
-                        }`}
-                      >
-                        {rew.status}
-                      </span>
+                    <td className="p-3 whitespace-nowrap text-slate-700 font-bold">
+                      {rew.teamTarget}
                     </td>
                     <td className="p-3 text-right whitespace-nowrap">
                       <div className="flex items-center justify-end gap-1.5">

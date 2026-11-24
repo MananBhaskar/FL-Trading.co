@@ -1,4 +1,4 @@
-import { Associate, Order, ProductItem, PayoutRequest, TourQualification, FastTrackRewardClaim, CompanyConfig } from '../types';
+import { Associate, Order, ProductItem, PayoutRequest, TourQualification, FastTrackRewardClaim, PhysicalRewardMilestone, CompanyConfig } from '../types';
 
 export const INITIAL_COMPANY_CONFIG: CompanyConfig = {
   name: "SS Healthcare",
@@ -662,5 +662,96 @@ export const INITIAL_REWARDS: FastTrackRewardClaim[] = [
     value: "₹14,990",
     status: "Claimed",
     courierDetails: "Ready for warehouse pickup / dispatch"
+  }
+];
+
+export const INITIAL_REWARD_MILESTONES: PhysicalRewardMilestone[] = [
+  {
+    id: "prm-1",
+    month: "Month 1",
+    monthNumber: 1,
+    reward: "1 Sanitary Pad Pack (First-Time 5 Directs Bonus Stock)",
+    secondaryBonus: "+ 14-Pack Fresher Milestone Bonus",
+    category: "Product Stock",
+    value: "₹299",
+    teamTarget: "5 Active",
+    image: "/skyfee-product.jpg"
+  },
+  {
+    id: "prm-2",
+    month: "Month 2",
+    monthNumber: 2,
+    reward: "2 Sanitary Pad Packs Bonus Stock",
+    secondaryBonus: "Official Silver Associate Certificate",
+    category: "Product Stock",
+    value: "₹598",
+    teamTarget: "25 Active",
+    image: "/skyfee-product.jpg"
+  },
+  {
+    id: "prm-3",
+    month: "Month 3",
+    monthNumber: 3,
+    reward: "Premium Dinner Set (Opale 32-Piece Collection)",
+    secondaryBonus: "Stage Recognition at Regional Summit",
+    category: "Home & Living",
+    value: "₹4,999",
+    teamTarget: "125 Active",
+    image: "https://images.unsplash.com/photo-1614088445102-17b5f0d5718a?auto=format&fit=crop&w=600&q=80"
+  },
+  {
+    id: "prm-4",
+    month: "Month 4",
+    monthNumber: 4,
+    reward: "Convection Microwave Oven (28L Digital)",
+    secondaryBonus: "Plus Kasauli & Shimla Luxury Tour",
+    category: "Home Appliances",
+    value: "₹14,990",
+    teamTarget: "625 Active",
+    image: "https://images.unsplash.com/photo-1574269909862-7e1d70bb8078?auto=format&fit=crop&w=600&q=80"
+  },
+  {
+    id: "prm-5",
+    month: "Month 5",
+    monthNumber: 5,
+    reward: "Brand-New Smartphone (5G Dual Camera 128GB)",
+    secondaryBonus: "Plus Manali 2N/3D Tour",
+    category: "Electronics",
+    value: "₹24,999",
+    teamTarget: "3,125 Active",
+    image: "https://images.unsplash.com/photo-1598327105666-5b89351aff97?auto=format&fit=crop&w=600&q=80"
+  },
+  {
+    id: "prm-6",
+    month: "Month 6",
+    monthNumber: 6,
+    reward: "Honda Activa Scooter (Brand New On-Road)",
+    secondaryBonus: "Plus Goa 6N/7D Holiday",
+    category: "Two-Wheeler",
+    value: "₹88,000",
+    teamTarget: "15,625 Active",
+    image: "https://images.unsplash.com/photo-1558981403-c5f9899a28bc?auto=format&fit=crop&w=600&q=80"
+  },
+  {
+    id: "prm-7",
+    month: "Month 7",
+    monthNumber: 7,
+    reward: "Maruti Suzuki Swift Car (LXi/VXi Model)",
+    secondaryBonus: "Plus Singapore & Malaysia 6N/7D International Trip",
+    category: "Four-Wheeler Car",
+    value: "₹6,80,000",
+    teamTarget: "78,125 Active",
+    image: "https://images.unsplash.com/photo-1549399542-7e3f8b79c341?auto=format&fit=crop&w=600&q=80"
+  },
+  {
+    id: "prm-8",
+    month: "Month 8",
+    monthNumber: 8,
+    reward: "BMW Luxury Sedan Car (Fully Company Sponsored)",
+    secondaryBonus: "Plus Grand Europe 30-Day Extravaganza",
+    category: "Luxury Automobile",
+    value: "₹55,00,000",
+    teamTarget: "3,90,625 Active",
+    image: "https://images.unsplash.com/photo-1555215695-3004980ad54e?auto=format&fit=crop&w=600&q=80"
   }
 ];

@@ -3,24 +3,26 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import confetti from 'canvas-confetti';
 import {
-  Associate,
-  Order,
-  ProductItem,
-  PayoutRequest,
-  TourQualification,
-  FastTrackRewardClaim,
-  CompanyConfig,
-  RankType
-} from '../types';
-import {
   INITIAL_COMPANY_CONFIG,
   INITIAL_PRODUCTS,
   INITIAL_ASSOCIATES,
   INITIAL_ORDERS,
   INITIAL_PAYOUT_REQUESTS,
   INITIAL_TOURS,
-  INITIAL_REWARDS
+  INITIAL_REWARDS,
+  INITIAL_REWARD_MILESTONES
 } from '../data/adminData';
+import {
+  Associate,
+  Order,
+  ProductItem,
+  PayoutRequest,
+  TourQualification,
+  FastTrackRewardClaim,
+  PhysicalRewardMilestone,
+  CompanyConfig,
+  RankType
+} from '../types';
 import { productService } from '../services/productService';
 
 export interface AdminUser {
@@ -52,6 +54,7 @@ interface AdminContextType {
   payouts: PayoutRequest[];
   tours: TourQualification[];
   rewards: FastTrackRewardClaim[];
+  rewardMilestones: PhysicalRewardMilestone[];
   companyConfig: CompanyConfig;
   updateCompanyConfig: (cfg: Partial<CompanyConfig>) => void;
 
@@ -66,6 +69,8 @@ interface AdminContextType {
   setSelectedTour: (tour: TourQualification | null) => void;
   selectedReward: FastTrackRewardClaim | null;
   setSelectedReward: (reward: FastTrackRewardClaim | null) => void;
+  selectedMilestone: PhysicalRewardMilestone | null;
+  setSelectedMilestone: (m: PhysicalRewardMilestone | null) => void;
   toursSubTab: 'tours' | 'rewards';
   setToursSubTab: (tab: 'tours' | 'rewards') => void;
 
@@ -106,6 +111,9 @@ interface AdminContextType {
   updateReward: (id: string, updates: Partial<FastTrackRewardClaim>) => void;
   deleteReward: (id: string) => void;
   updateRewardStatus: (id: string, status: FastTrackRewardClaim['status'], courierDetails?: string) => void;
+  addRewardMilestone: (data: Partial<PhysicalRewardMilestone>) => void;
+  updateRewardMilestone: (id: string, updates: Partial<PhysicalRewardMilestone>) => void;
+  deleteRewardMilestone: (id: string) => void;
 
   // Weekly Closing
   runSundayClosing: () => void;
@@ -141,6 +149,7 @@ const STORAGE_KEYS = {
   PAYOUTS: 'ssh_admin_payouts',
   TOURS: 'ssh_admin_tours',
   REWARDS: 'ssh_admin_rewards',
+  REWARD_MILESTONES: 'ssh_admin_reward_milestones',
   CONFIG: 'ssh_admin_config'
 };
 
@@ -179,6 +188,7 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
   const [invoiceOrder, setInvoiceOrder] = useState<Order | null>(null);
   const [selectedTour, setSelectedTour] = useState<TourQualification | null>(null);
   const [selectedReward, setSelectedReward] = useState<FastTrackRewardClaim | null>(null);
+  const [selectedMilestone, setSelectedMilestone] = useState<PhysicalRewardMilestone | null>(null);
   const [toursSubTab, setToursSubTab] = useState<'tours' | 'rewards'>('tours');
 
   const login = (email: string, pass: string): boolean => {
@@ -364,6 +374,17 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
     return INITIAL_REWARDS;
   });
 
+  const [rewardMilestones, setRewardMilestones] = useState<PhysicalRewardMilestone[]>(() => {
+    if (typeof window === 'undefined') return INITIAL_REWARD_MILESTONES;
+    try {
+      const saved = localStorage.getItem(STORAGE_KEYS.REWARD_MILESTONES);
+      if (saved) return JSON.parse(saved);
+    } catch (e) {
+      console.error(e);
+    }
+    return INITIAL_REWARD_MILESTONES;
+  });
+
   const [companyConfig, setCompanyConfig] = useState<CompanyConfig>(() => {
     if (typeof window === 'undefined') return INITIAL_COMPANY_CONFIG;
     try {
@@ -411,6 +432,12 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
       localStorage.setItem(STORAGE_KEYS.REWARDS, JSON.stringify(rewards));
     }
   }, [rewards]);
+
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      localStorage.setItem(STORAGE_KEYS.REWARD_MILESTONES, JSON.stringify(rewardMilestones));
+    }
+  }, [rewardMilestones]);
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
@@ -866,6 +893,52 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
     showToast(`Fast-Track reward status updated to ${status}`, 'success');
   };
 
+  const addRewardMilestone = (data: Partial<PhysicalRewardMilestone>) => {
+    const newId = `prm-${Date.now()}`;
+    const newMilestone: PhysicalRewardMilestone = {
+      id: data.id || newId,
+      month: data.month || 'Month 1',
+      monthNumber: data.monthNumber || 1,
+      reward: data.reward || 'Physical Milestone Reward',
+      category: data.category || 'Product Stock',
+      value: data.value ? (data.value.startsWith('₹') ? data.value : `₹${data.value}`) : '₹299',
+      secondaryBonus: data.secondaryBonus || '',
+      teamTarget: data.teamTarget || '5 Active',
+      image: data.image || '/skyfee-product.jpg'
+    };
+    setRewardMilestones(prev => {
+      const updated = [newMilestone, ...prev];
+      if (typeof window !== 'undefined') {
+        localStorage.setItem(STORAGE_KEYS.REWARD_MILESTONES, JSON.stringify(updated));
+      }
+      return updated;
+    });
+    showToast(`Reward "${newMilestone.reward}" added to milestone catalogue!`, 'success');
+    triggerConfetti();
+  };
+
+  const updateRewardMilestone = (id: string, updates: Partial<PhysicalRewardMilestone>) => {
+    setRewardMilestones(prev => {
+      const updated = prev.map(m => (m.id === id ? { ...m, ...updates } : m));
+      if (typeof window !== 'undefined') {
+        localStorage.setItem(STORAGE_KEYS.REWARD_MILESTONES, JSON.stringify(updated));
+      }
+      return updated;
+    });
+    showToast('Reward milestone updated successfully!', 'success');
+  };
+
+  const deleteRewardMilestone = (id: string) => {
+    setRewardMilestones(prev => {
+      const updated = prev.filter(m => m.id !== id);
+      if (typeof window !== 'undefined') {
+        localStorage.setItem(STORAGE_KEYS.REWARD_MILESTONES, JSON.stringify(updated));
+      }
+      return updated;
+    });
+    showToast('Reward milestone removed from catalogue', 'info');
+  };
+
   // Company Config
   const updateCompanyConfig = (cfg: Partial<CompanyConfig>) => {
     setCompanyConfig(prev => ({ ...prev, ...cfg }));
@@ -922,6 +995,7 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
     setPayouts(INITIAL_PAYOUT_REQUESTS);
     setTours(INITIAL_TOURS);
     setRewards(INITIAL_REWARDS);
+    setRewardMilestones(INITIAL_REWARD_MILESTONES);
     setCompanyConfig(INITIAL_COMPANY_CONFIG);
     showToast('Reset all admin demo data to default state!', 'info');
   };
@@ -958,6 +1032,7 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
         payouts,
         tours,
         rewards,
+        rewardMilestones,
         companyConfig,
         updateCompanyConfig,
         selectedOrder,
@@ -970,6 +1045,8 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
         setSelectedTour,
         selectedReward,
         setSelectedReward,
+        selectedMilestone,
+        setSelectedMilestone,
         toursSubTab,
         setToursSubTab,
         addAssociate,
@@ -1000,6 +1077,9 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
         updateReward,
         deleteReward,
         updateRewardStatus,
+        addRewardMilestone,
+        updateRewardMilestone,
+        deleteRewardMilestone,
         runSundayClosing,
         resetToDefaults,
         toast,

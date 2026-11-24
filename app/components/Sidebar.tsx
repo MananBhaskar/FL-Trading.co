@@ -12,7 +12,9 @@ import {
   ShieldCheck,
   LogOut,
   ChevronRight,
-  Sparkles
+  Sparkles,
+  Palmtree,
+  Gift
 } from 'lucide-react';
 import { useAdmin } from '../context/AdminContext';
 
@@ -67,8 +69,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
     },
     {
       id: 'tours',
-      label: 'Tours & Rewards',
-      icon: Award,
+      label: 'Leadership Tours',
+      icon: Palmtree,
+      badge: null
+    },
+    {
+      id: 'rewards',
+      label: 'Physical Rewards',
+      icon: Gift,
       badge: null
     },
     {
@@ -150,15 +158,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
             const isActive =
               currentTab === item.id ||
               (item.id === 'products' && currentTab === 'create-product') ||
-              (item.id === 'tours' && currentTab === 'create-tour');
+              (item.id === 'tours' && currentTab === 'create-tour') ||
+              (item.id === 'rewards' && currentTab === 'create-reward');
 
             return (
               <div key={item.id} className="relative group">
                 <button
                   onClick={() => {
-                    if (item.id === 'tours') {
-                      setToursSubTab('tours');
-                    }
                     setCurrentTab(item.id);
                     setIsOpen(false);
                   }}

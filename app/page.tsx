@@ -10,7 +10,8 @@ import { GenealogyView } from './components/GenealogyView';
 import { OrdersView } from './components/OrdersView';
 import { ProductsView } from './components/ProductsView';
 import { PayoutsView } from './components/PayoutsView';
-import { ToursAndRewardsView } from './components/ToursAndRewardsView';
+import { ToursView } from './components/ToursView';
+import { PhysicalRewardsView } from './components/PhysicalRewardsView';
 import { SettingsView } from './components/SettingsView';
 import { InvoiceModal } from './components/InvoiceModal';
 import { LoginPage } from './components/LoginPage';
@@ -55,15 +56,14 @@ const AdminContent: React.FC = () => {
         {toast && (
           <div className="fixed bottom-6 right-6 z-50 animate-in fade-in slide-in-from-bottom-5">
             <div
-              className={`flex items-center gap-2.5 px-4 py-3 rounded-2xl shadow-xl text-xs font-bold border ${
-                toast.type === 'success'
-                  ? 'bg-emerald-900 text-emerald-100 border-emerald-500/50'
-                  : toast.type === 'error'
+              className={`flex items-center gap-2.5 px-4 py-3 rounded-2xl shadow-xl text-xs font-bold border ${toast.type === 'success'
+                ? 'bg-emerald-900 text-emerald-100 border-emerald-500/50'
+                : toast.type === 'error'
                   ? 'bg-rose-900 text-rose-100 border-rose-500/50'
                   : toast.type === 'warning'
-                  ? 'bg-amber-900 text-amber-100 border-amber-500/50'
-                  : 'bg-slate-900 text-slate-100 border-slate-700'
-              }`}
+                    ? 'bg-amber-900 text-amber-100 border-amber-500/50'
+                    : 'bg-slate-900 text-slate-100 border-slate-700'
+                }`}
             >
               {toast.type === 'success' && <CheckCircle2 className="w-4 h-4 text-emerald-400" />}
               {toast.type === 'error' && <AlertTriangle className="w-4 h-4 text-rose-400" />}
@@ -94,18 +94,13 @@ const AdminContent: React.FC = () => {
       case 'payouts':
         return <PayoutsView />;
       case 'tours':
-        return (
-          <ToursAndRewardsView
-            initialTab={toursSubTab}
-            onTabChange={setToursSubTab}
-            onOpenCreateTour={() => setCurrentTab('create-tour')}
-            onOpenCreateReward={() => setCurrentTab('create-reward')}
-          />
-        );
+        return <ToursView onOpenCreateTour={() => setCurrentTab('create-tour')} />;
       case 'create-tour':
-        return <CreateTourView onBack={() => { setToursSubTab('tours'); setCurrentTab('tours'); }} />;
+        return <CreateTourView onBack={() => setCurrentTab('tours')} />;
+      case 'rewards':
+        return <PhysicalRewardsView onOpenCreateReward={() => setCurrentTab('create-reward')} />;
       case 'create-reward':
-        return <CreateRewardView onBack={() => { setToursSubTab('rewards'); setCurrentTab('tours'); }} />;
+        return <CreateRewardView onBack={() => setCurrentTab('rewards')} />;
       case 'settings':
         return <SettingsView />;
       default:
@@ -125,9 +120,8 @@ const AdminContent: React.FC = () => {
 
       {/* Main Container dynamically adjusts left padding based on sidebar rail state */}
       <div
-        className={`flex-1 flex flex-col min-w-0 transition-all duration-300 ease-in-out ${
-          isSidebarCollapsed ? 'lg:pl-[68px]' : 'lg:pl-64'
-        }`}
+        className={`flex-1 flex flex-col min-w-0 transition-all duration-300 ease-in-out ${isSidebarCollapsed ? 'lg:pl-[68px]' : 'lg:pl-64'
+          }`}
       >
         <Header
           isSidebarCollapsed={isSidebarCollapsed}
@@ -171,15 +165,14 @@ const AdminContent: React.FC = () => {
       {toast && (
         <div className="fixed bottom-6 right-6 z-50 animate-in fade-in slide-in-from-bottom-5">
           <div
-            className={`flex items-center gap-2.5 px-4 py-3 rounded-2xl shadow-xl text-xs font-bold border ${
-              toast.type === 'success'
-                ? 'bg-emerald-900 text-emerald-100 border-emerald-500/50'
-                : toast.type === 'error'
+            className={`flex items-center gap-2.5 px-4 py-3 rounded-2xl shadow-xl text-xs font-bold border ${toast.type === 'success'
+              ? 'bg-emerald-900 text-emerald-100 border-emerald-500/50'
+              : toast.type === 'error'
                 ? 'bg-rose-900 text-rose-100 border-rose-500/50'
                 : toast.type === 'warning'
-                ? 'bg-amber-900 text-amber-100 border-amber-500/50'
-                : 'bg-slate-900 text-slate-100 border-slate-700'
-            }`}
+                  ? 'bg-amber-900 text-amber-100 border-amber-500/50'
+                  : 'bg-slate-900 text-slate-100 border-slate-700'
+              }`}
           >
             {toast.type === 'success' && <CheckCircle2 className="w-4 h-4 text-emerald-400" />}
             {toast.type === 'error' && <AlertTriangle className="w-4 h-4 text-rose-400" />}

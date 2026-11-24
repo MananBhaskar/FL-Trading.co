@@ -136,6 +136,18 @@ export interface TourQualification {
   highlights?: string[];
 }
 
+export interface PhysicalRewardMilestone {
+  id: string;
+  month: string;
+  monthNumber: number;
+  reward: string;
+  category: string;
+  value: string;
+  secondaryBonus?: string;
+  teamTarget: string;
+  image: string;
+}
+
 export interface FastTrackRewardClaim {
   id: string;
   associateId: string;
