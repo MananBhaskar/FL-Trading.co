@@ -492,11 +492,10 @@ export const CreateTourView: React.FC<CreateTourViewProps> = ({ onBack }) => {
                   onDragOver={handleDragOver}
                   onDragLeave={handleDragLeave}
                   onDrop={handleDrop}
-                  className={`border-2 border-dashed rounded-2xl p-7 text-center transition-all cursor-pointer ${
-                    isDragging
-                      ? 'border-[#0d9488] bg-teal-50/60'
-                      : 'border-slate-300 hover:border-teal-500 bg-slate-50/50 hover:bg-teal-50/20'
-                  }`}
+                  className={`border-2 border-dashed rounded-2xl p-7 text-center transition-all cursor-pointer ${isDragging
+                    ? 'border-[#0d9488] bg-teal-50/60'
+                    : 'border-slate-300 hover:border-teal-500 bg-slate-50/50 hover:bg-teal-50/20'
+                    }`}
                   onClick={() => document.getElementById('tour-file-input')?.click()}
                 >
                   <input

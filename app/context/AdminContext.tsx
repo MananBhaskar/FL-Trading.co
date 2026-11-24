@@ -26,6 +26,8 @@ import {
   RankType
 } from '../types';
 import { productService } from '../services/productService';
+import { tourService } from '../services/tourService';
+import { rewardService } from '../services/rewardService';
 
 export interface AdminUser {
   email: string;
@@ -856,6 +858,14 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
       }
       return updated;
     });
+
+    // API Integration: PUT /api/admin/tours/:id
+    if (voucher) {
+      tourService.issueVoucher(id, voucher).catch(err => console.warn('[tourService.issueVoucher]', err.message));
+    } else {
+      tourService.updateTour(id, { status } as any).catch(err => console.warn('[tourService.updateTour]', err.message));
+    }
+
     showToast(`Tour status updated to ${status}`, 'success');
   };
 
@@ -879,6 +889,10 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
       }
       return updated;
     });
+
+    // API Integration: POST /api/admin/tours
+    tourService.createTour(newPkg).catch(err => console.warn('[tourService.createTour]', err.message));
+
     showToast(`Tour package "${newPkg.destination}" created successfully!`, 'success');
     triggerConfetti();
   };
@@ -891,6 +905,10 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
       }
       return updated;
     });
+
+    // API Integration: PUT /api/admin/tours/:id
+    tourService.updateTour(id, updates).catch(err => console.warn('[tourService.updateTour]', err.message));
+
     showToast('Tour package updated successfully!', 'success');
   };
 
@@ -902,6 +920,10 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
       }
       return updated;
     });
+
+    // API Integration: DELETE /api/admin/tours/:id
+    tourService.deleteTour(id).catch(err => console.warn('[tourService.deleteTour]', err.message));
+
     showToast('Tour package deleted', 'info');
   };
 
@@ -963,6 +985,10 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
       }
       return updated;
     });
+
+    // API Integration: PUT /api/admin/rewards/:id
+    rewardService.updateDispatch(id, courierDetails || 'DTDC Surface Express', status).catch(err => console.warn('[rewardService.updateDispatch]', err.message));
+
     showToast(`Fast-Track reward status updated to ${status}`, 'success');
   };
 
@@ -986,6 +1012,10 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
       }
       return updated;
     });
+
+    // API Integration: POST /api/admin/rewards
+    rewardService.createReward(newMilestone).catch(err => console.warn('[rewardService.createReward]', err.message));
+
     showToast(`Reward "${newMilestone.reward}" added to milestone catalogue!`, 'success');
     triggerConfetti();
   };
@@ -998,6 +1028,10 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
       }
       return updated;
     });
+
+    // API Integration: PUT /api/admin/rewards/:id
+    rewardService.updateReward(id, updates).catch(err => console.warn('[rewardService.updateReward]', err.message));
+
     showToast('Reward milestone updated successfully!', 'success');
   };
 
@@ -1009,6 +1043,10 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
       }
       return updated;
     });
+
+    // API Integration: DELETE /api/admin/rewards/:id
+    rewardService.deleteReward(id).catch(err => console.warn('[rewardService.deleteReward]', err.message));
+
     showToast('Reward milestone removed from catalogue', 'info');
   };
 
