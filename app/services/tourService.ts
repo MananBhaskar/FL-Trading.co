@@ -4,7 +4,7 @@ const getApiBase = () => {
   if (typeof window !== 'undefined') {
     return process.env.NEXT_PUBLIC_API_URL || '';
   }
-  return process.env.NEXT_PUBLIC_API_URL || 'http://127.0.0.1:3001';
+  return process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/';
 };
 
 export interface ToursResponse {
@@ -57,11 +57,12 @@ export const tourService = {
         throw new Error(errData.error || `Server responded with status ${res.status}`);
       }
       return await res.json();
-    } catch (err: any) {
-      console.warn('[tourService.getTours] Backend fetch failed, falling back to local data:', err.message);
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : String(err);
+      console.warn('[tourService.getTours] Backend fetch failed, falling back to local data:', msg);
       return {
         success: false,
-        error: err.message || 'Failed to fetch tours from backend server'
+        error: msg || 'Failed to fetch tours from backend server'
       };
     }
   },
@@ -84,11 +85,12 @@ export const tourService = {
         throw new Error(data.error || `Server responded with status ${res.status}`);
       }
       return data;
-    } catch (err: any) {
-      console.warn('[tourService.createTour] Backend call failed, using local persistence:', err.message);
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : String(err);
+      console.warn('[tourService.createTour] Backend call failed, using local persistence:', msg);
       return {
         success: false,
-        error: err.message || 'Failed to create tour on backend server'
+        error: msg || 'Failed to create tour on backend server'
       };
     }
   },
@@ -111,11 +113,12 @@ export const tourService = {
         throw new Error(data.error || `Server responded with status ${res.status}`);
       }
       return data;
-    } catch (err: any) {
-      console.warn(`[tourService.updateTour] Failed for ID ${id}, using local persistence:`, err.message);
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : String(err);
+      console.warn(`[tourService.updateTour] Failed for ID ${id}, using local persistence:`, msg);
       return {
         success: false,
-        error: err.message || 'Failed to update tour on backend server'
+        error: msg || 'Failed to update tour on backend server'
       };
     }
   },
@@ -141,11 +144,12 @@ export const tourService = {
         throw new Error(data.error || `Server responded with status ${res.status}`);
       }
       return data;
-    } catch (err: any) {
-      console.warn(`[tourService.issueVoucher] Failed for ID ${id}:`, err.message);
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : String(err);
+      console.warn(`[tourService.issueVoucher] Failed for ID ${id}:`, msg);
       return {
         success: false,
-        error: err.message || 'Failed to issue voucher on backend'
+        error: msg || 'Failed to issue voucher on backend'
       };
     }
   },
@@ -167,11 +171,12 @@ export const tourService = {
         throw new Error(data.error || `Server responded with status ${res.status}`);
       }
       return data;
-    } catch (err: any) {
-      console.warn(`[tourService.deleteTour] Failed for ID ${id}:`, err.message);
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : String(err);
+      console.warn(`[tourService.deleteTour] Failed for ID ${id}:`, msg);
       return {
         success: false,
-        error: err.message || 'Failed to delete tour on backend server'
+        error: msg || 'Failed to delete tour on backend server'
       };
     }
   }

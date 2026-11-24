@@ -135,7 +135,7 @@ export const GenealogyView: React.FC = () => {
             5×5 Matrix Downline & Genealogy Explorer
           </h2>
           <p className="text-xs text-slate-500 mt-0.5">
-            Inspect any leader's 5 direct power legs, downline team count, and rank progression.
+            Inspect any leader&apos;s 5 direct power legs, downline team count, and rank progression.
           </p>
         </div>
 

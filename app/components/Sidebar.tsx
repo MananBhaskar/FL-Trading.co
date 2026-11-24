@@ -42,46 +42,46 @@ export const Sidebar: React.FC<SidebarProps> = ({
     },
     {
       id: 'associates',
-      label: 'Associates & MLM',
+      label: 'Users',
       icon: Users,
       badge: `${stats.activeAssociates}/${stats.totalAssociates}`
     },
     {
       id: 'orders',
-      label: 'Orders & Dispatch',
+      label: 'Orders',
       icon: ShoppingBag,
       badge: stats.processingOrdersCount > 0 ? `${stats.processingOrdersCount} New` : null,
       badgeColor: 'bg-amber-500'
     },
     {
       id: 'products',
-      label: 'Skyfee™ Products',
+      label: 'Products',
       icon: Package,
       badge: stats.lowStockCount > 0 ? `${stats.lowStockCount} Low` : null,
       badgeColor: 'bg-rose-500'
     },
     {
       id: 'payouts',
-      label: 'Payouts & Banking',
+      label: 'Payments',
       icon: CreditCard,
       badge: stats.pendingPayoutCount > 0 ? `${stats.pendingPayoutCount} Pending` : null,
       badgeColor: 'bg-emerald-500'
     },
     {
       id: 'tours',
-      label: 'Leadership Tours',
+      label: 'Tours',
       icon: Palmtree,
       badge: null
     },
     {
       id: 'rewards',
-      label: 'Physical Rewards',
+      label: 'Rewards',
       icon: Gift,
       badge: null
     },
     {
       id: 'settings',
-      label: 'System Settings',
+      label: 'Settings',
       icon: Settings,
       badge: null
     }
@@ -99,15 +99,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
       {/* Sidebar Container */}
       <aside
-        className={`fixed top-0 bottom-0 left-0 z-40 bg-[#022420] text-slate-100 flex flex-col border-r border-[#0d9488]/30 transition-all duration-300 ease-in-out ${
-          isOpen ? 'translate-x-0 w-64' : '-translate-x-full lg:translate-x-0'
-        } ${isCollapsed ? 'lg:w-[68px]' : 'lg:w-64'}`}
+        className={`fixed top-0 bottom-0 left-0 z-40 bg-[#022420] text-slate-100 flex flex-col border-r border-[#0d9488]/30 transition-all duration-300 ease-in-out ${isOpen ? 'translate-x-0 w-64' : '-translate-x-full lg:translate-x-0'
+          } ${isCollapsed ? 'lg:w-[68px]' : 'lg:w-64'}`}
       >
         {/* Brand Header */}
         <div
-          className={`border-b border-[#0d9488]/30 bg-[#032e29] transition-all duration-300 ${
-            isCollapsed ? 'p-3 flex items-center justify-center' : 'p-4'
-          }`}
+          className={`border-b border-[#0d9488]/30 bg-[#032e29] transition-all duration-300 ${isCollapsed ? 'p-3 flex items-center justify-center' : 'p-4'
+            }`}
         >
           {isCollapsed ? (
             /* Collapsed Brand Emblem */
@@ -143,9 +141,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
         {/* Navigation List */}
         <div
-          className={`flex-1 overflow-y-auto overflow-x-hidden space-y-1.5 transition-all duration-300 ${
-            isCollapsed ? 'px-2 py-4' : 'px-3 py-4'
-          }`}
+          className={`flex-1 overflow-y-auto overflow-x-hidden space-y-1.5 transition-all duration-300 ${isCollapsed ? 'px-2 py-4' : 'px-3 py-4'
+            }`}
         >
           {!isCollapsed && (
             <div className="px-3 pb-1.5 text-[10px] font-bold tracking-wider text-teal-400 uppercase">
@@ -168,28 +165,24 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     setCurrentTab(item.id);
                     setIsOpen(false);
                   }}
-                  className={`relative transition-all duration-200 cursor-pointer ${
-                    isCollapsed
-                      ? `w-11 h-11 mx-auto flex items-center justify-center rounded-xl ${
-                          isActive
-                            ? 'bg-white text-teal-950 shadow-md font-bold'
-                            : 'text-teal-200/80 hover:text-white hover:bg-[#032e29]'
-                        }`
-                      : `w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl font-medium text-sm ${
-                          isActive
-                            ? 'bg-white text-teal-950 shadow-md font-bold'
-                            : 'text-slate-300 hover:bg-[#032e29] hover:text-white'
-                        }`
-                  }`}
+                  className={`relative transition-all duration-200 cursor-pointer ${isCollapsed
+                      ? `w-11 h-11 mx-auto flex items-center justify-center rounded-xl ${isActive
+                        ? 'bg-white text-teal-950 shadow-md font-bold'
+                        : 'text-teal-200/80 hover:text-white hover:bg-[#032e29]'
+                      }`
+                      : `w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl font-medium text-sm ${isActive
+                        ? 'bg-white text-teal-950 shadow-md font-bold'
+                        : 'text-slate-300 hover:bg-[#032e29] hover:text-white'
+                      }`
+                    }`}
                   title={isCollapsed ? item.label : undefined}
                 >
                   {isCollapsed ? (
                     /* Collapsed Icon-Only View */
                     <div className="relative flex items-center justify-center">
                       <Icon
-                        className={`w-5 h-5 transition-transform group-hover:scale-110 ${
-                          isActive ? 'text-teal-950 stroke-[2.5]' : 'text-teal-300'
-                        }`}
+                        className={`w-5 h-5 transition-transform group-hover:scale-110 ${isActive ? 'text-teal-950 stroke-[2.5]' : 'text-teal-300'
+                          }`}
                       />
                       {/* Active Yellow Accent Bar on Right Edge matching reference screenshot */}
                       {isActive && (
@@ -198,9 +191,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
                       {/* Notification Dot if Badge */}
                       {!isActive && item.badge && (
                         <span
-                          className={`absolute -top-1 -right-1 w-2 h-2 rounded-full ${
-                            item.badgeColor || 'bg-teal-400'
-                          } ring-2 ring-[#022420]`}
+                          className={`absolute -top-1 -right-1 w-2 h-2 rounded-full ${item.badgeColor || 'bg-teal-400'
+                            } ring-2 ring-[#022420]`}
                         />
                       )}
                     </div>
@@ -209,9 +201,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     <>
                       <div className="flex items-center gap-3 min-w-0">
                         <Icon
-                          className={`w-5 h-5 shrink-0 ${
-                            isActive ? 'text-teal-950 stroke-[2.5]' : 'text-teal-400'
-                          }`}
+                          className={`w-5 h-5 shrink-0 ${isActive ? 'text-teal-950 stroke-[2.5]' : 'text-teal-400'
+                            }`}
                         />
                         <span className="truncate">{item.label}</span>
                       </div>
@@ -224,11 +215,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
                       {/* Badge if present and not active */}
                       {item.badge && !isActive && (
                         <span
-                          className={`text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 ${
-                            item.badgeColor
+                          className={`text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 ${item.badgeColor
                               ? `${item.badgeColor} text-white`
                               : 'bg-[#033933] text-teal-300 border border-teal-500/30'
-                          }`}
+                            }`}
                         >
                           {item.badge}
                         </span>
@@ -243,9 +233,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     <span>{item.label}</span>
                     {item.badge && (
                       <span
-                        className={`text-[10px] font-bold px-1.5 py-0.2 rounded-full ${
-                          item.badgeColor ? `${item.badgeColor} text-white` : 'bg-teal-500/30 text-teal-300'
-                        }`}
+                        className={`text-[10px] font-bold px-1.5 py-0.2 rounded-full ${item.badgeColor ? `${item.badgeColor} text-white` : 'bg-teal-500/30 text-teal-300'
+                          }`}
                       >
                         {item.badge}
                       </span>
@@ -259,9 +248,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
         {/* Footer Admin Info */}
         <div
-          className={`border-t border-[#0d9488]/30 bg-[#021d1a] transition-all duration-300 ${
-            isCollapsed ? 'p-2 flex flex-col items-center gap-2' : 'p-3 space-y-2'
-          }`}
+          className={`border-t border-[#0d9488]/30 bg-[#021d1a] transition-all duration-300 ${isCollapsed ? 'p-2 flex flex-col items-center gap-2' : 'p-3 space-y-2'
+            }`}
         >
           {isCollapsed ? (
             /* Collapsed Admin Mini Avatar */

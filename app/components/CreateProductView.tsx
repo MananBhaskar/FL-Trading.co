@@ -127,8 +127,9 @@ export const CreateProductView: React.FC<CreateProductViewProps> = ({ onBack }) 
         features
       });
       onBack();
-    } catch (err: any) {
-      showToast(err.message || 'Failed to create product', 'error');
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'Failed to create product';
+      showToast(msg, 'error');
     } finally {
       setIsSubmitting(false);
     }

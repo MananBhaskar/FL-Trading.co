@@ -341,8 +341,8 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
         setProductsError(res.error);
         setIsApiConnected(false);
       }
-    } catch (err: any) {
-      setProductsError(err.message || 'API connection unavailable');
+    } catch (err: unknown) {
+      setProductsError(err instanceof Error ? err.message : 'API connection unavailable');
       setIsApiConnected(false);
     } finally {
       setIsProductsLoading(false);
@@ -350,7 +350,23 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
   };
 
   useEffect(() => {
-    refreshProducts();
+    let active = true;
+    productService.getProducts().then(res => {
+      if (!active) return;
+      if (res.success && res.data?.products && res.data.products.length > 0) {
+        setProducts(res.data.products);
+        setIsApiConnected(true);
+        if (typeof window !== 'undefined') {
+          localStorage.setItem(STORAGE_KEYS.PRODUCTS, JSON.stringify(res.data.products));
+        }
+      }
+    }).catch(err => {
+      if (!active) return;
+      console.warn('[refreshProducts] Backend offline, using local store:', err);
+    });
+    return () => {
+      active = false;
+    };
   }, []);
 
   const [payouts, setPayouts] = useState<PayoutRequest[]>(() => {
@@ -863,7 +879,7 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
     if (voucher) {
       tourService.issueVoucher(id, voucher).catch(err => console.warn('[tourService.issueVoucher]', err.message));
     } else {
-      tourService.updateTour(id, { status } as any).catch(err => console.warn('[tourService.updateTour]', err.message));
+      tourService.updateTour(id, { status } as Partial<TourPackage & TourQualification>).catch(err => console.warn('[tourService.updateTour]', err.message));
     }
 
     showToast(`Tour status updated to ${status}`, 'success');

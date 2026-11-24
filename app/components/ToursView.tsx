@@ -17,7 +17,9 @@ import {
   List,
   Check,
   ShieldCheck,
-  Award
+  Award,
+  ChevronDown,
+  ChevronUp
 } from 'lucide-react';
 import { useAdmin } from '../context/AdminContext';
 import { TourQualification, TourPackage, RankType } from '../types';
@@ -81,6 +83,16 @@ export const ToursView: React.FC<ToursViewProps> = ({ onOpenCreateTour }) => {
   // Modal State for Voucher Issuance
   const [editingTour, setEditingTour] = useState<TourQualification | null>(null);
   const [voucherInput, setVoucherInput] = useState('');
+
+  // Track expanded highlights per tour package card
+  const [expandedHighlights, setExpandedHighlights] = useState<Record<string, boolean>>({});
+
+  const toggleHighlights = (pkgId: string) => {
+    setExpandedHighlights(prev => ({
+      ...prev,
+      [pkgId]: !prev[pkgId]
+    }));
+  };
 
   // Filtered Tour Packages (Catalog)
   const filteredPackages = useMemo(() => {
@@ -363,109 +375,133 @@ export const ToursView: React.FC<ToursViewProps> = ({ onOpenCreateTour }) => {
                     <p className="text-xs text-slate-400 mt-0.5">Try resetting the search or filter.</p>
                   </div>
                 ) : (
-                  paginatedPackages.map(pkg => (
-                    <div
-                      key={pkg.id}
-                      className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs hover:shadow-md transition-all flex flex-col justify-between group"
-                    >
-                      {/* Image Header with Badges */}
-                      <div className="relative h-48 bg-slate-900 overflow-hidden">
-                        {pkg.image ? (
-                          <img
-                            src={pkg.image}
-                            alt={pkg.destination}
-                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 opacity-90"
-                          />
-                        ) : (
-                          <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-teal-800 to-slate-900 text-teal-300">
-                            <Palmtree className="w-12 h-12 opacity-60" />
-                          </div>
-                        )}
-                        <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent" />
+                  paginatedPackages.map(pkg => {
+                    const isExpanded = !!expandedHighlights[pkg.id];
+                    const visibleHighlights = isExpanded
+                      ? (pkg.highlights || [])
+                      : (pkg.highlights || []).slice(0, 3);
 
-                        {/* Top Badges */}
-                        <div className="absolute top-3 left-3 right-3 flex items-center justify-between">
-                          <span className={`px-2.5 py-0.5 rounded-full font-extrabold text-[10px] tracking-wider uppercase border shadow-sm ${getRankColorClass(pkg.rank)}`}>
-                            {pkg.rank} Perk
-                          </span>
-                          <span className="px-2.5 py-0.5 rounded-full bg-black/60 backdrop-blur-md text-white font-bold text-[10px] border border-white/20">
-                            {pkg.duration}
-                          </span>
-                        </div>
-
-                        {/* Bottom Overlay Info */}
-                        <div className="absolute bottom-3 left-3 right-3">
-                          <span className="text-[10px] font-extrabold text-teal-300 block uppercase tracking-wider">
-                            {pkg.tourType || 'LEADERSHIP TOUR'}
-                          </span>
-                          <h4 className="text-base font-black text-white leading-tight drop-shadow-sm">
-                            {pkg.destination}
-                          </h4>
-                        </div>
-                      </div>
-
-                      {/* Card Body */}
-                      <div className="p-4 space-y-3 flex-1 flex flex-col justify-between">
-                        <div className="space-y-2.5">
-                          {/* Qualification Criteria */}
-                          <div className="p-2.5 rounded-xl bg-teal-50/70 border border-teal-100">
-                            <span className="text-[9px] font-black uppercase tracking-wider text-teal-800 block">
-                              Qualification Criteria
-                            </span>
-                            <p className="text-xs font-bold text-teal-950 mt-0.5">
-                              {pkg.teamNeeded || '5 Direct Leaders'}
-                            </p>
-                          </div>
-
-                          {/* Highlights */}
-                          {pkg.highlights && pkg.highlights.length > 0 && (
-                            <div className="space-y-1 pt-1">
-                              <span className="text-[10px] font-extrabold text-slate-500 uppercase tracking-wider block">
-                                Tour Highlights:
-                              </span>
-                              <div className="space-y-1">
-                                {pkg.highlights.slice(0, 3).map((hl, i) => (
-                                  <div key={i} className="flex items-start gap-1.5 text-xs text-slate-700">
-                                    <Check className="w-3.5 h-3.5 text-teal-600 shrink-0 mt-0.5" />
-                                    <span className="line-clamp-1">{hl}</span>
-                                  </div>
-                                ))}
-                                {pkg.highlights.length > 3 && (
-                                  <p className="text-[10px] text-teal-700 font-semibold pl-5">
-                                    +{pkg.highlights.length - 3} more highlights
-                                  </p>
-                                )}
-                              </div>
+                    return (
+                      <div
+                        key={pkg.id}
+                        className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs hover:shadow-md transition-all flex flex-col justify-between group"
+                      >
+                        {/* Image Header with Badges */}
+                        <div className="relative h-48 bg-slate-900 overflow-hidden">
+                          {pkg.image ? (
+                            <img
+                              src={pkg.image}
+                              alt={pkg.destination}
+                              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 opacity-90"
+                            />
+                          ) : (
+                            <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-teal-800 to-slate-900 text-teal-300">
+                              <Palmtree className="w-12 h-12 opacity-60" />
                             </div>
                           )}
+                          <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent" />
+
+                          {/* Top Badges */}
+                          <div className="absolute top-3 left-3 right-3 flex items-center justify-between">
+                            <span className={`px-2.5 py-0.5 rounded-full font-extrabold text-[10px] tracking-wider uppercase border shadow-sm ${getRankColorClass(pkg.rank)}`}>
+                              {pkg.rank} Perk
+                            </span>
+                            <span className="px-2.5 py-0.5 rounded-full bg-black/60 backdrop-blur-md text-white font-bold text-[10px] border border-white/20">
+                              {pkg.duration}
+                            </span>
+                          </div>
+
+                          {/* Bottom Overlay Info */}
+                          <div className="absolute bottom-3 left-3 right-3">
+                            <span className="text-[10px] font-extrabold text-teal-300 block uppercase tracking-wider">
+                              {pkg.tourType || 'LEADERSHIP TOUR'}
+                            </span>
+                            <h4 className="text-base font-black text-white leading-tight drop-shadow-sm">
+                              {pkg.destination}
+                            </h4>
+                          </div>
                         </div>
 
-                        {/* Card Actions: Edit & Delete */}
-                        <div className="pt-3 border-t border-slate-100 flex items-center justify-between">
-                          <span className="text-[10px] text-slate-400 font-medium">
-                            Lifetime Validity
-                          </span>
-                          <div className="flex items-center gap-1.5">
-                            <button
-                              onClick={() => handleEditPackage(pkg)}
-                              className="neu-btn px-2.5 py-1 rounded-xl text-[11px] font-bold text-teal-700 hover:text-teal-900 cursor-pointer flex items-center gap-1"
-                              title="Edit Tour Package in Builder"
-                            >
-                              <Edit2 className="w-3 h-3 text-teal-600" />
-                              <span>Edit</span>
-                            </button>
-                            <button
-                              onClick={() => handleDeletePackage(pkg)}
-                              className="neu-btn px-2 py-1 rounded-xl text-[11px] font-bold text-rose-700 hover:text-rose-900 cursor-pointer flex items-center"
-                              title="Delete Tour Package"
-                            >
-                              <Trash2 className="w-3 h-3" />
-                            </button>
+                        {/* Card Body */}
+                        <div className="p-4 space-y-3 flex-1 flex flex-col justify-between">
+                          <div className="space-y-2.5">
+                            {/* Qualification Criteria */}
+                            <div className="p-2.5 rounded-xl bg-teal-50/70 border border-teal-100">
+                              <span className="text-[9px] font-black uppercase tracking-wider text-teal-800 block">
+                                Qualification Criteria
+                              </span>
+                              <p className="text-xs font-bold text-teal-950 mt-0.5">
+                                {pkg.teamNeeded || '5 Direct Leaders'}
+                              </p>
+                            </div>
+
+                            {/* Highlights */}
+                            {pkg.highlights && pkg.highlights.length > 0 && (
+                              <div className="space-y-1 pt-1">
+                                <span className="text-[10px] font-extrabold text-slate-500 uppercase tracking-wider block">
+                                  Tour Highlights:
+                                </span>
+                                <div className="space-y-1">
+                                  {visibleHighlights.map((hl, i) => (
+                                    <div key={i} className="flex items-start gap-1.5 text-xs text-slate-700">
+                                      <Check className="w-3.5 h-3.5 text-teal-600 shrink-0 mt-0.5" />
+                                      <span className={isExpanded ? '' : 'line-clamp-1'}>{hl}</span>
+                                    </div>
+                                  ))}
+                                  {pkg.highlights.length > 3 && (
+                                    <button
+                                      type="button"
+                                      onClick={(e) => {
+                                        e.stopPropagation();
+                                        toggleHighlights(pkg.id);
+                                      }}
+                                      className="text-[10px] text-teal-700 hover:text-teal-900 font-bold pl-5 flex items-center gap-1 cursor-pointer transition-colors hover:underline focus:outline-none"
+                                    >
+                                      {isExpanded ? (
+                                        <>
+                                          <ChevronUp className="w-3 h-3 text-teal-700" />
+                                          <span>Show less</span>
+                                        </>
+                                      ) : (
+                                        <>
+                                          <ChevronDown className="w-3 h-3 text-teal-700" />
+                                          <span>+{pkg.highlights.length - 3} more highlights</span>
+                                        </>
+                                      )}
+                                    </button>
+                                  )}
+                                </div>
+                              </div>
+                            )}
+                          </div>
+
+                          {/* Card Actions: Edit & Delete */}
+                          <div className="pt-3 border-t border-slate-100 flex items-center justify-between">
+                            <span className="text-[10px] text-slate-400 font-medium">
+                              Lifetime Validity
+                            </span>
+                            <div className="flex items-center gap-1.5">
+                              <button
+                                onClick={() => handleEditPackage(pkg)}
+                                className="neu-btn px-2.5 py-1 rounded-xl text-[11px] font-bold text-teal-700 hover:text-teal-900 cursor-pointer flex items-center gap-1"
+                                title="Edit Tour Package in Builder"
+                              >
+                                <Edit2 className="w-3 h-3 text-teal-600" />
+                                <span>Edit</span>
+                              </button>
+                              <button
+                                onClick={() => handleDeletePackage(pkg)}
+                                className="neu-btn px-2 py-1 rounded-xl text-[11px] font-bold text-rose-700 hover:text-rose-900 cursor-pointer flex items-center"
+                                title="Delete Tour Package"
+                              >
+                                <Trash2 className="w-3 h-3" />
+                              </button>
+                            </div>
                           </div>
                         </div>
                       </div>
-                    </div>
-                  ))
+                    );
+                  })
                 )}
               </div>
             )}

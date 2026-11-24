@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { AdminProvider, useAdmin } from './context/AdminContext';
 import { Sidebar } from './components/Sidebar';
 import { Header } from './components/Header';
@@ -49,10 +49,26 @@ const AdminContent: React.FC = () => {
   const [registerModalOpen, setRegisterModalOpen] = useState(false);
   const [orderModalOpen, setOrderModalOpen] = useState(false);
 
+  // Client-side hydration synchronization guard to prevent SSR mismatch
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  if (!mounted) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-[#021d1a]">
+        <div className="flex flex-col items-center gap-3">
+          <div className="w-10 h-10 border-3 border-teal-500/30 border-t-teal-400 rounded-full animate-spin" />
+          <p className="text-xs font-bold text-teal-300 tracking-wider uppercase">Loading SS Healthcare Portal...</p>
+        </div>
+      </div>
+    );
+  }
+
   if (!isAuthenticated) {
     return (
       <div className="relative">
-        <LoginPage />
         {toast && (
           <div className="fixed bottom-6 right-6 z-50 animate-in fade-in slide-in-from-bottom-5">
             <div

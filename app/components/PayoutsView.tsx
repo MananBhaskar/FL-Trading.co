@@ -7,7 +7,6 @@ import {
   XCircle,
   Clock,
   Building,
-  Zap,
   Download,
   AlertCircle,
   ShieldCheck,
@@ -25,7 +24,6 @@ export const PayoutsView: React.FC = () => {
     approvePayout,
     markPayoutProcessed,
     rejectPayout,
-    runSundayClosing,
     companyConfig,
     showToast
   } = useAdmin();
@@ -106,7 +104,7 @@ export const PayoutsView: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* Overview Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
         <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs">
           <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Pending Payout Liability</span>
           <p className="text-2xl font-black text-amber-600 mt-2">₹{totalNetPending.toLocaleString('en-IN')}</p>
@@ -117,21 +115,6 @@ export const PayoutsView: React.FC = () => {
           <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Total Disbursed (Life-to-Date)</span>
           <p className="text-2xl font-black text-emerald-700 mt-2">₹{totalProcessedAmount.toLocaleString('en-IN')}</p>
           <p className="text-xs text-slate-500 mt-1">Processed via Direct NEFT / IMPS / UPI</p>
-        </div>
-
-        <div className="bg-[#032e29] text-white p-5 rounded-2xl border border-teal-500/30 shadow-md flex flex-col justify-between">
-          <div>
-            <span className="text-[11px] font-bold text-teal-300 uppercase tracking-wider">Settlement Window</span>
-            <p className="text-sm font-black text-white mt-1">Mon, Tue, Wed Transfer Window</p>
-            <p className="text-[11px] text-teal-200/80">Following Sunday Midnight closing</p>
-          </div>
-          <button
-            onClick={runSundayClosing}
-            className="mt-3 flex items-center justify-center gap-1.5 bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold px-3 py-1.5 rounded-xl text-xs transition-colors"
-          >
-            <Zap className="w-3.5 h-3.5 fill-slate-950" />
-            Run Weekly Settlement
-          </button>
         </div>
       </div>
 
@@ -152,31 +135,28 @@ export const PayoutsView: React.FC = () => {
             <div className="flex items-center gap-1.5">
               <button
                 onClick={() => { setActiveTab('pending'); setCurrentPage(1); }}
-                className={`neu-btn px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                  activeTab === 'pending'
-                    ? 'bg-royal-700 text-white shadow-xs'
-                    : 'text-charcoal-700'
-                }`}
+                className={`neu-btn px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${activeTab === 'pending'
+                  ? 'bg-royal-700 text-white shadow-xs'
+                  : 'text-charcoal-700'
+                  }`}
               >
                 Pending ({payouts.filter(p => p.status === 'Pending' || p.status === 'Approved').length})
               </button>
               <button
                 onClick={() => { setActiveTab('processed'); setCurrentPage(1); }}
-                className={`neu-btn px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                  activeTab === 'processed'
-                    ? 'bg-royal-700 text-white shadow-xs'
-                    : 'text-charcoal-700'
-                }`}
+                className={`neu-btn px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${activeTab === 'processed'
+                  ? 'bg-royal-700 text-white shadow-xs'
+                  : 'text-charcoal-700'
+                  }`}
               >
                 Processed ({payouts.filter(p => p.status === 'Processed').length})
               </button>
               <button
                 onClick={() => { setActiveTab('all'); setCurrentPage(1); }}
-                className={`neu-btn px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                  activeTab === 'all'
-                    ? 'bg-royal-700 text-white shadow-xs'
-                    : 'text-charcoal-700'
-                }`}
+                className={`neu-btn px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${activeTab === 'all'
+                  ? 'bg-royal-700 text-white shadow-xs'
+                  : 'text-charcoal-700'
+                  }`}
               >
                 All ({payouts.length})
               </button>
@@ -198,8 +178,8 @@ export const PayoutsView: React.FC = () => {
             <thead className="bg-[#E4ECF4] text-charcoal-600 font-extrabold uppercase text-[10px] tracking-wider border-b border-charcoal-300/30">
               <tr>
                 <th className="p-4">Claim ID & Date</th>
-                <th className="p-4">Associate & PAN</th>
-                <th className="p-4">Bank & UPI Account</th>
+                <th className="p-4">Name</th>
+                <th className="p-4">Bank Name</th>
                 <th className="p-4 text-right">Gross Claim</th>
                 <th className="p-4 text-center">Deductions (10%)</th>
                 <th className="p-4 text-right">Net Payable</th>
@@ -227,24 +207,10 @@ export const PayoutsView: React.FC = () => {
 
                     <td className="p-4">
                       <p className="font-bold text-charcoal-900">{p.associateName}</p>
-                      <p className="font-mono text-[11px] text-royal-700 font-semibold">{p.associateId}</p>
-                      <p className="font-mono text-[10px] text-charcoal-400 mt-0.5">PAN: {p.pan}</p>
                     </td>
 
                     <td className="p-4">
-                      <span className="inline-block text-[10px] font-bold text-charcoal-700 bg-charcoal-100 px-2 py-0.5 rounded uppercase border border-charcoal-200/60">
-                        {p.withdrawalMode}
-                      </span>
-                      {p.withdrawalMode === 'UPI' ? (
-                        <p className="font-mono text-xs font-bold text-charcoal-900 mt-0.5">{p.bankDetails.upi || 'UPI on file'}</p>
-                      ) : (
-                        <div>
-                          <p className="text-xs font-bold text-charcoal-900 mt-0.5">{p.bankDetails.bankName}</p>
-                          <p className="font-mono text-[10px] text-charcoal-500">
-                            A/c: {p.bankDetails.account} • IFSC: {p.bankDetails.ifsc}
-                          </p>
-                        </div>
-                      )}
+                      <p className="text-xs font-bold text-charcoal-900">{p.bankDetails?.bankName || 'Direct Bank'}</p>
                     </td>
 
                     <td className="p-4 text-right font-black text-charcoal-900 whitespace-nowrap">
@@ -266,15 +232,14 @@ export const PayoutsView: React.FC = () => {
 
                     <td className="p-4 text-center whitespace-nowrap">
                       <span
-                        className={`inline-block text-[10px] font-extrabold px-2.5 py-0.5 rounded-full border ${
-                          p.status === 'Processed'
-                            ? 'bg-emerald-100 text-emerald-800 border-emerald-200'
-                            : p.status === 'Approved'
+                        className={`inline-block text-[10px] font-extrabold px-2.5 py-0.5 rounded-full border ${p.status === 'Processed'
+                          ? 'bg-emerald-100 text-emerald-800 border-emerald-200'
+                          : p.status === 'Approved'
                             ? 'bg-blue-100 text-blue-800 border-blue-200'
                             : p.status === 'Pending'
-                            ? 'bg-amber-100 text-amber-800 border-amber-200'
-                            : 'bg-rose-100 text-rose-800 border-rose-200'
-                        }`}
+                              ? 'bg-amber-100 text-amber-800 border-amber-200'
+                              : 'bg-rose-100 text-rose-800 border-rose-200'
+                          }`}
                       >
                         {p.status}
                       </span>

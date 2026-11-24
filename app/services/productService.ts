@@ -85,11 +85,12 @@ export const productService = {
       }
 
       return await res.json();
-    } catch (err: any) {
-      console.warn('[productService.getProducts] Backend fetch failed:', err.message);
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : String(err);
+      console.warn('[productService.getProducts] Backend fetch failed:', msg);
       return {
         success: false,
-        error: err.message || 'Failed to fetch products from backend server',
+        error: msg || 'Failed to fetch products from backend server',
       };
     }
   },
@@ -117,11 +118,12 @@ export const productService = {
       }
 
       return await res.json();
-    } catch (err: any) {
-      console.warn(`[productService.getProductById] Failed for ID ${id}:`, err.message);
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : String(err);
+      console.warn(`[productService.getProductById] Failed for ID ${id}:`, msg);
       return {
         success: false,
-        error: err.message || 'Failed to fetch product details',
+        error: msg || 'Failed to fetch product details',
       };
     }
   },
@@ -168,11 +170,12 @@ export const productService = {
       }
 
       return data;
-    } catch (err: any) {
-      console.warn('[productService.createProduct] Failed:', err.message);
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : String(err);
+      console.warn('[productService.createProduct] Failed:', msg);
       return {
         success: false,
-        error: err.message || 'Failed to create product on backend server',
+        error: msg || 'Failed to create product on backend server',
       };
     }
   },
@@ -200,11 +203,12 @@ export const productService = {
       }
 
       return data;
-    } catch (err: any) {
-      console.warn(`[productService.updateProduct] Failed for ID ${id}:`, err.message);
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : String(err);
+      console.warn(`[productService.updateProduct] Failed for ID ${id}:`, msg);
       return {
         success: false,
-        error: err.message || 'Failed to update product on backend server',
+        error: msg || 'Failed to update product on backend server',
       };
     }
   },
@@ -231,11 +235,12 @@ export const productService = {
       }
 
       return data;
-    } catch (err: any) {
-      console.warn(`[productService.deleteProduct] Failed for ID ${id}:`, err.message);
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : String(err);
+      console.warn(`[productService.deleteProduct] Failed for ID ${id}:`, msg);
       return {
         success: false,
-        error: err.message || 'Failed to delete product on backend server',
+        error: msg || 'Failed to delete product on backend server',
       };
     }
   },

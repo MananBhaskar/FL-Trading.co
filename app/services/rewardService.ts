@@ -57,11 +57,12 @@ export const rewardService = {
         throw new Error(errData.error || `Server responded with status ${res.status}`);
       }
       return await res.json();
-    } catch (err: any) {
-      console.warn('[rewardService.getRewards] Backend fetch failed, falling back to local data:', err.message);
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : String(err);
+      console.warn('[rewardService.getRewards] Backend fetch failed, falling back to local data:', msg);
       return {
         success: false,
-        error: err.message || 'Failed to fetch rewards from backend server'
+        error: msg || 'Failed to fetch rewards from backend server'
       };
     }
   },
@@ -84,11 +85,12 @@ export const rewardService = {
         throw new Error(data.error || `Server responded with status ${res.status}`);
       }
       return data;
-    } catch (err: any) {
-      console.warn('[rewardService.createReward] Backend call failed, using local persistence:', err.message);
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : String(err);
+      console.warn('[rewardService.createReward] Backend call failed, using local persistence:', msg);
       return {
         success: false,
-        error: err.message || 'Failed to create reward on backend server'
+        error: msg || 'Failed to create reward on backend server'
       };
     }
   },
@@ -111,11 +113,12 @@ export const rewardService = {
         throw new Error(data.error || `Server responded with status ${res.status}`);
       }
       return data;
-    } catch (err: any) {
-      console.warn(`[rewardService.updateReward] Failed for ID ${id}, using local persistence:`, err.message);
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : String(err);
+      console.warn(`[rewardService.updateReward] Failed for ID ${id}, using local persistence:`, msg);
       return {
         success: false,
-        error: err.message || 'Failed to update reward on backend server'
+        error: msg || 'Failed to update reward on backend server'
       };
     }
   },
@@ -141,11 +144,12 @@ export const rewardService = {
         throw new Error(data.error || `Server responded with status ${res.status}`);
       }
       return data;
-    } catch (err: any) {
-      console.warn(`[rewardService.updateDispatch] Failed for ID ${id}:`, err.message);
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : String(err);
+      console.warn(`[rewardService.updateDispatch] Failed for ID ${id}:`, msg);
       return {
         success: false,
-        error: err.message || 'Failed to update dispatch details on backend'
+        error: msg || 'Failed to update dispatch details on backend'
       };
     }
   },
@@ -167,11 +171,12 @@ export const rewardService = {
         throw new Error(data.error || `Server responded with status ${res.status}`);
       }
       return data;
-    } catch (err: any) {
-      console.warn(`[rewardService.deleteReward] Failed for ID ${id}:`, err.message);
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : String(err);
+      console.warn(`[rewardService.deleteReward] Failed for ID ${id}:`, msg);
       return {
         success: false,
-        error: err.message || 'Failed to delete reward on backend server'
+        error: msg || 'Failed to delete reward on backend server'
       };
     }
   }
