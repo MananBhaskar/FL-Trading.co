@@ -29,7 +29,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   isCollapsed,
   setIsCollapsed
 }) => {
-  const { currentTab, setCurrentTab, stats, logout } = useAdmin();
+  const { currentTab, setCurrentTab, stats, logout, setToursSubTab } = useAdmin();
 
   const navItems = [
     {
@@ -156,6 +156,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
               <div key={item.id} className="relative group">
                 <button
                   onClick={() => {
+                    if (item.id === 'tours') {
+                      setToursSubTab('tours');
+                    }
                     setCurrentTab(item.id);
                     setIsOpen(false);
                   }}

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import {
   Award,
   Palmtree,
@@ -18,9 +18,17 @@ import { TablePagination } from './TablePagination';
 
 interface ToursAndRewardsViewProps {
   onOpenCreateTour?: () => void;
+  onOpenCreateReward?: () => void;
+  initialTab?: 'tours' | 'rewards';
+  onTabChange?: (tab: 'tours' | 'rewards') => void;
 }
 
-export const ToursAndRewardsView: React.FC<ToursAndRewardsViewProps> = ({ onOpenCreateTour }) => {
+export const ToursAndRewardsView: React.FC<ToursAndRewardsViewProps> = ({
+  onOpenCreateTour,
+  onOpenCreateReward,
+  initialTab,
+  onTabChange
+}) => {
   const {
     tours,
     rewards,
@@ -28,10 +36,15 @@ export const ToursAndRewardsView: React.FC<ToursAndRewardsViewProps> = ({ onOpen
     deleteTour,
     updateTourStatus,
     updateRewardStatus,
-    setSelectedTour
+    deleteReward,
+    setSelectedTour,
+    selectedReward,
+    setSelectedReward,
+    toursSubTab,
+    setToursSubTab
   } = useAdmin();
 
-  const [activeTab, setActiveTab] = useState<'tours' | 'rewards'>('tours');
+  const [activeTab, setActiveTab] = useState<'tours' | 'rewards'>(initialTab || toursSubTab || 'tours');
   const [editingTour, setEditingTour] = useState<TourQualification | null>(null);
   const [voucherInput, setVoucherInput] = useState('');
   const [editingReward, setEditingReward] = useState<FastTrackRewardClaim | null>(null);
@@ -43,6 +56,26 @@ export const ToursAndRewardsView: React.FC<ToursAndRewardsViewProps> = ({ onOpen
   const [rewardPage, setRewardPage] = useState<number>(1);
   const [rewardPerPage, setRewardPerPage] = useState<number>(6);
 
+  useEffect(() => {
+    if (initialTab && initialTab !== activeTab) {
+      setActiveTab(initialTab);
+    }
+  }, [initialTab]);
+
+  useEffect(() => {
+    if (toursSubTab && toursSubTab !== activeTab) {
+      setActiveTab(toursSubTab);
+    }
+  }, [toursSubTab]);
+
+  const handleTabSwitch = (tab: 'tours' | 'rewards') => {
+    setActiveTab(tab);
+    setToursSubTab(tab);
+    if (onTabChange) onTabChange(tab);
+    if (tab === 'tours') setTourPage(1);
+    else setRewardPage(1);
+  };
+
   const paginatedTours = useMemo(() => {
     const start = (tourPage - 1) * tourPerPage;
     return tours.slice(start, start + tourPerPage);
@@ -53,12 +86,21 @@ export const ToursAndRewardsView: React.FC<ToursAndRewardsViewProps> = ({ onOpen
     return rewards.slice(start, start + rewardPerPage);
   }, [rewards, rewardPage, rewardPerPage]);
 
-  const handleOpenCreate = () => {
+  const handleOpenCreateTour = () => {
     setSelectedTour(null);
     if (onOpenCreateTour) {
       onOpenCreateTour();
     } else {
       setCurrentTab('create-tour');
+    }
+  };
+
+  const handleOpenCreateReward = () => {
+    setSelectedReward(null);
+    if (onOpenCreateReward) {
+      onOpenCreateReward();
+    } else {
+      setCurrentTab('create-reward');
     }
   };
 
@@ -94,7 +136,7 @@ export const ToursAndRewardsView: React.FC<ToursAndRewardsViewProps> = ({ onOpen
           <div className="flex items-center gap-2.5 flex-wrap">
             <div className="flex items-center gap-1.5">
               <button
-                onClick={() => { setActiveTab('tours'); setTourPage(1); }}
+                onClick={() => handleTabSwitch('tours')}
                 className={`neu-btn px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${activeTab === 'tours'
                   ? 'bg-royal-700 text-white shadow-xs'
                   : 'text-charcoal-700'
@@ -105,7 +147,7 @@ export const ToursAndRewardsView: React.FC<ToursAndRewardsViewProps> = ({ onOpen
               </button>
 
               <button
-                onClick={() => { setActiveTab('rewards'); setRewardPage(1); }}
+                onClick={() => handleTabSwitch('rewards')}
                 className={`neu-btn px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${activeTab === 'rewards'
                   ? 'bg-royal-700 text-white shadow-xs'
                   : 'text-charcoal-700'
@@ -116,13 +158,23 @@ export const ToursAndRewardsView: React.FC<ToursAndRewardsViewProps> = ({ onOpen
               </button>
             </div>
 
-            <button
-              onClick={handleOpenCreate}
-              className="neu-btn-primary px-3.5 py-1.5 rounded-xl text-xs font-black cursor-pointer flex items-center gap-1.5"
-            >
-              <Plus className="w-3.5 h-3.5" />
-              <span>Create Tour</span>
-            </button>
+            {activeTab === 'tours' ? (
+              <button
+                onClick={handleOpenCreateTour}
+                className="neu-btn-primary px-3.5 py-1.5 rounded-xl text-xs font-black cursor-pointer flex items-center gap-1.5"
+              >
+                <Plus className="w-3.5 h-3.5" />
+                <span>Create Tour</span>
+              </button>
+            ) : (
+              <button
+                onClick={handleOpenCreateReward}
+                className="neu-btn-primary px-3.5 py-1.5 rounded-xl text-xs font-black cursor-pointer flex items-center gap-1.5"
+              >
+                <Plus className="w-3.5 h-3.5" />
+                <span>Create Reward</span>
+              </button>
+            )}
           </div>
         </div>
 
@@ -321,32 +373,59 @@ export const ToursAndRewardsView: React.FC<ToursAndRewardsViewProps> = ({ onOpen
                     </td>
 
                     <td className="p-4 text-right whitespace-nowrap">
-                      {rew.status === 'Claimed' && (
+                      <div className="flex items-center justify-end gap-1.5">
                         <button
                           onClick={() => {
-                            setEditingReward(rew);
-                            setCourierInput('Delhivery Safe Express (DEL9021920IN)');
+                            setSelectedReward(rew);
+                            if (onOpenCreateReward) onOpenCreateReward();
+                            else setCurrentTab('create-reward');
                           }}
-                          className="neu-btn px-2.5 py-1 text-xs font-bold text-amber-700 hover:text-amber-900 rounded-xl cursor-pointer"
+                          className="neu-btn px-2.5 py-1 rounded-xl text-[11px] font-bold text-teal-700 hover:text-teal-900 cursor-pointer flex items-center gap-1"
+                          title="Edit Physical Reward in Builder"
                         >
-                          Dispatch Gift
+                          <Edit2 className="w-3.5 h-3.5 text-teal-600" />
+                          <span>Edit</span>
                         </button>
-                      )}
 
-                      {rew.status === 'Dispatched' && (
+                        {rew.status === 'Claimed' && (
+                          <button
+                            onClick={() => {
+                              setEditingReward(rew);
+                              setCourierInput('Delhivery Safe Express (DEL9021920IN)');
+                            }}
+                            className="neu-btn px-2.5 py-1 text-xs font-bold text-amber-700 hover:text-amber-900 rounded-xl cursor-pointer"
+                          >
+                            Dispatch
+                          </button>
+                        )}
+
+                        {rew.status === 'Dispatched' && (
+                          <button
+                            onClick={() => updateRewardStatus(rew.id, 'Delivered')}
+                            className="neu-btn px-2.5 py-1 text-xs font-bold text-emerald-700 hover:text-emerald-900 rounded-xl cursor-pointer"
+                          >
+                            Mark Delivered
+                          </button>
+                        )}
+
+                        {rew.status === 'Delivered' && (
+                          <span className="text-xs font-bold text-emerald-600 flex items-center gap-1">
+                            <CheckCircle className="w-3.5 h-3.5" /> Delivered
+                          </span>
+                        )}
+
                         <button
-                          onClick={() => updateRewardStatus(rew.id, 'Delivered')}
-                          className="neu-btn px-2.5 py-1 text-xs font-bold text-emerald-700 hover:text-emerald-900 rounded-xl cursor-pointer"
+                          onClick={() => {
+                            if (confirm(`Remove physical reward "${rew.reward}"?`)) {
+                              deleteReward(rew.id);
+                            }
+                          }}
+                          className="neu-btn px-2 py-1 rounded-xl text-[11px] font-bold text-rose-700 hover:text-rose-900 cursor-pointer flex items-center"
+                          title="Delete Reward"
                         >
-                          Mark Delivered
+                          <Trash2 className="w-3.5 h-3.5" />
                         </button>
-                      )}
-
-                      {rew.status === 'Delivered' && (
-                        <span className="text-xs font-bold text-emerald-600 flex items-center justify-end gap-1">
-                          <CheckCircle className="w-3.5 h-3.5" /> Completed
-                        </span>
-                      )}
+                      </div>
                     </td>
                   </tr>
                 ))}

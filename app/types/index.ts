@@ -147,6 +147,9 @@ export interface FastTrackRewardClaim {
   status: 'Claimed' | 'Dispatched' | 'Delivered';
   dispatchDate?: string;
   courierDetails?: string;
+  image?: string;
+  secondaryBonus?: string;
+  teamTarget?: string;
 }
 
 export interface CompanyConfig {

@@ -16,6 +16,7 @@ import { InvoiceModal } from './components/InvoiceModal';
 import { LoginPage } from './components/LoginPage';
 import { CreateProductView } from './components/CreateProductView';
 import { CreateTourView } from './components/CreateTourView';
+import { CreateRewardView } from './components/CreateRewardView';
 import {
   RegisterAssociateModal,
   CreateOrderModal,
@@ -34,7 +35,9 @@ const AdminContent: React.FC = () => {
     setSelectedAssociate,
     invoiceOrder,
     setInvoiceOrder,
-    toast
+    toast,
+    toursSubTab,
+    setToursSubTab
   } = useAdmin();
 
   // Mobile sidebar drawer state
@@ -91,9 +94,18 @@ const AdminContent: React.FC = () => {
       case 'payouts':
         return <PayoutsView />;
       case 'tours':
-        return <ToursAndRewardsView onOpenCreateTour={() => setCurrentTab('create-tour')} />;
+        return (
+          <ToursAndRewardsView
+            initialTab={toursSubTab}
+            onTabChange={setToursSubTab}
+            onOpenCreateTour={() => setCurrentTab('create-tour')}
+            onOpenCreateReward={() => setCurrentTab('create-reward')}
+          />
+        );
       case 'create-tour':
-        return <CreateTourView onBack={() => setCurrentTab('tours')} />;
+        return <CreateTourView onBack={() => { setToursSubTab('tours'); setCurrentTab('tours'); }} />;
+      case 'create-reward':
+        return <CreateRewardView onBack={() => { setToursSubTab('rewards'); setCurrentTab('tours'); }} />;
       case 'settings':
         return <SettingsView />;
       default:

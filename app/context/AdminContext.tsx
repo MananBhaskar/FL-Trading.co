@@ -64,6 +64,10 @@ interface AdminContextType {
   setInvoiceOrder: (order: Order | null) => void;
   selectedTour: TourQualification | null;
   setSelectedTour: (tour: TourQualification | null) => void;
+  selectedReward: FastTrackRewardClaim | null;
+  setSelectedReward: (reward: FastTrackRewardClaim | null) => void;
+  toursSubTab: 'tours' | 'rewards';
+  setToursSubTab: (tab: 'tours' | 'rewards') => void;
 
   // Actions - Associates
   addAssociate: (data: Partial<Associate>) => void;
@@ -98,6 +102,9 @@ interface AdminContextType {
   updateTour: (id: string, updates: Partial<TourQualification>) => void;
   deleteTour: (id: string) => void;
   updateTourStatus: (id: string, status: TourQualification['status'], voucher?: string) => void;
+  addReward: (reward: Partial<FastTrackRewardClaim>) => void;
+  updateReward: (id: string, updates: Partial<FastTrackRewardClaim>) => void;
+  deleteReward: (id: string) => void;
   updateRewardStatus: (id: string, status: FastTrackRewardClaim['status'], courierDetails?: string) => void;
 
   // Weekly Closing
@@ -171,6 +178,8 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
   const [selectedAssociate, setSelectedAssociate] = useState<Associate | null>(null);
   const [invoiceOrder, setInvoiceOrder] = useState<Order | null>(null);
   const [selectedTour, setSelectedTour] = useState<TourQualification | null>(null);
+  const [selectedReward, setSelectedReward] = useState<FastTrackRewardClaim | null>(null);
+  const [toursSubTab, setToursSubTab] = useState<'tours' | 'rewards'>('tours');
 
   const login = (email: string, pass: string): boolean => {
     const trimmedEmail = email.trim().toLowerCase();
@@ -796,6 +805,56 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
     showToast(`Tour status updated to ${status}`, 'success');
   };
 
+  const addReward = (data: Partial<FastTrackRewardClaim>) => {
+    const newId = `REW-${Math.floor(500 + Math.random() * 500)}`;
+    const newReward: FastTrackRewardClaim = {
+      id: data.id || newId,
+      associateId: data.associateId || 'SSH-849204',
+      associateName: data.associateName || 'Pooja Sharma',
+      milestone: data.milestone || 'Month 1',
+      reward: data.reward || 'Physical Milestone Gift',
+      category: data.category || 'Product Stock',
+      value: data.value ? (data.value.startsWith('₹') ? data.value : `₹${data.value}`) : '₹299',
+      status: data.status || 'Claimed',
+      dispatchDate: data.dispatchDate || new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }),
+      courierDetails: data.courierDetails || 'Warehouse packaging in progress',
+      image: data.image || '',
+      secondaryBonus: data.secondaryBonus || '',
+      teamTarget: data.teamTarget || '5 Active'
+    };
+    setRewards(prev => {
+      const updated = [newReward, ...prev];
+      if (typeof window !== 'undefined') {
+        localStorage.setItem(STORAGE_KEYS.REWARDS, JSON.stringify(updated));
+      }
+      return updated;
+    });
+    showToast(`Physical reward "${newReward.reward}" created successfully!`, 'success');
+    triggerConfetti();
+  };
+
+  const updateReward = (id: string, updates: Partial<FastTrackRewardClaim>) => {
+    setRewards(prev => {
+      const updated = prev.map(r => (r.id === id ? { ...r, ...updates } : r));
+      if (typeof window !== 'undefined') {
+        localStorage.setItem(STORAGE_KEYS.REWARDS, JSON.stringify(updated));
+      }
+      return updated;
+    });
+    showToast('Physical reward updated successfully!', 'success');
+  };
+
+  const deleteReward = (id: string) => {
+    setRewards(prev => {
+      const updated = prev.filter(r => r.id !== id);
+      if (typeof window !== 'undefined') {
+        localStorage.setItem(STORAGE_KEYS.REWARDS, JSON.stringify(updated));
+      }
+      return updated;
+    });
+    showToast('Physical reward removed', 'info');
+  };
+
   const updateRewardStatus = (id: string, status: FastTrackRewardClaim['status'], courierDetails?: string) => {
     setRewards(prev => {
       const updated = prev.map(r => (r.id === id ? { ...r, status, courierDetails: courierDetails || r.courierDetails } : r));
@@ -909,6 +968,10 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
         setInvoiceOrder,
         selectedTour,
         setSelectedTour,
+        selectedReward,
+        setSelectedReward,
+        toursSubTab,
+        setToursSubTab,
         addAssociate,
         updateAssociate,
         toggleAssociateActivation,
@@ -933,6 +996,9 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
         updateTour,
         deleteTour,
         updateTourStatus,
+        addReward,
+        updateReward,
+        deleteReward,
         updateRewardStatus,
         runSundayClosing,
         resetToDefaults,
