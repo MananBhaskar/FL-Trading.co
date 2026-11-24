@@ -218,15 +218,17 @@ export const CreateTourView: React.FC<CreateTourViewProps> = ({ onBack }) => {
   };
 
   // Start Editing an Existing Tour Package
-  const handleStartEdit = (pkg: TourPackage) => {
+  const handleStartEdit = (pkg: TourPackage | TourQualification) => {
     setEditingTourId(pkg.id);
-    setSelectedTourPackage(pkg);
+    if ('tourType' in pkg && pkg.tourType) {
+      setSelectedTourPackage(pkg as TourPackage);
+    }
     setRank(pkg.rank);
     setRankDisplay(getRankDisplay(pkg.rank));
     setDuration(pkg.duration || '');
-    setTourType(pkg.tourType);
+    setTourType(pkg.tourType || '');
     setDestination(pkg.destination || '');
-    setTeamNeeded(pkg.teamNeeded);
+    setTeamNeeded(pkg.teamNeeded || '');
     setImage(pkg.image || '');
     setHighlightsText(
       pkg.highlights && pkg.highlights.length > 0
@@ -240,7 +242,7 @@ export const CreateTourView: React.FC<CreateTourViewProps> = ({ onBack }) => {
   };
 
   // Delete Tour Package
-  const handleDeleteTour = (pkg: TourPackage) => {
+  const handleDeleteTour = (pkg: TourPackage | TourQualification) => {
     if (confirm(`Are you sure you want to delete tour package "${pkg.destination}"?`)) {
       deleteTourPackage(pkg.id);
       deleteTour(pkg.id);
@@ -740,7 +742,7 @@ export const CreateTourView: React.FC<CreateTourViewProps> = ({ onBack }) => {
           <div>
             <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
               <Palmtree className="w-4 h-4 text-[#0d9488]" />
-              Configured Tour Packages Ledger ({tours.length})
+              Configured Tour Packages Ledger ({tourPackages.length})
             </h3>
             <p className="text-xs text-slate-500 mt-0.5">
               Live catalogue of lifetime tour packages. Click Edit to load into the form above, or Delete to remove.
@@ -751,7 +753,7 @@ export const CreateTourView: React.FC<CreateTourViewProps> = ({ onBack }) => {
           </span>
         </div>
 
-        {tours.length === 0 ? (
+        {tourPackages.length === 0 ? (
           <div className="text-center py-12 text-slate-400">
             <Palmtree className="w-10 h-10 mx-auto mb-2 text-slate-300" />
             <p className="font-semibold text-slate-600 text-sm">No tour packages configured yet</p>
@@ -772,11 +774,11 @@ export const CreateTourView: React.FC<CreateTourViewProps> = ({ onBack }) => {
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 font-medium">
-                {tours.map((tour, idx) => (
+                {tourPackages.map((pkg, idx) => (
                   <tr
-                    key={tour.id}
+                    key={pkg.id}
                     className={`transition-colors hover:bg-slate-50/80 ${
-                      editingTourId === tour.id ? 'bg-teal-50/60' : ''
+                      editingTourId === pkg.id ? 'bg-teal-50/60' : ''
                     }`}
                   >
                     <td className="p-3.5 text-center font-mono text-slate-400 text-xs">
@@ -787,10 +789,10 @@ export const CreateTourView: React.FC<CreateTourViewProps> = ({ onBack }) => {
                     <td className="p-3.5">
                       <div className="flex items-center gap-3">
                         <div className="w-12 h-10 rounded-lg overflow-hidden border border-slate-200 bg-slate-100 shrink-0">
-                          {tour.image ? (
+                          {pkg.image ? (
                             <img
-                              src={tour.image}
-                              alt={tour.destination}
+                              src={pkg.image}
+                              alt={pkg.destination}
                               className="w-full h-full object-cover"
                             />
                           ) : (
@@ -800,9 +802,9 @@ export const CreateTourView: React.FC<CreateTourViewProps> = ({ onBack }) => {
                           )}
                         </div>
                         <div className="min-w-0">
-                          <p className="font-bold text-slate-900 truncate">{tour.destination}</p>
+                          <p className="font-bold text-slate-900 truncate">{pkg.destination}</p>
                           <p className="text-[10px] text-teal-700 font-semibold uppercase truncate">
-                            {tour.tourType || 'Leadership Tour'}
+                            {pkg.tourType || 'Leadership Tour'}
                           </p>
                         </div>
                       </div>
@@ -811,24 +813,24 @@ export const CreateTourView: React.FC<CreateTourViewProps> = ({ onBack }) => {
                     {/* Rank Badge */}
                     <td className="p-3.5 whitespace-nowrap">
                       <span className="inline-block text-[10px] font-extrabold px-2.5 py-0.5 rounded-full border bg-amber-50 text-amber-900 border-amber-200">
-                        {tour.rank}
+                        {pkg.rank}
                       </span>
                     </td>
 
                     {/* Duration */}
                     <td className="p-3.5 whitespace-nowrap font-semibold text-slate-700">
-                      {tour.duration}
+                      {pkg.duration}
                     </td>
 
                     {/* Qualification Criteria */}
                     <td className="p-3.5 font-medium text-slate-600">
-                      {tour.teamNeeded || tour.notes || '5 Direct Leaders'}
+                      {pkg.teamNeeded || '5 Direct Leaders'}
                     </td>
 
                     {/* Status */}
                     <td className="p-3.5 text-center whitespace-nowrap">
                       <span className="inline-block text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
-                        {tour.status || 'Qualified'}
+                        Configured
                       </span>
                     </td>
 
@@ -837,7 +839,7 @@ export const CreateTourView: React.FC<CreateTourViewProps> = ({ onBack }) => {
                       <div className="flex items-center justify-end gap-1.5">
                         <button
                           type="button"
-                          onClick={() => handleStartEdit(tour)}
+                          onClick={() => handleStartEdit(pkg)}
                           className="px-2.5 py-1 rounded-lg text-[11px] font-bold text-teal-700 bg-teal-50 hover:bg-teal-100 border border-teal-200 cursor-pointer flex items-center gap-1 transition-colors"
                           title="Edit this tour package"
                         >
@@ -846,7 +848,7 @@ export const CreateTourView: React.FC<CreateTourViewProps> = ({ onBack }) => {
                         </button>
                         <button
                           type="button"
-                          onClick={() => handleDeleteTour(tour)}
+                          onClick={() => handleDeleteTour(pkg)}
                           className="px-2 py-1 rounded-lg text-[11px] font-bold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 cursor-pointer flex items-center transition-colors"
                           title="Delete tour package"
                         >
