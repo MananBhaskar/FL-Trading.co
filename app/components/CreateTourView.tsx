@@ -4,18 +4,13 @@ import React, { useState, useMemo, useRef, useEffect } from 'react';
 import {
   ArrowLeft,
   Palmtree,
-  Sparkles,
-  MapPin,
   Check,
   CheckCircle2,
-  Clock,
   Layers,
-  Award,
   Globe,
   Plus,
   UploadCloud,
   Trash2,
-  Edit2,
   X,
   AlertCircle
 } from 'lucide-react';
@@ -31,7 +26,7 @@ const getTourType = (tour: TourQualification) => {
   if (tour.notes && tour.notes.includes('• Criteria:')) {
     return tour.notes.split('• Criteria:')[0].trim();
   }
-  return tour.notes || 'NATIONAL LEADERSHIP RETREAT';
+  return tour.notes || '';
 };
 
 const getTeamNeeded = (tour: TourQualification) => {
@@ -39,7 +34,7 @@ const getTeamNeeded = (tour: TourQualification) => {
   if (tour.notes && tour.notes.includes('• Criteria:')) {
     return tour.notes.split('• Criteria:')[1].trim();
   }
-  return '5 Direct Leaders';
+  return '';
 };
 
 const getRankDisplay = (r: RankType) => {
@@ -51,20 +46,17 @@ const getRankDisplay = (r: RankType) => {
     case 'King': return 'King (Level 8)';
     case 'Gold': return 'Gold (Level 3)';
     case 'Silver': return 'Silver (Level 2)';
+    case 'Star': return 'Star (Level 1)';
     default: return `${r} (Level 1)`;
   }
 };
 
 export const CreateTourView: React.FC<CreateTourViewProps> = ({ onBack }) => {
   const {
-    tours,
-    tourPackages,
     addTour,
     updateTour,
-    deleteTour,
     addTourPackage,
     updateTourPackage,
-    deleteTourPackage,
     showToast,
     selectedTour,
     setSelectedTour,
@@ -73,14 +65,14 @@ export const CreateTourView: React.FC<CreateTourViewProps> = ({ onBack }) => {
   } = useAdmin();
   const formRef = useRef<HTMLDivElement>(null);
 
-  // Form State - Pre-populated if selectedTourPackage or selectedTour exists
+  // Form State - Blank by default, filled manually by Admin (or loaded if editing)
   const initialTour = selectedTourPackage || selectedTour;
   const [editingTourId, setEditingTourId] = useState<string | null>(
     selectedTourPackage ? selectedTourPackage.id : (selectedTour ? selectedTour.id : null)
   );
   const [rank, setRank] = useState<RankType>(initialTour ? initialTour.rank : 'Ruby');
   const [rankDisplay, setRankDisplay] = useState(
-    initialTour ? getRankDisplay(initialTour.rank) : 'Ruby (Level 4)'
+    initialTour ? getRankDisplay(initialTour.rank) : ''
   );
   const [duration, setDuration] = useState(initialTour ? initialTour.duration || '' : '');
   const [tourType, setTourType] = useState(
@@ -191,7 +183,8 @@ export const CreateTourView: React.FC<CreateTourViewProps> = ({ onBack }) => {
     else if (selectedRankDisplay.includes('King')) setRank('King');
     else if (selectedRankDisplay.includes('Gold')) setRank('Gold');
     else if (selectedRankDisplay.includes('Silver')) setRank('Silver');
-    else setRank('Star');
+    else if (selectedRankDisplay.includes('Star')) setRank('Star');
+    else setRank('Ruby');
   };
 
   // Reset form to blank create state
@@ -200,7 +193,7 @@ export const CreateTourView: React.FC<CreateTourViewProps> = ({ onBack }) => {
     setSelectedTour(null);
     setSelectedTourPackage(null);
     setRank('Ruby');
-    setRankDisplay('Ruby (Level 4)');
+    setRankDisplay('');
     setDuration('');
     setTourType('');
     setDestination('');
@@ -217,47 +210,12 @@ export const CreateTourView: React.FC<CreateTourViewProps> = ({ onBack }) => {
     onBack();
   };
 
-  // Start Editing an Existing Tour Package
-  const handleStartEdit = (pkg: TourPackage | TourQualification) => {
-    setEditingTourId(pkg.id);
-    if ('tourType' in pkg && pkg.tourType) {
-      setSelectedTourPackage(pkg as TourPackage);
-    }
-    setRank(pkg.rank);
-    setRankDisplay(getRankDisplay(pkg.rank));
-    setDuration(pkg.duration || '');
-    setTourType(pkg.tourType || '');
-    setDestination(pkg.destination || '');
-    setTeamNeeded(pkg.teamNeeded || '');
-    setImage(pkg.image || '');
-    setHighlightsText(
-      pkg.highlights && pkg.highlights.length > 0
-        ? pkg.highlights.join('\n')
-        : '4-Star Resort Stay\nAll Inclusive Gourmet Dining\nLeadership Recognition Dinner'
-    );
-
-    // Scroll smoothly to form
-    formRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    showToast(`Editing tour "${pkg.destination}"`, 'info');
-  };
-
-  // Delete Tour Package
-  const handleDeleteTour = (pkg: TourPackage | TourQualification) => {
-    if (confirm(`Are you sure you want to delete tour package "${pkg.destination}"?`)) {
-      deleteTourPackage(pkg.id);
-      deleteTour(pkg.id);
-      if (editingTourId === pkg.id) {
-        resetForm();
-      }
-    }
-  };
-
   // Submit Handler (Create or Update)
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (!destination.trim()) {
-      showToast('Destination title is required.', 'error');
+    if (!rankDisplay) {
+      showToast('Please select a Rank / Level badge.', 'error');
       return;
     }
     if (!duration.trim()) {
@@ -266,6 +224,10 @@ export const CreateTourView: React.FC<CreateTourViewProps> = ({ onBack }) => {
     }
     if (!tourType.trim()) {
       showToast('Tour category / type is required.', 'error');
+      return;
+    }
+    if (!destination.trim()) {
+      showToast('Destination title is required.', 'error');
       return;
     }
     if (!teamNeeded.trim()) {
@@ -295,6 +257,7 @@ export const CreateTourView: React.FC<CreateTourViewProps> = ({ onBack }) => {
         highlights: parsedHighlights,
         notes: `${tourType.trim()} • Criteria: ${teamNeeded.trim()}`
       });
+      showToast(`Tour package "${destination.trim()}" updated successfully!`, 'success');
       setSelectedTour(null);
       setSelectedTourPackage(null);
       resetForm();
@@ -325,6 +288,7 @@ export const CreateTourView: React.FC<CreateTourViewProps> = ({ onBack }) => {
         teamNeeded: teamNeeded.trim(),
         highlights: parsedHighlights
       });
+      showToast(`Tour package "${destination.trim()}" published successfully!`, 'success');
       resetForm();
       onBack();
     }
@@ -339,7 +303,7 @@ export const CreateTourView: React.FC<CreateTourViewProps> = ({ onBack }) => {
             type="button"
             onClick={handleBack}
             className="flex items-center justify-center w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors cursor-pointer"
-            title="Return to Tours & Rewards"
+            title="Return to Leadership Tours"
           >
             <ArrowLeft className="w-5 h-5" />
           </button>
@@ -350,8 +314,8 @@ export const CreateTourView: React.FC<CreateTourViewProps> = ({ onBack }) => {
             </h2>
             <p className="text-xs text-slate-500 mt-0.5">
               {editingTourId
-                ? `Updating package "${destination || editingTourId}". Save to update website ledger.`
-                : 'Configure new leadership tour packages manually with custom drag & drop image and qualification rules.'}
+                ? `Updating package "${destination || editingTourId}". Save to update website catalog.`
+                : 'Configure new leadership tour packages manually with custom specifications and drag & drop image.'}
             </p>
           </div>
         </div>
@@ -372,7 +336,7 @@ export const CreateTourView: React.FC<CreateTourViewProps> = ({ onBack }) => {
             onClick={handleBack}
             className="px-4 py-2 text-xs font-bold text-slate-600 hover:bg-slate-100 rounded-xl border border-slate-200 transition-colors cursor-pointer"
           >
-            Back to Catalog
+            Back to Tours
           </button>
           <button
             type="button"
@@ -385,7 +349,7 @@ export const CreateTourView: React.FC<CreateTourViewProps> = ({ onBack }) => {
         </div>
       </div>
 
-      {/* Main Grid: Form on Left, Website Card Preview on Right */}
+      {/* Main Grid: Card Input Fields on Left + Live Website Card Preview on Right ONLY */}
       <div ref={formRef} className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Left Form Column (7 Cols) */}
         <form onSubmit={handleSubmit} className="lg:col-span-7 space-y-5">
@@ -413,7 +377,9 @@ export const CreateTourView: React.FC<CreateTourViewProps> = ({ onBack }) => {
                   value={rankDisplay}
                   onChange={e => handleRankChange(e.target.value)}
                   className="w-full px-3.5 py-2.5 text-xs font-bold bg-slate-50 border border-slate-200 rounded-xl focus:border-[#0d9488] focus:bg-white outline-none cursor-pointer"
+                  required
                 >
+                  <option value="">Select Rank / Level *</option>
                   <option value="Ruby (Level 4)">Ruby (Level 4)</option>
                   <option value="Platinum (Level 5)">Platinum (Level 5)</option>
                   <option value="Diamond (Level 6)">Diamond (Level 6)</option>
@@ -452,7 +418,7 @@ export const CreateTourView: React.FC<CreateTourViewProps> = ({ onBack }) => {
                   type="text"
                   value={tourType}
                   onChange={e => setTourType(e.target.value)}
-                  placeholder="e.g. NATIONAL HILL RETREAT"
+                  placeholder="e.g. NATIONAL HILL RETREAT or TROPICAL BEACH RESORT"
                   className="w-full px-3.5 py-2.5 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:border-[#0d9488] focus:bg-white outline-none uppercase font-semibold"
                   required
                 />
@@ -467,7 +433,7 @@ export const CreateTourView: React.FC<CreateTourViewProps> = ({ onBack }) => {
                   type="text"
                   value={destination}
                   onChange={e => setDestination(e.target.value)}
-                  placeholder="e.g. Kasauli & Shimla"
+                  placeholder="e.g. Kasauli & Shimla or Goa Beachfront"
                   className="w-full px-3.5 py-2.5 text-xs font-bold bg-slate-50 border border-slate-200 rounded-xl focus:border-[#0d9488] focus:bg-white outline-none"
                   required
                 />
@@ -475,7 +441,7 @@ export const CreateTourView: React.FC<CreateTourViewProps> = ({ onBack }) => {
               </div>
             </div>
 
-            {/* Row 3: Drag & Drop Image Upload (Replaces text URL) */}
+            {/* Row 3: Drag & Drop Image Upload */}
             <div>
               <label className="text-xs font-bold text-slate-700 block mb-1.5">
                 Destination Image (Drag & Drop or Browse):
@@ -531,92 +497,89 @@ export const CreateTourView: React.FC<CreateTourViewProps> = ({ onBack }) => {
                       ? 'border-[#0d9488] bg-teal-50/60'
                       : 'border-slate-300 hover:border-teal-500 bg-slate-50/50 hover:bg-teal-50/20'
                   }`}
+                  onClick={() => document.getElementById('tour-file-input')?.click()}
                 >
+                  <input
+                    id="tour-file-input"
+                    type="file"
+                    accept="image/*"
+                    onChange={handleFileChange}
+                    className="hidden"
+                  />
                   <div className="flex flex-col items-center justify-center gap-2">
                     <div className="w-12 h-12 rounded-2xl bg-teal-50 text-[#0d9488] flex items-center justify-center shadow-xs border border-teal-200">
                       <UploadCloud className="w-6 h-6" />
                     </div>
                     <div>
-                      <label className="text-xs font-bold text-teal-700 hover:underline cursor-pointer">
-                        Click to browse image file
-                        <input
-                          type="file"
-                          accept="image/*"
-                          onChange={handleFileChange}
-                          className="hidden"
-                        />
-                      </label>
-                      <span className="text-xs text-slate-500"> or drag and drop image here</span>
+                      <p className="text-xs font-bold text-slate-700">
+                        Drag & Drop destination image here, or{' '}
+                        <span className="text-[#0d9488] underline">browse files</span>
+                      </p>
+                      <p className="text-[10px] text-slate-400 mt-0.5">
+                        Supports PNG, JPG, JPEG, WEBP up to 5MB
+                      </p>
                     </div>
-                    <p className="text-[11px] text-slate-400">
-                      Supports high-resolution PNG, JPG, JPEG, WEBP up to 5MB
-                    </p>
                   </div>
                 </div>
               )}
 
               {imageError && (
-                <div className="flex items-center gap-1.5 text-xs text-rose-600 mt-2 font-semibold">
-                  <AlertCircle className="w-4 h-4 shrink-0" />
-                  <span>{imageError}</span>
-                </div>
+                <p className="text-[11px] text-rose-600 font-bold flex items-center gap-1 mt-1">
+                  <AlertCircle className="w-3.5 h-3.5" />
+                  {imageError}
+                </p>
               )}
             </div>
 
             {/* Row 4: Qualification Criteria */}
             <div>
               <label className="text-xs font-bold text-slate-700 block mb-1">
-                Qualification Criteria: *
+                Qualification Criteria (Team Volume / Rank Requirement): *
               </label>
               <input
                 type="text"
                 value={teamNeeded}
                 onChange={e => setTeamNeeded(e.target.value)}
-                placeholder="e.g. 5 Gold Leaders"
-                className="w-full px-3.5 py-2.5 text-xs font-bold text-slate-900 bg-slate-50 border border-slate-200 rounded-xl focus:border-[#0d9488] focus:bg-white outline-none"
+                placeholder="e.g. 5 Gold Leaders or 5 Ruby Leaders or 5 Platinum Leaders"
+                className="w-full px-3.5 py-2.5 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:border-[#0d9488] focus:bg-white outline-none"
                 required
               />
-              <p className="text-[10px] text-slate-400 mt-1">
-                Rendered inside the &ldquo;QUALIFICATION CRITERIA:&rdquo; grey box on the website card
-              </p>
+              <p className="text-[10px] text-slate-400 mt-1">Rendered in the gray criteria box on the tour card</p>
             </div>
 
-            {/* Row 5: Tour Highlights Included */}
+            {/* Row 5: Tour Highlights */}
             <div>
               <div className="flex items-center justify-between mb-1">
-                <label className="text-xs font-bold text-slate-700 block">
-                  Tour Highlights Included (One item per line): *
+                <label className="text-xs font-bold text-slate-700">
+                  Tour Highlights Included (One item per line):
                 </label>
-                <span className="text-[10px] text-[#0d9488] font-bold">
-                  {parsedHighlights.length} highlights defined
+                <span className="text-[10px] text-slate-400">
+                  {parsedHighlights.length} {parsedHighlights.length === 1 ? 'item' : 'items'}
                 </span>
               </div>
               <textarea
+                rows={4}
                 value={highlightsText}
                 onChange={e => setHighlightsText(e.target.value)}
-                rows={4}
-                placeholder="4-Star Resort Stay&#10;Heritage Toy Train Ride&#10;Mall Road Shimla & Sunset Point&#10;Leadership Gala Dinner"
-                className="w-full px-3.5 py-2.5 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:border-[#0d9488] focus:bg-white outline-none leading-relaxed"
-                required
+                placeholder={"4-Star Luxury Resort Stay\nPrivate Sunset Yacht Cruise\nAll Inclusive Gourmet Dining\nGrand Leadership Felicitation"}
+                className="w-full px-3.5 py-2.5 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:border-[#0d9488] focus:bg-white outline-none font-mono resize-y"
               />
-              <p className="text-[10px] text-slate-400 mt-1">
-                Each line will render with a green checkmark (✓) under &ldquo;TOUR HIGHLIGHTS INCLUDED:&rdquo;
-              </p>
+              <p className="text-[10px] text-slate-400 mt-1">Each line is rendered with a green checkmark on the card</p>
             </div>
           </div>
 
           {/* Form Action Buttons */}
-          <div className="flex items-center justify-between pt-1">
+          <div className="flex items-center justify-end gap-3 pt-2">
             <button
               type="button"
-              onClick={editingTourId ? resetForm : handleBack}
-              className="px-5 py-2.5 text-xs font-bold text-slate-600 hover:bg-slate-100 rounded-xl border border-slate-200 transition-colors cursor-pointer"
+              onClick={resetForm}
+              className="px-4 py-2.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50 transition-colors cursor-pointer"
             >
-              {editingTourId ? 'Cancel Edit' : 'Cancel'}
+              Reset Fields
             </button>
             <button
               type="submit"
-              className="flex items-center gap-2 bg-[#0d9488] hover:bg-[#0f766e] text-white px-6 py-2.5 rounded-xl text-xs font-bold shadow-md shadow-teal-700/20 transition-all cursor-pointer"
+              className="px-6 py-2.5 rounded-xl bg-[#0d9488] hover:bg-[#0f766e] text-white text-xs font-bold shadow-md shadow-teal-700/20 transition-all cursor-pointer flex items-center gap-2"
             >
               <CheckCircle2 className="w-4 h-4" />
               <span>{editingTourId ? 'Save & Update Package' : 'Publish Tour Package'}</span>
@@ -653,12 +616,12 @@ export const CreateTourView: React.FC<CreateTourViewProps> = ({ onBack }) => {
                     <span className="text-xs font-semibold text-slate-400">Drag & Drop Image to Preview</span>
                   </div>
                 )}
-                <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-transparent" />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-transparent pointer-events-none" />
 
                 {/* Top Rank & Duration Badges */}
                 <div className="absolute top-4 left-4 right-4 flex items-center justify-between">
                   <span className="px-3 py-1 rounded-full bg-black/70 backdrop-blur-md text-white font-black text-xs border border-white/20">
-                    {rankDisplay || `${rank} (Level)`}
+                    {rankDisplay || 'Rank Badge'}
                   </span>
                   <span className="px-3 py-1 rounded-full bg-[#0d9488] text-white font-extrabold text-xs shadow">
                     {duration || 'Duration of Stay'}
@@ -734,134 +697,6 @@ export const CreateTourView: React.FC<CreateTourViewProps> = ({ onBack }) => {
             </div>
           </div>
         </div>
-      </div>
-
-      {/* Complete CRUD Section: All Published Tour Packages Ledger */}
-      <div className="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-6 space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-100">
-          <div>
-            <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
-              <Palmtree className="w-4 h-4 text-[#0d9488]" />
-              Configured Tour Packages Ledger ({tourPackages.length})
-            </h3>
-            <p className="text-xs text-slate-500 mt-0.5">
-              Live catalogue of lifetime tour packages. Click Edit to load into the form above, or Delete to remove.
-            </p>
-          </div>
-          <span className="text-xs font-bold text-[#0d9488] bg-teal-50 px-3 py-1 rounded-full border border-teal-200">
-            CRUD Managed
-          </span>
-        </div>
-
-        {tourPackages.length === 0 ? (
-          <div className="text-center py-12 text-slate-400">
-            <Palmtree className="w-10 h-10 mx-auto mb-2 text-slate-300" />
-            <p className="font-semibold text-slate-600 text-sm">No tour packages configured yet</p>
-            <p className="text-xs text-slate-400 mt-0.5">Use the form above to add your first tour package.</p>
-          </div>
-        ) : (
-          <div className="overflow-x-auto rounded-xl border border-slate-200">
-            <table className="w-full text-left border-collapse text-xs">
-              <thead className="bg-slate-50 text-slate-600 font-extrabold uppercase text-[10px] tracking-wider border-b border-slate-200">
-                <tr>
-                  <th className="p-3.5 w-12 text-center">#</th>
-                  <th className="p-3.5 min-w-[200px]">Package & Destination</th>
-                  <th className="p-3.5">Rank Perk</th>
-                  <th className="p-3.5">Duration</th>
-                  <th className="p-3.5">Qualification Criteria</th>
-                  <th className="p-3.5 text-center">Status</th>
-                  <th className="p-3.5 text-right w-28">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100 font-medium">
-                {tourPackages.map((pkg, idx) => (
-                  <tr
-                    key={pkg.id}
-                    className={`transition-colors hover:bg-slate-50/80 ${
-                      editingTourId === pkg.id ? 'bg-teal-50/60' : ''
-                    }`}
-                  >
-                    <td className="p-3.5 text-center font-mono text-slate-400 text-xs">
-                      {idx + 1}
-                    </td>
-
-                    {/* Image & Destination */}
-                    <td className="p-3.5">
-                      <div className="flex items-center gap-3">
-                        <div className="w-12 h-10 rounded-lg overflow-hidden border border-slate-200 bg-slate-100 shrink-0">
-                          {pkg.image ? (
-                            <img
-                              src={pkg.image}
-                              alt={pkg.destination}
-                              className="w-full h-full object-cover"
-                            />
-                          ) : (
-                            <div className="w-full h-full flex items-center justify-center text-slate-400 bg-slate-100">
-                              <Palmtree className="w-4 h-4 text-teal-600" />
-                            </div>
-                          )}
-                        </div>
-                        <div className="min-w-0">
-                          <p className="font-bold text-slate-900 truncate">{pkg.destination}</p>
-                          <p className="text-[10px] text-teal-700 font-semibold uppercase truncate">
-                            {pkg.tourType || 'Leadership Tour'}
-                          </p>
-                        </div>
-                      </div>
-                    </td>
-
-                    {/* Rank Badge */}
-                    <td className="p-3.5 whitespace-nowrap">
-                      <span className="inline-block text-[10px] font-extrabold px-2.5 py-0.5 rounded-full border bg-amber-50 text-amber-900 border-amber-200">
-                        {pkg.rank}
-                      </span>
-                    </td>
-
-                    {/* Duration */}
-                    <td className="p-3.5 whitespace-nowrap font-semibold text-slate-700">
-                      {pkg.duration}
-                    </td>
-
-                    {/* Qualification Criteria */}
-                    <td className="p-3.5 font-medium text-slate-600">
-                      {pkg.teamNeeded || '5 Direct Leaders'}
-                    </td>
-
-                    {/* Status */}
-                    <td className="p-3.5 text-center whitespace-nowrap">
-                      <span className="inline-block text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
-                        Configured
-                      </span>
-                    </td>
-
-                    {/* Actions: Edit & Delete */}
-                    <td className="p-3.5 text-right whitespace-nowrap">
-                      <div className="flex items-center justify-end gap-1.5">
-                        <button
-                          type="button"
-                          onClick={() => handleStartEdit(pkg)}
-                          className="px-2.5 py-1 rounded-lg text-[11px] font-bold text-teal-700 bg-teal-50 hover:bg-teal-100 border border-teal-200 cursor-pointer flex items-center gap-1 transition-colors"
-                          title="Edit this tour package"
-                        >
-                          <Edit2 className="w-3 h-3" />
-                          <span>Edit</span>
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleDeleteTour(pkg)}
-                          className="px-2 py-1 rounded-lg text-[11px] font-bold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 cursor-pointer flex items-center transition-colors"
-                          title="Delete tour package"
-                        >
-                          <Trash2 className="w-3 h-3" />
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
       </div>
     </div>
   );
