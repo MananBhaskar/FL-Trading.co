@@ -20,7 +20,7 @@ import {
   AlertCircle
 } from 'lucide-react';
 import { useAdmin } from '../context/AdminContext';
-import { RankType, TourQualification } from '../types';
+import { RankType, TourQualification, TourPackage } from '../types';
 
 interface CreateTourViewProps {
   onBack: () => void;
@@ -56,31 +56,68 @@ const getRankDisplay = (r: RankType) => {
 };
 
 export const CreateTourView: React.FC<CreateTourViewProps> = ({ onBack }) => {
-  const { tours, addTour, updateTour, deleteTour, showToast, selectedTour, setSelectedTour } = useAdmin();
+  const {
+    tours,
+    tourPackages,
+    addTour,
+    updateTour,
+    deleteTour,
+    addTourPackage,
+    updateTourPackage,
+    deleteTourPackage,
+    showToast,
+    selectedTour,
+    setSelectedTour,
+    selectedTourPackage,
+    setSelectedTourPackage
+  } = useAdmin();
   const formRef = useRef<HTMLDivElement>(null);
 
-  // Form State - Pre-populated if selectedTour exists or loaded for edit
-  const [editingTourId, setEditingTourId] = useState<string | null>(selectedTour ? selectedTour.id : null);
-  const [rank, setRank] = useState<RankType>(selectedTour ? selectedTour.rank : 'Ruby');
-  const [rankDisplay, setRankDisplay] = useState(selectedTour ? getRankDisplay(selectedTour.rank) : 'Ruby (Level 4)');
-  const [duration, setDuration] = useState(selectedTour ? selectedTour.duration || '' : '');
-  const [tourType, setTourType] = useState(selectedTour ? getTourType(selectedTour) : '');
-  const [destination, setDestination] = useState(selectedTour ? selectedTour.destination || '' : '');
-  const [teamNeeded, setTeamNeeded] = useState(selectedTour ? getTeamNeeded(selectedTour) : '');
+  // Form State - Pre-populated if selectedTourPackage or selectedTour exists
+  const initialTour = selectedTourPackage || selectedTour;
+  const [editingTourId, setEditingTourId] = useState<string | null>(
+    selectedTourPackage ? selectedTourPackage.id : (selectedTour ? selectedTour.id : null)
+  );
+  const [rank, setRank] = useState<RankType>(initialTour ? initialTour.rank : 'Ruby');
+  const [rankDisplay, setRankDisplay] = useState(
+    initialTour ? getRankDisplay(initialTour.rank) : 'Ruby (Level 4)'
+  );
+  const [duration, setDuration] = useState(initialTour ? initialTour.duration || '' : '');
+  const [tourType, setTourType] = useState(
+    selectedTourPackage?.tourType || (selectedTour ? getTourType(selectedTour) : '')
+  );
+  const [destination, setDestination] = useState(initialTour ? initialTour.destination || '' : '');
+  const [teamNeeded, setTeamNeeded] = useState(
+    selectedTourPackage?.teamNeeded || (selectedTour ? getTeamNeeded(selectedTour) : '')
+  );
   const [highlightsText, setHighlightsText] = useState(
-    selectedTour?.highlights && selectedTour.highlights.length > 0
-      ? selectedTour.highlights.join('\n')
+    initialTour?.highlights && initialTour.highlights.length > 0
+      ? initialTour.highlights.join('\n')
       : ''
   );
 
   // Drag and Drop Image Upload State
-  const [image, setImage] = useState<string>(selectedTour ? selectedTour.image || '' : '');
+  const [image, setImage] = useState<string>(initialTour ? initialTour.image || '' : '');
   const [imageError, setImageError] = useState<string | null>(null);
   const [isDragging, setIsDragging] = useState<boolean>(false);
 
-  // Automatically sync whenever selectedTour changes in AdminContext
+  // Automatically sync whenever selectedTourPackage or selectedTour changes in AdminContext
   useEffect(() => {
-    if (selectedTour) {
+    if (selectedTourPackage) {
+      setEditingTourId(selectedTourPackage.id);
+      setRank(selectedTourPackage.rank);
+      setRankDisplay(getRankDisplay(selectedTourPackage.rank));
+      setDuration(selectedTourPackage.duration || '');
+      setTourType(selectedTourPackage.tourType);
+      setDestination(selectedTourPackage.destination || '');
+      setTeamNeeded(selectedTourPackage.teamNeeded);
+      setImage(selectedTourPackage.image || '');
+      setHighlightsText(
+        selectedTourPackage.highlights && selectedTourPackage.highlights.length > 0
+          ? selectedTourPackage.highlights.join('\n')
+          : ''
+      );
+    } else if (selectedTour) {
       setEditingTourId(selectedTour.id);
       setRank(selectedTour.rank);
       setRankDisplay(getRankDisplay(selectedTour.rank));
@@ -92,10 +129,10 @@ export const CreateTourView: React.FC<CreateTourViewProps> = ({ onBack }) => {
       setHighlightsText(
         selectedTour.highlights && selectedTour.highlights.length > 0
           ? selectedTour.highlights.join('\n')
-          : '4-Star Resort Stay\nAll Inclusive Gourmet Dining\nLeadership Recognition Dinner'
+          : ''
       );
     }
-  }, [selectedTour]);
+  }, [selectedTourPackage, selectedTour]);
 
   // Parse lines from textarea into array
   const parsedHighlights = useMemo(() => {
@@ -161,6 +198,7 @@ export const CreateTourView: React.FC<CreateTourViewProps> = ({ onBack }) => {
   const resetForm = () => {
     setEditingTourId(null);
     setSelectedTour(null);
+    setSelectedTourPackage(null);
     setRank('Ruby');
     setRankDisplay('Ruby (Level 4)');
     setDuration('');
@@ -174,37 +212,39 @@ export const CreateTourView: React.FC<CreateTourViewProps> = ({ onBack }) => {
 
   const handleBack = () => {
     setSelectedTour(null);
+    setSelectedTourPackage(null);
     resetForm();
     onBack();
   };
 
-  // Start Editing an Existing Tour
-  const handleStartEdit = (tour: TourQualification) => {
-    setEditingTourId(tour.id);
-    setSelectedTour(tour);
-    setRank(tour.rank);
-    setRankDisplay(getRankDisplay(tour.rank));
-    setDuration(tour.duration || '');
-    setTourType(getTourType(tour));
-    setDestination(tour.destination || '');
-    setTeamNeeded(getTeamNeeded(tour));
-    setImage(tour.image || '');
+  // Start Editing an Existing Tour Package
+  const handleStartEdit = (pkg: TourPackage) => {
+    setEditingTourId(pkg.id);
+    setSelectedTourPackage(pkg);
+    setRank(pkg.rank);
+    setRankDisplay(getRankDisplay(pkg.rank));
+    setDuration(pkg.duration || '');
+    setTourType(pkg.tourType);
+    setDestination(pkg.destination || '');
+    setTeamNeeded(pkg.teamNeeded);
+    setImage(pkg.image || '');
     setHighlightsText(
-      tour.highlights && tour.highlights.length > 0
-        ? tour.highlights.join('\n')
+      pkg.highlights && pkg.highlights.length > 0
+        ? pkg.highlights.join('\n')
         : '4-Star Resort Stay\nAll Inclusive Gourmet Dining\nLeadership Recognition Dinner'
     );
 
     // Scroll smoothly to form
     formRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    showToast(`Editing tour "${tour.destination}"`, 'info');
+    showToast(`Editing tour "${pkg.destination}"`, 'info');
   };
 
-  // Delete Tour
-  const handleDeleteTour = (tour: TourQualification) => {
-    if (confirm(`Are you sure you want to delete tour "${tour.destination}"?`)) {
-      deleteTour(tour.id);
-      if (editingTourId === tour.id) {
+  // Delete Tour Package
+  const handleDeleteTour = (pkg: TourPackage) => {
+    if (confirm(`Are you sure you want to delete tour package "${pkg.destination}"?`)) {
+      deleteTourPackage(pkg.id);
+      deleteTour(pkg.id);
+      if (editingTourId === pkg.id) {
         resetForm();
       }
     }
@@ -232,7 +272,17 @@ export const CreateTourView: React.FC<CreateTourViewProps> = ({ onBack }) => {
     }
 
     if (editingTourId) {
-      // Update existing tour
+      // Update existing tour package & tour
+      updateTourPackage(editingTourId, {
+        rank,
+        destination: destination.trim(),
+        duration: duration.trim(),
+        tourType: tourType.trim(),
+        image: image.trim(),
+        teamNeeded: teamNeeded.trim(),
+        highlights: parsedHighlights,
+        notes: `${tourType.trim()} • Criteria: ${teamNeeded.trim()}`
+      });
       updateTour(editingTourId, {
         rank,
         destination: destination.trim(),
@@ -244,10 +294,21 @@ export const CreateTourView: React.FC<CreateTourViewProps> = ({ onBack }) => {
         notes: `${tourType.trim()} • Criteria: ${teamNeeded.trim()}`
       });
       setSelectedTour(null);
+      setSelectedTourPackage(null);
       resetForm();
       onBack();
     } else {
-      // Create new tour
+      // Create new tour package & tour
+      addTourPackage({
+        rank,
+        destination: destination.trim(),
+        duration: duration.trim(),
+        tourType: tourType.trim(),
+        image: image.trim(),
+        teamNeeded: teamNeeded.trim(),
+        highlights: parsedHighlights,
+        notes: `${tourType.trim()} • Criteria: ${teamNeeded.trim()}`
+      });
       addTour({
         associateId: 'ALL-LEADERS',
         associateName: 'All Qualified Associates',

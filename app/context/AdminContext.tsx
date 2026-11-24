@@ -9,6 +9,7 @@ import {
   INITIAL_ORDERS,
   INITIAL_PAYOUT_REQUESTS,
   INITIAL_TOURS,
+  INITIAL_TOUR_PACKAGES,
   INITIAL_REWARDS,
   INITIAL_REWARD_MILESTONES
 } from '../data/adminData';
@@ -18,6 +19,7 @@ import {
   ProductItem,
   PayoutRequest,
   TourQualification,
+  TourPackage,
   FastTrackRewardClaim,
   PhysicalRewardMilestone,
   CompanyConfig,
@@ -53,6 +55,7 @@ interface AdminContextType {
   products: ProductItem[];
   payouts: PayoutRequest[];
   tours: TourQualification[];
+  tourPackages: TourPackage[];
   rewards: FastTrackRewardClaim[];
   rewardMilestones: PhysicalRewardMilestone[];
   companyConfig: CompanyConfig;
@@ -67,6 +70,8 @@ interface AdminContextType {
   setInvoiceOrder: (order: Order | null) => void;
   selectedTour: TourQualification | null;
   setSelectedTour: (tour: TourQualification | null) => void;
+  selectedTourPackage: TourPackage | null;
+  setSelectedTourPackage: (pkg: TourPackage | null) => void;
   selectedReward: FastTrackRewardClaim | null;
   setSelectedReward: (reward: FastTrackRewardClaim | null) => void;
   selectedMilestone: PhysicalRewardMilestone | null;
@@ -107,6 +112,9 @@ interface AdminContextType {
   updateTour: (id: string, updates: Partial<TourQualification>) => void;
   deleteTour: (id: string) => void;
   updateTourStatus: (id: string, status: TourQualification['status'], voucher?: string) => void;
+  addTourPackage: (pkg: Partial<TourPackage>) => void;
+  updateTourPackage: (id: string, updates: Partial<TourPackage>) => void;
+  deleteTourPackage: (id: string) => void;
   addReward: (reward: Partial<FastTrackRewardClaim>) => void;
   updateReward: (id: string, updates: Partial<FastTrackRewardClaim>) => void;
   deleteReward: (id: string) => void;
@@ -148,6 +156,7 @@ const STORAGE_KEYS = {
   PRODUCTS: 'ssh_admin_products',
   PAYOUTS: 'ssh_admin_payouts',
   TOURS: 'ssh_admin_tours',
+  TOUR_PACKAGES: 'ssh_admin_tour_packages',
   REWARDS: 'ssh_admin_rewards',
   REWARD_MILESTONES: 'ssh_admin_reward_milestones',
   CONFIG: 'ssh_admin_config'
@@ -187,6 +196,7 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
   const [selectedAssociate, setSelectedAssociate] = useState<Associate | null>(null);
   const [invoiceOrder, setInvoiceOrder] = useState<Order | null>(null);
   const [selectedTour, setSelectedTour] = useState<TourQualification | null>(null);
+  const [selectedTourPackage, setSelectedTourPackage] = useState<TourPackage | null>(null);
   const [selectedReward, setSelectedReward] = useState<FastTrackRewardClaim | null>(null);
   const [selectedMilestone, setSelectedMilestone] = useState<PhysicalRewardMilestone | null>(null);
   const [toursSubTab, setToursSubTab] = useState<'tours' | 'rewards'>('tours');
@@ -363,6 +373,17 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
     return INITIAL_TOURS;
   });
 
+  const [tourPackages, setTourPackages] = useState<TourPackage[]>(() => {
+    if (typeof window === 'undefined') return INITIAL_TOUR_PACKAGES;
+    try {
+      const saved = localStorage.getItem(STORAGE_KEYS.TOUR_PACKAGES);
+      if (saved) return JSON.parse(saved);
+    } catch (e) {
+      console.error(e);
+    }
+    return INITIAL_TOUR_PACKAGES;
+  });
+
   const [rewards, setRewards] = useState<FastTrackRewardClaim[]>(() => {
     if (typeof window === 'undefined') return INITIAL_REWARDS;
     try {
@@ -426,6 +447,12 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
       localStorage.setItem(STORAGE_KEYS.TOURS, JSON.stringify(tours));
     }
   }, [tours]);
+
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      localStorage.setItem(STORAGE_KEYS.TOUR_PACKAGES, JSON.stringify(tourPackages));
+    }
+  }, [tourPackages]);
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
@@ -832,6 +859,52 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
     showToast(`Tour status updated to ${status}`, 'success');
   };
 
+  const addTourPackage = (data: Partial<TourPackage>) => {
+    const newId = `pkg-${Date.now()}`;
+    const newPkg: TourPackage = {
+      id: data.id || newId,
+      rank: data.rank || 'Ruby',
+      destination: data.destination || 'New Tour Destination',
+      duration: data.duration || '2 Nights / 3 Days',
+      tourType: data.tourType || 'NATIONAL LEADERSHIP RETREAT',
+      image: data.image || 'https://images.unsplash.com/photo-1597074866923-dc0589150358?auto=format&fit=crop&w=800&q=80',
+      teamNeeded: data.teamNeeded || '5 Direct Leaders',
+      highlights: data.highlights && data.highlights.length > 0 ? data.highlights : ['4-Star Luxury Stay', 'Gourmet Dining Included'],
+      notes: data.notes || `${data.tourType || 'Retreat'} • Criteria: ${data.teamNeeded || '5 Leaders'}`
+    };
+    setTourPackages(prev => {
+      const updated = [newPkg, ...prev];
+      if (typeof window !== 'undefined') {
+        localStorage.setItem(STORAGE_KEYS.TOUR_PACKAGES, JSON.stringify(updated));
+      }
+      return updated;
+    });
+    showToast(`Tour package "${newPkg.destination}" created successfully!`, 'success');
+    triggerConfetti();
+  };
+
+  const updateTourPackage = (id: string, updates: Partial<TourPackage>) => {
+    setTourPackages(prev => {
+      const updated = prev.map(p => (p.id === id ? { ...p, ...updates } : p));
+      if (typeof window !== 'undefined') {
+        localStorage.setItem(STORAGE_KEYS.TOUR_PACKAGES, JSON.stringify(updated));
+      }
+      return updated;
+    });
+    showToast('Tour package updated successfully!', 'success');
+  };
+
+  const deleteTourPackage = (id: string) => {
+    setTourPackages(prev => {
+      const updated = prev.filter(p => p.id !== id);
+      if (typeof window !== 'undefined') {
+        localStorage.setItem(STORAGE_KEYS.TOUR_PACKAGES, JSON.stringify(updated));
+      }
+      return updated;
+    });
+    showToast('Tour package deleted', 'info');
+  };
+
   const addReward = (data: Partial<FastTrackRewardClaim>) => {
     const newId = `REW-${Math.floor(500 + Math.random() * 500)}`;
     const newReward: FastTrackRewardClaim = {
@@ -994,6 +1067,7 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
     setProducts(INITIAL_PRODUCTS);
     setPayouts(INITIAL_PAYOUT_REQUESTS);
     setTours(INITIAL_TOURS);
+    setTourPackages(INITIAL_TOUR_PACKAGES);
     setRewards(INITIAL_REWARDS);
     setRewardMilestones(INITIAL_REWARD_MILESTONES);
     setCompanyConfig(INITIAL_COMPANY_CONFIG);
@@ -1031,6 +1105,7 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
         products,
         payouts,
         tours,
+        tourPackages,
         rewards,
         rewardMilestones,
         companyConfig,
@@ -1043,6 +1118,8 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
         setInvoiceOrder,
         selectedTour,
         setSelectedTour,
+        selectedTourPackage,
+        setSelectedTourPackage,
         selectedReward,
         setSelectedReward,
         selectedMilestone,
@@ -1073,6 +1150,9 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
         updateTour,
         deleteTour,
         updateTourStatus,
+        addTourPackage,
+        updateTourPackage,
+        deleteTourPackage,
         addReward,
         updateReward,
         deleteReward,

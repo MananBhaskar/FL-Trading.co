@@ -1,4 +1,4 @@
-import { Associate, Order, ProductItem, PayoutRequest, TourQualification, FastTrackRewardClaim, PhysicalRewardMilestone, CompanyConfig } from '../types';
+import { Associate, Order, ProductItem, PayoutRequest, TourQualification, TourPackage, FastTrackRewardClaim, PhysicalRewardMilestone, CompanyConfig } from '../types';
 
 export const INITIAL_COMPANY_CONFIG: CompanyConfig = {
   name: "SS Healthcare",
@@ -586,6 +586,64 @@ export const INITIAL_PAYOUT_REQUESTS: PayoutRequest[] = [
     utrNumber: "ICIC24111589102",
     processedDate: "15 Nov 2024, 05:40 PM",
     remarks: "Silver generation bonus"
+  }
+];
+
+export const INITIAL_TOUR_PACKAGES: TourPackage[] = [
+  {
+    id: "pkg-ruby",
+    rank: "Ruby",
+    destination: "Kasauli & Shimla",
+    duration: "2 Nights / 3 Days",
+    tourType: "National Hill Retreat",
+    teamNeeded: "5 Gold Leaders",
+    image: "https://images.unsplash.com/photo-1597074866923-dc0589150358?auto=format&fit=crop&w=800&q=80",
+    highlights: ["4-Star Resort Stay", "Heritage Toy Train Ride", "Mall Road Shimla & Sunset Point", "Leadership Gala Dinner"],
+    notes: "National Hill Retreat • Criteria: 5 Gold Leaders"
+  },
+  {
+    id: "pkg-platinum",
+    rank: "Platinum",
+    destination: "Manali & Solang Valley",
+    duration: "2 Nights / 3 Days",
+    tourType: "Himalayan Adventure",
+    teamNeeded: "5 Ruby Leaders",
+    image: "https://images.unsplash.com/photo-1626621341517-bbf3d9990a23?auto=format&fit=crop&w=800&q=80",
+    highlights: ["Luxury Riverside Cottage", "Snow Activities at Solang", "Rohtang Pass Excursion", "Bonfire & Music Night"],
+    notes: "Himalayan Adventure • Criteria: 5 Ruby Leaders"
+  },
+  {
+    id: "pkg-diamond",
+    rank: "Diamond",
+    destination: "Goa Beachfront Extravaganza",
+    duration: "6 Nights / 7 Days",
+    tourType: "Tropical Beach Resort",
+    teamNeeded: "5 Platinum Leaders",
+    image: "https://images.unsplash.com/photo-1512343879784-a960bf40e7f2?auto=format&fit=crop&w=800&q=80",
+    highlights: ["5-Star Beach Resort", "Private Sunset Yacht Cruise", "All Inclusive Gourmet Dining", "Grand Diamond Felicitation"],
+    notes: "Tropical Beach Resort • Criteria: 5 Platinum Leaders"
+  },
+  {
+    id: "pkg-crown",
+    rank: "Crown",
+    destination: "Singapore & Malaysia Dual Tour",
+    duration: "6 Nights / 7 Days",
+    tourType: "International Luxury Tour",
+    teamNeeded: "5 Diamond Leaders",
+    image: "https://images.unsplash.com/photo-1525625293386-3f8f99389edd?auto=format&fit=crop&w=800&q=80",
+    highlights: ["Marina Bay Sands Experience", "Universal Studios Singapore", "Kuala Lumpur Petronas Towers & Genting", "Return International Flights Included"],
+    notes: "International Luxury Tour • Criteria: 5 Diamond Leaders"
+  },
+  {
+    id: "pkg-king",
+    rank: "King",
+    destination: "Grand Europe Grandeur",
+    duration: "30 Days (1 Month Complete Tour)",
+    tourType: "30-Day Pan-Europe Odyssey",
+    teamNeeded: "5 Crown Leaders",
+    image: "https://images.unsplash.com/photo-1502602898657-3e91760cbb34?auto=format&fit=crop&w=800&q=80",
+    highlights: ["Paris, Swiss Alps, Rome, Venice, Amsterdam", "Luxury First-Class Eurail Travel", "Stay in Historic 5-Star Palaces", "Fully Paid Visa, Flights & VIP Host"],
+    notes: "30-Day Pan-Europe Odyssey • Criteria: 5 Crown Leaders"
   }
 ];
 

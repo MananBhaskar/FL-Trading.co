@@ -119,6 +119,18 @@ export interface PayoutRequest {
   remarks?: string;
 }
 
+export interface TourPackage {
+  id: string;
+  rank: RankType;
+  destination: string;
+  duration: string;
+  tourType: string;
+  image: string;
+  teamNeeded: string;
+  highlights: string[];
+  notes?: string;
+}
+
 export interface TourQualification {
   id: string;
   associateId: string;
