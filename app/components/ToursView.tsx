@@ -257,11 +257,10 @@ export const ToursView: React.FC<ToursViewProps> = ({ onOpenCreateTour }) => {
             <div className="flex items-center gap-1.5 bg-slate-100 p-1 rounded-2xl border border-slate-200/90">
               <button
                 onClick={() => { setActiveTab('tours'); setPkgPage(1); }}
-                className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                  activeTab === 'tours'
-                    ? 'bg-[#04433d] text-white shadow-2xs'
-                    : 'text-slate-600 hover:text-slate-900'
-                }`}
+                className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${activeTab === 'tours'
+                  ? 'bg-[#04433d] text-white shadow-2xs'
+                  : 'text-slate-600 hover:text-slate-900'
+                  }`}
               >
                 <Palmtree className="w-3.5 h-3.5" />
                 <span>Tour Packages ({tourPackages.length})</span>
@@ -269,11 +268,10 @@ export const ToursView: React.FC<ToursViewProps> = ({ onOpenCreateTour }) => {
 
               <button
                 onClick={() => { setActiveTab('winners'); setWinnerPage(1); }}
-                className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                  activeTab === 'winners'
-                    ? 'bg-[#04433d] text-white shadow-2xs'
-                    : 'text-slate-600 hover:text-slate-900'
-                }`}
+                className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${activeTab === 'winners'
+                  ? 'bg-[#04433d] text-white shadow-2xs'
+                  : 'text-slate-600 hover:text-slate-900'
+                  }`}
               >
                 <Trophy className="w-3.5 h-3.5" />
                 <span>Winners List ({tours.length})</span>
@@ -325,11 +323,10 @@ export const ToursView: React.FC<ToursViewProps> = ({ onOpenCreateTour }) => {
                   <button
                     key={rk}
                     onClick={() => { setTourRankFilter(rk); setPkgPage(1); }}
-                    className={`px-3 py-1.5 rounded-xl text-[11px] font-bold transition-all cursor-pointer ${
-                      tourRankFilter === rk
-                        ? 'bg-[#04433d] text-white shadow-2xs'
-                        : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-                    }`}
+                    className={`px-3 py-1.5 rounded-xl text-[11px] font-bold transition-all cursor-pointer ${tourRankFilter === rk
+                      ? 'bg-[#04433d] text-white shadow-2xs'
+                      : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                      }`}
                   >
                     {rk === 'ALL' ? 'All Ranks' : rk}
                   </button>
@@ -504,11 +501,10 @@ export const ToursView: React.FC<ToursViewProps> = ({ onOpenCreateTour }) => {
                   <button
                     key={rk}
                     onClick={() => { setWinnerRankFilter(rk); setWinnerPage(1); }}
-                    className={`px-3 py-1.5 rounded-xl text-[11px] font-bold transition-all cursor-pointer ${
-                      winnerRankFilter === rk
-                        ? 'bg-[#04433d] text-white shadow-2xs'
-                        : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-                    }`}
+                    className={`px-3 py-1.5 rounded-xl text-[11px] font-bold transition-all cursor-pointer ${winnerRankFilter === rk
+                      ? 'bg-[#04433d] text-white shadow-2xs'
+                      : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                      }`}
                   >
                     {rk === 'ALL' ? 'All Ranks' : rk}
                   </button>
@@ -578,13 +574,12 @@ export const ToursView: React.FC<ToursViewProps> = ({ onOpenCreateTour }) => {
                         </td>
                         <td className="p-4 text-center whitespace-nowrap">
                           <span
-                            className={`inline-block text-[10px] font-extrabold px-2.5 py-0.5 rounded-full border ${
-                              tour.status === 'Confirmed'
-                                ? 'bg-emerald-100 text-emerald-800 border-emerald-200'
-                                : tour.status === 'Qualified'
+                            className={`inline-block text-[10px] font-extrabold px-2.5 py-0.5 rounded-full border ${tour.status === 'Confirmed'
+                              ? 'bg-emerald-100 text-emerald-800 border-emerald-200'
+                              : tour.status === 'Qualified'
                                 ? 'bg-blue-100 text-blue-800 border-blue-200'
                                 : 'bg-charcoal-100 text-charcoal-700 border-charcoal-200'
-                            }`}
+                              }`}
                           >
                             {tour.status}
                           </span>
