@@ -5,7 +5,6 @@ import {
   Building,
   ShieldCheck,
   Percent,
-  RefreshCw,
   Save
 } from 'lucide-react';
 import { useAdmin } from '../context/AdminContext';
@@ -15,7 +14,6 @@ export const SettingsView: React.FC = () => {
   const {
     companyConfig,
     updateCompanyConfig,
-    resetToDefaults,
     showToast
   } = useAdmin();
 
@@ -39,12 +37,6 @@ export const SettingsView: React.FC = () => {
           <p className="text-xs text-slate-500 mt-0.5">
             Manage legal credentials, GST tax profile, corporate address, and financial settlement thresholds.
           </p>
-        </div>
-
-        <div className="flex items-center gap-2">
-          <span className="bg-emerald-100 text-emerald-800 text-[10px] font-extrabold px-3 py-1 rounded-full border border-emerald-200 shadow-2xs">
-            ISO 9001:2015 & IS 5405 Compliant
-          </span>
         </div>
       </div>
 
@@ -194,24 +186,6 @@ export const SettingsView: React.FC = () => {
             <p className="text-xs text-slate-500 mt-1">Threshold for associate payout claims</p>
           </div>
         </div>
-      </div>
-
-      {/* Reset State Option */}
-      <div className="bg-rose-50/80 border border-rose-200/90 rounded-3xl p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-        <div>
-          <h3 className="text-sm font-bold text-rose-950">Reset Browser Demo Data</h3>
-          <p className="text-xs text-rose-700 mt-0.5 max-w-xl">
-            Clear all cached admin and e-commerce records from browser localStorage and restore default seed data.
-          </p>
-        </div>
-
-        <button
-          onClick={resetToDefaults}
-          className="flex items-center gap-2 bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs px-5 py-2.5 rounded-xl shadow-xs transition-colors shrink-0 cursor-pointer"
-        >
-          <RefreshCw className="w-4 h-4" />
-          <span>Reset All Demo Data</span>
-        </button>
       </div>
     </div>
   );

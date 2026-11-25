@@ -1,10 +1,42 @@
 import { TourQualification, TourPackage } from '../types';
 
-const getApiBase = () => {
+export const getApiBase = () => {
   if (typeof window !== 'undefined') {
     return process.env.NEXT_PUBLIC_API_URL || '';
   }
   return process.env.NEXT_PUBLIC_API_URL || process.env.BACKEND_API_URL || 'http://192.168.1.11:4000';
+};
+
+/**
+ * Resolves relative backend upload paths (e.g. /uploads/tours/...) against the backend base URL.
+ */
+export const resolveTourImageUrl = (img?: string): string => {
+  if (!img) return '';
+  if (img.startsWith('http://') || img.startsWith('https://') || img.startsWith('data:')) {
+    return img;
+  }
+  if (img.startsWith('/uploads/')) {
+    const base = getApiBase() || 'http://192.168.1.11:4000';
+    return `${base.replace(/\/$/, '')}${img}`;
+  }
+  return img;
+};
+
+const getAuthHeaders = (isJson = true): Record<string, string> => {
+  const headers: Record<string, string> = {};
+  if (isJson) {
+    headers['Content-Type'] = 'application/json';
+  }
+  if (typeof window !== 'undefined') {
+    const token =
+      localStorage.getItem('ssh_admin_token') ||
+      localStorage.getItem('ssh_token') ||
+      localStorage.getItem('token');
+    if (token) {
+      headers['Authorization'] = `Bearer ${token}`;
+    }
+  }
+  return headers;
 };
 
 export interface ToursResponse {
@@ -30,31 +62,39 @@ export interface DeleteTourResponse {
   error?: string;
 }
 
+export interface UploadTourImageResponse {
+  success: boolean;
+  url?: string;
+  data?: { url?: string; path?: string };
+  error?: string;
+}
+
 /**
- * Leadership Tours & Tour Packages CRUD Service
+ * Leadership Tours & Tour Packages CRUD Service (Swagger Aligned)
  * Backend REST API Endpoints:
- * - GET    /api/member/tours       (Fetch published tour packages & qualified leaders)
- * - POST   /api/admin/tours        (Create / publish new lifetime tour package)
- * - PUT    /api/admin/tours/:id    (Update tour specifications or issue voucher PNR)
- * - DELETE /api/admin/tours/:id    (Delete tour package from catalog)
+ * - GET    /api/member/tours          (Fetch published tour packages & qualified leaders)
+ * - POST   /api/admin/tours           (Create / publish new lifetime tour package - CreateTourDto)
+ * - PUT    /api/admin/tours/:id       (Update tour specifications or issue voucher - UpdateTourDto)
+ * - DELETE /api/admin/tours/:id       (Delete tour package from catalog)
+ * - POST   /api/admin/upload?type=tours (Upload tour package image via multipart/form-data)
  */
 export const tourService = {
   /**
    * 1. GET Tours Catalog & Qualified Leaders
-   * Endpoint: /api/member/tours
+   * Endpoint: GET /api/member/tours
    */
   async getTours(): Promise<ToursResponse> {
     try {
       const base = getApiBase();
       const res = await fetch(`${base}/api/member/tours`, {
         method: 'GET',
-        headers: { 'Content-Type': 'application/json' },
+        headers: getAuthHeaders(true),
         cache: 'no-store'
       });
 
       if (!res.ok) {
         const errData = await res.json().catch(() => ({}));
-        throw new Error(errData.error || `Server responded with status ${res.status}`);
+        throw new Error(errData.error || errData.message || `Server responded with status ${res.status}`);
       }
       return await res.json();
     } catch (err: unknown) {
@@ -68,26 +108,76 @@ export const tourService = {
   },
 
   /**
-   * 2. POST Create New Tour Package
-   * Endpoint: /api/admin/tours
+   * 2. GET Single Tour Package / Qualification by ID
+   * Fetches from /api/member/tours and locates matching record by id.
    */
-  async createTour(tour: Partial<TourPackage & TourQualification>): Promise<SingleTourResponse> {
+  async getTourById(id: string): Promise<SingleTourResponse> {
+    try {
+      const res = await this.getTours();
+      if (!res.success || !res.data) {
+        throw new Error(res.error || 'Failed to fetch tours from backend');
+      }
+
+      const foundPkg = (res.data.packages || []).find(p => p.id === id);
+      if (foundPkg) {
+        return { success: true, data: foundPkg };
+      }
+
+      const foundTour = (res.data.tours || []).find(t => t.id === id);
+      if (foundTour) {
+        return { success: true, data: foundTour };
+      }
+
+      return {
+        success: false,
+        error: `Tour record "${id}" not found on server`
+      };
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : String(err);
+      return {
+        success: false,
+        error: msg || `Failed to fetch tour ${id}`
+      };
+    }
+  },
+
+  /**
+   * 3. POST Create New Tour Package (CreateTourDto)
+   * Endpoint: POST /api/admin/tours
+   */
+  async createTour(tour: Partial<TourPackage & TourQualification> & { isCatalog?: boolean }): Promise<SingleTourResponse> {
     try {
       const base = getApiBase();
+      const payload = {
+        ...(tour.id ? { id: tour.id } : {}),
+        rank: tour.rank || 'Ruby',
+        destination: tour.destination || '',
+        duration: tour.duration || '',
+        ...(tour.tourType ? { tourType: tour.tourType } : {}),
+        ...(tour.teamNeeded ? { teamNeeded: tour.teamNeeded } : {}),
+        ...(tour.highlights ? { highlights: tour.highlights } : {}),
+        ...(tour.image ? { image: tour.image } : {}),
+        ...(tour.status ? { status: tour.status } : {}),
+        ...(tour.notes ? { notes: tour.notes } : {}),
+        isCatalog: tour.isCatalog ?? true,
+        ...(tour.associateName ? { associateName: tour.associateName } : {}),
+        ...(tour.associateId ? { associateId: tour.associateId } : {})
+      };
+
       const res = await fetch(`${base}/api/admin/tours`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(tour)
+        headers: getAuthHeaders(true),
+        body: JSON.stringify(payload)
       });
 
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        throw new Error(data.error || `Server responded with status ${res.status}`);
+        throw new Error(data.error || data.message || `Server responded with status ${res.status}`);
       }
       return data;
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : String(err);
-      console.warn('[tourService.createTour] Backend call failed, using local persistence:', msg);
+      console.warn('[tourService.createTour] Backend call failed:', msg);
       return {
         success: false,
         error: msg || 'Failed to create tour on backend server'
@@ -96,26 +186,38 @@ export const tourService = {
   },
 
   /**
-   * 3. PUT Update Tour Specifications
-   * Endpoint: /api/admin/tours/:id
+   * 4. PUT Update Tour Specifications (UpdateTourDto)
+   * Endpoint: PUT /api/admin/tours/:id
    */
   async updateTour(id: string, updates: Partial<TourPackage & TourQualification>): Promise<SingleTourResponse> {
     try {
       const base = getApiBase();
+      const payload: Record<string, unknown> = {};
+      if (updates.rank !== undefined) payload.rank = updates.rank;
+      if (updates.destination !== undefined) payload.destination = updates.destination;
+      if (updates.duration !== undefined) payload.duration = updates.duration;
+      if (updates.tourType !== undefined) payload.tourType = updates.tourType;
+      if (updates.teamNeeded !== undefined) payload.teamNeeded = updates.teamNeeded;
+      if (updates.highlights !== undefined) payload.highlights = updates.highlights;
+      if (updates.image !== undefined) payload.image = updates.image;
+      if (updates.status !== undefined) payload.status = updates.status;
+      if (updates.travelVoucherNo !== undefined) payload.travelVoucherNo = updates.travelVoucherNo;
+      if (updates.notes !== undefined) payload.notes = updates.notes;
+
       const res = await fetch(`${base}/api/admin/tours/${encodeURIComponent(id)}`, {
         method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(updates)
+        headers: getAuthHeaders(true),
+        body: JSON.stringify(payload)
       });
 
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        throw new Error(data.error || `Server responded with status ${res.status}`);
+        throw new Error(data.error || data.message || `Server responded with status ${res.status}`);
       }
       return data;
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : String(err);
-      console.warn(`[tourService.updateTour] Failed for ID ${id}, using local persistence:`, msg);
+      console.warn(`[tourService.updateTour] Failed for ID ${id}:`, msg);
       return {
         success: false,
         error: msg || 'Failed to update tour on backend server'
@@ -124,15 +226,15 @@ export const tourService = {
   },
 
   /**
-   * 4. PUT Issue Travel Voucher
-   * Endpoint: /api/admin/tours/:id
+   * 5. PUT Issue Travel Voucher
+   * Endpoint: PUT /api/admin/tours/:id
    */
   async issueVoucher(id: string, voucherNo: string): Promise<SingleTourResponse> {
     try {
       const base = getApiBase();
       const res = await fetch(`${base}/api/admin/tours/${encodeURIComponent(id)}`, {
         method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
+        headers: getAuthHeaders(true),
         body: JSON.stringify({
           status: 'Confirmed',
           travelVoucherNo: voucherNo
@@ -141,7 +243,7 @@ export const tourService = {
 
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        throw new Error(data.error || `Server responded with status ${res.status}`);
+        throw new Error(data.error || data.message || `Server responded with status ${res.status}`);
       }
       return data;
     } catch (err: unknown) {
@@ -155,20 +257,20 @@ export const tourService = {
   },
 
   /**
-   * 5. DELETE Tour Package
-   * Endpoint: /api/admin/tours/:id
+   * 6. DELETE Tour Package
+   * Endpoint: DELETE /api/admin/tours/:id
    */
   async deleteTour(id: string): Promise<DeleteTourResponse> {
     try {
       const base = getApiBase();
       const res = await fetch(`${base}/api/admin/tours/${encodeURIComponent(id)}`, {
         method: 'DELETE',
-        headers: { 'Content-Type': 'application/json' }
+        headers: getAuthHeaders(true)
       });
 
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        throw new Error(data.error || `Server responded with status ${res.status}`);
+        throw new Error(data.error || data.message || `Server responded with status ${res.status}`);
       }
       return data;
     } catch (err: unknown) {
@@ -177,6 +279,42 @@ export const tourService = {
       return {
         success: false,
         error: msg || 'Failed to delete tour on backend server'
+      };
+    }
+  },
+
+  /**
+   * 7. POST Upload Tour Image (multipart/form-data)
+   * Endpoint: POST /api/admin/upload?type=tours
+   */
+  async uploadTourImage(file: File): Promise<UploadTourImageResponse> {
+    try {
+      const base = getApiBase();
+      const formData = new FormData();
+      formData.append('file', file);
+
+      const res = await fetch(`${base}/api/admin/upload?type=tours`, {
+        method: 'POST',
+        headers: getAuthHeaders(false),
+        body: formData
+      });
+
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data.error || data.message || `Upload failed with status ${res.status}`);
+      }
+      const rawUrl = data.url || data.data?.url || data.data?.path || '';
+      return {
+        success: true,
+        url: resolveTourImageUrl(rawUrl),
+        data: data.data
+      };
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : String(err);
+      console.warn('[tourService.uploadTourImage] Upload failed:', msg);
+      return {
+        success: false,
+        error: msg || 'Image upload failed'
       };
     }
   }

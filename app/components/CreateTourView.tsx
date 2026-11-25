@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { useAdmin } from '../context/AdminContext';
 import { RankType, TourQualification } from '../types';
+import { tourService, resolveTourImageUrl } from '../services/tourService';
 
 interface CreateTourViewProps {
   onBack: () => void;
@@ -89,9 +90,11 @@ export const CreateTourView: React.FC<CreateTourViewProps> = ({ onBack }) => {
   );
 
   // Drag and Drop Image Upload State
-  const [image, setImage] = useState<string>(initialTour ? initialTour.image || '' : '');
+  const [image, setImage] = useState<string>(initialTour ? resolveTourImageUrl(initialTour.image) || '' : '');
   const [imageError, setImageError] = useState<string | null>(null);
   const [isDragging, setIsDragging] = useState<boolean>(false);
+  const [isUploadingImage, setIsUploadingImage] = useState<boolean>(false);
+  const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
 
   // Automatically sync whenever selectedTourPackage or selectedTour changes in AdminContext
   useEffect(() => {
@@ -100,10 +103,10 @@ export const CreateTourView: React.FC<CreateTourViewProps> = ({ onBack }) => {
       setRank(selectedTourPackage.rank);
       setRankDisplay(getRankDisplay(selectedTourPackage.rank));
       setDuration(selectedTourPackage.duration || '');
-      setTourType(selectedTourPackage.tourType);
+      setTourType(selectedTourPackage.tourType && selectedTourPackage.tourType.toLowerCase() !== 'product stock' ? selectedTourPackage.tourType : '');
       setDestination(selectedTourPackage.destination || '');
       setTeamNeeded(selectedTourPackage.teamNeeded);
-      setImage(selectedTourPackage.image || '');
+      setImage(selectedTourPackage.image && !selectedTourPackage.image.includes('skyfee') ? selectedTourPackage.image : '');
       setHighlightsText(
         selectedTourPackage.highlights && selectedTourPackage.highlights.length > 0
           ? selectedTourPackage.highlights.join('\n')
@@ -114,10 +117,10 @@ export const CreateTourView: React.FC<CreateTourViewProps> = ({ onBack }) => {
       setRank(selectedTour.rank);
       setRankDisplay(getRankDisplay(selectedTour.rank));
       setDuration(selectedTour.duration || '');
-      setTourType(getTourType(selectedTour));
+      setTourType(getTourType(selectedTour) && getTourType(selectedTour).toLowerCase() !== 'product stock' ? getTourType(selectedTour) : '');
       setDestination(selectedTour.destination || '');
       setTeamNeeded(getTeamNeeded(selectedTour));
-      setImage(selectedTour.image || '');
+      setImage(selectedTour.image && !selectedTour.image.includes('skyfee') ? selectedTour.image : '');
       setHighlightsText(
         selectedTour.highlights && selectedTour.highlights.length > 0
           ? selectedTour.highlights.join('\n')
@@ -134,8 +137,8 @@ export const CreateTourView: React.FC<CreateTourViewProps> = ({ onBack }) => {
       .filter(line => line.length > 0);
   }, [highlightsText]);
 
-  // Handle Drag & Drop File Upload
-  const handleImageFile = (file: File) => {
+  // Handle Drag & Drop File Upload via POST /api/admin/upload?type=tours
+  const handleImageFile = async (file: File) => {
     if (!file.type.startsWith('image/')) {
       setImageError('Please drop or select a valid image file (PNG, JPG, JPEG, WEBP).');
       return;
@@ -145,6 +148,17 @@ export const CreateTourView: React.FC<CreateTourViewProps> = ({ onBack }) => {
       return;
     }
     setImageError(null);
+    setIsUploadingImage(true);
+    const uploadRes = await tourService.uploadTourImage(file);
+    setIsUploadingImage(false);
+
+    if (uploadRes.success && uploadRes.url) {
+      setImage(uploadRes.url);
+      showToast('Tour image uploaded to server!', 'success');
+      return;
+    }
+
+    // Fallback to local DataURL preview if upload endpoint is unreachable
     const reader = new FileReader();
     reader.onloadend = () => {
       setImage(reader.result as string);
@@ -210,9 +224,10 @@ export const CreateTourView: React.FC<CreateTourViewProps> = ({ onBack }) => {
     onBack();
   };
 
-  // Submit Handler (Create or Update)
-  const handleSubmit = (e: React.FormEvent) => {
+  // Submit Handler (Create or Update via Swagger Tours API)
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSubmitting || isUploadingImage) return;
 
     if (!rankDisplay) {
       showToast('Please select a Rank / Level badge.', 'error');
@@ -235,62 +250,51 @@ export const CreateTourView: React.FC<CreateTourViewProps> = ({ onBack }) => {
       return;
     }
 
-    if (editingTourId) {
-      // Update existing tour package & tour
-      updateTourPackage(editingTourId, {
-        rank,
-        destination: destination.trim(),
-        duration: duration.trim(),
-        tourType: tourType.trim(),
-        image: image.trim(),
-        teamNeeded: teamNeeded.trim(),
-        highlights: parsedHighlights,
-        notes: `${tourType.trim()} • Criteria: ${teamNeeded.trim()}`
-      });
-      updateTour(editingTourId, {
-        rank,
-        destination: destination.trim(),
-        duration: duration.trim(),
-        tourType: tourType.trim(),
-        image: image.trim(),
-        teamNeeded: teamNeeded.trim(),
-        highlights: parsedHighlights,
-        notes: `${tourType.trim()} • Criteria: ${teamNeeded.trim()}`
-      });
-      showToast(`Tour package "${destination.trim()}" updated successfully!`, 'success');
-      setSelectedTour(null);
-      setSelectedTourPackage(null);
-      resetForm();
-      onBack();
-    } else {
-      // Create new tour package & tour
-      addTourPackage({
-        rank,
-        destination: destination.trim(),
-        duration: duration.trim(),
-        tourType: tourType.trim(),
-        image: image.trim(),
-        teamNeeded: teamNeeded.trim(),
-        highlights: parsedHighlights,
-        notes: `${tourType.trim()} • Criteria: ${teamNeeded.trim()}`
-      });
-      addTour({
-        associateId: 'ALL-LEADERS',
-        associateName: 'All Qualified Associates',
-        rank,
-        destination: destination.trim(),
-        duration: duration.trim(),
-        qualifiedDate: 'Lifetime Validity',
-        status: 'Qualified',
-        notes: `${tourType.trim()} • Criteria: ${teamNeeded.trim()}`,
-        tourType: tourType.trim(),
-        image: image.trim(),
-        teamNeeded: teamNeeded.trim(),
-        highlights: parsedHighlights
-      });
-      showToast(`Tour package "${destination.trim()}" published successfully!`, 'success');
-      resetForm();
-      onBack();
+    setIsSubmitting(true);
+    try {
+      if (editingTourId) {
+        // Update existing tour package via PUT /api/admin/tours/:id
+        await updateTourPackage(editingTourId, {
+          rank,
+          destination: destination.trim(),
+          duration: duration.trim(),
+          tourType: tourType.trim(),
+          image: image.trim(),
+          teamNeeded: teamNeeded.trim(),
+          highlights: parsedHighlights,
+          notes: `${tourType.trim()} • Criteria: ${teamNeeded.trim()}`
+        });
+        updateTour(editingTourId, {
+          rank,
+          destination: destination.trim(),
+          duration: duration.trim(),
+          tourType: tourType.trim(),
+          image: image.trim(),
+          teamNeeded: teamNeeded.trim(),
+          highlights: parsedHighlights,
+          notes: `${tourType.trim()} • Criteria: ${teamNeeded.trim()}`
+        });
+        setSelectedTour(null);
+        setSelectedTourPackage(null);
+        resetForm();
+        onBack();
+      } else {
+        // Create new tour package via POST /api/admin/tours
+        await addTourPackage({
+          rank,
+          destination: destination.trim(),
+          duration: duration.trim(),
+          tourType: tourType.trim(),
+          image: image.trim(),
+          teamNeeded: teamNeeded.trim(),
+          highlights: parsedHighlights,
+          notes: `${tourType.trim()} • Criteria: ${teamNeeded.trim()}`
+        });
+        resetForm();
+        onBack();
+      }
+    } finally {
+      setIsSubmitting(false);
     }
   };
 

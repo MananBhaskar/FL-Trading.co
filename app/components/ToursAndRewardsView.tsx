@@ -178,17 +178,18 @@ export const ToursAndRewardsView: React.FC<ToursAndRewardsViewProps> = ({
 
         {/* Tours Tab Content */}
         {activeTab === 'tours' && (
-          <div className="overflow-x-auto rounded-2xl border border-charcoal-300/30">
-            <table className="w-full text-left border-collapse">
+          <div className="rounded-[10px] border border-charcoal-300/30 overflow-hidden bg-white shadow-xs">
+            <div className="table-responsive-clean">
+              <table className="w-full text-left border-collapse">
               <thead className="bg-[#E4ECF4] text-charcoal-600 font-extrabold uppercase text-[10px] tracking-wider border-b border-charcoal-300/30">
                 <tr>
-                  <th className="p-4 w-14 text-center">#</th>
-                  <th className="p-4">Qualified Leader</th>
-                  <th className="p-4">Perk / Rank</th>
-                  <th className="p-4 min-w-[260px]">Destination & Stay</th>
-                  <th className="p-4">Qualification Date</th>
-                  <th className="p-4 text-center">Voucher / Status</th>
-                  <th className="p-4 text-right">Actions</th>
+                  <th className="py-2.5 px-2 w-10 text-center">#</th>
+                  <th className="py-2.5 px-2.5 w-[22%]">Qualified Leader</th>
+                  <th className="py-2.5 px-2 w-[12%]">Perk / Rank</th>
+                  <th className="py-2.5 px-2.5 w-[24%]">Destination & Stay</th>
+                  <th className="py-2.5 px-2 w-[14%]">Qualification Date</th>
+                  <th className="py-2.5 px-2 text-center w-[16%]">Voucher / Status</th>
+                  <th className="py-2.5 px-2 text-right w-[12%]">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-charcoal-300/20 font-medium text-xs">
@@ -209,11 +210,11 @@ export const ToursAndRewardsView: React.FC<ToursAndRewardsViewProps> = ({
                       <td className="p-4">
                         <div className="flex items-center gap-3">
                           <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-teal-600 to-teal-400 text-white flex items-center justify-center font-bold text-xs shadow-xs shrink-0">
-                            {tour.associateName.charAt(0)}
+                            {(tour.associateName || 'A').charAt(0).toUpperCase()}
                           </div>
                           <div>
-                            <p className="font-bold text-charcoal-900">{tour.associateName}</p>
-                            <span className="font-mono text-[10px] text-royal-700 font-semibold">{tour.associateId}</span>
+                            <p className="font-bold text-charcoal-900">{tour.associateName || 'Associate'}</p>
+                            <span className="font-mono text-[10px] text-royal-700 font-semibold">{tour.associateId || 'SSH-LEAD'}</span>
                           </div>
                         </div>
                       </td>
@@ -299,32 +300,34 @@ export const ToursAndRewardsView: React.FC<ToursAndRewardsViewProps> = ({
                 )}
               </tbody>
             </table>
-
-            {/* Table Pagination */}
-            <TablePagination
-              currentPage={tourPage}
-              setCurrentPage={setTourPage}
-              itemsPerPage={tourPerPage}
-              setItemsPerPage={setTourPerPage}
-              totalItems={tours.length}
-              itemLabel="Tour Qualifications"
-            />
           </div>
+
+          {/* Table Pagination */}
+          <TablePagination
+            currentPage={tourPage}
+            setCurrentPage={setTourPage}
+            itemsPerPage={tourPerPage}
+            setItemsPerPage={setTourPerPage}
+            totalItems={tours.length}
+            itemLabel="Tour Qualifications"
+          />
+        </div>
         )}
 
         {/* Rewards Tab Content */}
         {activeTab === 'rewards' && (
-          <div className="overflow-x-auto rounded-2xl border border-charcoal-300/30">
-            <table className="w-full text-left border-collapse">
+          <div className="rounded-[10px] border border-charcoal-300/30 overflow-hidden bg-white shadow-xs">
+            <div className="table-responsive-clean">
+              <table className="w-full text-left border-collapse">
               <thead className="bg-[#E4ECF4] text-charcoal-600 font-extrabold uppercase text-[10px] tracking-wider border-b border-charcoal-300/30">
                 <tr>
-                  <th className="p-4">Claim ID</th>
-                  <th className="p-4">Associate</th>
-                  <th className="p-4">Milestone</th>
-                  <th className="p-4">Reward Item</th>
-                  <th className="p-4">Category / Value</th>
-                  <th className="p-4 text-center">Status</th>
-                  <th className="p-4 text-right">Dispatch Actions</th>
+                  <th className="py-2.5 px-2 w-[12%]">Claim ID</th>
+                  <th className="py-2.5 px-2.5 w-[22%]">Associate</th>
+                  <th className="py-2.5 px-2 w-[14%]">Milestone</th>
+                  <th className="py-2.5 px-2.5 w-[22%]">Reward Item</th>
+                  <th className="py-2.5 px-2 w-[12%]">Category / Value</th>
+                  <th className="py-2.5 px-2 text-center w-[10%]">Status</th>
+                  <th className="py-2.5 px-2 text-right w-[8%]">Dispatch Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-charcoal-300/20 font-medium text-xs">
@@ -429,17 +432,18 @@ export const ToursAndRewardsView: React.FC<ToursAndRewardsViewProps> = ({
                 ))}
               </tbody>
             </table>
-
-            {/* Table Pagination */}
-            <TablePagination
-              currentPage={rewardPage}
-              setCurrentPage={setRewardPage}
-              itemsPerPage={rewardPerPage}
-              setItemsPerPage={setRewardPerPage}
-              totalItems={rewards.length}
-              itemLabel="Rewards"
-            />
           </div>
+
+          {/* Table Pagination */}
+          <TablePagination
+            currentPage={rewardPage}
+            setCurrentPage={setRewardPage}
+            itemsPerPage={rewardPerPage}
+            setItemsPerPage={setRewardPerPage}
+            totalItems={rewards.length}
+            itemLabel="Rewards"
+          />
+        </div>
         )}
       </div>
 

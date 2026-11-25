@@ -6,13 +6,13 @@ import { Sidebar } from './components/Sidebar';
 import { Header } from './components/Header';
 import { DashboardView } from './components/DashboardView';
 import { AssociatesView } from './components/AssociatesView';
-import { GenealogyView } from './components/GenealogyView';
 import { OrdersView } from './components/OrdersView';
 import { ProductsView } from './components/ProductsView';
 import { PayoutsView } from './components/PayoutsView';
 import { ToursView } from './components/ToursView';
 import { PhysicalRewardsView } from './components/PhysicalRewardsView';
 import { SettingsView } from './components/SettingsView';
+import { AdminProfileView } from './components/AdminProfileView';
 import { InvoiceModal } from './components/InvoiceModal';
 import { CreateProductView } from './components/CreateProductView';
 import { CreateTourView } from './components/CreateTourView';
@@ -22,7 +22,7 @@ import {
   CreateOrderModal,
   AssociateDetailModal
 } from './components/Modals';
-import { CheckCircle2, AlertTriangle, Info } from 'lucide-react';
+import { CheckCircle2, AlertTriangle, Info, LogOut } from 'lucide-react';
 
 const AdminContent: React.FC = () => {
   const {
@@ -34,7 +34,10 @@ const AdminContent: React.FC = () => {
     setSelectedAssociate,
     invoiceOrder,
     setInvoiceOrder,
-    toast
+    toast,
+    isLogoutConfirmOpen,
+    setIsLogoutConfirmOpen,
+    logout
   } = useAdmin();
 
   // Mobile sidebar drawer state
@@ -68,8 +71,6 @@ const AdminContent: React.FC = () => {
         return <DashboardView />;
       case 'associates':
         return <AssociatesView />;
-      case 'genealogy':
-        return <GenealogyView />;
       case 'orders':
         return <OrdersView />;
       case 'products':
@@ -88,6 +89,8 @@ const AdminContent: React.FC = () => {
         return <CreateRewardView onBack={() => setCurrentTab('rewards')} />;
       case 'settings':
         return <SettingsView />;
+      case 'profile':
+        return <AdminProfileView />;
       default:
         return <DashboardView />;
     }
@@ -145,6 +148,46 @@ const AdminContent: React.FC = () => {
           setSelectedOrder(null);
         }}
       />
+
+      {/* Minimal Exit Portal Confirmation Card */}
+      {isLogoutConfirmOpen && (
+        <div
+          className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center z-50 p-4 animate-in fade-in-50"
+          onClick={() => setIsLogoutConfirmOpen(false)}
+        >
+          <div
+            className="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-slate-200/90 animate-in zoom-in-95 text-center"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="w-12 h-12 mx-auto mb-3 rounded-2xl bg-rose-50 border border-rose-200 flex items-center justify-center text-rose-600 shadow-2xs">
+              <LogOut className="w-6 h-6" />
+            </div>
+            <h4 className="text-base font-black text-slate-900">Sign out of the Admin Portal?</h4>
+            <p className="text-xs text-slate-500 mt-1.5 leading-relaxed">
+              Your current admin session will end and you will be redirected to the login screen.
+            </p>
+            <div className="flex items-center gap-3 pt-5">
+              <button
+                type="button"
+                onClick={() => setIsLogoutConfirmOpen(false)}
+                className="flex-1 py-2.5 px-4 rounded-xl text-xs font-bold text-slate-700 bg-white hover:bg-slate-100 border border-slate-300 transition-all cursor-pointer shadow-xs"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setIsLogoutConfirmOpen(false);
+                  logout();
+                }}
+                className="flex-1 py-2.5 px-4 rounded-xl text-xs font-bold text-white bg-rose-600 hover:bg-rose-700 border border-rose-700 shadow-md transition-all cursor-pointer"
+              >
+                Exit Portal
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Toast Notification */}
       {toast && (

@@ -24,7 +24,7 @@ export const TablePagination: React.FC<TablePaginationProps> = ({
   const endIndex = Math.min(currentPage * itemsPerPage, totalItems);
 
   return (
-    <div className="p-4 border-t border-slate-200/90 flex flex-col sm:flex-row items-center justify-between gap-3 bg-slate-50/60 rounded-b-3xl select-none">
+    <div className="p-4 border-t border-slate-200/90 flex flex-col sm:flex-row items-center justify-between gap-3 bg-slate-50/80 rounded-b-[10px] select-none w-full">
       <div className="text-xs text-slate-600 font-medium">
         Showing{' '}
         <strong className="text-slate-900 font-mono font-bold">

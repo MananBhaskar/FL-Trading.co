@@ -153,13 +153,10 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({ order, onClose }) =>
 
             <div className="p-3 bg-slate-50/80 rounded-xl border border-slate-200 space-y-1">
               <span className="text-[10px] font-bold uppercase text-slate-500 tracking-wider">
-                Logistics & Dispatch:
+                Logistics & Supply:
               </span>
               <p className="text-slate-700 mt-1">
                 Courier Carrier: <strong>{order.courierName || 'DTDC Express Logistics'}</strong>
-              </p>
-              <p className="text-slate-700 font-mono">
-                Tracking AWB: <strong>{order.trackingNo || 'DTDC8492031IN'}</strong>
               </p>
               <p className="text-slate-700">
                 Place of Supply: <strong>{order.shippingAddress.state} (Interstate/Intrastate)</strong>
@@ -171,7 +168,7 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({ order, onClose }) =>
           </div>
 
           {/* Line Items Table */}
-          <div className="mt-5 border border-slate-200 rounded-2xl overflow-hidden shadow-2xs">
+          <div className="mt-5 border border-slate-200 rounded-[10px] overflow-hidden shadow-2xs">
             <table className="w-full text-left text-xs border-collapse">
               <thead>
                 <tr className="bg-[#04433d] text-white font-bold uppercase text-[10px] tracking-wider">
@@ -193,7 +190,7 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({ order, onClose }) =>
                       <td className="py-2.5 px-3 border-r border-slate-200">
                         <strong className="text-slate-900 block">{item.name}</strong>
                         <span className="text-[10px] text-teal-700 font-semibold">
-                          +{item.bv * item.quantity} BV Credited to Associate Account
+                          Premium Sanitary Hygiene Product • IS 5405:2019 Certified
                         </span>
                       </td>
                       <td className="py-2.5 px-2 text-center font-mono border-r border-slate-200">96190010</td>

@@ -349,6 +349,42 @@ export const INITIAL_ASSOCIATES: Associate[] = [
 
 export const INITIAL_ORDERS: Order[] = [
   {
+    orderId: "order_U4NydtFROUzOPR",
+    invoiceNo: "INV-SSH-2026-65030",
+    date: "25 Nov 2026, 04:36 pm",
+    items: [
+      {
+        id: "skyfee-starter-combo",
+        name: "Skyfee™ Anion Sanitary Pad (4-Pack Combo)",
+        price: 1100,
+        quantity: 2,
+        bv: 100,
+        packCount: 4
+      }
+    ],
+    amount: 2200,
+    bv: 200,
+    paymentMethod: "Razorpay Secure Checkout (UPI/Card/NetBanking)",
+    paymentStatus: "Paid",
+    fulfillmentStatus: "Confirmed - Packaging in Progress",
+    courierName: "DTDC Express",
+    trackingNo: "DTDC176583052IN",
+    shippingAddress: {
+      name: "Manan Bhaskar",
+      phone: "9889889889",
+      address: "gbgb",
+      city: "Chandigarh",
+      state: "Delhi NCR",
+      pincode: "121212"
+    },
+    gstin: "07AAGCS1982Q1Z5",
+    taxBreakdown: {
+      cgst: 118,
+      sgst: 118,
+      taxableAmount: 1964
+    }
+  },
+  {
     orderId: "SSH-ORD-2024-9120",
     invoiceNo: "INV-SSH-2024-0491",
     date: "14 Oct 2024, 02:40 PM",

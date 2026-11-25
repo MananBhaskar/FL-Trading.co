@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect, useRef } from 'react';
 import {
   Package,
   Plus,
@@ -11,7 +11,9 @@ import {
   Boxes,
   Zap,
   RefreshCw,
-  Loader2
+  Loader2,
+  AlertTriangle,
+  X
 } from 'lucide-react';
 import { useAdmin } from '../context/AdminContext';
 import { ProductItem } from '../types';
@@ -39,12 +41,32 @@ export const ProductsView: React.FC<ProductsViewProps> = ({ onOpenProductModal }
   const [stockFilter, setStockFilter] = useState<string>('All');
   const [currentPage, setCurrentPage] = useState<number>(1);
   const [itemsPerPage, setItemsPerPage] = useState<number>(6);
+  const tableContainerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (tableContainerRef.current) {
+      tableContainerRef.current.scrollLeft = 0;
+    }
+  }, [currentPage]);
 
   // Async action loading indicators
   const [isSavingEdit, setIsSavingEdit] = useState<boolean>(false);
   const [togglingId, setTogglingId] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [isRefreshing, setIsRefreshing] = useState<boolean>(false);
+  const [productToDelete, setProductToDelete] = useState<ProductItem | null>(null);
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setProductToDelete(null);
+      }
+    };
+    if (productToDelete) {
+      window.addEventListener('keydown', handleKeyDown);
+    }
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [productToDelete]);
 
   // Categories list
   const categories = useMemo(() => {
@@ -67,8 +89,8 @@ export const ProductsView: React.FC<ProductsViewProps> = ({ onOpenProductModal }
         stockFilter === 'All'
           ? true
           : stockFilter === 'In Stock'
-          ? p.inStock
-          : !p.inStock;
+            ? p.inStock
+            : !p.inStock;
 
       return matchesSearch && matchesCategory && matchesStock;
     });
@@ -115,14 +137,8 @@ export const ProductsView: React.FC<ProductsViewProps> = ({ onOpenProductModal }
     }
   };
 
-  const handleDelete = async (prod: ProductItem) => {
-    if (!confirm(`Are you sure you want to remove "${prod.name}" from catalog and database?`)) return;
-    setDeletingId(prod.id);
-    try {
-      await deleteProduct(prod.id);
-    } finally {
-      setDeletingId(null);
-    }
+  const handleDelete = (prod: ProductItem) => {
+    setProductToDelete(prod);
   };
 
   const handleManualRefresh = async () => {
@@ -291,27 +307,26 @@ export const ProductsView: React.FC<ProductsViewProps> = ({ onOpenProductModal }
         </div>
 
         {/* Table Container */}
-        <div className="overflow-x-auto rounded-3xl border border-slate-200/80 shadow-sm overflow-hidden">
-          <table className="admin-table">
-            <thead className="bg-[#04433d] text-white uppercase text-[11px] font-bold tracking-wider">
-              <tr>
-                <th className="p-4 w-12 text-center">#</th>
-                <th className="p-4 min-w-[280px]">Product Details</th>
-                <th className="p-4">Category</th>
-                <th className="p-4 text-right">DP Price</th>
-                <th className="p-4 text-right">MRP</th>
-                <th className="p-4 text-right">Retail Margin</th>
-                <th className="p-4 text-center">BV Points</th>
-                <th className="p-4">Pack & Specs</th>
-                <th className="p-4 text-center">Stock Status</th>
-                <th className="p-4 text-center w-28">Actions</th>
-              </tr>
-            </thead>
+        <div className="rounded-[10px] border border-slate-200/80 shadow-sm overflow-hidden bg-white">
+          <div ref={tableContainerRef} className="table-responsive-sliding w-full">
+            <table className="admin-table w-full">
+              <thead className="bg-[#04433d] text-white uppercase text-[11px] font-bold tracking-wider">
+                <tr>
+                  <th className="w-8 text-center whitespace-nowrap">#</th>
+                  <th className="w-[32%] whitespace-nowrap">Product Details</th>
+                  <th className="w-[12%] whitespace-nowrap">Category</th>
+                  <th className="text-right w-[10%] whitespace-nowrap">DP Price</th>
+                  <th className="text-right w-[10%] whitespace-nowrap">MRP</th>
+                  <th className="text-right w-[12%] whitespace-nowrap">Margin</th>
+                  <th className="w-[14%] whitespace-nowrap">Pack & Specs</th>
+                  <th className="text-center w-[10%] whitespace-nowrap">Actions</th>
+                </tr>
+              </thead>
 
             <tbody className="divide-y divide-charcoal-300/20 font-medium text-xs">
               {isProductsLoading ? (
                 <tr>
-                  <td colSpan={10} className="p-12 text-center text-charcoal-400">
+                  <td colSpan={8} className="p-12 text-center text-charcoal-400">
                     <Loader2 className="w-8 h-8 mx-auto mb-2 text-[#0d9488] animate-spin" />
                     <p className="font-bold text-charcoal-700">Connecting to Backend Products API...</p>
                     <p className="text-[11px] text-charcoal-400 mt-0.5">Fetching latest catalog records from /api/member/products</p>
@@ -319,7 +334,7 @@ export const ProductsView: React.FC<ProductsViewProps> = ({ onOpenProductModal }
                 </tr>
               ) : paginatedProducts.length === 0 ? (
                 <tr>
-                  <td colSpan={10} className="p-8 text-center text-charcoal-400">
+                  <td colSpan={8} className="p-8 text-center text-charcoal-400">
                     <Package className="w-8 h-8 mx-auto mb-2 text-charcoal-300" />
                     <p className="font-semibold text-charcoal-600">No products found matching criteria</p>
                     <p className="text-[11px] text-charcoal-400 mt-0.5">Try clearing your search or category filters</p>
@@ -337,19 +352,19 @@ export const ProductsView: React.FC<ProductsViewProps> = ({ onOpenProductModal }
                       className="hover:bg-white/60 transition-colors"
                     >
                       {/* Index */}
-                      <td className="p-4 text-center font-mono text-charcoal-500 text-xs">
+                      <td className="py-2 px-1 text-center font-mono text-charcoal-500 text-[11px]">
                         {itemIndex}
                       </td>
 
                       {/* Product Details */}
-                      <td className="p-4">
-                        <div className="flex items-center gap-3">
-                          <div className="w-10 h-10 rounded-xl bg-charcoal-100/70 border border-charcoal-200/50 flex items-center justify-center p-1 shrink-0 overflow-hidden shadow-2xs">
+                      <td className="py-2 px-2">
+                        <div className="flex items-center gap-2">
+                          <div className="w-8 h-8 rounded-lg bg-charcoal-100/70 border border-charcoal-200/50 flex items-center justify-center p-0.5 shrink-0 overflow-hidden shadow-2xs">
                             {prod.image ? (
                               <img
                                 src={prod.image}
                                 alt={prod.name}
-                                className="w-full h-full object-contain rounded-lg"
+                                className="w-full h-full object-contain rounded"
                                 onError={(e) => {
                                   (e.target as HTMLElement).style.display = 'none';
                                   const parent = (e.target as HTMLElement).parentElement;
@@ -359,105 +374,66 @@ export const ProductsView: React.FC<ProductsViewProps> = ({ onOpenProductModal }
                               />
                             ) : null}
                             <Package
-                              className={`w-5 h-5 text-teal-600 fallback-pkg-icon ${
-                                prod.image ? 'hidden' : 'block'
-                              }`}
+                              className={`w-4 h-4 text-teal-600 fallback-pkg-icon ${prod.image ? 'hidden' : 'block'
+                                }`}
                             />
                           </div>
 
-                          <div className="min-w-0">
-                            <div className="flex items-center gap-1.5 flex-wrap">
+                          <div className="min-w-0 max-w-[230px]">
+                            <div className="flex items-center gap-1 flex-wrap">
                               <h4 className="font-bold text-charcoal-900 text-xs truncate">
                                 {prod.name}
                               </h4>
                               {prod.isStarterKit && (
-                                <span className="bg-amber-400 text-slate-950 font-black text-[9px] uppercase px-1.5 py-0.2 rounded shadow-2xs shrink-0">
-                                  Starter Kit
+                                <span className="bg-amber-400 text-slate-950 font-black text-[8px] uppercase px-1 py-0.2 rounded shadow-2xs shrink-0">
+                                  Kit
                                 </span>
                               )}
                             </div>
-                            <p className="text-[11px] text-charcoal-500 font-medium truncate mt-0.5">
-                              {prod.tagline}
+                            <p className="text-[10px] text-charcoal-500 font-medium truncate">
+                              {prod.size ? `${prod.size} • ${prod.packCount} Pack` : prod.tagline}
                             </p>
                           </div>
                         </div>
                       </td>
 
                       {/* Category */}
-                      <td className="p-4 whitespace-nowrap">
-                        <span className="text-[10px] font-bold text-charcoal-700 bg-charcoal-100 px-2.5 py-0.5 rounded-full border border-charcoal-200/50">
+                      <td className="py-2 px-1.5 whitespace-nowrap">
+                        <span className="text-[10px] font-bold text-charcoal-700 bg-charcoal-100 px-2 py-0.5 rounded-full border border-charcoal-200/50">
                           {prod.category}
                         </span>
                       </td>
 
                       {/* DP Price */}
-                      <td className="p-4 text-right font-black text-charcoal-900 text-sm whitespace-nowrap">
+                      <td className="py-2 px-1.5 text-right font-black text-charcoal-900 text-xs whitespace-nowrap">
                         ₹{prod.price}
                       </td>
 
                       {/* MRP */}
-                      <td className="p-4 text-right text-charcoal-400 whitespace-nowrap line-through">
+                      <td className="py-2 px-1.5 text-right text-charcoal-400 whitespace-nowrap line-through text-[11px]">
                         ₹{prod.mrp}
                       </td>
 
                       {/* Retail Margin */}
-                      <td className="p-4 text-right whitespace-nowrap">
-                        <span className="font-bold text-emerald-700">₹{retailMargin}</span>
-                        <span className="text-[10px] text-emerald-600 ml-1 font-semibold">({marginPercent}%)</span>
-                      </td>
-
-                      {/* BV Points */}
-                      <td className="p-4 text-center whitespace-nowrap">
-                        <span className="font-black text-purple-700 bg-purple-50 px-2.5 py-0.5 rounded-full border border-purple-200 text-xs">
-                          +{prod.bv} BV
-                        </span>
+                      <td className="py-2 px-1.5 text-right whitespace-nowrap">
+                        <span className="font-bold text-emerald-700 text-xs">₹{retailMargin}</span>
+                        <span className="text-[9px] text-emerald-600 ml-0.5 font-semibold">({marginPercent}%)</span>
                       </td>
 
                       {/* Pack & Specs */}
-                      <td className="p-4 whitespace-nowrap">
-                        <p className="font-bold text-charcoal-800">
-                          {prod.packCount} Pack <span className="text-charcoal-500 font-normal">({prod.padCount} Pads)</span>
+                      <td className="py-2 px-1.5 whitespace-nowrap">
+                        <p className="font-bold text-charcoal-800 text-[11px]">
+                          {prod.packCount} Pack <span className="text-charcoal-500 font-normal">({prod.padCount}p)</span>
                         </p>
-                        <p className="text-[10px] text-charcoal-400 mt-0.5">{prod.size}</p>
-                      </td>
-
-                      {/* Stock Status & Quick Toggle */}
-                      <td className="p-4 text-center whitespace-nowrap">
-                        <button
-                          onClick={() => handleToggleStock(prod.id)}
-                          disabled={togglingId === prod.id}
-                          className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold border transition-all cursor-pointer disabled:opacity-60 ${
-                            prod.inStock
-                              ? 'bg-emerald-100 text-emerald-800 border-emerald-200 hover:bg-emerald-200/70'
-                              : 'bg-rose-100 text-rose-800 border-rose-200 hover:bg-rose-200/70'
-                          }`}
-                          title="Click to toggle availability via API"
-                        >
-                          {togglingId === prod.id ? (
-                            <Loader2 className="w-2.5 h-2.5 animate-spin" />
-                          ) : (
-                            <span
-                              className={`w-1.5 h-1.5 rounded-full ${
-                                prod.inStock ? 'bg-emerald-500' : 'bg-rose-500'
-                              }`}
-                            />
-                          )}
-                          <span>
-                            {togglingId === prod.id
-                              ? 'Updating...'
-                              : prod.inStock
-                              ? `${prod.stockQuantity} in Stock`
-                              : 'Out of Stock'}
-                          </span>
-                        </button>
+                        <p className="text-[9px] text-charcoal-400">{prod.size}</p>
                       </td>
 
                       {/* Action Buttons */}
-                      <td className="p-4 text-center whitespace-nowrap">
-                        <div className="flex items-center justify-center gap-1.5">
+                      <td className="py-2 px-1.5 text-center whitespace-nowrap">
+                        <div className="flex items-center justify-center gap-1">
                           <button
                             onClick={() => setEditingProduct({ ...prod })}
-                            className="px-3 py-1.5 rounded-xl text-xs font-bold text-[#04433d] hover:text-[#0d9488] bg-teal-50 hover:bg-teal-100 border border-teal-200 cursor-pointer flex items-center gap-1.5 shadow-xs transition-all"
+                            className="px-2 py-1 rounded-xl text-[11px] font-bold text-[#04433d] hover:text-[#0d9488] bg-teal-50 hover:bg-teal-100 border border-teal-200 cursor-pointer flex items-center gap-1 shadow-xs transition-all"
                             title="Edit Product Details via API"
                           >
                             <Edit2 className="w-3 h-3" />
@@ -486,17 +462,18 @@ export const ProductsView: React.FC<ProductsViewProps> = ({ onOpenProductModal }
               )}
             </tbody>
           </table>
-
-          {/* Table Pagination Component */}
-          <TablePagination
-            currentPage={currentPage}
-            setCurrentPage={setCurrentPage}
-            itemsPerPage={itemsPerPage}
-            setItemsPerPage={setItemsPerPage}
-            totalItems={filteredProducts.length}
-            itemLabel="Catalog Products"
-          />
         </div>
+
+        {/* Table Pagination Component */}
+        <TablePagination
+          currentPage={currentPage}
+          setCurrentPage={setCurrentPage}
+          itemsPerPage={itemsPerPage}
+          setItemsPerPage={setItemsPerPage}
+          totalItems={filteredProducts.length}
+          itemLabel="Catalog Products"
+        />
+      </div>
       </div>
 
       {/* Edit Product Modal (Kept for quick inline edits) */}
@@ -674,6 +651,86 @@ export const ProductsView: React.FC<ProductsViewProps> = ({ onOpenProductModal }
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+      {/* Delete Product Confirmation Card Modal */}
+      {productToDelete && (
+        <div
+          className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center z-50 p-4 animate-in fade-in-50"
+          onClick={(e) => {
+            if (e.target === e.currentTarget && !deletingId) setProductToDelete(null);
+          }}
+        >
+          <div
+            className="bg-white rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl border border-slate-200/90 animate-in zoom-in-95 overflow-hidden"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Header with Close */}
+            <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+              <div className="flex items-center gap-2 text-rose-600">
+                <AlertTriangle className="w-5 h-5 text-rose-600" />
+                <h3 className="font-bold text-slate-900 text-base">Delete Product</h3>
+              </div>
+              <button
+                type="button"
+                disabled={Boolean(deletingId)}
+                onClick={() => setProductToDelete(null)}
+                className="p-1.5 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-lg cursor-pointer transition-colors disabled:opacity-50"
+                aria-label="Close"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            {/* Body */}
+            <div className="mt-4 text-center">
+              <div className="w-14 h-14 mx-auto mb-3 rounded-2xl bg-rose-50 border border-rose-200 flex items-center justify-center text-rose-600 shadow-2xs">
+                <Trash2 className="w-7 h-7" />
+              </div>
+              <h4 className="text-base font-black text-slate-900">Are you sure you want to remove this product?</h4>
+              <p className="text-xs text-slate-500 mt-1.5 leading-relaxed">
+                Product <strong className="text-slate-900">&ldquo;{productToDelete.name}&rdquo;</strong> will be permanently removed from the catalog and database. This action cannot be undone.
+              </p>
+
+              {/* Action Buttons */}
+              <div className="flex items-center gap-3 pt-5">
+                <button
+                  type="button"
+                  disabled={Boolean(deletingId)}
+                  onClick={() => setProductToDelete(null)}
+                  className="flex-1 py-2.5 px-4 rounded-xl text-xs font-bold text-slate-700 bg-white hover:bg-slate-100 border border-slate-300 transition-all cursor-pointer shadow-xs disabled:opacity-50"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  disabled={Boolean(deletingId)}
+                  onClick={async () => {
+                    setDeletingId(productToDelete.id);
+                    try {
+                      await deleteProduct(productToDelete.id);
+                      setProductToDelete(null);
+                    } finally {
+                      setDeletingId(null);
+                    }
+                  }}
+                  className="flex-1 py-2.5 px-4 rounded-xl text-xs font-bold text-white bg-rose-600 hover:bg-rose-700 border border-rose-700 shadow-md transition-all cursor-pointer flex items-center justify-center gap-1.5 disabled:opacity-50"
+                >
+                  {deletingId ? (
+                    <>
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                      <span>Deleting...</span>
+                    </>
+                  ) : (
+                    <>
+                      <Trash2 className="w-3.5 h-3.5" />
+                      <span>Confirm Delete</span>
+                    </>
+                  )}
+                </button>
+              </div>
+            </div>
           </div>
         </div>
       )}

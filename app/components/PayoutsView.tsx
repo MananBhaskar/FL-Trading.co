@@ -1,19 +1,30 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect, useRef } from 'react';
 import {
   CreditCard,
   CheckCircle,
   Download,
   AlertCircle,
-  Send
+  Send,
+  FileText,
+  Search,
+  ArrowDownLeft,
+  ArrowUpRight,
+  ShieldCheck,
+  Receipt,
+  Layers,
+  Eye,
+  X
 } from 'lucide-react';
 import { useAdmin } from '../context/AdminContext';
-import { PayoutRequest } from '../types';
+import { PayoutRequest, Order } from '../types';
 import { TablePagination } from './TablePagination';
 
 export const PayoutsView: React.FC = () => {
   const {
+    orders,
+    setInvoiceOrder,
     payouts,
     approvePayout,
     markPayoutProcessed,
@@ -21,26 +32,212 @@ export const PayoutsView: React.FC = () => {
     showToast
   } = useAdmin();
 
-  const [activeTab, setActiveTab] = useState<'pending' | 'processed' | 'all'>('pending');
+  // Primary Tab: 'user-payments' (Inflow from user orders/bills) vs 'associate-payouts' (Outflow withdrawals)
+  const [mainTab, setMainTab] = useState<'user-payments' | 'associate-payouts'>('user-payments');
+
+  // --- User Payments Ledger State ---
+  const [userSearchTerm, setUserSearchTerm] = useState('');
+  const [userStatusFilter, setUserStatusFilter] = useState<'all' | 'Paid' | 'Pending' | 'Refunded'>('all');
+  const [userMethodFilter, setUserMethodFilter] = useState<string>('all');
+  const [userCurrentPage, setUserCurrentPage] = useState<number>(1);
+  const [userItemsPerPage, setUserItemsPerPage] = useState<number>(6);
+  const userTableRef = useRef<HTMLDivElement>(null);
+
+  // State for Customer & Order Detail Modal (Eye Button)
+  const [viewingOrderInfo, setViewingOrderInfo] = useState<Order | null>(null);
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setViewingOrderInfo(null);
+      }
+    };
+    if (viewingOrderInfo) {
+      window.addEventListener('keydown', handleKeyDown);
+    }
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [viewingOrderInfo]);
+
+  useEffect(() => {
+    if (userTableRef.current) {
+      userTableRef.current.scrollLeft = 0;
+    }
+  }, [userCurrentPage]);
+
+  // Tax and Billing Calculation Helper (aligned with GST Tax Invoice Slip)
+  const getBillingDetails = (order: Order) => {
+    const grossAmount = order.amount || 0;
+    const taxableAmount =
+      order.taxBreakdown?.taxableAmount || Math.round(grossAmount / 1.12);
+    const totalGst = grossAmount - taxableAmount;
+    const cgst = order.taxBreakdown?.cgst || Math.round(totalGst / 2);
+    const sgst = order.taxBreakdown?.sgst || totalGst - cgst;
+    return {
+      taxableAmount,
+      totalGst,
+      cgst,
+      sgst,
+      grandTotal: grossAmount
+    };
+  };
+
+  // Filtered User Payments
+  const filteredUserPayments = useMemo(() => {
+    const q = (userSearchTerm || '').toLowerCase().trim();
+    return (orders || []).filter(o => {
+      if (!o) return false;
+      const matchesSearch =
+        !q ||
+        (o.invoiceNo || '').toLowerCase().includes(q) ||
+        (o.orderId || '').toLowerCase().includes(q) ||
+        (o.shippingAddress?.name || '').toLowerCase().includes(q) ||
+        (o.shippingAddress?.phone || '').includes(q) ||
+        (o.shippingAddress?.city || '').toLowerCase().includes(q) ||
+        (o.trackingNo && o.trackingNo.toLowerCase().includes(q)) ||
+        (o.paymentMethod || '').toLowerCase().includes(q);
+
+      const matchesStatus =
+        userStatusFilter === 'all' || o.paymentStatus === userStatusFilter;
+
+      const matchesMethod =
+        userMethodFilter === 'all' ||
+        (o.paymentMethod || '').toLowerCase().includes(userMethodFilter.toLowerCase());
+
+      return matchesSearch && matchesStatus && matchesMethod;
+    });
+  }, [orders, userSearchTerm, userStatusFilter, userMethodFilter]);
+
+  const paginatedUserPayments = useMemo(() => {
+    const start = (userCurrentPage - 1) * userItemsPerPage;
+    return filteredUserPayments.slice(start, start + userItemsPerPage);
+  }, [filteredUserPayments, userCurrentPage, userItemsPerPage]);
+
+  // Summary Metrics for User Payments
+  const totalUserRevenue = useMemo(() => {
+    return (orders || [])
+      .filter(o => o.paymentStatus === 'Paid')
+      .reduce((sum, o) => sum + (o.amount || 0), 0);
+  }, [orders]);
+
+  const totalUserGst = useMemo(() => {
+    return (orders || [])
+      .filter(o => o.paymentStatus === 'Paid')
+      .reduce((sum, o) => {
+        const { totalGst } = getBillingDetails(o);
+        return sum + totalGst;
+      }, 0);
+  }, [orders]);
+
+  const totalUserBV = useMemo(() => {
+    return (orders || [])
+      .filter(o => o.paymentStatus === 'Paid')
+      .reduce((sum, o) => sum + (o.bv || 0), 0);
+  }, [orders]);
+
+  const successfulPaymentsCount = useMemo(() => {
+    return (orders || []).filter(o => o.paymentStatus === 'Paid').length;
+  }, [orders]);
+
+  // Export User Payments CSV
+  const exportUserPaymentsCSV = () => {
+    const headers = [
+      'Invoice No',
+      'Date & Time',
+      'Order Ref ID',
+      'Tracking AWB',
+      'Customer Name',
+      'Customer Phone',
+      'Billed Address',
+      'City',
+      'State',
+      'Pincode',
+      'Items Purchased',
+      'Quantity',
+      'Credited BV',
+      'Taxable Value (INR)',
+      'CGST 6% (INR)',
+      'SGST 6% (INR)',
+      'Total GST 12% (INR)',
+      'Grand Total Paid (INR)',
+      'Payment Status',
+      'Payment Method'
+    ];
+
+    const rows = filteredUserPayments.map(o => {
+      const { taxableAmount, cgst, sgst, totalGst, grandTotal } = getBillingDetails(o);
+      const itemsDesc = (o.items || [])
+        .map(i => `${i.name} (x${i.quantity})`)
+        .join('; ');
+      const totalQty = (o.items || []).reduce((s, i) => s + (i.quantity || 1), 0);
+
+      return [
+        o.invoiceNo || 'N/A',
+        `"${o.date || 'N/A'}"`,
+        o.orderId || 'N/A',
+        o.trackingNo || 'N/A',
+        `"${o.shippingAddress?.name || 'N/A'}"`,
+        `"${o.shippingAddress?.phone || 'N/A'}"`,
+        `"${(o.shippingAddress?.address || '').replace(/"/g, '""')}"`,
+        `"${o.shippingAddress?.city || 'N/A'}"`,
+        `"${o.shippingAddress?.state || 'N/A'}"`,
+        o.shippingAddress?.pincode || 'N/A',
+        `"${itemsDesc.replace(/"/g, '""')}"`,
+        totalQty,
+        o.bv || 0,
+        taxableAmount,
+        cgst,
+        sgst,
+        totalGst,
+        grandTotal,
+        o.paymentStatus || 'Paid',
+        `"${o.paymentMethod || 'Razorpay'}"`
+      ];
+    });
+
+    const csvContent =
+      'data:text/csv;charset=utf-8,' +
+      [headers.join(','), ...rows.map(e => e.join(','))].join('\n');
+    const encodedUri = encodeURI(csvContent);
+    const link = document.createElement('a');
+    link.setAttribute('href', encodedUri);
+    link.setAttribute(
+      'download',
+      `SSH_User_Payments_Ledger_${new Date().toISOString().slice(0, 10)}.csv`
+    );
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    showToast('Exported User Payments Ledger CSV successfully!', 'success');
+  };
+
+  // --- Associate Payouts (Withdrawals) State ---
+  const [payoutTab, setPayoutTab] = useState<'pending' | 'processed' | 'all'>('pending');
   const [selectedForUTR, setSelectedForUTR] = useState<PayoutRequest | null>(null);
   const [utrInput, setUtrInput] = useState('');
   const [rejectId, setRejectId] = useState<string | null>(null);
   const [rejectReason, setRejectReason] = useState('');
-  const [currentPage, setCurrentPage] = useState<number>(1);
-  const [itemsPerPage, setItemsPerPage] = useState<number>(6);
+  const [payoutPage, setPayoutPage] = useState<number>(1);
+  const [payoutItemsPerPage, setPayoutItemsPerPage] = useState<number>(6);
+  const payoutTableRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (payoutTableRef.current) {
+      payoutTableRef.current.scrollLeft = 0;
+    }
+  }, [payoutPage]);
 
   const filteredPayouts = useMemo(() => {
     return payouts.filter(p => {
-      if (activeTab === 'pending') return p.status === 'Pending' || p.status === 'Approved';
-      if (activeTab === 'processed') return p.status === 'Processed';
+      if (payoutTab === 'pending') return p.status === 'Pending' || p.status === 'Approved';
+      if (payoutTab === 'processed') return p.status === 'Processed';
       return true;
     });
-  }, [payouts, activeTab]);
+  }, [payouts, payoutTab]);
 
   const paginatedPayouts = useMemo(() => {
-    const start = (currentPage - 1) * itemsPerPage;
-    return filteredPayouts.slice(start, start + itemsPerPage);
-  }, [filteredPayouts, currentPage, itemsPerPage]);
+    const start = (payoutPage - 1) * payoutItemsPerPage;
+    return filteredPayouts.slice(start, start + payoutItemsPerPage);
+  }, [filteredPayouts, payoutPage, payoutItemsPerPage]);
 
   const handleUTRSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -58,9 +255,25 @@ export const PayoutsView: React.FC = () => {
     setRejectReason('');
   };
 
-  // Export to CSV
-  const exportToCSV = () => {
-    const headers = ['Payout ID', 'Associate ID', 'Name', 'Phone', 'Mode', 'Bank', 'Account / UPI', 'IFSC', 'PAN', 'Gross (INR)', 'TDS 5%', 'Admin 5%', 'Net Payable', 'Status', 'UTR'];
+  // Export Payouts CSV
+  const exportPayoutsCSV = () => {
+    const headers = [
+      'Payout ID',
+      'Associate ID',
+      'Name',
+      'Phone',
+      'Mode',
+      'Bank',
+      'Account / UPI',
+      'IFSC',
+      'PAN',
+      'Gross (INR)',
+      'TDS 5%',
+      'Admin 5%',
+      'Net Payable',
+      'Status',
+      'UTR'
+    ];
     const rows = payouts.map(p => [
       p.id,
       p.associateId,
@@ -79,85 +292,192 @@ export const PayoutsView: React.FC = () => {
       p.utrNumber || 'N/A'
     ]);
 
-    const csvContent = 'data:text/csv;charset=utf-8,' + [headers.join(','), ...rows.map(e => e.join(','))].join('\n');
+    const csvContent =
+      'data:text/csv;charset=utf-8,' +
+      [headers.join(','), ...rows.map(e => e.join(','))].join('\n');
     const encodedUri = encodeURI(csvContent);
     const link = document.createElement('a');
     link.setAttribute('href', encodedUri);
-    link.setAttribute('download', `SSH_Payout_Ledger_${new Date().toISOString().slice(0, 10)}.csv`);
+    link.setAttribute(
+      'download',
+      `SSH_Payout_Ledger_${new Date().toISOString().slice(0, 10)}.csv`
+    );
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
-    showToast('Exported payout ledger CSV successfully!', 'success');
+    showToast('Exported associate payouts ledger CSV successfully!', 'success');
   };
 
-  const totalGrossPending = payouts.filter(p => p.status === 'Pending' || p.status === 'Approved').reduce((s, p) => s + p.amount, 0);
-  const totalNetPending = payouts.filter(p => p.status === 'Pending' || p.status === 'Approved').reduce((s, p) => s + p.netPayable, 0);
-  const totalProcessedAmount = payouts.filter(p => p.status === 'Processed').reduce((s, p) => s + p.netPayable, 0);
+  const totalGrossPending = payouts
+    .filter(p => p.status === 'Pending' || p.status === 'Approved')
+    .reduce((s, p) => s + p.amount, 0);
+  const totalNetPending = payouts
+    .filter(p => p.status === 'Pending' || p.status === 'Approved')
+    .reduce((s, p) => s + p.netPayable, 0);
+  const totalProcessedAmount = payouts
+    .filter(p => p.status === 'Processed')
+    .reduce((s, p) => s + p.netPayable, 0);
 
   return (
     <div className="space-y-6">
       {/* Overview Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
-        <div className="bg-white p-6 rounded-3xl border border-slate-200/80 shadow-sm">
-          <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Pending Payout Liability</span>
-          <p className="text-2xl font-black text-amber-600 mt-2">₹{totalNetPending.toLocaleString('en-IN')}</p>
-          <p className="text-xs text-slate-500 mt-1">Gross ₹{totalGrossPending.toLocaleString('en-IN')} (Net after 10% TDS & fee)</p>
-        </div>
+      {mainTab === 'user-payments' ? (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="bg-white p-5 rounded-3xl border border-slate-200/80 shadow-sm">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                Total Inflow Collected
+              </span>
+              <div className="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center">
+                <ArrowDownLeft className="w-4 h-4" />
+              </div>
+            </div>
+            <p className="text-2xl font-black text-emerald-800 mt-2">
+              ₹{totalUserRevenue.toLocaleString('en-IN')}
+            </p>
+            <p className="text-xs text-slate-500 mt-1">
+              Gross user payments across all checkout orders
+            </p>
+          </div>
 
-        <div className="bg-white p-6 rounded-3xl border border-slate-200/80 shadow-sm">
-          <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Total Disbursed (Life-to-Date)</span>
-          <p className="text-2xl font-black text-emerald-700 mt-2">₹{totalProcessedAmount.toLocaleString('en-IN')}</p>
-          <p className="text-xs text-slate-500 mt-1">Processed via Direct NEFT / IMPS / UPI</p>
-        </div>
-      </div>
+          <div className="bg-white p-5 rounded-3xl border border-slate-200/80 shadow-sm">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                GST Collected (12%)
+              </span>
+              <div className="w-8 h-8 rounded-xl bg-teal-50 text-teal-700 flex items-center justify-center">
+                <Receipt className="w-4 h-4" />
+              </div>
+            </div>
+            <p className="text-2xl font-black text-teal-800 mt-2">
+              ₹{totalUserGst.toLocaleString('en-IN')}
+            </p>
+            <p className="text-xs text-slate-500 mt-1">
+              Central GST (6%) + State GST (6%) split
+            </p>
+          </div>
 
-      {/* Payouts Table Card (Exact iCampus Neu Syntax) */}
+          <div className="bg-white p-5 rounded-3xl border border-slate-200/80 shadow-sm">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                BV Credited to Users
+              </span>
+              <div className="w-8 h-8 rounded-xl bg-indigo-50 text-indigo-700 flex items-center justify-center">
+                <Layers className="w-4 h-4" />
+              </div>
+            </div>
+            <p className="text-2xl font-black text-indigo-800 mt-2">
+              {totalUserBV.toLocaleString('en-IN')} BV
+            </p>
+            <p className="text-xs text-slate-500 mt-1">
+              Business volume points allocated to wallets
+            </p>
+          </div>
+
+          <div className="bg-white p-5 rounded-3xl border border-slate-200/80 shadow-sm">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                Successful Payments
+              </span>
+              <div className="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center">
+                <ShieldCheck className="w-4 h-4" />
+              </div>
+            </div>
+            <p className="text-2xl font-black text-slate-900 mt-2">
+              {successfulPaymentsCount}
+            </p>
+            <p className="text-xs text-emerald-700 font-semibold mt-1">
+              100% Verified Razorpay & UPI Settlements
+            </p>
+          </div>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
+          <div className="bg-white p-6 rounded-3xl border border-slate-200/80 shadow-sm">
+            <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
+              Pending Payout Liability
+            </span>
+            <p className="text-2xl font-black text-amber-600 mt-2">
+              ₹{totalNetPending.toLocaleString('en-IN')}
+            </p>
+            <p className="text-xs text-slate-500 mt-1">
+              Gross ₹{totalGrossPending.toLocaleString('en-IN')} (Net after 10% TDS & fee)
+            </p>
+          </div>
+
+          <div className="bg-white p-6 rounded-3xl border border-slate-200/80 shadow-sm">
+            <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
+              Total Disbursed (Life-to-Date)
+            </span>
+            <p className="text-2xl font-black text-emerald-700 mt-2">
+              ₹{totalProcessedAmount.toLocaleString('en-IN')}
+            </p>
+            <p className="text-xs text-slate-500 mt-1">
+              Processed via Direct NEFT / IMPS / UPI
+            </p>
+          </div>
+        </div>
+      )}
+
+      {/* Main Container Card */}
       <div className="neu-card p-6 space-y-4">
-        {/* Table Header Controls & Tabs */}
+        {/* Navigation & Header Controls */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h3 className="text-base font-black text-charcoal-900 tracking-tight">
-              Payments Settlement & Payout Ledger
+            <h3 className="text-base font-black text-charcoal-900 tracking-tight flex items-center gap-2">
+              <CreditCard className="w-5 h-5 text-[#04433d]" />
+              {mainTab === 'user-payments'
+                ? 'User Payments & Billing Ledger'
+                : 'Associate Commission Payouts'}
             </h3>
             <p className="text-[11px] text-charcoal-500 font-medium">
-              Direct NEFT / IMPS / UPI disbursement ledger with automated 5% TDS and 5% admin charges.
+              {mainTab === 'user-payments'
+                ? 'Live record of customer & associate checkout payments, tax breakdowns, and official GST tax invoices.'
+                : 'Direct NEFT / IMPS / UPI disbursement ledger with automated 5% TDS and 5% admin charges.'}
             </p>
           </div>
 
           <div className="flex items-center gap-2.5 flex-wrap">
+            {/* Primary Sub-tab switcher */}
             <div className="flex items-center gap-1.5 bg-slate-100 p-1 rounded-2xl border border-slate-200/90">
               <button
-                onClick={() => { setActiveTab('pending'); setCurrentPage(1); }}
-                className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${activeTab === 'pending'
-                  ? 'bg-[#04433d] text-white shadow-2xs'
-                  : 'text-slate-600 hover:text-slate-900'
-                  }`}
+                type="button"
+                onClick={() => {
+                  setMainTab('user-payments');
+                  setUserCurrentPage(1);
+                }}
+                className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
+                  mainTab === 'user-payments'
+                    ? 'bg-[#04433d] text-white shadow-2xs'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
               >
-                Pending ({payouts.filter(p => p.status === 'Pending' || p.status === 'Approved').length})
+                <ArrowDownLeft className="w-3.5 h-3.5" />
+                <span>User Payments ({orders.length})</span>
               </button>
+
               <button
-                onClick={() => { setActiveTab('processed'); setCurrentPage(1); }}
-                className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${activeTab === 'processed'
-                  ? 'bg-[#04433d] text-white shadow-2xs'
-                  : 'text-slate-600 hover:text-slate-900'
-                  }`}
+                type="button"
+                onClick={() => {
+                  setMainTab('associate-payouts');
+                  setPayoutPage(1);
+                }}
+                className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
+                  mainTab === 'associate-payouts'
+                    ? 'bg-[#04433d] text-white shadow-2xs'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
               >
-                Processed ({payouts.filter(p => p.status === 'Processed').length})
-              </button>
-              <button
-                onClick={() => { setActiveTab('all'); setCurrentPage(1); }}
-                className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${activeTab === 'all'
-                  ? 'bg-[#04433d] text-white shadow-2xs'
-                  : 'text-slate-600 hover:text-slate-900'
-                  }`}
-              >
-                All ({payouts.length})
+                <ArrowUpRight className="w-3.5 h-3.5" />
+                <span>Associate Withdrawals ({payouts.length})</span>
               </button>
             </div>
 
+            {/* Export CSV Button */}
             <button
-              onClick={exportToCSV}
-              className="px-3.5 py-2 rounded-xl text-xs font-bold text-slate-700 hover:text-slate-900 bg-white hover:bg-slate-50 border border-slate-300 shadow-xs cursor-pointer flex items-center gap-1.5 transition-all"
+              type="button"
+              onClick={mainTab === 'user-payments' ? exportUserPaymentsCSV : exportPayoutsCSV}
+              className="px-3.5 py-2 rounded-xl text-xs font-bold text-slate-700 hover:text-slate-900 bg-white hover:bg-slate-50 border border-slate-300 shadow-xs cursor-pointer flex items-center gap-1.5 transition-all whitespace-nowrap"
             >
               <Download className="w-3.5 h-3.5 text-[#0d9488]" />
               <span>Export CSV</span>
@@ -165,139 +485,433 @@ export const PayoutsView: React.FC = () => {
           </div>
         </div>
 
-        {/* Payouts Table */}
-        <div className="overflow-x-auto rounded-3xl border border-slate-200/80 shadow-sm overflow-hidden">
-          <table className="admin-table">
-            <thead className="bg-[#04433d] text-white uppercase text-[11px] font-bold tracking-wider">
-              <tr>
-                <th className="p-4">Claim ID & Date</th>
-                <th className="p-4">Name</th>
-                <th className="p-4">Bank Name</th>
-                <th className="p-4 text-right">Gross Claim</th>
-                <th className="p-4 text-center">Deductions (10%)</th>
-                <th className="p-4 text-right">Net Payable</th>
-                <th className="p-4 text-center">Status</th>
-                <th className="p-4 text-right">Settlement Actions</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-charcoal-300/20 font-medium text-xs">
-              {paginatedPayouts.length === 0 ? (
-                <tr>
-                  <td colSpan={8} className="p-8 text-center text-charcoal-400">
-                    <CreditCard className="w-8 h-8 mx-auto mb-2 text-charcoal-300" />
-                    <p className="font-semibold text-charcoal-600">No payout records found in this view</p>
-                  </td>
-                </tr>
-              ) : (
-                paginatedPayouts.map(p => (
-                  <tr key={p.id} className="hover:bg-white/60 transition-colors">
-                    <td className="p-4 whitespace-nowrap">
-                      <span className="font-mono text-xs font-bold text-charcoal-900 bg-charcoal-100 px-2 py-0.5 rounded border border-charcoal-200/60">
-                        {p.id}
-                      </span>
-                      <p className="text-[10px] text-charcoal-400 mt-1">{p.requestDate}</p>
-                    </td>
+        {/* ======================================================== */}
+        {/* TAB 1: USER PAYMENTS LEDGER (Matches Official GST Bill)  */}
+        {/* ======================================================== */}
+        {mainTab === 'user-payments' && (
+          <div className="space-y-4 pt-1">
+            {/* Search & Filter Toolbar */}
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="relative w-full sm:w-80">
+                <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                <input
+                  type="text"
+                  value={userSearchTerm}
+                  onChange={e => {
+                    setUserSearchTerm(e.target.value);
+                    setUserCurrentPage(1);
+                  }}
+                  placeholder="Search by customer, phone, invoice, order ID..."
+                  className="w-full pl-9 pr-3 py-2 text-xs bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 outline-none transition-all shadow-xs"
+                />
+              </div>
 
-                    <td className="p-4">
-                      <p className="font-bold text-charcoal-900">{p.associateName}</p>
-                    </td>
+              <div className="flex items-center gap-2 flex-wrap">
+                {/* Payment Status Filter */}
+                <select
+                  value={userStatusFilter}
+                  onChange={e => {
+                    setUserStatusFilter(e.target.value as any);
+                    setUserCurrentPage(1);
+                  }}
+                  className="px-3 py-2 text-xs bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:border-[#0d9488] outline-none font-bold text-slate-700 cursor-pointer shadow-xs min-w-[130px]"
+                >
+                  <option value="all">All Status</option>
+                  <option value="Paid">Paid (Success)</option>
+                  <option value="Pending">Pending</option>
+                  <option value="Refunded">Refunded</option>
+                </select>
 
-                    <td className="p-4">
-                      <p className="text-xs font-bold text-charcoal-900">{p.bankDetails?.bankName || 'Direct Bank'}</p>
-                    </td>
+                {/* Payment Method Filter */}
+                <select
+                  value={userMethodFilter}
+                  onChange={e => {
+                    setUserMethodFilter(e.target.value);
+                    setUserCurrentPage(1);
+                  }}
+                  className="px-3 py-2 text-xs bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:border-[#0d9488] outline-none font-bold text-slate-700 cursor-pointer shadow-xs min-w-[140px]"
+                >
+                  <option value="all">All Methods</option>
+                  <option value="Razorpay">Razorpay Checkout</option>
+                  <option value="UPI">UPI Instant</option>
+                  <option value="Net Banking">Net Banking</option>
+                </select>
+              </div>
+            </div>
 
-                    <td className="p-4 text-right font-black text-charcoal-900 whitespace-nowrap">
-                      ₹{p.amount.toLocaleString('en-IN')}
-                    </td>
+            {/* User Payments Table Container (Optimized for Laptop Screens) */}
+            <div className="rounded-[10px] border border-slate-200/80 shadow-sm bg-white overflow-hidden">
+              <div
+                ref={userTableRef}
+                className="table-responsive-sliding w-full"
+                style={{
+                  overflowX: 'auto',
+                  WebkitOverflowScrolling: 'touch',
+                  display: 'block'
+                }}
+              >
+                <table className="admin-table w-full min-w-[920px]">
+                  <thead className="bg-[#04433d] text-white uppercase text-[11px] font-bold tracking-wider">
+                    <tr>
+                      <th className="w-8 text-center whitespace-nowrap">#</th>
+                      <th className="whitespace-nowrap">Date</th>
+                      <th className="whitespace-nowrap">Customer</th>
+                      <th className="whitespace-nowrap">Items Purchased</th>
+                      <th className="text-right whitespace-nowrap">Taxable Value</th>
+                      <th className="text-center whitespace-nowrap">GST (12%)</th>
+                      <th className="text-right whitespace-nowrap">Grand Total</th>
+                      <th className="text-center whitespace-nowrap">Payment Status</th>
+                      <th className="text-right whitespace-nowrap">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100 font-medium text-xs">
+                    {paginatedUserPayments.length === 0 ? (
+                      <tr>
+                        <td colSpan={9} className="p-8 text-center text-slate-400">
+                          <Receipt className="w-8 h-8 mx-auto mb-2 text-slate-300" />
+                          <p className="font-semibold text-slate-600">
+                            No user payment records found matching your filters
+                          </p>
+                        </td>
+                      </tr>
+                    ) : (
+                      paginatedUserPayments.map((order, idx) => {
+                        const { taxableAmount, totalGst, grandTotal } =
+                          getBillingDetails(order);
+                        const firstItem = order.items?.[0];
+                        const totalQty = (order.items || []).reduce(
+                          (acc, it) => acc + (it.quantity || 1),
+                          0
+                        );
 
-                    <td className="p-4 text-center whitespace-nowrap">
-                      <span className="text-[11px] text-charcoal-700 font-semibold">
-                        -₹{p.tdsDeduction + p.adminCharge}
-                      </span>
-                      <p className="text-[9px] text-charcoal-400">(TDS ₹{p.tdsDeduction} + Fee ₹{p.adminCharge})</p>
-                    </td>
-
-                    <td className="p-4 text-right whitespace-nowrap">
-                      <span className="font-black text-emerald-700 text-sm">
-                        ₹{p.netPayable.toLocaleString('en-IN')}
-                      </span>
-                    </td>
-
-                    <td className="p-4 text-center whitespace-nowrap">
-                      <span
-                        className={`inline-block text-[10px] font-extrabold px-2.5 py-0.5 rounded-full border ${p.status === 'Processed'
-                          ? 'bg-emerald-100 text-emerald-800 border-emerald-200'
-                          : p.status === 'Approved'
-                            ? 'bg-blue-100 text-blue-800 border-blue-200'
-                            : p.status === 'Pending'
-                              ? 'bg-amber-100 text-amber-800 border-amber-200'
-                              : 'bg-rose-100 text-rose-800 border-rose-200'
-                          }`}
-                      >
-                        {p.status}
-                      </span>
-                      {p.utrNumber && (
-                        <p className="font-mono text-[10px] text-charcoal-500 mt-1">UTR: {p.utrNumber}</p>
-                      )}
-                    </td>
-
-                    <td className="p-4 text-right whitespace-nowrap">
-                      <div className="flex items-center justify-end gap-1.5">
-                        {p.status === 'Pending' && (
-                          <button
-                            onClick={() => approvePayout(p.id)}
-                            className="px-3 py-1.5 text-xs font-bold text-teal-800 bg-teal-50 hover:bg-teal-100 border border-teal-200 rounded-xl cursor-pointer shadow-xs transition-all"
+                        return (
+                          <tr
+                            key={order.orderId || idx}
+                            className="hover:bg-slate-50/70 transition-colors"
                           >
-                            Approve
-                          </button>
-                        )}
+                            {/* # Index */}
+                            <td className="py-3 px-2 text-center text-slate-400 font-mono text-[11px] whitespace-nowrap">
+                              {(userCurrentPage - 1) * userItemsPerPage + idx + 1}
+                            </td>
 
-                        {(p.status === 'Pending' || p.status === 'Approved') && (
-                          <>
-                            <button
-                              onClick={() => {
-                                setSelectedForUTR(p);
-                                setUtrInput(`UTR${Date.now().toString().slice(-8)}`);
-                              }}
-                              className="px-3 py-1.5 text-xs font-bold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-xl flex items-center gap-1 cursor-pointer shadow-xs transition-all"
+                            {/* Date Only (Invoice No removed per requirement) */}
+                            <td className="py-3 px-3 whitespace-nowrap">
+                              <span className="font-semibold text-slate-800 text-xs">
+                                {order.date || 'Today'}
+                              </span>
+                            </td>
+
+                            {/* Customer (Name only in 1 line, no number or address) */}
+                            <td className="py-3 px-3 whitespace-nowrap">
+                              <span className="font-bold text-slate-900 text-xs">
+                                {order.shippingAddress?.name || 'Direct Customer'}
+                              </span>
+                            </td>
+
+                            {/* Items Purchased (Clean - BV removed) */}
+                            <td className="py-3 px-3">
+                              <p className="font-bold text-slate-800 text-xs leading-snug">
+                                {firstItem?.name || 'Skyfee™ Health Pack'}
+                              </p>
+                              <p className="text-[10px] text-slate-500 font-medium mt-0.5">
+                                Total Qty: <strong className="text-slate-900 font-bold">{totalQty}</strong>
+                              </p>
+                            </td>
+
+                            {/* Taxable Value */}
+                            <td className="py-3 px-3 text-right font-bold text-slate-800 text-xs whitespace-nowrap">
+                              ₹{taxableAmount.toLocaleString('en-IN')}
+                            </td>
+
+                            {/* GST 12% */}
+                            <td className="py-3 px-3 text-center whitespace-nowrap">
+                              <span className="font-bold text-slate-900 text-xs">
+                                ₹{totalGst.toLocaleString('en-IN')}
+                              </span>
+                            </td>
+
+                            {/* Grand Total */}
+                            <td className="py-3 px-3 text-right whitespace-nowrap">
+                              <span className="font-black text-emerald-800 text-sm">
+                                ₹{grandTotal.toLocaleString('en-IN')}
+                              </span>
+                            </td>
+
+                            {/* Payment Status (Clean badge) */}
+                            <td className="py-3 px-3 text-center whitespace-nowrap">
+                              <span
+                                className={`inline-block text-[9px] font-black px-2.5 py-0.5 rounded-full border ${
+                                  order.paymentStatus === 'Paid'
+                                    ? 'bg-emerald-100 text-emerald-800 border-emerald-300'
+                                    : order.paymentStatus === 'Pending'
+                                    ? 'bg-amber-100 text-amber-800 border-amber-300'
+                                    : 'bg-rose-100 text-rose-800 border-rose-300'
+                                }`}
+                              >
+                                {order.paymentStatus === 'Paid' ? 'PAID' : order.paymentStatus}
+                              </span>
+                            </td>
+
+                            {/* Actions (Eye Info Button + Invoice Slip) */}
+                            <td className="py-3 px-3 text-right whitespace-nowrap">
+                              <div className="flex items-center justify-end gap-1.5 ml-auto">
+                                <button
+                                  type="button"
+                                  onClick={() => setViewingOrderInfo(order)}
+                                  className="px-2.5 py-1.5 rounded-xl text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-300 cursor-pointer flex items-center gap-1 shadow-2xs transition-all"
+                                  title="View Customer & Payment Details"
+                                >
+                                  <Eye className="w-3.5 h-3.5 text-slate-700" />
+                                  <span>Details</span>
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => setInvoiceOrder(order)}
+                                  className="px-2.5 py-1.5 rounded-xl text-xs font-bold text-teal-800 bg-teal-50 hover:bg-teal-100 border border-teal-200 cursor-pointer flex items-center gap-1 shadow-2xs transition-all"
+                                  title="View & Print Official GST Tax Invoice Slip"
+                                >
+                                  <FileText className="w-3.5 h-3.5 text-teal-600" />
+                                  <span>Bill</span>
+                                </button>
+                              </div>
+                            </td>
+                          </tr>
+                        );
+                      })
+                    )}
+                  </tbody>
+                </table>
+              </div>
+
+              {/* Table Pagination */}
+              <TablePagination
+                currentPage={userCurrentPage}
+                setCurrentPage={setUserCurrentPage}
+                itemsPerPage={userItemsPerPage}
+                setItemsPerPage={setUserItemsPerPage}
+                totalItems={filteredUserPayments.length}
+                itemLabel="Payment Records"
+              />
+            </div>
+          </div>
+        )}
+
+        {/* ======================================================== */}
+        {/* TAB 2: ASSOCIATE PAYOUTS (Withdrawal Claims)              */}
+        {/* ======================================================== */}
+        {mainTab === 'associate-payouts' && (
+          <div className="space-y-4 pt-1">
+            {/* Payout Tabs */}
+            <div className="flex items-center gap-1.5 bg-slate-100 p-1 rounded-2xl border border-slate-200/90 w-fit">
+              <button
+                type="button"
+                onClick={() => {
+                  setPayoutTab('pending');
+                  setPayoutPage(1);
+                }}
+                className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                  payoutTab === 'pending'
+                    ? 'bg-[#04433d] text-white shadow-2xs'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                Pending (
+                {
+                  payouts.filter(p => p.status === 'Pending' || p.status === 'Approved')
+                    .length
+                }
+                )
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setPayoutTab('processed');
+                  setPayoutPage(1);
+                }}
+                className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                  payoutTab === 'processed'
+                    ? 'bg-[#04433d] text-white shadow-2xs'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                Processed ({payouts.filter(p => p.status === 'Processed').length})
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setPayoutTab('all');
+                  setPayoutPage(1);
+                }}
+                className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                  payoutTab === 'all'
+                    ? 'bg-[#04433d] text-white shadow-2xs'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                All ({payouts.length})
+              </button>
+            </div>
+
+            {/* Payouts Table Container (Optimized for Laptop Screens) */}
+            <div className="rounded-[10px] border border-slate-200/80 shadow-sm bg-white overflow-hidden">
+              <div
+                ref={payoutTableRef}
+                className="table-responsive-sliding w-full"
+                style={{
+                  overflowX: 'auto',
+                  WebkitOverflowScrolling: 'touch',
+                  display: 'block'
+                }}
+              >
+                <table className="admin-table w-full min-w-[920px]">
+                  <thead className="bg-[#04433d] text-white uppercase text-[11px] font-bold tracking-wider">
+                    <tr>
+                      <th className="whitespace-nowrap">Claim ID & Date</th>
+                      <th className="whitespace-nowrap">Associate</th>
+                      <th className="whitespace-nowrap">Bank / UPI</th>
+                      <th className="text-right whitespace-nowrap">Gross Claim</th>
+                      <th className="text-center whitespace-nowrap">Deductions (10%)</th>
+                      <th className="text-right whitespace-nowrap">Net Payable</th>
+                      <th className="text-center whitespace-nowrap">Status</th>
+                      <th className="text-right whitespace-nowrap">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100 font-medium text-xs">
+                    {paginatedPayouts.length === 0 ? (
+                      <tr>
+                        <td colSpan={8} className="p-8 text-center text-slate-400">
+                          <CreditCard className="w-8 h-8 mx-auto mb-2 text-slate-300" />
+                          <p className="font-semibold text-slate-600">
+                            No payout records found in this view
+                          </p>
+                        </td>
+                      </tr>
+                    ) : (
+                      paginatedPayouts.map(p => (
+                        <tr key={p.id} className="hover:bg-slate-50/70 transition-colors">
+                          <td className="py-3 px-2.5 whitespace-nowrap">
+                            <span className="font-mono text-[11px] font-bold text-slate-900 bg-slate-100 px-1.5 py-0.5 rounded border border-slate-200">
+                              {p.id}
+                            </span>
+                            <p className="text-[10px] text-slate-500 mt-0.5">{p.requestDate}</p>
+                          </td>
+
+                          <td className="py-3 px-2.5">
+                            <p className="font-bold text-slate-900 text-xs">{p.associateName}</p>
+                            <p className="text-[10px] text-slate-400 font-mono">{p.phone}</p>
+                          </td>
+
+                          <td className="py-3 px-2.5">
+                            <p className="text-[11px] font-bold text-slate-900">
+                              {p.bankDetails?.bankName || 'Direct Bank'}
+                            </p>
+                            <p className="text-[10px] font-mono text-slate-500">
+                              {p.withdrawalMode === 'UPI'
+                                ? p.bankDetails?.upi
+                                : p.bankDetails?.account}
+                            </p>
+                          </td>
+
+                          <td className="py-3 px-2.5 text-right font-black text-slate-900 text-xs whitespace-nowrap">
+                            ₹{p.amount.toLocaleString('en-IN')}
+                          </td>
+
+                          <td className="py-3 px-2.5 text-center whitespace-nowrap">
+                            <span className="text-[11px] text-slate-700 font-semibold">
+                              -₹{p.tdsDeduction + p.adminCharge}
+                            </span>
+                          </td>
+
+                          <td className="py-3 px-2.5 text-right whitespace-nowrap">
+                            <span className="font-black text-emerald-700 text-xs">
+                              ₹{p.netPayable.toLocaleString('en-IN')}
+                            </span>
+                          </td>
+
+                          <td className="py-3 px-2.5 text-center whitespace-nowrap">
+                            <span
+                              className={`inline-block text-[9px] font-extrabold px-2 py-0.5 rounded-full border ${
+                                p.status === 'Processed'
+                                  ? 'bg-emerald-100 text-emerald-800 border-emerald-200'
+                                  : p.status === 'Approved'
+                                  ? 'bg-blue-100 text-blue-800 border-blue-200'
+                                  : p.status === 'Pending'
+                                  ? 'bg-amber-100 text-amber-800 border-amber-200'
+                                  : 'bg-rose-100 text-rose-800 border-rose-200'
+                              }`}
                             >
-                              <Send className="w-3 h-3 text-emerald-600" /> Mark Paid
-                            </button>
-                            <button
-                              onClick={() => setRejectId(p.id)}
-                              className="px-3 py-1.5 text-xs font-bold text-rose-800 bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded-xl cursor-pointer shadow-xs transition-all"
-                            >
-                              Reject
-                            </button>
-                          </>
-                        )}
+                              {p.status}
+                            </span>
+                            {p.utrNumber && (
+                              <p className="font-mono text-[9px] text-slate-500 mt-0.5">
+                                UTR: {p.utrNumber}
+                              </p>
+                            )}
+                          </td>
 
-                        {p.status === 'Processed' && (
-                          <span className="text-xs font-bold text-emerald-600 flex items-center gap-1">
-                            <CheckCircle className="w-3.5 h-3.5" /> Settled
-                          </span>
-                        )}
-                      </div>
-                    </td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
+                          <td className="py-3 px-2.5 text-right whitespace-nowrap">
+                            <div className="flex items-center justify-end gap-1">
+                              {p.status === 'Pending' && (
+                                <button
+                                  type="button"
+                                  onClick={() => approvePayout(p.id)}
+                                  className="px-2 py-1 text-[11px] font-bold text-teal-800 bg-teal-50 hover:bg-teal-100 border border-teal-200 rounded-xl cursor-pointer shadow-xs transition-all"
+                                >
+                                  Approve
+                                </button>
+                              )}
 
-          {/* Table Pagination */}
-          <TablePagination
-            currentPage={currentPage}
-            setCurrentPage={setCurrentPage}
-            itemsPerPage={itemsPerPage}
-            setItemsPerPage={setItemsPerPage}
-            totalItems={filteredPayouts.length}
-            itemLabel="Payout Claims"
-          />
-        </div>
+                              {(p.status === 'Pending' || p.status === 'Approved') && (
+                                <>
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      setSelectedForUTR(p);
+                                      setUtrInput(`UTR${Date.now().toString().slice(-8)}`);
+                                    }}
+                                    className="px-2 py-1 text-[11px] font-bold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-xl flex items-center gap-1 cursor-pointer shadow-xs transition-all"
+                                  >
+                                    <Send className="w-3 h-3 text-emerald-600" /> Pay
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => setRejectId(p.id)}
+                                    className="px-2 py-1 text-[11px] font-bold text-rose-800 bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded-xl cursor-pointer shadow-xs transition-all"
+                                  >
+                                    Reject
+                                  </button>
+                                </>
+                              )}
+
+                              {p.status === 'Processed' && (
+                                <span className="text-[11px] font-bold text-emerald-600 flex items-center gap-1">
+                                  <CheckCircle className="w-3 h-3" /> Settled
+                                </span>
+                              )}
+                            </div>
+                          </td>
+                        </tr>
+                      ))
+                    )}
+                  </tbody>
+                </table>
+              </div>
+
+              {/* Table Pagination */}
+              <TablePagination
+                currentPage={payoutPage}
+                setCurrentPage={setPayoutPage}
+                itemsPerPage={payoutItemsPerPage}
+                setItemsPerPage={setPayoutItemsPerPage}
+                totalItems={filteredPayouts.length}
+                itemLabel="Payout Claims"
+              />
+            </div>
+          </div>
+        )}
       </div>
 
-      {/* UTR Modal */}
+      {/* UTR Settlement Modal */}
       {selectedForUTR && (
         <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center z-50 p-4">
           <div className="bg-white rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl border border-slate-200/90 animate-in fade-in-50 zoom-in-95">
@@ -306,7 +920,8 @@ export const PayoutsView: React.FC = () => {
               Settle Payout Claim #{selectedForUTR.id}
             </h3>
             <p className="text-xs text-slate-500 mt-1">
-              Associate: <strong>{selectedForUTR.associateName}</strong> • Net Amount: <strong>₹{selectedForUTR.netPayable.toLocaleString('en-IN')}</strong>
+              Associate: <strong>{selectedForUTR.associateName}</strong> • Net Amount:{' '}
+              <strong>₹{selectedForUTR.netPayable.toLocaleString('en-IN')}</strong>
             </p>
 
             <form onSubmit={handleUTRSubmit} className="mt-4 space-y-4">
@@ -328,13 +943,13 @@ export const PayoutsView: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setSelectedForUTR(null)}
-                  className="px-4 py-2 text-xs font-bold text-slate-600 hover:bg-slate-100 rounded-xl"
+                  className="px-4 py-2 text-xs font-bold text-slate-600 hover:bg-slate-100 rounded-xl cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl shadow-md"
+                  className="px-5 py-2 text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl shadow-md cursor-pointer"
                 >
                   Confirm Bank Transfer Completed
                 </button>
@@ -371,18 +986,193 @@ export const PayoutsView: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setRejectId(null)}
-                  className="px-4 py-2 text-xs font-bold text-slate-600 hover:bg-slate-100 rounded-xl"
+                  className="px-4 py-2 text-xs font-bold text-slate-600 hover:bg-slate-100 rounded-xl cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white rounded-xl shadow-md"
+                  className="px-5 py-2 text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white rounded-xl shadow-md cursor-pointer"
                 >
                   Confirm Rejection
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* Important Customer & Order Info Modal (Eye Button) */}
+      {viewingOrderInfo && (
+        <div
+          className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center z-50 p-4 animate-in fade-in-50"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setViewingOrderInfo(null);
+          }}
+        >
+          <div
+            className="bg-white rounded-3xl max-w-xl w-full p-6 shadow-2xl border border-slate-200/90 animate-in zoom-in-95 overflow-hidden"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Header */}
+            <div className="flex items-center justify-between pb-4 border-b border-slate-100">
+              <div className="flex items-center gap-2">
+                <div className="w-8 h-8 rounded-xl bg-teal-50 text-teal-700 flex items-center justify-center font-bold">
+                  <Eye className="w-4 h-4" />
+                </div>
+                <div>
+                  <h3 className="font-bold text-slate-900 text-sm sm:text-base">
+                    Customer & Payment Details
+                  </h3>
+                  <p className="text-[11px] font-mono text-slate-500">
+                    Order ID: <strong>{viewingOrderInfo.orderId}</strong>
+                  </p>
+                </div>
+              </div>
+              <div className="flex items-center gap-2">
+                <span
+                  className={`inline-block text-[10px] font-black px-2.5 py-0.5 rounded-full border ${
+                    viewingOrderInfo.paymentStatus === 'Paid'
+                      ? 'bg-emerald-100 text-emerald-800 border-emerald-300'
+                      : 'bg-amber-100 text-amber-800 border-amber-300'
+                  }`}
+                >
+                  {viewingOrderInfo.paymentStatus === 'Paid' ? 'PAID' : viewingOrderInfo.paymentStatus}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setViewingOrderInfo(null)}
+                  className="p-1.5 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-lg cursor-pointer transition-colors"
+                  aria-label="Close"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+            </div>
+
+            {/* Content Details */}
+            <div className="mt-4 space-y-4 max-h-[70vh] overflow-y-auto pr-1">
+              {/* Customer & Delivery Card */}
+              <div className="p-4 bg-slate-50 rounded-2xl border border-slate-200/80">
+                <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block mb-2">
+                  Customer & Shipping Information
+                </span>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                  <div>
+                    <span className="text-slate-400 block text-[10px] uppercase font-semibold">Customer Name</span>
+                    <strong className="text-slate-900 text-sm">
+                      {viewingOrderInfo.shippingAddress?.name || 'Direct Customer'}
+                    </strong>
+                  </div>
+                  <div>
+                    <span className="text-slate-400 block text-[10px] uppercase font-semibold">Contact Phone</span>
+                    <strong className="text-slate-900 font-mono">
+                      {viewingOrderInfo.shippingAddress?.phone || 'N/A'}
+                    </strong>
+                  </div>
+                  <div className="sm:col-span-2">
+                    <span className="text-slate-400 block text-[10px] uppercase font-semibold">Delivery Address</span>
+                    <p className="text-slate-700 leading-relaxed mt-0.5">
+                      {viewingOrderInfo.shippingAddress?.address || 'N/A'},{' '}
+                      {viewingOrderInfo.shippingAddress?.city}, {viewingOrderInfo.shippingAddress?.state} -{' '}
+                      {viewingOrderInfo.shippingAddress?.pincode}
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Payment & Invoice Overview */}
+              <div className="p-4 bg-slate-50 rounded-2xl border border-slate-200/80">
+                <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block mb-2">
+                  Payment & Invoice Information
+                </span>
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs">
+                  <div>
+                    <span className="text-slate-400 block text-[10px] uppercase font-semibold">Invoice No</span>
+                    <strong className="font-mono text-slate-900 text-[11px] bg-white px-1.5 py-0.5 rounded border border-slate-200 inline-block mt-0.5">
+                      {viewingOrderInfo.invoiceNo || 'INV-PENDING'}
+                    </strong>
+                  </div>
+                  <div>
+                    <span className="text-slate-400 block text-[10px] uppercase font-semibold">Payment Mode</span>
+                    <strong className="text-slate-900 block mt-0.5">
+                      {viewingOrderInfo.paymentMethod || 'Online'}
+                    </strong>
+                  </div>
+                  <div>
+                    <span className="text-slate-400 block text-[10px] uppercase font-semibold">Date & Time</span>
+                    <strong className="text-slate-900 block mt-0.5">
+                      {viewingOrderInfo.date || 'Today'}
+                    </strong>
+                  </div>
+                </div>
+              </div>
+
+              {/* Items List */}
+              <div className="rounded-2xl border border-slate-200/80 overflow-hidden">
+                <div className="bg-slate-100 px-4 py-2 border-b border-slate-200 text-[10px] font-bold text-slate-600 uppercase tracking-wider">
+                  Purchased Items ({viewingOrderInfo.items?.length || 0})
+                </div>
+                <div className="divide-y divide-slate-100">
+                  {viewingOrderInfo.items?.map((item, i) => (
+                    <div key={i} className="p-3 flex items-center justify-between text-xs bg-white">
+                      <div>
+                        <strong className="text-slate-900 block">{item.name}</strong>
+                        <span className="text-[10px] text-slate-500">Qty: {item.quantity}</span>
+                      </div>
+                      <div className="text-right">
+                        <span className="font-bold text-slate-900">₹{(item.price * item.quantity).toLocaleString('en-IN')}</span>
+                        <span className="text-[10px] text-slate-400 block font-mono">₹{item.price} each</span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Billing Summary */}
+              {(() => {
+                const { taxableAmount, totalGst, grandTotal } = getBillingDetails(viewingOrderInfo);
+                return (
+                  <div className="p-4 bg-teal-50/60 rounded-2xl border border-teal-200/80 text-xs space-y-1.5">
+                    <div className="flex justify-between text-slate-600">
+                      <span>Taxable Value:</span>
+                      <strong className="font-mono text-slate-800">₹{taxableAmount.toLocaleString('en-IN')}</strong>
+                    </div>
+                    <div className="flex justify-between text-slate-600">
+                      <span>GST (12%):</span>
+                      <strong className="font-mono text-slate-800">₹{totalGst.toLocaleString('en-IN')}</strong>
+                    </div>
+                    <div className="flex justify-between text-slate-900 font-black text-sm pt-2 border-t border-teal-200">
+                      <span>Grand Total:</span>
+                      <span className="text-emerald-800 text-base">₹{grandTotal.toLocaleString('en-IN')}</span>
+                    </div>
+                  </div>
+                );
+              })()}
+            </div>
+
+            {/* Actions Footer */}
+            <div className="mt-5 pt-3 border-t border-slate-100 flex items-center justify-end gap-2.5">
+              <button
+                type="button"
+                onClick={() => setViewingOrderInfo(null)}
+                className="px-4 py-2 text-xs font-bold text-slate-600 hover:bg-slate-100 rounded-xl transition-colors cursor-pointer"
+              >
+                Close
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  const targetOrder = viewingOrderInfo;
+                  setViewingOrderInfo(null);
+                  setInvoiceOrder(targetOrder);
+                }}
+                className="px-4 py-2 text-xs font-bold text-white bg-[#04433d] hover:bg-[#033631] rounded-xl shadow-xs transition-colors cursor-pointer flex items-center gap-1.5"
+              >
+                <FileText className="w-3.5 h-3.5" />
+                <span>View Full Invoice Slip</span>
+              </button>
+            </div>
           </div>
         </div>
       )}

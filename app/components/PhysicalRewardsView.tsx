@@ -12,9 +12,8 @@ import {
   Search,
   PackageCheck,
   Clock,
-  LayoutGrid,
-  List,
-  RefreshCw
+  AlertTriangle,
+  X
 } from 'lucide-react';
 import { useAdmin } from '../context/AdminContext';
 import { FastTrackRewardClaim, PhysicalRewardMilestone } from '../types';
@@ -44,7 +43,6 @@ export const PhysicalRewardsView: React.FC<PhysicalRewardsViewProps> = ({ onOpen
 
   // Active Sub-tab: 'rewards' (Reward List) vs 'winners' (Winners List)
   const [activeTab, setActiveTab] = useState<'rewards' | 'winners'>('rewards');
-  const [rewardViewMode, setRewardViewMode] = useState<'grid' | 'table'>('grid');
 
   // Search & Filter
   const [rewardSearch, setRewardSearch] = useState('');
@@ -55,6 +53,23 @@ export const PhysicalRewardsView: React.FC<PhysicalRewardsViewProps> = ({ onOpen
   const [editingReward, setEditingReward] = useState<FastTrackRewardClaim | null>(null);
   const [courierInput, setCourierInput] = useState('');
 
+  // Delete Confirmation Cards
+  const [milestoneToDelete, setMilestoneToDelete] = useState<PhysicalRewardMilestone | null>(null);
+  const [winnerToDelete, setWinnerToDelete] = useState<FastTrackRewardClaim | null>(null);
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setMilestoneToDelete(null);
+        setWinnerToDelete(null);
+      }
+    };
+    if (milestoneToDelete || winnerToDelete) {
+      window.addEventListener('keydown', handleKeyDown);
+    }
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [milestoneToDelete, winnerToDelete]);
+
   // Pagination
   const [rewardPage, setRewardPage] = useState<number>(1);
   const [rewardPerPage, setRewardPerPage] = useState<number>(8);
@@ -63,13 +78,13 @@ export const PhysicalRewardsView: React.FC<PhysicalRewardsViewProps> = ({ onOpen
 
   // Filtered Reward List
   const filteredMilestones = useMemo(() => {
-    return rewardMilestones.filter(m => {
-      const q = rewardSearch.toLowerCase();
-      return (
-        m.reward.toLowerCase().includes(q) ||
-        m.category.toLowerCase().includes(q) ||
-        m.month.toLowerCase().includes(q)
-      );
+    return (rewardMilestones || []).filter(m => {
+      if (!m) return false;
+      const q = (rewardSearch || '').toLowerCase().trim();
+      const rew = (m.reward || '').toLowerCase();
+      const cat = (m.category || '').toLowerCase();
+      const mon = (m.month || '').toLowerCase();
+      return !q || rew.includes(q) || cat.includes(q) || mon.includes(q);
     });
   }, [rewardMilestones, rewardSearch]);
 
@@ -80,12 +95,14 @@ export const PhysicalRewardsView: React.FC<PhysicalRewardsViewProps> = ({ onOpen
 
   // Filtered Winners List
   const filteredWinners = useMemo(() => {
-    return rewards.filter(rew => {
-      const matchesSearch =
-        rew.associateName.toLowerCase().includes(winnerSearch.toLowerCase()) ||
-        rew.associateId.toLowerCase().includes(winnerSearch.toLowerCase()) ||
-        rew.id.toLowerCase().includes(winnerSearch.toLowerCase()) ||
-        rew.reward.toLowerCase().includes(winnerSearch.toLowerCase());
+    return (rewards || []).filter(rew => {
+      if (!rew) return false;
+      const q = (winnerSearch || '').toLowerCase().trim();
+      const aName = (rew.associateName || '').toLowerCase();
+      const aId = (rew.associateId || '').toLowerCase();
+      const rId = (rew.id || '').toLowerCase();
+      const rReward = (rew.reward || '').toLowerCase();
+      const matchesSearch = !q || aName.includes(q) || aId.includes(q) || rId.includes(q) || rReward.includes(q);
       const matchesStatus =
         winnerStatusFilter === 'ALL' || rew.status === winnerStatusFilter;
       return matchesSearch && matchesStatus;
@@ -232,12 +249,13 @@ export const PhysicalRewardsView: React.FC<PhysicalRewardsViewProps> = ({ onOpen
             </p>
           </div>
 
-          <div className="flex items-center gap-2.5 flex-wrap">
+          <div className="flex items-center gap-2.5 flex-nowrap shrink-0">
             {/* Separate Sub-tabs: Reward List vs Winners List */}
             <div className="flex items-center gap-1.5 bg-slate-100 p-1 rounded-2xl border border-slate-200/90">
               <button
+                type="button"
                 onClick={() => { setActiveTab('rewards'); setRewardPage(1); }}
-                className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
                   activeTab === 'rewards'
                     ? 'bg-[#04433d] text-white shadow-2xs'
                     : 'text-slate-600 hover:text-slate-900'
@@ -248,8 +266,9 @@ export const PhysicalRewardsView: React.FC<PhysicalRewardsViewProps> = ({ onOpen
               </button>
 
               <button
+                type="button"
                 onClick={() => { setActiveTab('winners'); setWinnerPage(1); }}
-                className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
                   activeTab === 'winners'
                     ? 'bg-[#04433d] text-white shadow-2xs'
                     : 'text-slate-600 hover:text-slate-900'
@@ -260,20 +279,11 @@ export const PhysicalRewardsView: React.FC<PhysicalRewardsViewProps> = ({ onOpen
               </button>
             </div>
 
-            {/* Refresh Button */}
-            <button
-              onClick={() => refreshRewards()}
-              disabled={isRewardsLoading}
-              title="Refresh rewards from live API"
-              className="p-2 rounded-xl text-xs font-bold text-slate-600 hover:text-slate-900 bg-white hover:bg-slate-50 border border-slate-300 cursor-pointer flex items-center gap-1.5 transition-all disabled:opacity-50 shadow-xs"
-            >
-              <RefreshCw className={`w-3.5 h-3.5 ${isRewardsLoading ? 'animate-spin text-teal-600' : ''}`} />
-            </button>
-
             {/* Create Reward Button */}
             <button
+              type="button"
               onClick={handleOpenCreate}
-              className="neu-btn-primary px-4 py-2 rounded-xl text-xs font-black cursor-pointer flex items-center gap-1.5 shadow-sm"
+              className="neu-btn-primary px-4 py-2 rounded-xl text-xs font-black cursor-pointer flex items-center gap-1.5 shadow-sm whitespace-nowrap"
             >
               <Plus className="w-4 h-4" />
               <span>Create Reward</span>
@@ -299,168 +309,61 @@ export const PhysicalRewardsView: React.FC<PhysicalRewardsViewProps> = ({ onOpen
                 />
               </div>
 
-              <div className="flex items-center gap-2 self-end sm:self-auto">
-                <span className="text-[11px] text-slate-500 font-bold">View:</span>
-                <div className="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200/90">
-                  <button
-                    onClick={() => setRewardViewMode('grid')}
-                    className={`p-1.5 rounded-lg text-xs transition-all cursor-pointer ${
-                      rewardViewMode === 'grid'
-                        ? 'bg-white text-[#04433d] shadow-xs'
-                        : 'text-slate-500 hover:text-slate-800'
-                    }`}
-                    title="Grid Cards View (Website Style)"
-                  >
-                    <LayoutGrid className="w-4 h-4" />
-                  </button>
-                  <button
-                    onClick={() => setRewardViewMode('table')}
-                    className={`p-1.5 rounded-lg text-xs transition-all cursor-pointer ${
-                      rewardViewMode === 'table'
-                        ? 'bg-white text-[#04433d] shadow-xs'
-                        : 'text-slate-500 hover:text-slate-800'
-                    }`}
-                    title="Table Ledger View"
-                  >
-                    <List className="w-4 h-4" />
-                  </button>
-                </div>
-              </div>
             </div>
 
-            {/* Grid View */}
-            {rewardViewMode === 'grid' && (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-                {paginatedMilestones.map(m => (
-                  <div
-                    key={m.id}
-                    className="bg-white rounded-3xl border border-slate-200/90 overflow-hidden shadow-sm hover:shadow-md transition-all flex flex-col justify-between group"
-                  >
-                    <div className="relative h-40 bg-slate-100 overflow-hidden">
-                      <img
-                        src={m.image}
-                        alt={m.reward}
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                      />
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
-
-                      <div className="absolute top-2.5 left-2.5 right-2.5 flex items-center justify-between">
-                        <span className="px-2 py-0.5 rounded-full bg-black/60 backdrop-blur-md text-white font-extrabold text-[10px] tracking-wider uppercase border border-white/20">
-                          {m.month}
-                        </span>
-                        <span className="px-2.5 py-0.5 rounded-full bg-emerald-500 text-white font-black text-[11px] shadow">
-                          {m.value}
-                        </span>
-                      </div>
-
-                      <div className="absolute bottom-2.5 left-2.5 right-2.5">
-                        <span className="text-[9px] font-bold text-teal-300 block uppercase tracking-wider">
-                          {m.category}
-                        </span>
-                        <h4 className="text-xs font-extrabold text-white leading-tight line-clamp-1">
-                          {m.reward}
-                        </h4>
-                      </div>
-                    </div>
-
-                    <div className="p-3.5 space-y-3 flex-1 flex flex-col justify-between">
-                      <div className="space-y-2">
-                        {m.secondaryBonus && (
-                          <p className="text-[11px] text-[#0d9488] font-bold bg-teal-50/70 p-2 rounded-xl border border-teal-100 line-clamp-2">
-                            {m.secondaryBonus}
-                          </p>
-                        )}
-                        <div className="flex items-center justify-between text-xs pt-1">
-                          <span className="text-slate-500 font-bold text-[11px]">Team Target:</span>
-                          <span className="font-extrabold text-slate-800 text-[11px]">
-                            {m.teamTarget}
-                          </span>
-                        </div>
-                      </div>
-
-                      <div className="pt-2 border-t border-slate-100 flex items-center justify-end gap-2">
-                        <button
-                          onClick={() => handleEditMilestone(m)}
-                          className="px-2.5 py-1 rounded-xl text-[11px] font-bold text-teal-700 hover:text-teal-900 bg-teal-50 border border-teal-200/80 cursor-pointer flex items-center gap-1 shadow-2xs transition-all"
-                          title="Edit Reward in Builder"
-                        >
-                          <Edit2 className="w-3 h-3 text-teal-600" />
-                          <span>Edit</span>
-                        </button>
-                        <button
-                          onClick={() => {
-                            if (confirm(`Remove reward milestone "${m.reward}"?`)) {
-                              deleteRewardMilestone(m.id);
-                            }
-                          }}
-                          className="px-2 py-1 rounded-xl text-[11px] font-bold text-rose-700 hover:text-rose-900 bg-rose-50 border border-rose-200/80 cursor-pointer flex items-center shadow-2xs transition-all"
-                          title="Delete Milestone"
-                        >
-                          <Trash2 className="w-3 h-3" />
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-
             {/* Table View */}
-            {rewardViewMode === 'table' && (
-              <div className="overflow-x-auto rounded-3xl border border-slate-200/80 shadow-sm overflow-hidden">
-                <table className="admin-table">
+            <div className="rounded-[10px] border border-slate-200/80 shadow-sm overflow-hidden bg-white">
+              <div className="table-responsive-clean">
+                <table className="admin-table w-full">
                   <thead className="bg-[#04433d] text-white uppercase text-[11px] font-bold tracking-wider">
                     <tr>
-                      <th className="p-3.5 w-12 text-center">#</th>
-                      <th className="p-3.5">Milestone Month</th>
-                      <th className="p-3.5">Reward Title & Category</th>
-                      <th className="p-3.5">Value (₹)</th>
-                      <th className="p-3.5">Milestone Bonus / Perk</th>
-                      <th className="p-3.5">Team Target</th>
-                      <th className="p-3.5 text-right">Actions</th>
+                      <th className="w-8 text-center whitespace-nowrap">#</th>
+                      <th className="w-[12%] whitespace-nowrap">Milestone</th>
+                      <th className="w-[26%] whitespace-nowrap">Reward Title & Category</th>
+                      <th className="w-[12%] whitespace-nowrap">Value (₹)</th>
+                      <th className="w-[24%] whitespace-nowrap">Bonus / Perk</th>
+                      <th className="w-[14%] whitespace-nowrap">Team Target</th>
+                      <th className="text-right w-[12%] whitespace-nowrap">Actions</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-charcoal-300/20 font-medium">
+                  <tbody className="divide-y divide-charcoal-300/20 font-medium text-xs">
                     {paginatedMilestones.map((m, idx) => (
                       <tr key={m.id} className="hover:bg-white/60 transition-colors">
-                        <td className="p-3.5 text-center font-mono text-slate-400">
+                        <td className="py-2.5 px-2 text-center font-mono text-slate-400 text-[11px]">
                           {(rewardPage - 1) * rewardPerPage + idx + 1}
                         </td>
-                        <td className="p-3.5 whitespace-nowrap">
-                          <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-teal-50 text-[#0d9488] border border-teal-200">
+                        <td className="py-2.5 px-2 whitespace-nowrap">
+                          <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-teal-50 text-[#0d9488] border border-teal-200">
                             {m.month}
                           </span>
                         </td>
-                        <td className="p-3.5">
-                          <p className="font-bold text-slate-900">{m.reward}</p>
+                        <td className="py-2.5 px-2.5">
+                          <p className="font-bold text-slate-900 text-xs">{m.reward}</p>
                           <p className="text-[10px] text-slate-500">{m.category}</p>
                         </td>
-                        <td className="p-3.5 whitespace-nowrap font-black text-emerald-700">
+                        <td className="py-2.5 px-2 whitespace-nowrap font-black text-emerald-700 text-xs">
                           {m.value}
                         </td>
-                        <td className="p-3.5 text-slate-600 max-w-xs truncate">
+                        <td className="py-2.5 px-2 text-slate-600 max-w-xs truncate text-[11px]">
                           {m.secondaryBonus || '—'}
                         </td>
-                        <td className="p-3.5 whitespace-nowrap text-slate-700 font-bold">
+                        <td className="py-2.5 px-2 whitespace-nowrap text-slate-700 font-bold text-xs">
                           {m.teamTarget}
                         </td>
-                        <td className="p-3.5 text-right whitespace-nowrap">
-                          <div className="flex items-center justify-end gap-1.5">
+                        <td className="py-2.5 px-2 text-right whitespace-nowrap">
+                          <div className="flex items-center justify-end gap-1">
                             <button
                               onClick={() => handleEditMilestone(m)}
-                              className="px-2.5 py-1 rounded-xl text-[11px] font-bold text-teal-700 hover:text-teal-900 bg-teal-50 border border-teal-200/80 cursor-pointer flex items-center gap-1 shadow-2xs transition-all"
+                              className="px-2 py-1 rounded-xl text-[11px] font-bold text-teal-700 hover:text-teal-900 bg-teal-50 border border-teal-200/80 cursor-pointer flex items-center gap-1 shadow-2xs transition-all"
                               title="Edit Reward"
                             >
-                              <Edit2 className="w-3.5 h-3.5 text-teal-600" />
+                              <Edit2 className="w-3 h-3 text-teal-600" />
                               <span>Edit</span>
                             </button>
                             <button
-                              onClick={() => {
-                                if (confirm(`Remove reward milestone "${m.reward}"?`)) {
-                                  deleteRewardMilestone(m.id);
-                                }
-                              }}
-                              className="px-2 py-1 rounded-xl text-[11px] font-bold text-rose-700 hover:text-rose-900 bg-rose-50 border border-rose-200/80 cursor-pointer flex items-center shadow-2xs transition-all"
+                              type="button"
+                              onClick={() => setMilestoneToDelete(m)}
+                              className="px-1.5 py-1 rounded-xl text-[11px] font-bold text-rose-700 hover:text-rose-900 bg-rose-50 border border-rose-200/80 cursor-pointer flex items-center shadow-2xs transition-all"
                               title="Delete Milestone"
                             >
                               <Trash2 className="w-3.5 h-3.5" />
@@ -472,17 +375,17 @@ export const PhysicalRewardsView: React.FC<PhysicalRewardsViewProps> = ({ onOpen
                   </tbody>
                 </table>
               </div>
-            )}
 
-            {/* Pagination for Reward List */}
-            <TablePagination
-              currentPage={rewardPage}
-              setCurrentPage={setRewardPage}
-              itemsPerPage={rewardPerPage}
-              setItemsPerPage={setRewardPerPage}
-              totalItems={filteredMilestones.length}
-              itemLabel="Reward Milestones"
-            />
+              {/* Pagination for Reward List */}
+              <TablePagination
+                currentPage={rewardPage}
+                setCurrentPage={setRewardPage}
+                itemsPerPage={rewardPerPage}
+                setItemsPerPage={setRewardPerPage}
+                totalItems={filteredMilestones.length}
+                itemLabel="Reward Milestones"
+              />
+            </div>
           </div>
         )}
 
@@ -523,19 +426,20 @@ export const PhysicalRewardsView: React.FC<PhysicalRewardsViewProps> = ({ onOpen
             </div>
 
             {/* Winners Table */}
-            <div className="overflow-x-auto rounded-3xl border border-slate-200/80 shadow-sm overflow-hidden">
-              <table className="admin-table">
-                <thead className="bg-[#04433d] text-white uppercase text-[11px] font-bold tracking-wider">
-                  <tr>
-                    <th className="p-4">Claim ID</th>
-                    <th className="p-4">Winner Associate</th>
-                    <th className="p-4">Milestone Won</th>
-                    <th className="p-4">Reward Item</th>
-                    <th className="p-4">Category / Value</th>
-                    <th className="p-4 text-center">Dispatch Status</th>
-                    <th className="p-4 text-right">Actions</th>
-                  </tr>
-                </thead>
+            <div className="rounded-[10px] border border-slate-200/80 shadow-sm overflow-hidden bg-white">
+              <div className="table-responsive-clean">
+                <table className="admin-table w-full">
+                  <thead className="bg-[#04433d] text-white uppercase text-[11px] font-bold tracking-wider">
+                    <tr>
+                      <th className="w-[12%] whitespace-nowrap">Claim ID</th>
+                      <th className="w-[22%] whitespace-nowrap">Winner Associate</th>
+                      <th className="w-[14%] whitespace-nowrap">Milestone Won</th>
+                      <th className="w-[22%] whitespace-nowrap">Reward Item</th>
+                      <th className="w-[12%] whitespace-nowrap">Category / Value</th>
+                      <th className="text-center w-[10%] whitespace-nowrap">Dispatch Status</th>
+                      <th className="text-right w-[8%] whitespace-nowrap">Actions</th>
+                    </tr>
+                  </thead>
                 <tbody className="divide-y divide-charcoal-300/20 font-medium text-xs">
                   {paginatedWinners.length === 0 ? (
                     <tr>
@@ -550,40 +454,40 @@ export const PhysicalRewardsView: React.FC<PhysicalRewardsViewProps> = ({ onOpen
                   ) : (
                     paginatedWinners.map(rew => (
                       <tr key={rew.id} className="hover:bg-white/60 transition-colors">
-                        <td className="p-4 font-mono font-bold text-charcoal-700 text-xs">
+                        <td className="py-2.5 px-2 font-mono font-bold text-charcoal-700 text-xs">
                           {rew.id}
                         </td>
 
-                        <td className="p-4">
-                          <div className="flex items-center gap-2.5">
+                        <td className="py-2.5 px-2.5">
+                          <div className="flex items-center gap-2">
                             <div className="w-7 h-7 rounded-full bg-gradient-to-tr from-teal-600 to-teal-400 text-white flex items-center justify-center font-bold text-[11px] shadow-xs shrink-0">
-                              {rew.associateName.charAt(0)}
+                              {(rew.associateName || 'A').charAt(0).toUpperCase()}
                             </div>
                             <div>
-                              <p className="font-bold text-charcoal-900">{rew.associateName}</p>
-                              <p className="font-mono text-[10px] text-royal-700">{rew.associateId}</p>
+                              <p className="font-bold text-charcoal-900 text-xs">{rew.associateName || 'Associate'}</p>
+                              <p className="font-mono text-[9px] text-royal-700">{rew.associateId || 'SSH-LEAD'}</p>
                             </div>
                           </div>
                         </td>
 
-                        <td className="p-4 whitespace-nowrap">
-                          <span className="text-[10px] font-bold text-charcoal-700 bg-charcoal-100 px-2.5 py-0.5 rounded-full border border-charcoal-200/50">
+                        <td className="py-2.5 px-2 whitespace-nowrap">
+                          <span className="text-[10px] font-bold text-charcoal-700 bg-charcoal-100 px-2 py-0.5 rounded-full border border-charcoal-200/50">
                             {rew.milestone}
                           </span>
                         </td>
 
-                        <td className="p-4 font-bold text-charcoal-900">
+                        <td className="py-2.5 px-2 font-bold text-charcoal-900 text-xs">
                           {rew.reward}
                         </td>
 
-                        <td className="p-4 whitespace-nowrap">
-                          <p className="text-xs text-charcoal-600">{rew.category}</p>
+                        <td className="py-2.5 px-2 whitespace-nowrap">
+                          <p className="text-[11px] text-charcoal-600">{rew.category}</p>
                           <p className="text-xs font-black text-emerald-700">{rew.value}</p>
                         </td>
 
-                        <td className="p-4 text-center whitespace-nowrap">
+                        <td className="py-2.5 px-2 text-center whitespace-nowrap">
                           <span
-                            className={`inline-block text-[10px] font-extrabold px-2.5 py-0.5 rounded-full border ${
+                            className={`inline-block text-[9px] font-extrabold px-2 py-0.5 rounded-full border ${
                               rew.status === 'Delivered'
                                 ? 'bg-emerald-100 text-emerald-800 border-emerald-200'
                                 : rew.status === 'Dispatched'
@@ -594,15 +498,15 @@ export const PhysicalRewardsView: React.FC<PhysicalRewardsViewProps> = ({ onOpen
                             {rew.status}
                           </span>
                           {rew.courierDetails && (
-                            <p className="text-[10px] text-charcoal-500 mt-0.5">{rew.courierDetails}</p>
+                            <p className="text-[9px] text-charcoal-500 mt-0.5">{rew.courierDetails}</p>
                           )}
                         </td>
 
-                        <td className="p-4 text-right whitespace-nowrap">
-                          <div className="flex items-center justify-end gap-1.5">
+                        <td className="py-2.5 px-2 text-right whitespace-nowrap">
+                          <div className="flex items-center justify-end gap-1">
                             <button
                               onClick={() => handleEditWinner(rew)}
-                              className="px-2.5 py-1 rounded-xl text-[11px] font-bold text-teal-700 hover:text-teal-900 bg-teal-50 border border-teal-200/80 cursor-pointer flex items-center gap-1 shadow-2xs transition-all"
+                              className="px-2 py-1 rounded-xl text-[11px] font-bold text-teal-700 hover:text-teal-900 bg-teal-50 border border-teal-200/80 cursor-pointer flex items-center gap-1 shadow-2xs transition-all"
                               title="Edit Winner Claim"
                             >
                               <Edit2 className="w-3.5 h-3.5 text-teal-600" />
@@ -615,33 +519,30 @@ export const PhysicalRewardsView: React.FC<PhysicalRewardsViewProps> = ({ onOpen
                                   setEditingReward(rew);
                                   setCourierInput('Delhivery Safe Express (DEL9021920IN)');
                                 }}
-                                className="px-2.5 py-1 text-xs font-bold text-amber-800 hover:text-amber-950 bg-amber-50 border border-amber-200/80 rounded-xl cursor-pointer shadow-2xs transition-all"
+                                className="px-2 py-1 text-[11px] font-bold text-amber-800 hover:text-amber-950 bg-amber-50 border border-amber-200/80 rounded-xl cursor-pointer shadow-2xs transition-all"
                               >
-                                Dispatch Gift
+                                Dispatch
                               </button>
                             )}
 
                             {rew.status === 'Dispatched' && (
                               <button
                                 onClick={() => updateRewardStatus(rew.id, 'Delivered')}
-                                className="px-2.5 py-1 text-xs font-bold text-emerald-800 hover:text-emerald-950 bg-emerald-50 border border-emerald-200/80 rounded-xl cursor-pointer shadow-2xs transition-all"
+                                className="px-2 py-1 text-[11px] font-bold text-emerald-800 hover:text-emerald-950 bg-emerald-50 border border-emerald-200/80 rounded-xl cursor-pointer shadow-2xs transition-all"
                               >
-                                Mark Delivered
+                                Delivered
                               </button>
                             )}
 
                             {rew.status === 'Delivered' && (
-                              <span className="text-xs font-bold text-emerald-600 flex items-center gap-1">
-                                <CheckCircle className="w-3.5 h-3.5" /> Completed
+                              <span className="text-[11px] font-bold text-emerald-600 flex items-center gap-1">
+                                <CheckCircle className="w-3.5 h-3.5" /> Done
                               </span>
                             )}
 
                             <button
-                              onClick={() => {
-                                if (confirm(`Remove winner record for ${rew.associateName}?`)) {
-                                  deleteReward(rew.id);
-                                }
-                              }}
+                              type="button"
+                              onClick={() => setWinnerToDelete(rew)}
                               className="px-2 py-1 rounded-xl text-[11px] font-bold text-rose-700 hover:text-rose-900 bg-rose-50 border border-rose-200/80 cursor-pointer flex items-center shadow-2xs transition-all"
                               title="Delete Winner Claim"
                             >
@@ -654,17 +555,18 @@ export const PhysicalRewardsView: React.FC<PhysicalRewardsViewProps> = ({ onOpen
                   )}
                 </tbody>
               </table>
-
-              {/* Pagination for Winners List */}
-              <TablePagination
-                currentPage={winnerPage}
-                setCurrentPage={setWinnerPage}
-                itemsPerPage={winnerPerPage}
-                setItemsPerPage={setWinnerPerPage}
-                totalItems={filteredWinners.length}
-                itemLabel="Winners"
-              />
             </div>
+
+            {/* Pagination for Winners List */}
+            <TablePagination
+              currentPage={winnerPage}
+              setCurrentPage={setWinnerPage}
+              itemsPerPage={winnerPerPage}
+              setItemsPerPage={setWinnerPerPage}
+              totalItems={filteredWinners.length}
+              itemLabel="Winners"
+            />
+          </div>
           </div>
         )}
       </div>
@@ -713,6 +615,133 @@ export const PhysicalRewardsView: React.FC<PhysicalRewardsViewProps> = ({ onOpen
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+      {/* Delete Reward Milestone Confirmation Card Modal */}
+      {milestoneToDelete && (
+        <div
+          className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center z-50 p-4 animate-in fade-in-50"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setMilestoneToDelete(null);
+          }}
+        >
+          <div
+            className="bg-white rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl border border-slate-200/90 animate-in zoom-in-95 overflow-hidden"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Header with Close */}
+            <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+              <div className="flex items-center gap-2 text-rose-600">
+                <AlertTriangle className="w-5 h-5 text-rose-600" />
+                <h3 className="font-bold text-slate-900 text-base">Delete Reward Milestone</h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setMilestoneToDelete(null)}
+                className="p-1.5 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-lg cursor-pointer transition-colors"
+                aria-label="Close"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            {/* Body */}
+            <div className="mt-4 text-center">
+              <div className="w-14 h-14 mx-auto mb-3 rounded-2xl bg-rose-50 border border-rose-200 flex items-center justify-center text-rose-600 shadow-2xs">
+                <Trash2 className="w-7 h-7" />
+              </div>
+              <h4 className="text-base font-black text-slate-900">Are you sure you want to delete this reward?</h4>
+              <p className="text-xs text-slate-500 mt-1.5 leading-relaxed">
+                Reward milestone <strong className="text-slate-900">&ldquo;{milestoneToDelete.reward}&rdquo;</strong> will be permanently removed. This action cannot be undone.
+              </p>
+
+              {/* Action Buttons */}
+              <div className="flex items-center gap-3 pt-5">
+                <button
+                  type="button"
+                  onClick={() => setMilestoneToDelete(null)}
+                  className="flex-1 py-2.5 px-4 rounded-xl text-xs font-bold text-slate-700 bg-white hover:bg-slate-100 border border-slate-300 transition-all cursor-pointer shadow-xs"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    deleteRewardMilestone(milestoneToDelete.id);
+                    setMilestoneToDelete(null);
+                  }}
+                  className="flex-1 py-2.5 px-4 rounded-xl text-xs font-bold text-white bg-rose-600 hover:bg-rose-700 border border-rose-700 shadow-md transition-all cursor-pointer flex items-center justify-center gap-1.5"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                  <span>Confirm Delete</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Delete Winner Record Confirmation Card Modal */}
+      {winnerToDelete && (
+        <div
+          className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center z-50 p-4 animate-in fade-in-50"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setWinnerToDelete(null);
+          }}
+        >
+          <div
+            className="bg-white rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl border border-slate-200/90 animate-in zoom-in-95 overflow-hidden"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Header with Close */}
+            <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+              <div className="flex items-center gap-2 text-rose-600">
+                <AlertTriangle className="w-5 h-5 text-rose-600" />
+                <h3 className="font-bold text-slate-900 text-base">Delete Winner Record</h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setWinnerToDelete(null)}
+                className="p-1.5 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-lg cursor-pointer transition-colors"
+                aria-label="Close"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            {/* Body */}
+            <div className="mt-4 text-center">
+              <div className="w-14 h-14 mx-auto mb-3 rounded-2xl bg-rose-50 border border-rose-200 flex items-center justify-center text-rose-600 shadow-2xs">
+                <Trash2 className="w-7 h-7" />
+              </div>
+              <h4 className="text-base font-black text-slate-900">Are you sure you want to remove this record?</h4>
+              <p className="text-xs text-slate-500 mt-1.5 leading-relaxed">
+                Winner claim for <strong className="text-slate-900">{winnerToDelete.associateName}</strong> will be removed. This action cannot be undone.
+              </p>
+
+              {/* Action Buttons */}
+              <div className="flex items-center gap-3 pt-5">
+                <button
+                  type="button"
+                  onClick={() => setWinnerToDelete(null)}
+                  className="flex-1 py-2.5 px-4 rounded-xl text-xs font-bold text-slate-700 bg-white hover:bg-slate-100 border border-slate-300 transition-all cursor-pointer shadow-xs"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    deleteReward(winnerToDelete.id);
+                    setWinnerToDelete(null);
+                  }}
+                  className="flex-1 py-2.5 px-4 rounded-xl text-xs font-bold text-white bg-rose-600 hover:bg-rose-700 border border-rose-700 shadow-md transition-all cursor-pointer flex items-center justify-center gap-1.5"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                  <span>Confirm Delete</span>
+                </button>
+              </div>
+            </div>
           </div>
         </div>
       )}

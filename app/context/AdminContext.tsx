@@ -30,10 +30,19 @@ import { tourService } from '../services/tourService';
 import { rewardService } from '../services/rewardService';
 
 export interface AdminUser {
+  id?: string;
   email: string;
   name: string;
   role: string;
+  phone?: string;
   avatar?: string;
+  joinedDate?: string;
+  address?: {
+    street?: string;
+    city?: string;
+    state?: string;
+    pincode?: string;
+  };
   loginTime: string;
 }
 
@@ -49,6 +58,9 @@ interface AdminContextType {
   adminUser: AdminUser | null;
   login: (email: string, pass: string) => boolean;
   logout: () => void;
+  isLogoutConfirmOpen: boolean;
+  setIsLogoutConfirmOpen: (open: boolean) => void;
+  updateAdminProfile: (updates: Partial<AdminUser>) => void;
 
   currentTab: string;
   setCurrentTab: (tab: string) => void;
@@ -118,11 +130,12 @@ interface AdminContextType {
   refreshRewards: () => Promise<void>;
   addTour: (tour: Partial<TourQualification>) => void;
   updateTour: (id: string, updates: Partial<TourQualification>) => void;
-  deleteTour: (id: string) => void;
-  updateTourStatus: (id: string, status: TourQualification['status'], voucher?: string) => void;
-  addTourPackage: (pkg: Partial<TourPackage>) => void;
-  updateTourPackage: (id: string, updates: Partial<TourPackage>) => void;
-  deleteTourPackage: (id: string) => void;
+  deleteTour: (id: string) => Promise<boolean>;
+  updateTourStatus: (id: string, status: TourQualification['status'], voucher?: string) => Promise<boolean>;
+  addTourPackage: (pkg: Partial<TourPackage>) => Promise<boolean>;
+  updateTourPackage: (id: string, updates: Partial<TourPackage>) => Promise<boolean>;
+  deleteTourPackage: (id: string) => Promise<boolean>;
+  getTourById: (id: string) => Promise<TourPackage | TourQualification | null>;
   addReward: (reward: Partial<FastTrackRewardClaim>) => void;
   updateReward: (id: string, updates: Partial<FastTrackRewardClaim>) => void;
   deleteReward: (id: string) => void;
@@ -172,6 +185,7 @@ const STORAGE_KEYS = {
 
 export const AdminProvider = ({ children }: { children: ReactNode }) => {
   const [isAuthenticated, setIsAuthenticated] = useState<boolean>(true);
+  const [isLogoutConfirmOpen, setIsLogoutConfirmOpen] = useState<boolean>(false);
 
   const [adminUser, setAdminUser] = useState<AdminUser | null>(() => {
     if (typeof window === 'undefined') {
@@ -258,6 +272,39 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
     showToast('Admin session closed. Redirecting to website login...', 'info');
   };
 
+  const updateAdminProfile = (updates: Partial<AdminUser>) => {
+    setAdminUser(prev => {
+      const base: AdminUser = prev || {
+        id: 'SSH-10001',
+        email: 'admin@sshealthcare.in',
+        name: 'Founder Desk',
+        role: 'Super Admin • Founder Desk',
+        phone: '+91 98111 22334',
+        joinedDate: '01 Jan 2024',
+        address: {
+          street: 'SS Healthcare Towers, Plot 42, Cyber Park, Sector 62',
+          city: 'Noida',
+          state: 'Uttar Pradesh',
+          pincode: '201309'
+        },
+        loginTime: '10:00 AM'
+      };
+      const updated: AdminUser = {
+        ...base,
+        ...updates,
+        address: {
+          ...base.address,
+          ...(updates.address || {})
+        }
+      };
+      if (typeof window !== 'undefined') {
+        localStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(updated));
+      }
+      return updated;
+    });
+    showToast('Admin profile updated successfully!', 'success');
+  };
+
   // Load Initial State with localStorage and check website data integration
   const [associates, setAssociates] = useState<Associate[]>(() => {
     if (typeof window === 'undefined') return INITIAL_ASSOCIATES;
@@ -307,7 +354,16 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
     if (typeof window === 'undefined') return INITIAL_ORDERS;
     try {
       const saved = localStorage.getItem(STORAGE_KEYS.ORDERS);
-      if (saved) return JSON.parse(saved);
+      if (saved) {
+        const parsed: Order[] = JSON.parse(saved);
+        const combined = [...parsed];
+        for (const o of INITIAL_ORDERS) {
+          if (!combined.some(item => item.orderId === o.orderId)) {
+            combined.unshift(o);
+          }
+        }
+        return combined;
+      }
 
       // Check if website orders exist in localStorage
       const websiteOrders = localStorage.getItem('ssh_orders');
@@ -386,7 +442,24 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
     if (typeof window === 'undefined') return INITIAL_TOUR_PACKAGES;
     try {
       const saved = localStorage.getItem(STORAGE_KEYS.TOUR_PACKAGES);
-      if (saved) return JSON.parse(saved);
+      if (saved) {
+        const parsed: TourPackage[] = JSON.parse(saved);
+        // If saved data is corrupt or carries legacy 'Product Stock' / skyfee pad images, reset to INITIAL_TOUR_PACKAGES
+        const hasLegacyArtifacts = parsed.some(
+          pkg =>
+            !pkg.highlights ||
+            (pkg.tourType && pkg.tourType.toLowerCase() === 'product stock') ||
+            (pkg.image && (pkg.image.includes('skyfee') || pkg.image.includes('product.jpg'))) ||
+            (pkg.teamNeeded && pkg.teamNeeded.includes('Associates'))
+        );
+
+        if (hasLegacyArtifacts || parsed.length < INITIAL_TOUR_PACKAGES.length) {
+          localStorage.setItem(STORAGE_KEYS.TOUR_PACKAGES, JSON.stringify(INITIAL_TOUR_PACKAGES));
+          return INITIAL_TOUR_PACKAGES;
+        }
+
+        return parsed;
+      }
     } catch (e) {
       console.error(e);
     }
@@ -976,7 +1049,7 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
     showToast(`Tour package "${updates.destination || id}" updated!`, 'success');
   };
 
-  const deleteTour = (id: string) => {
+  const deleteTour = async (id: string): Promise<boolean> => {
     setTours(prev => {
       const updated = prev.filter(t => t.id !== id);
       if (typeof window !== 'undefined') {
@@ -984,10 +1057,22 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
       }
       return updated;
     });
-    showToast(`Tour package removed`, 'info');
+
+    const res = await tourService.deleteTour(id);
+    if (res.success) {
+      showToast(res.message || 'Tour qualification deleted from server', 'info');
+      await refreshTours();
+      return true;
+    }
+    showToast('Tour qualification removed locally (offline mode)', 'info');
+    return true;
   };
 
-  const updateTourStatus = (id: string, status: TourQualification['status'], voucher?: string) => {
+  const updateTourStatus = async (
+    id: string,
+    status: TourQualification['status'],
+    voucher?: string
+  ): Promise<boolean> => {
     setTours(prev => {
       const updated = prev.map(t => (t.id === id ? { ...t, status, travelVoucherNo: voucher || t.travelVoucherNo } : t));
       if (typeof window !== 'undefined') {
@@ -997,44 +1082,73 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
     });
 
     // API Integration: PUT /api/admin/tours/:id
-    if (voucher) {
-      tourService.issueVoucher(id, voucher).catch(err => console.warn('[tourService.issueVoucher]', err.message));
-    } else {
-      tourService.updateTour(id, { status } as Partial<TourPackage & TourQualification>).catch(err => console.warn('[tourService.updateTour]', err.message));
-    }
+    const res = voucher
+      ? await tourService.issueVoucher(id, voucher)
+      : await tourService.updateTour(id, { status } as Partial<TourPackage & TourQualification>);
 
-    showToast(`Tour status updated to ${status}`, 'success');
+    if (res.success) {
+      showToast(`Tour status updated to ${status}`, 'success');
+      await refreshTours();
+      return true;
+    }
+    showToast(`Tour status updated locally (${res.error || 'offline'})`, 'info');
+    return true;
   };
 
-  const addTourPackage = (data: Partial<TourPackage>) => {
-    const newId = `pkg-${Date.now()}`;
+  const getTourById = async (id: string): Promise<TourPackage | TourQualification | null> => {
+    const res = await tourService.getTourById(id);
+    if (res.success && res.data) {
+      return res.data;
+    }
+    const localPkg = tourPackages.find(p => p.id === id);
+    if (localPkg) return localPkg;
+    const localTour = tours.find(t => t.id === id);
+    return localTour || null;
+  };
+
+  const addTourPackage = async (data: Partial<TourPackage>): Promise<boolean> => {
+    const res = await tourService.createTour({
+      ...data,
+      isCatalog: true
+    });
+
+    const serverPkg = res.success && res.data ? (res.data as TourPackage) : null;
     const newPkg: TourPackage = {
-      id: data.id || newId,
-      rank: data.rank || 'Ruby',
-      destination: data.destination || 'New Tour Destination',
-      duration: data.duration || '2 Nights / 3 Days',
-      tourType: data.tourType || 'NATIONAL LEADERSHIP RETREAT',
-      image: data.image || 'https://images.unsplash.com/photo-1597074866923-dc0589150358?auto=format&fit=crop&w=800&q=80',
-      teamNeeded: data.teamNeeded || '5 Direct Leaders',
-      highlights: data.highlights && data.highlights.length > 0 ? data.highlights : ['4-Star Luxury Stay', 'Gourmet Dining Included'],
-      notes: data.notes || `${data.tourType || 'Retreat'} • Criteria: ${data.teamNeeded || '5 Leaders'}`
+      id: serverPkg?.id || data.id || `pkg-${Date.now()}`,
+      rank: serverPkg?.rank || data.rank || 'Ruby',
+      destination: serverPkg?.destination || data.destination || 'New Tour Destination',
+      duration: serverPkg?.duration || data.duration || '2 Nights / 3 Days',
+      tourType: serverPkg?.tourType || data.tourType || 'National Hill Retreat',
+      image: serverPkg?.image || data.image || 'https://images.unsplash.com/photo-1597074866923-dc0589150358?auto=format&fit=crop&w=800&q=80',
+      teamNeeded: serverPkg?.teamNeeded || data.teamNeeded || '5 Direct Leaders',
+      highlights:
+        serverPkg?.highlights && serverPkg.highlights.length > 0
+          ? serverPkg.highlights
+          : data.highlights && data.highlights.length > 0
+          ? data.highlights
+          : ['4-Star Luxury Stay', 'Gourmet Dining Included'],
+      notes: serverPkg?.notes || data.notes || `${data.tourType || 'Retreat'} • Criteria: ${data.teamNeeded || '5 Leaders'}`
     };
+
     setTourPackages(prev => {
-      const updated = [newPkg, ...prev];
+      const updated = [newPkg, ...prev.filter(p => p.id !== newPkg.id)];
       if (typeof window !== 'undefined') {
         localStorage.setItem(STORAGE_KEYS.TOUR_PACKAGES, JSON.stringify(updated));
       }
       return updated;
     });
 
-    // API Integration: POST /api/admin/tours
-    tourService.createTour(newPkg).catch(err => console.warn('[tourService.createTour]', err.message));
-
-    showToast(`Tour package "${newPkg.destination}" created successfully!`, 'success');
+    if (res.success) {
+      await refreshTours();
+      showToast(res.message || `Tour package "${newPkg.destination}" published!`, 'success');
+    } else {
+      showToast(`Tour package "${newPkg.destination}" saved locally (${res.error || 'offline'})`, 'info');
+    }
     triggerConfetti();
+    return true;
   };
 
-  const updateTourPackage = (id: string, updates: Partial<TourPackage>) => {
+  const updateTourPackage = async (id: string, updates: Partial<TourPackage>): Promise<boolean> => {
     setTourPackages(prev => {
       const updated = prev.map(p => (p.id === id ? { ...p, ...updates } : p));
       if (typeof window !== 'undefined') {
@@ -1044,12 +1158,17 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
     });
 
     // API Integration: PUT /api/admin/tours/:id
-    tourService.updateTour(id, updates).catch(err => console.warn('[tourService.updateTour]', err.message));
-
-    showToast('Tour package updated successfully!', 'success');
+    const res = await tourService.updateTour(id, updates);
+    if (res.success) {
+      await refreshTours();
+      showToast(res.message || 'Tour package updated on server!', 'success');
+      return true;
+    }
+    showToast(`Tour package updated locally (${res.error || 'offline'})`, 'info');
+    return true;
   };
 
-  const deleteTourPackage = (id: string) => {
+  const deleteTourPackage = async (id: string): Promise<boolean> => {
     setTourPackages(prev => {
       const updated = prev.filter(p => p.id !== id);
       if (typeof window !== 'undefined') {
@@ -1059,9 +1178,14 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
     });
 
     // API Integration: DELETE /api/admin/tours/:id
-    tourService.deleteTour(id).catch(err => console.warn('[tourService.deleteTour]', err.message));
-
-    showToast('Tour package deleted', 'info');
+    const res = await tourService.deleteTour(id);
+    if (res.success) {
+      await refreshTours();
+      showToast(res.message || 'Tour package deleted from server', 'info');
+      return true;
+    }
+    showToast('Tour package deleted locally', 'info');
+    return true;
   };
 
   const addReward = (data: Partial<FastTrackRewardClaim>) => {
@@ -1273,6 +1397,9 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
         adminUser,
         login,
         logout,
+        isLogoutConfirmOpen,
+        setIsLogoutConfirmOpen,
+        updateAdminProfile,
         currentTab,
         setCurrentTab,
         associates,
@@ -1328,6 +1455,7 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
         addTourPackage,
         updateTourPackage,
         deleteTourPackage,
+        getTourById,
         isToursLoading,
         toursError,
         refreshTours,

@@ -28,7 +28,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   isCollapsed,
   setIsCollapsed
 }) => {
-  const { currentTab, setCurrentTab, stats, logout } = useAdmin();
+  const { currentTab, setCurrentTab, stats, setIsLogoutConfirmOpen } = useAdmin();
 
   const navItems = [
     {
@@ -163,14 +163,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     setIsOpen(false);
                   }}
                   className={`relative transition-all duration-200 cursor-pointer ${isCollapsed
-                      ? `w-11 h-11 mx-auto flex items-center justify-center rounded-2xl ${isActive
-                        ? 'bg-white text-[#04433d] shadow-md font-bold'
-                        : 'text-teal-200/80 hover:text-white hover:bg-[#032e29]'
-                      }`
-                      : `w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl font-medium text-sm ${isActive
-                        ? 'bg-white text-[#04433d] shadow-md font-bold'
-                        : 'text-slate-300 hover:bg-[#032e29] hover:text-white'
-                      }`
+                    ? `w-11 h-11 mx-auto flex items-center justify-center rounded-2xl ${isActive
+                      ? 'bg-white text-[#04433d] shadow-md font-bold'
+                      : 'text-teal-200/80 hover:text-white hover:bg-[#032e29]'
+                    }`
+                    : `w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl font-medium text-sm ${isActive
+                      ? 'bg-white text-[#04433d] shadow-md font-bold'
+                      : 'text-slate-300 hover:bg-[#032e29] hover:text-white'
+                    }`
                     }`}
                   title={isCollapsed ? item.label : undefined}
                 >
@@ -213,8 +213,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
                       {item.badge && !isActive && (
                         <span
                           className={`text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 ${item.badgeColor
-                              ? `${item.badgeColor} text-white`
-                              : 'bg-[#033933] text-teal-300 border border-teal-500/30'
+                            ? `${item.badgeColor} text-white`
+                            : 'bg-[#033933] text-teal-300 border border-teal-500/30'
                             }`}
                         >
                           {item.badge}
@@ -252,11 +252,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             /* Collapsed Admin Mini Avatar */
             <div className="relative group">
               <button
-                onClick={() => {
-                  if (confirm('Sign out of the Admin Portal?')) {
-                    logout();
-                  }
-                }}
+                onClick={() => setIsLogoutConfirmOpen(true)}
                 className="w-10 h-10 rounded-xl bg-[#032e29] hover:bg-rose-950/50 text-teal-300 hover:text-rose-300 border border-[#0d9488]/40 flex items-center justify-center font-bold text-xs cursor-pointer transition-colors"
                 title="Super Admin • Sign Out"
               >
@@ -286,11 +282,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               </div>
 
               <button
-                onClick={() => {
-                  if (confirm('Sign out of the Admin Portal?')) {
-                    logout();
-                  }
-                }}
+                onClick={() => setIsLogoutConfirmOpen(true)}
                 className="w-full flex items-center justify-center gap-2 py-1.5 px-3 rounded-xl bg-[#032e29]/70 hover:bg-rose-950/40 text-teal-300 hover:text-rose-300 border border-teal-500/20 hover:border-rose-500/30 text-xs font-semibold transition-colors cursor-pointer"
               >
                 <LogOut className="w-3.5 h-3.5" />
