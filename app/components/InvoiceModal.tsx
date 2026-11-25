@@ -45,11 +45,11 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({ order, onClose }) =>
       }}
     >
       <div
-        className="bg-white rounded-2xl max-w-3xl w-full max-h-[90vh] flex flex-col shadow-2xl border border-slate-200/90 animate-in fade-in-50 zoom-in-95 overflow-hidden print:max-h-none print:shadow-none print:border-none print:w-full print:m-0 print:overflow-visible"
+        className="bg-white rounded-3xl max-w-4xl w-full max-h-[90vh] flex flex-col shadow-2xl border border-slate-200/90 animate-in fade-in-50 zoom-in-95 overflow-hidden print:max-h-none print:shadow-none print:border-none print:w-full print:m-0 print:overflow-visible"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Modal Action Bar (Sticky at top, hidden in print) */}
-        <div className="shrink-0 print:hidden p-3.5 sm:px-6 border-b border-slate-200 flex items-center justify-between bg-slate-50/95 backdrop-blur-xs rounded-t-2xl z-10">
+        <div className="shrink-0 print:hidden p-3.5 sm:px-6 border-b border-slate-200 flex items-center justify-between bg-slate-50/95 backdrop-blur-xs rounded-t-3xl z-10">
           <div className="flex items-center gap-2">
             <span className="font-bold text-slate-800 text-xs sm:text-sm">Official GST Tax Invoice Preview</span>
             <span className="text-[11px] bg-emerald-100 text-emerald-800 font-bold px-2 py-0.5 rounded border border-emerald-300">
@@ -171,18 +171,18 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({ order, onClose }) =>
           </div>
 
           {/* Line Items Table */}
-          <div className="mt-5 border border-slate-300 rounded-xl overflow-hidden">
-            <table className="w-full text-left text-xs border-collapse">
+          <div className="mt-5 border border-slate-200 rounded-2xl overflow-x-auto shadow-2xs">
+            <table className="w-full text-left text-xs border-collapse min-w-[760px]">
               <thead>
-                <tr className="bg-slate-900 text-white font-bold uppercase text-[10px] tracking-wider">
-                  <th className="py-2.5 px-3 border-r border-slate-700">#</th>
-                  <th className="py-2.5 px-3 border-r border-slate-700">Item Description (Skyfee™ Anion)</th>
-                  <th className="py-2.5 px-3 text-center border-r border-slate-700">HSN Code</th>
-                  <th className="py-2.5 px-3 text-center border-r border-slate-700">Qty</th>
-                  <th className="py-2.5 px-3 text-right border-r border-slate-700">Rate (₹)</th>
-                  <th className="py-2.5 px-3 text-right border-r border-slate-700">Taxable (₹)</th>
-                  <th className="py-2.5 px-3 text-right border-r border-slate-700">CGST (6%)</th>
-                  <th className="py-2.5 px-3 text-right border-r border-slate-700">SGST (6%)</th>
+                <tr className="bg-[#04433d] text-white font-bold uppercase text-[10px] tracking-wider">
+                  <th className="py-2.5 px-3 border-r border-[#0d9488]/40">#</th>
+                  <th className="py-2.5 px-3 border-r border-[#0d9488]/40">Item Description (Skyfee™ Anion)</th>
+                  <th className="py-2.5 px-3 text-center border-r border-[#0d9488]/40">HSN Code</th>
+                  <th className="py-2.5 px-3 text-center border-r border-[#0d9488]/40">Qty</th>
+                  <th className="py-2.5 px-3 text-right border-r border-[#0d9488]/40">Rate (₹)</th>
+                  <th className="py-2.5 px-3 text-right border-r border-[#0d9488]/40">Taxable (₹)</th>
+                  <th className="py-2.5 px-3 text-right border-r border-[#0d9488]/40">CGST (6%)</th>
+                  <th className="py-2.5 px-3 text-right border-r border-[#0d9488]/40">SGST (6%)</th>
                   <th className="py-2.5 px-3 text-right">Total (₹)</th>
                 </tr>
               </thead>
@@ -265,6 +265,16 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({ order, onClose }) =>
               <p className="text-[10px] text-slate-500 font-medium">For SS Healthcare</p>
             </div>
           </div>
+        </div>
+
+        {/* Modal Bottom Close (Hidden in print) */}
+        <div className="shrink-0 print:hidden bg-slate-50 p-3.5 sm:px-6 border-t border-slate-200 flex justify-end rounded-b-3xl">
+          <button
+            onClick={onClose}
+            className="px-5 py-2 bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold rounded-xl text-xs transition-colors cursor-pointer"
+          >
+            Close Invoice
+          </button>
         </div>
       </div>
     </div>
