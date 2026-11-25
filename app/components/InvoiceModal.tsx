@@ -45,7 +45,7 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({ order, onClose }) =>
       }}
     >
       <div
-        className="bg-white rounded-3xl max-w-4xl w-full max-h-[90vh] flex flex-col shadow-2xl border border-slate-200/90 animate-in fade-in-50 zoom-in-95 overflow-hidden print:max-h-none print:shadow-none print:border-none print:w-full print:m-0 print:overflow-visible"
+        className="bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] flex flex-col shadow-2xl border border-slate-200/90 animate-in fade-in-50 zoom-in-95 overflow-hidden print:max-h-none print:shadow-none print:border-none print:w-full print:m-0 print:overflow-visible"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Modal Action Bar (Sticky at top, hidden in print) */}
@@ -76,7 +76,7 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({ order, onClose }) =>
         </div>
 
         {/* Printable & Scrollable Invoice Container */}
-        <div className="flex-1 overflow-y-auto p-5 sm:p-8 font-sans text-slate-900 bg-white print:overflow-visible print:p-0" id="printable-invoice">
+        <div className="flex-1 overflow-y-auto p-5 sm:p-7 font-sans text-slate-900 bg-white print:overflow-visible print:p-0" id="printable-invoice">
           {/* Header */}
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between pb-5 border-b-2 border-slate-900 gap-4">
             <div>
@@ -171,42 +171,37 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({ order, onClose }) =>
           </div>
 
           {/* Line Items Table */}
-          <div className="mt-5 border border-slate-200 rounded-2xl overflow-x-auto shadow-2xs">
-            <table className="w-full text-left text-xs border-collapse min-w-[760px]">
+          <div className="mt-5 border border-slate-200 rounded-2xl overflow-hidden shadow-2xs">
+            <table className="w-full text-left text-xs border-collapse">
               <thead>
                 <tr className="bg-[#04433d] text-white font-bold uppercase text-[10px] tracking-wider">
-                  <th className="py-2.5 px-3 border-r border-[#0d9488]/40">#</th>
-                  <th className="py-2.5 px-3 border-r border-[#0d9488]/40">Item Description (Skyfee™ Anion)</th>
-                  <th className="py-2.5 px-3 text-center border-r border-[#0d9488]/40">HSN Code</th>
-                  <th className="py-2.5 px-3 text-center border-r border-[#0d9488]/40">Qty</th>
-                  <th className="py-2.5 px-3 text-right border-r border-[#0d9488]/40">Rate (₹)</th>
-                  <th className="py-2.5 px-3 text-right border-r border-[#0d9488]/40">Taxable (₹)</th>
-                  <th className="py-2.5 px-3 text-right border-r border-[#0d9488]/40">CGST (6%)</th>
-                  <th className="py-2.5 px-3 text-right border-r border-[#0d9488]/40">SGST (6%)</th>
+                  <th className="py-2.5 px-3 border-r border-[#0d9488]/40">Item & Description</th>
+                  <th className="py-2.5 px-2 text-center border-r border-[#0d9488]/40">HSN</th>
+                  <th className="py-2.5 px-2 text-center border-r border-[#0d9488]/40">Qty</th>
+                  <th className="py-2.5 px-3 text-right border-r border-[#0d9488]/40">Taxable</th>
+                  <th className="py-2.5 px-3 text-right border-r border-[#0d9488]/40">GST 12%</th>
                   <th className="py-2.5 px-3 text-right">Total (₹)</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-200">
                 {order.items.map((item, idx) => {
-                  const lineTaxable = Math.round((item.price * item.quantity) / 1.12);
-                  const lineTax = Math.round(lineTaxable * 0.06);
+                  const itemPrice = item.price * item.quantity;
+                  const lineTaxable = Math.round(itemPrice / 1.12);
+                  const lineTax = itemPrice - lineTaxable;
                   return (
                     <tr key={idx} className="hover:bg-slate-50/70 border-b border-slate-200">
-                      <td className="py-2.5 px-3 font-mono text-slate-500 border-r border-slate-200">{idx + 1}</td>
                       <td className="py-2.5 px-3 border-r border-slate-200">
                         <strong className="text-slate-900 block">{item.name}</strong>
                         <span className="text-[10px] text-teal-700 font-semibold">
                           +{item.bv * item.quantity} BV Credited to Associate Account
                         </span>
                       </td>
-                      <td className="py-2.5 px-3 text-center font-mono border-r border-slate-200">96190010</td>
-                      <td className="py-2.5 px-3 text-center font-bold border-r border-slate-200">{item.quantity}</td>
-                      <td className="py-2.5 px-3 text-right font-mono border-r border-slate-200">₹{item.price}</td>
-                      <td className="py-2.5 px-3 text-right font-mono border-r border-slate-200">₹{lineTaxable}</td>
-                      <td className="py-2.5 px-3 text-right font-mono border-r border-slate-200">₹{lineTax}</td>
-                      <td className="py-2.5 px-3 text-right font-mono border-r border-slate-200">₹{lineTax}</td>
+                      <td className="py-2.5 px-2 text-center font-mono border-r border-slate-200">96190010</td>
+                      <td className="py-2.5 px-2 text-center font-bold border-r border-slate-200">{item.quantity}</td>
+                      <td className="py-2.5 px-3 text-right font-mono border-r border-slate-200">₹{lineTaxable.toLocaleString('en-IN')}</td>
+                      <td className="py-2.5 px-3 text-right font-mono border-r border-slate-200">₹{lineTax.toLocaleString('en-IN')}</td>
                       <td className="py-2.5 px-3 text-right font-black text-slate-900">
-                        ₹{(item.price * item.quantity).toLocaleString('en-IN')}
+                        ₹{itemPrice.toLocaleString('en-IN')}
                       </td>
                     </tr>
                   );
