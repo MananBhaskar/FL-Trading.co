@@ -6,7 +6,8 @@ import {
   Search,
   Clock,
   ShieldCheck,
-  Eye
+  Eye,
+  Trash2
 } from 'lucide-react';
 import { useAdmin } from '../context/AdminContext';
 import { RankType } from '../types';
@@ -16,7 +17,8 @@ export const AssociatesView: React.FC = () => {
   const {
     associates,
     setSelectedAssociate,
-    adjustBV
+    adjustBV,
+    deleteAssociate
   } = useAdmin();
 
   const [searchTerm, setSearchTerm] = useState('');
@@ -57,6 +59,12 @@ export const AssociatesView: React.FC = () => {
     const start = (currentPage - 1) * itemsPerPage;
     return filteredAssociates.slice(start, start + itemsPerPage);
   }, [filteredAssociates, currentPage, itemsPerPage]);
+
+  const handleDeleteAssociate = (assoc: { id: string; name: string }) => {
+    if (window.confirm(`Are you sure you want to delete user "${assoc.name}" (${assoc.id})? This action cannot be undone.`)) {
+      deleteAssociate(assoc.id);
+    }
+  };
 
   const getRankBadgeClass = (rank: RankType) => {
     switch (rank) {
@@ -261,13 +269,24 @@ export const AssociatesView: React.FC = () => {
 
                     {/* Actions */}
                     <td className="p-4 text-right whitespace-nowrap">
-                      <button
-                        onClick={() => setSelectedAssociate(assoc)}
-                        className="px-3 py-1.5 rounded-xl text-xs font-bold text-[#04433d] hover:text-[#0d9488] bg-teal-50 hover:bg-teal-100 border border-teal-200 cursor-pointer flex items-center gap-1.5 shadow-xs transition-all ml-auto"
-                      >
-                        <Eye className="w-3.5 h-3.5 text-[#0d9488]" />
-                        <span>Manage</span>
-                      </button>
+                      <div className="flex items-center justify-end gap-1.5">
+                        <button
+                          onClick={() => setSelectedAssociate(assoc)}
+                          className="px-3 py-1.5 rounded-xl text-xs font-bold text-[#04433d] hover:text-[#0d9488] bg-teal-50 hover:bg-teal-100 border border-teal-200 cursor-pointer flex items-center gap-1.5 shadow-2xs transition-all"
+                          title={`Manage ${assoc.name}`}
+                        >
+                          <Eye className="w-3.5 h-3.5 text-[#0d9488]" />
+                          <span>Manage</span>
+                        </button>
+                        <button
+                          onClick={() => handleDeleteAssociate(assoc)}
+                          className="p-1.5 rounded-xl text-rose-700 hover:text-rose-900 bg-rose-50 hover:bg-rose-100 border border-rose-200/80 cursor-pointer flex items-center shadow-2xs transition-all"
+                          title={`Delete ${assoc.name}`}
+                          aria-label={`Delete user ${assoc.name}`}
+                        >
+                          <Trash2 className="w-3.5 h-3.5 text-rose-600" />
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 ))

@@ -713,7 +713,7 @@ export const AssociateDetailModal: React.FC<{
   associate: Associate | null;
   onClose: () => void;
 }> = ({ associate, onClose }) => {
-  const { verifyKYC, toggleAssociateActivation } = useAdmin();
+  const { verifyKYC, toggleAssociateActivation, deleteAssociate } = useAdmin();
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -864,8 +864,24 @@ export const AssociateDetailModal: React.FC<{
           </div>
         </div>
 
-        <div className="shrink-0 mt-5 pt-3 border-t border-slate-200 flex justify-end">
+        <div className="shrink-0 mt-5 pt-3 border-t border-slate-200 flex items-center justify-between">
           <button
+            type="button"
+            onClick={() => {
+              if (window.confirm(`Are you sure you want to delete user "${associate.name}" (${associate.id})? This action cannot be undone.`)) {
+                deleteAssociate(associate.id);
+                onClose();
+              }
+            }}
+            className="px-3.5 py-2 text-xs font-bold text-rose-700 hover:text-rose-900 bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded-xl cursor-pointer shadow-2xs transition-all flex items-center gap-1.5"
+            title={`Delete ${associate.name}`}
+          >
+            <Trash2 className="w-3.5 h-3.5 text-rose-600" />
+            <span>Delete User</span>
+          </button>
+
+          <button
+            type="button"
             onClick={onClose}
             className="px-4 py-2 text-xs font-bold bg-white hover:bg-slate-50 text-slate-700 rounded-xl border border-slate-300 cursor-pointer shadow-xs transition-colors"
           >
