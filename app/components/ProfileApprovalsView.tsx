@@ -133,49 +133,67 @@ export const ProfileApprovalsView: React.FC = () => {
         <button
           type="button"
           onClick={() => {
-            setStatusFilter('PENDING_APPROVAL');
+            setStatusFilter(prev => prev === 'PENDING_APPROVAL' ? 'ALL' : 'PENDING_APPROVAL');
             setCurrentPage(1);
           }}
-          className="bg-white p-5 rounded-3xl border border-slate-200/90 shadow-sm hover:border-amber-300 text-left transition-all cursor-pointer"
+          className={`p-5 rounded-3xl border shadow-sm text-left transition-all cursor-pointer ${
+            statusFilter === 'PENDING_APPROVAL'
+              ? 'bg-amber-50/70 border-amber-400 ring-2 ring-amber-400/30'
+              : 'bg-white border-slate-200/90 hover:border-amber-300'
+          }`}
         >
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Pending Requests</span>
             <Clock className="w-5 h-5 text-amber-500" />
           </div>
           <p className="text-2xl font-black text-amber-700 mt-2">{counts.pending}</p>
-          <p className="text-[11px] text-slate-500 mt-1">Awaiting admin review & approval</p>
+          <p className="text-[11px] text-slate-500 mt-1">
+            {statusFilter === 'PENDING_APPROVAL' ? 'Filtering: Pending only (click to clear)' : 'Awaiting admin review & approval'}
+          </p>
         </button>
 
         <button
           type="button"
           onClick={() => {
-            setStatusFilter('APPROVED');
+            setStatusFilter(prev => prev === 'APPROVED' ? 'ALL' : 'APPROVED');
             setCurrentPage(1);
           }}
-          className="bg-white p-5 rounded-3xl border border-slate-200/90 shadow-sm hover:border-emerald-300 text-left transition-all cursor-pointer"
+          className={`p-5 rounded-3xl border shadow-sm text-left transition-all cursor-pointer ${
+            statusFilter === 'APPROVED'
+              ? 'bg-emerald-50/70 border-emerald-400 ring-2 ring-emerald-400/30'
+              : 'bg-white border-slate-200/90 hover:border-emerald-300'
+          }`}
         >
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Approved Edits</span>
             <CheckCircle className="w-5 h-5 text-emerald-500" />
           </div>
           <p className="text-2xl font-black text-emerald-700 mt-2">{counts.approved}</p>
-          <p className="text-[11px] text-slate-500 mt-1">Synced to user profiles</p>
+          <p className="text-[11px] text-slate-500 mt-1">
+            {statusFilter === 'APPROVED' ? 'Filtering: Approved only (click to clear)' : 'Synced to user profiles'}
+          </p>
         </button>
 
         <button
           type="button"
           onClick={() => {
-            setStatusFilter('REJECTED');
+            setStatusFilter(prev => prev === 'REJECTED' ? 'ALL' : 'REJECTED');
             setCurrentPage(1);
           }}
-          className="bg-white p-5 rounded-3xl border border-slate-200/90 shadow-sm hover:border-rose-300 text-left transition-all cursor-pointer"
+          className={`p-5 rounded-3xl border shadow-sm text-left transition-all cursor-pointer ${
+            statusFilter === 'REJECTED'
+              ? 'bg-rose-50/70 border-rose-400 ring-2 ring-rose-400/30'
+              : 'bg-white border-slate-200/90 hover:border-rose-300'
+          }`}
         >
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Rejected Edits</span>
             <XCircle className="w-5 h-5 text-rose-500" />
           </div>
           <p className="text-2xl font-black text-rose-700 mt-2">{counts.rejected}</p>
-          <p className="text-[11px] text-slate-500 mt-1">Returned with admin remarks</p>
+          <p className="text-[11px] text-slate-500 mt-1">
+            {statusFilter === 'REJECTED' ? 'Filtering: Rejected only (click to clear)' : 'Returned with admin remarks'}
+          </p>
         </button>
       </div>
 
@@ -183,11 +201,24 @@ export const ProfileApprovalsView: React.FC = () => {
       <div className="neu-card p-6 space-y-4">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-slate-200/80">
           <div>
-            <h3 className="text-base font-black text-charcoal-900 tracking-tight flex items-center gap-2">
-              <UserCheck className="w-5 h-5 text-[#0d9488]" />
-              Profile Edit Approval Queue
-              {isProfileRequestsLoading && <Loader2 className="w-4 h-4 animate-spin text-[#0d9488]" />}
-            </h3>
+            <div className="flex items-center gap-2.5 flex-wrap">
+              <h3 className="text-base font-black text-charcoal-900 tracking-tight flex items-center gap-2">
+                <UserCheck className="w-5 h-5 text-[#0d9488]" />
+                Profile Edit Approval Queue
+                {isProfileRequestsLoading && <Loader2 className="w-4 h-4 animate-spin text-[#0d9488]" />}
+              </h3>
+              {profileRequestsApiConnected ? (
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold text-emerald-800 bg-emerald-50 border border-emerald-200">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                  Live API Connected
+                </span>
+              ) : (
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold text-amber-800 bg-amber-50 border border-amber-200">
+                  <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
+                  Offline Storage
+                </span>
+              )}
+            </div>
             <p className="text-[11px] text-charcoal-500 font-medium mt-0.5">
               Review profile correction requests submitted by users from the member website before updating live records.
             </p>
@@ -204,8 +235,21 @@ export const ProfileApprovalsView: React.FC = () => {
                   setSearchTerm(e.target.value);
                   setCurrentPage(1);
                 }}
-                className="w-52 sm:w-64 pl-9 pr-3 py-2 text-xs bg-slate-50 border border-slate-300 rounded-xl font-medium placeholder-slate-400 focus:bg-white focus:outline-none focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 transition-all shadow-xs"
+                className="w-52 sm:w-64 pl-9 pr-8 py-2 text-xs bg-slate-50 border border-slate-300 rounded-xl font-medium placeholder-slate-400 focus:bg-white focus:outline-none focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 transition-all shadow-xs"
               />
+              {searchTerm && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSearchTerm('');
+                    setCurrentPage(1);
+                  }}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 p-0.5 text-slate-400 hover:text-slate-600 rounded-md cursor-pointer"
+                  title="Clear search"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              )}
             </div>
 
             <select
@@ -234,6 +278,52 @@ export const ProfileApprovalsView: React.FC = () => {
           </div>
         </div>
 
+        {/* Quick Filter Pill Buttons */}
+        <div className="flex items-center gap-2 flex-wrap">
+          <span className="text-[11px] font-bold text-slate-400 mr-0.5">Quick Filter:</span>
+          {[
+            { id: 'ALL', label: 'All', count: counts.total },
+            { id: 'PENDING_APPROVAL', label: 'Pending Review', count: counts.pending },
+            { id: 'APPROVED', label: 'Approved', count: counts.approved },
+            { id: 'REJECTED', label: 'Rejected', count: counts.rejected }
+          ].map(tab => (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => {
+                setStatusFilter(tab.id as 'ALL' | 'PENDING_APPROVAL' | 'APPROVED' | 'REJECTED');
+                setCurrentPage(1);
+              }}
+              className={`px-3 py-1 rounded-full text-xs font-bold transition-all cursor-pointer ${
+                statusFilter === tab.id
+                  ? tab.id === 'PENDING_APPROVAL'
+                    ? 'bg-amber-100 text-amber-900 border border-amber-300 shadow-xs'
+                    : tab.id === 'APPROVED'
+                      ? 'bg-emerald-100 text-emerald-900 border border-emerald-300 shadow-xs'
+                      : tab.id === 'REJECTED'
+                        ? 'bg-rose-100 text-rose-900 border border-rose-300 shadow-xs'
+                        : 'bg-[#04433d] text-white shadow-xs'
+                  : 'bg-slate-100 text-slate-600 hover:bg-slate-200 border border-slate-200/80'
+              }`}
+            >
+              {tab.label} ({tab.count})
+            </button>
+          ))}
+          {(statusFilter !== 'ALL' || searchTerm) && (
+            <button
+              type="button"
+              onClick={() => {
+                setStatusFilter('ALL');
+                setSearchTerm('');
+                setCurrentPage(1);
+              }}
+              className="text-[11px] font-bold text-slate-400 hover:text-slate-700 underline ml-2 cursor-pointer"
+            >
+              Reset Filters
+            </button>
+          )}
+        </div>
+
         {!profileRequestsApiConnected && (
           <div className="px-4 py-2.5 rounded-2xl bg-amber-50 border border-amber-200 text-amber-800 text-xs flex items-center gap-2">
             <AlertCircle className="w-4 h-4 text-amber-600 shrink-0" />
@@ -245,12 +335,33 @@ export const ProfileApprovalsView: React.FC = () => {
 
         {/* Requests List */}
         {paginatedRequests.length === 0 ? (
-          <div className="py-12 text-center text-slate-400">
-            <UserCheck className="w-10 h-10 mx-auto mb-2 text-emerald-400" />
-            <p className="font-bold text-slate-700 text-sm">No profile edit requests found</p>
-            <p className="text-xs text-slate-500 mt-0.5">
-              Requests submitted from the user website&apos;s My Profile page appear here.
+          <div className="py-12 text-center text-slate-400 bg-slate-50/50 rounded-2xl border border-dashed border-slate-200">
+            <UserCheck className="w-10 h-10 mx-auto mb-2 text-slate-400" />
+            <p className="font-bold text-slate-700 text-sm">
+              {searchTerm
+                ? `No requests matching "${searchTerm}"`
+                : statusFilter !== 'ALL'
+                  ? `No ${statusFilter === 'PENDING_APPROVAL' ? 'pending' : statusFilter.toLowerCase()} profile edit requests`
+                  : 'No profile edit requests found'}
             </p>
+            <p className="text-xs text-slate-500 mt-0.5">
+              {searchTerm || statusFilter !== 'ALL'
+                ? 'Try resetting the search or status filters to see all approval requests.'
+                : "Requests submitted from the user website's My Profile page appear here."}
+            </p>
+            {(searchTerm || statusFilter !== 'ALL') && (
+              <button
+                type="button"
+                onClick={() => {
+                  setSearchTerm('');
+                  setStatusFilter('ALL');
+                  setCurrentPage(1);
+                }}
+                className="mt-3 px-3.5 py-1.5 rounded-xl text-xs font-bold text-[#04433d] bg-white border border-teal-200 hover:bg-teal-50 cursor-pointer shadow-xs transition-colors"
+              >
+                Clear Filters &amp; View All
+              </button>
+            )}
           </div>
         ) : (
           <div className="space-y-4">

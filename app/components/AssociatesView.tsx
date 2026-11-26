@@ -31,7 +31,7 @@ export const AssociatesView: React.FC = () => {
 
   // Users Directory Filters
   const [searchTerm, setSearchTerm] = useState('');
-  const [selectedRank, setSelectedRank] = useState<string>('all');
+  const [unifiedFilter, setUnifiedFilter] = useState<string>('all');
   const [serverAssociates, setServerAssociates] = useState<Associate[] | null>(null);
   const [isQueryingUsers, setIsQueryingUsers] = useState(false);
 
@@ -131,15 +131,32 @@ export const AssociatesView: React.FC = () => {
         !q ||
         (a.name || '').toLowerCase().includes(q) ||
         (a.id || '').toLowerCase().includes(q) ||
+        (a.referralCode || '').toLowerCase().includes(q) ||
         (a.phone || '').includes(searchTerm) ||
+        (a.email || '').toLowerCase().includes(q) ||
         (a.sponsorName || '').toLowerCase().includes(q) ||
-        (a.city && a.city.toLowerCase().includes(q));
+        (a.sponsorId || '').toLowerCase().includes(q) ||
+        (a.city && a.city.toLowerCase().includes(q)) ||
+        (a.state && a.state.toLowerCase().includes(q));
 
-      const matchesRank = selectedRank === 'all' || a.rank === selectedRank;
+      let matchesFilter = true;
+      if (unifiedFilter === 'all' || unifiedFilter === 'ALL') {
+        matchesFilter = true;
+      } else if (unifiedFilter === 'STATUS_ACTIVE') {
+        matchesFilter = Boolean(a.isActivated || a.status === 'ACTIVE');
+      } else if (unifiedFilter === 'STATUS_INACTIVE') {
+        matchesFilter = !a.isActivated && a.status !== 'ACTIVE';
+      } else if (unifiedFilter === 'KYC_VERIFIED') {
+        matchesFilter = a.kycStatus === 'Verified';
+      } else if (unifiedFilter === 'KYC_PENDING') {
+        matchesFilter = a.kycStatus === 'Pending' || a.kycStatus === 'Rejected';
+      } else if (unifiedFilter.startsWith('RANK_')) {
+        matchesFilter = a.rank === unifiedFilter.replace('RANK_', '');
+      }
 
-      return matchesSearch && matchesRank;
+      return matchesSearch && matchesFilter;
     });
-  }, [associates, serverAssociates, hasServerSearch, searchTerm, selectedRank]);
+  }, [associates, serverAssociates, hasServerSearch, searchTerm, unifiedFilter]);
 
   const paginatedAssociates = useMemo(() => {
     const start = (currentPage - 1) * itemsPerPage;
@@ -188,37 +205,73 @@ export const AssociatesView: React.FC = () => {
           </div>
 
           <div className="flex items-center gap-2.5 flex-wrap">
-            {/* Search */}
+            {/* Universal Search */}
             <div className="relative">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
               <input
                 type="text"
-                placeholder="Search users, ID, phone..."
+                placeholder="Search users, ID, phone, city..."
                 value={searchTerm}
                 onChange={(e) => {
                   setSearchTerm(e.target.value);
                   setCurrentPage(1);
                 }}
-                className="w-48 sm:w-64 pl-9 pr-3 py-2 text-xs bg-slate-50 border border-slate-300 rounded-xl font-medium placeholder-slate-400 focus:bg-white focus:outline-none focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 transition-all shadow-xs"
+                className="w-48 sm:w-64 pl-9 pr-8 py-2 text-xs bg-slate-50 border border-slate-300 rounded-xl font-medium placeholder-slate-400 focus:bg-white focus:outline-none focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 transition-all shadow-xs"
               />
+              {searchTerm && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSearchTerm('');
+                    setCurrentPage(1);
+                  }}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 p-0.5 text-slate-400 hover:text-slate-600 rounded-md cursor-pointer"
+                  title="Clear search"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              )}
             </div>
 
-            {/* Rank Filter */}
+            {/* Single Unified All-in-One Filter */}
             <select
-              value={selectedRank}
+              value={unifiedFilter}
               onChange={(e) => {
-                setSelectedRank(e.target.value);
+                setUnifiedFilter(e.target.value);
                 setCurrentPage(1);
               }}
-              className="px-3.5 py-2 text-xs font-bold text-slate-700 bg-slate-50 hover:bg-slate-100 border border-slate-300 rounded-xl focus:outline-none focus:border-[#0d9488] transition-all shadow-xs cursor-pointer"
+              className="px-3.5 py-2 text-xs font-bold text-slate-700 bg-slate-50 hover:bg-slate-100 border border-slate-300 rounded-xl focus:outline-none focus:border-[#0d9488] transition-all shadow-xs cursor-pointer min-w-[190px]"
+              title="All-in-One Filter"
             >
-              <option value="all">All Ranks ({associates.length})</option>
-              {ranksList.map(r => (
-                <option key={r} value={r}>
-                  {r}
-                </option>
-              ))}
+              <option value="all">All Associates ({associates.length})</option>
+              <optgroup label="── Account & KYC Status ──">
+                <option value="STATUS_ACTIVE">Active Members</option>
+                <option value="STATUS_INACTIVE">Inactive Members</option>
+                <option value="KYC_VERIFIED">KYC Verified</option>
+                <option value="KYC_PENDING">KYC Pending</option>
+              </optgroup>
+              <optgroup label="── 5×5 Leadership Ranks ──">
+                {ranksList.map(r => (
+                  <option key={r} value={`RANK_${r}`}>
+                    {r}
+                  </option>
+                ))}
+              </optgroup>
             </select>
+
+            {(unifiedFilter !== 'all' || searchTerm) && (
+              <button
+                type="button"
+                onClick={() => {
+                  setUnifiedFilter('all');
+                  setSearchTerm('');
+                  setCurrentPage(1);
+                }}
+                className="text-[11px] font-bold text-[#0d9488] hover:text-[#04433d] underline cursor-pointer whitespace-nowrap"
+              >
+                Reset Filter
+              </button>
+            )}
 
             <button
               type="button"

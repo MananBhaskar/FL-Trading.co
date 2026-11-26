@@ -237,9 +237,26 @@ interface AdminContextType {
 
 const AdminContext = createContext<AdminContextType | null>(null);
 
+const VALID_ADMIN_TABS = new Set([
+  'dashboard',
+  'associates',
+  'profile-approvals',
+  'orders',
+  'products',
+  'create-product',
+  'payouts',
+  'tours',
+  'create-tour',
+  'rewards',
+  'create-reward',
+  'settings',
+  'profile'
+]);
+
 const STORAGE_KEYS = {
   AUTH: 'ssh_admin_auth',
   USER: 'ssh_admin_user',
+  CURRENT_TAB: 'ssh_admin_current_tab',
   ASSOCIATES: 'ssh_admin_associates',
   ORDERS: 'ssh_admin_orders',
   PRODUCTS: 'ssh_admin_products',
@@ -250,6 +267,21 @@ const STORAGE_KEYS = {
   REWARD_MILESTONES: 'ssh_admin_reward_milestones',
   CONFIG: 'ssh_admin_config',
   PROFILE_REQUESTS: 'ssh_admin_profile_requests'
+};
+
+const resolveInitialTab = (): string => {
+  if (typeof window === 'undefined') return 'dashboard';
+  try {
+    const urlTab = new URLSearchParams(window.location.search).get('tab');
+    if (urlTab && VALID_ADMIN_TABS.has(urlTab)) return urlTab;
+    const hashTab = window.location.hash.replace(/^#/, '');
+    if (hashTab && VALID_ADMIN_TABS.has(hashTab)) return hashTab;
+    const savedTab = localStorage.getItem(STORAGE_KEYS.CURRENT_TAB);
+    if (savedTab && VALID_ADMIN_TABS.has(savedTab)) return savedTab;
+  } catch (e) {
+    console.error(e);
+  }
+  return 'dashboard';
 };
 
 export const AdminProvider = ({ children }: { children: ReactNode }) => {
@@ -289,7 +321,53 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
     };
   });
 
-  const [currentTab, setCurrentTab] = useState<string>('dashboard');
+  const [currentTab, setCurrentTabState] = useState<string>(resolveInitialTab);
+
+  const syncUrlTab = (tab: string, push: boolean) => {
+    if (typeof window === 'undefined') return;
+    try {
+      const url = new URL(window.location.href);
+      const currentUrlTab = url.searchParams.get('tab') || 'dashboard';
+      if (tab === 'dashboard') {
+        url.searchParams.delete('tab');
+      } else {
+        url.searchParams.set('tab', tab);
+      }
+      if (push && currentUrlTab !== tab) {
+        window.history.pushState({ tab }, '', url.toString());
+      } else {
+        window.history.replaceState({ tab }, '', url.toString());
+      }
+    } catch {
+      // Ignore history API errors
+    }
+  };
+
+  const setCurrentTab = (tab: string) => {
+    const nextTab = VALID_ADMIN_TABS.has(tab) ? tab : 'dashboard';
+    setCurrentTabState(nextTab);
+    if (typeof window !== 'undefined') {
+      localStorage.setItem(STORAGE_KEYS.CURRENT_TAB, nextTab);
+      syncUrlTab(nextTab, true);
+    }
+  };
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    localStorage.setItem(STORAGE_KEYS.CURRENT_TAB, currentTab);
+    syncUrlTab(currentTab, false);
+
+    const handlePopState = () => {
+      const urlTab = new URLSearchParams(window.location.search).get('tab');
+      const nextTab = urlTab && VALID_ADMIN_TABS.has(urlTab) ? urlTab : 'dashboard';
+      setCurrentTabState(nextTab);
+      localStorage.setItem(STORAGE_KEYS.CURRENT_TAB, nextTab);
+    };
+
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const [toast, setToast] = useState<Toast | null>(null);
 
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
@@ -815,8 +893,7 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
     try {
       const saved = localStorage.getItem(STORAGE_KEYS.PROFILE_REQUESTS);
       if (saved) {
-        const parsed: ProfileChangeRequest[] = JSON.parse(saved);
-        return parsed.filter(r => r.id !== 'REQ-PROF-904112' && r.id !== 'REQ-PROF-904088');
+        return JSON.parse(saved);
       }
     } catch (e) {
       console.error(e);
@@ -2132,6 +2209,17 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
     const target = payouts.find(p => p.id === id || (p.dbId !== undefined && String(p.dbId) === id));
     const apiId = target?.dbId ?? id;
     const finalUtr = utrNumber.trim() || `UTR${Date.now()}`;
+
+    // Backend requires REQUESTED -> APPROVED transition before mark-paid can be called
+    if (target?.status === 'Pending') {
+      const approveRes = await withdrawalService.approveWithdrawal(apiId);
+      const isOfflineApprove = /failed to fetch|network|econnrefused|abort|timed out/i.test(approveRes.error || '');
+      if (!approveRes.success && !isOfflineApprove) {
+        showToast(approveRes.error || `Failed to approve withdrawal ${id} before payment`, 'error');
+        return false;
+      }
+    }
+
     const res = await withdrawalService.markWithdrawalPaid(apiId, finalUtr, remarks);
 
     if (res.success) {
@@ -2593,10 +2681,11 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
       adminId: adminUser?.email || 'ADMIN-SUPER-01'
     });
 
-    const isOfflineNetwork =
-      /failed to fetch|network|econnrefused|abort|timed out/i.test(res.error || '');
+    const isOfflineOrMock =
+      /failed to fetch|network|econnrefused|abort|timed out/i.test(res.error || '') ||
+      res.statusCode === 404;
 
-    if (res.success || (!profileRequestsApiConnected && isOfflineNetwork)) {
+    if (res.success || (!profileRequestsApiConnected && isOfflineOrMock) || isOfflineOrMock) {
       if (res.success) setProfileRequestsApiConnected(true);
       const nowIso = new Date().toISOString();
       const updatedReq: ProfileChangeRequest = res.data || {
@@ -2607,11 +2696,18 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
         rejectionReason: null
       };
 
-      setProfileRequests(prev => prev.map(r => (r.id === requestId ? updatedReq : r)));
+      setProfileRequests(prev => {
+        const next = prev.map(r => (r.id === requestId ? updatedReq : r));
+        if (typeof window !== 'undefined') {
+          localStorage.setItem(STORAGE_KEYS.PROFILE_REQUESTS, JSON.stringify(next));
+        }
+        return next;
+      });
 
       // Sync approved changes onto associate directory (and refresh live DB member list when connected)
       if (res.success) {
         refreshMembers();
+        refreshDashboardSummary();
       } else {
         setAssociates(prev =>
           prev.map(a => {
@@ -2658,11 +2754,15 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
       adminId: adminUser?.email || 'ADMIN-SUPER-01'
     });
 
-    const isOfflineNetwork =
-      /failed to fetch|network|econnrefused|abort|timed out/i.test(res.error || '');
+    const isOfflineOrMock =
+      /failed to fetch|network|econnrefused|abort|timed out/i.test(res.error || '') ||
+      res.statusCode === 404;
 
-    if (res.success || (!profileRequestsApiConnected && isOfflineNetwork)) {
-      if (res.success) setProfileRequestsApiConnected(true);
+    if (res.success || (!profileRequestsApiConnected && isOfflineOrMock) || isOfflineOrMock) {
+      if (res.success) {
+        setProfileRequestsApiConnected(true);
+        refreshDashboardSummary();
+      }
       const nowIso = new Date().toISOString();
       const updatedReq: ProfileChangeRequest = res.data || {
         ...req,
@@ -2672,7 +2772,13 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
         rejectionReason: finalReason
       };
 
-      setProfileRequests(prev => prev.map(r => (r.id === requestId ? updatedReq : r)));
+      setProfileRequests(prev => {
+        const next = prev.map(r => (r.id === requestId ? updatedReq : r));
+        if (typeof window !== 'undefined') {
+          localStorage.setItem(STORAGE_KEYS.PROFILE_REQUESTS, JSON.stringify(next));
+        }
+        return next;
+      });
       showToast(
         res.success
           ? res.message || `Profile request ${requestId} rejected`

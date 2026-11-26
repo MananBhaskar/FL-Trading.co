@@ -403,25 +403,52 @@ export const PhysicalRewardsView: React.FC<PhysicalRewardsViewProps> = ({ onOpen
                   value={winnerSearch}
                   onChange={e => { setWinnerSearch(e.target.value); setWinnerPage(1); }}
                   placeholder="Search winner by associate name, ID, or claim ID..."
-                  className="w-full pl-9 pr-3 py-2 text-xs bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 outline-none transition-all shadow-xs"
+                  className="w-full pl-9 pr-8 py-2 text-xs bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 outline-none transition-all shadow-xs"
                 />
+                {winnerSearch && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setWinnerSearch('');
+                      setWinnerPage(1);
+                    }}
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 p-0.5 text-slate-400 hover:text-slate-600 rounded-md cursor-pointer"
+                    title="Clear search"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                )}
               </div>
 
-              {/* Status Filters */}
-              <div className="flex items-center gap-1.5 self-start sm:self-auto flex-wrap">
-                {['ALL', 'Claimed', 'Dispatched', 'Delivered'].map(st => (
+              {/* Single Master Unified Filter */}
+              <div className="flex items-center gap-2 flex-wrap">
+                <select
+                  value={winnerStatusFilter}
+                  onChange={e => { setWinnerStatusFilter(e.target.value); setWinnerPage(1); }}
+                  className="px-3.5 py-2 text-xs bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:border-[#0d9488] outline-none font-bold text-slate-700 cursor-pointer shadow-xs min-w-[190px]"
+                  title="All-in-One Filter"
+                >
+                  <option value="ALL">All Winners ({rewards.length})</option>
+                  <optgroup label="── Dispatch Status ──">
+                    <option value="Claimed">Claimed (Pending Dispatch)</option>
+                    <option value="Dispatched">Dispatched in Transit</option>
+                    <option value="Delivered">Delivered</option>
+                  </optgroup>
+                </select>
+
+                {(winnerStatusFilter !== 'ALL' || winnerSearch) && (
                   <button
-                    key={st}
-                    onClick={() => { setWinnerStatusFilter(st); setWinnerPage(1); }}
-                    className={`px-3 py-1.5 rounded-xl text-[11px] font-bold transition-all cursor-pointer ${
-                      winnerStatusFilter === st
-                        ? 'bg-[#04433d] text-white shadow-2xs'
-                        : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-                    }`}
+                    type="button"
+                    onClick={() => {
+                      setWinnerStatusFilter('ALL');
+                      setWinnerSearch('');
+                      setWinnerPage(1);
+                    }}
+                    className="text-[11px] font-bold text-[#0d9488] hover:text-[#04433d] underline cursor-pointer whitespace-nowrap"
                   >
-                    {st === 'ALL' ? 'All Winners' : st}
+                    Reset Filter
                   </button>
-                ))}
+                )}
               </div>
             </div>
 

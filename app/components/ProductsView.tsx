@@ -38,8 +38,7 @@ export const ProductsView: React.FC<ProductsViewProps> = ({ onOpenProductModal }
 
   const [editingProduct, setEditingProduct] = useState<ProductItem | null>(null);
   const [searchTerm, setSearchTerm] = useState('');
-  const [selectedCategory, setSelectedCategory] = useState<string>('All');
-  const [stockFilter, setStockFilter] = useState<string>('All');
+  const [unifiedFilter, setUnifiedFilter] = useState<string>('All');
   const [currentPage, setCurrentPage] = useState<number>(1);
   const [itemsPerPage, setItemsPerPage] = useState<number>(6);
   const tableContainerRef = useRef<HTMLDivElement>(null);
@@ -77,25 +76,31 @@ export const ProductsView: React.FC<ProductsViewProps> = ({ onOpenProductModal }
 
   // Filtered products
   const filteredProducts = useMemo(() => {
+    const q = searchTerm.toLowerCase().trim();
     return products.filter((p) => {
       const matchesSearch =
-        p.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        p.tagline.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        p.category.toLowerCase().includes(searchTerm.toLowerCase());
+        !q ||
+        p.name.toLowerCase().includes(q) ||
+        (p.tagline || '').toLowerCase().includes(q) ||
+        (p.category || '').toLowerCase().includes(q) ||
+        String(p.price || '').includes(q) ||
+        String(p.bv || '').includes(q) ||
+        String(p.id || '').toLowerCase().includes(q);
 
-      const matchesCategory =
-        selectedCategory === 'All' || p.category === selectedCategory;
+      let matchesFilter = true;
+      if (unifiedFilter === 'All' || unifiedFilter === 'ALL') {
+        matchesFilter = true;
+      } else if (unifiedFilter === 'STOCK_IN') {
+        matchesFilter = Boolean(p.inStock);
+      } else if (unifiedFilter === 'STOCK_OUT') {
+        matchesFilter = !p.inStock;
+      } else if (unifiedFilter.startsWith('CAT_')) {
+        matchesFilter = p.category === unifiedFilter.replace('CAT_', '');
+      }
 
-      const matchesStock =
-        stockFilter === 'All'
-          ? true
-          : stockFilter === 'In Stock'
-            ? p.inStock
-            : !p.inStock;
-
-      return matchesSearch && matchesCategory && matchesStock;
+      return matchesSearch && matchesFilter;
     });
-  }, [products, searchTerm, selectedCategory, stockFilter]);
+  }, [products, searchTerm, unifiedFilter]);
 
   // Paginated products
   const paginatedProducts = useMemo(() => {
@@ -255,50 +260,71 @@ export const ProductsView: React.FC<ProductsViewProps> = ({ onOpenProductModal }
           </div>
 
           <div className="flex items-center gap-2.5 flex-wrap">
-            {/* Search */}
+            {/* Universal Search */}
             <div className="relative">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
               <input
                 type="text"
-                placeholder="Search products..."
+                placeholder="Search products, category, price..."
                 value={searchTerm}
                 onChange={(e) => {
                   setSearchTerm(e.target.value);
                   setCurrentPage(1);
                 }}
-                className="w-48 sm:w-64 pl-9 pr-3 py-2 text-xs bg-slate-50 border border-slate-300 rounded-xl font-medium placeholder-slate-400 focus:bg-white focus:outline-none focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 transition-all shadow-xs"
+                className="w-48 sm:w-64 pl-9 pr-8 py-2 text-xs bg-slate-50 border border-slate-300 rounded-xl font-medium placeholder-slate-400 focus:bg-white focus:outline-none focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 transition-all shadow-xs"
               />
+              {searchTerm && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSearchTerm('');
+                    setCurrentPage(1);
+                  }}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 p-0.5 text-slate-400 hover:text-slate-600 rounded-md cursor-pointer"
+                  title="Clear search"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              )}
             </div>
 
-            {/* Category Filter */}
+            {/* Single Unified Master Filter */}
             <select
-              value={selectedCategory}
+              value={unifiedFilter}
               onChange={(e) => {
-                setSelectedCategory(e.target.value);
+                setUnifiedFilter(e.target.value);
                 setCurrentPage(1);
               }}
-              className="px-3.5 py-2 text-xs font-bold text-slate-700 bg-slate-50 hover:bg-slate-100 border border-slate-300 rounded-xl focus:outline-none focus:border-[#0d9488] transition-all shadow-xs cursor-pointer"
+              className="px-3.5 py-2 text-xs font-bold text-slate-700 bg-slate-50 hover:bg-slate-100 border border-slate-300 rounded-xl focus:outline-none focus:border-[#0d9488] transition-all shadow-xs cursor-pointer min-w-[190px]"
+              title="All-in-One Filter"
             >
-              {categories.map((cat) => (
-                <option key={cat} value={cat}>
-                  {cat === 'All' ? 'All Categories' : cat}
-                </option>
-              ))}
+              <option value="All">All Products ({products.length})</option>
+              <optgroup label="── Stock Availability ──">
+                <option value="STOCK_IN">In Stock</option>
+                <option value="STOCK_OUT">Out of Stock</option>
+              </optgroup>
+              <optgroup label="── Product Categories ──">
+                {categories.filter(c => c !== 'All').map((cat) => (
+                  <option key={cat} value={`CAT_${cat}`}>
+                    {cat}
+                  </option>
+                ))}
+              </optgroup>
             </select>
 
-            {/* Stock Filter */}
-            <select
-              value={stockFilter}
-              onChange={(e) => {
-                setStockFilter(e.target.value);
-                setCurrentPage(1);
-              }}
-              className="px-3.5 py-2 text-xs font-bold text-slate-700 bg-slate-50 hover:bg-slate-100 border border-slate-300 rounded-xl focus:outline-none focus:border-[#0d9488] transition-all shadow-xs cursor-pointer"
-            >
-              <option value="All">All Stock</option>
-              <option value="In Stock">In Stock</option>
-              <option value="Out of Stock">Out of Stock</option>
-            </select>
+            {(unifiedFilter !== 'All' || searchTerm) && (
+              <button
+                type="button"
+                onClick={() => {
+                  setUnifiedFilter('All');
+                  setSearchTerm('');
+                  setCurrentPage(1);
+                }}
+                className="text-[11px] font-bold text-[#0d9488] hover:text-[#04433d] underline cursor-pointer whitespace-nowrap"
+              >
+                Reset Filter
+              </button>
+            )}
           </div>
         </div>
 

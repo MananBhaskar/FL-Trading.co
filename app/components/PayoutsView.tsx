@@ -52,8 +52,7 @@ export const PayoutsView: React.FC = () => {
 
   // --- User Payments Ledger State ---
   const [userSearchTerm, setUserSearchTerm] = useState('');
-  const [userStatusFilter, setUserStatusFilter] = useState<'all' | 'Paid' | 'Pending' | 'Refunded'>('all');
-  const [userMethodFilter, setUserMethodFilter] = useState<string>('all');
+  const [userUnifiedFilter, setUserUnifiedFilter] = useState<string>('all');
   const [userCurrentPage, setUserCurrentPage] = useState<number>(1);
   const [userItemsPerPage, setUserItemsPerPage] = useState<number>(6);
   const userTableRef = useRef<HTMLDivElement>(null);
@@ -103,7 +102,7 @@ export const PayoutsView: React.FC = () => {
       if (!o) return false;
       const matchesSearch =
         !q ||
-        (o.invoiceNo || '').toLowerCase().includes(q) ||
+        (o.invoiceNo || o.invoiceNumber || '').toLowerCase().includes(q) ||
         (o.orderId || '').toLowerCase().includes(q) ||
         (o.shippingAddress?.name || '').toLowerCase().includes(q) ||
         (o.shippingAddress?.phone || '').includes(q) ||
@@ -111,16 +110,28 @@ export const PayoutsView: React.FC = () => {
         (o.trackingNo && o.trackingNo.toLowerCase().includes(q)) ||
         (o.paymentMethod || '').toLowerCase().includes(q);
 
-      const matchesStatus =
-        userStatusFilter === 'all' || o.paymentStatus === userStatusFilter;
+      let matchesFilter = true;
+      if (userUnifiedFilter === 'all' || userUnifiedFilter === 'ALL') {
+        matchesFilter = true;
+      } else if (userUnifiedFilter === 'STATUS_Paid') {
+        matchesFilter = o.paymentStatus === 'Paid';
+      } else if (userUnifiedFilter === 'STATUS_Pending') {
+        matchesFilter = o.paymentStatus === 'Pending';
+      } else if (userUnifiedFilter === 'STATUS_Refunded') {
+        matchesFilter = o.paymentStatus === 'Refunded';
+      } else if (userUnifiedFilter === 'METHOD_Razorpay') {
+        matchesFilter = (o.paymentMethod || '').toLowerCase().includes('razorpay');
+      } else if (userUnifiedFilter === 'METHOD_UPI') {
+        matchesFilter = (o.paymentMethod || '').toLowerCase().includes('upi');
+      } else if (userUnifiedFilter === 'METHOD_Net Banking') {
+        matchesFilter =
+          (o.paymentMethod || '').toLowerCase().includes('net banking') ||
+          (o.paymentMethod || '').toLowerCase().includes('imps');
+      }
 
-      const matchesMethod =
-        userMethodFilter === 'all' ||
-        (o.paymentMethod || '').toLowerCase().includes(userMethodFilter.toLowerCase());
-
-      return matchesSearch && matchesStatus && matchesMethod;
+      return matchesSearch && matchesFilter;
     });
-  }, [orders, userSearchTerm, userStatusFilter, userMethodFilter]);
+  }, [orders, userSearchTerm, userUnifiedFilter]);
 
   const paginatedUserPayments = useMemo(() => {
     const start = (userCurrentPage - 1) * userItemsPerPage;
@@ -568,41 +579,61 @@ export const PayoutsView: React.FC = () => {
                     setUserSearchTerm(e.target.value);
                     setUserCurrentPage(1);
                   }}
-                  placeholder="Search by customer, phone, invoice, order ID..."
-                  className="w-full pl-9 pr-3 py-2 text-xs bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 outline-none transition-all shadow-xs"
+                  placeholder="Search customer, phone, invoice, order ID..."
+                  className="w-full pl-9 pr-8 py-2 text-xs bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 outline-none transition-all shadow-xs"
                 />
+                {userSearchTerm && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setUserSearchTerm('');
+                      setUserCurrentPage(1);
+                    }}
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 p-0.5 text-slate-400 hover:text-slate-600 rounded-md cursor-pointer"
+                    title="Clear search"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                )}
               </div>
 
               <div className="flex items-center gap-2 flex-wrap">
-                {/* Payment Status Filter */}
+                {/* Single Master Unified Filter */}
                 <select
-                  value={userStatusFilter}
+                  value={userUnifiedFilter}
                   onChange={e => {
-                    setUserStatusFilter(e.target.value as any);
+                    setUserUnifiedFilter(e.target.value);
                     setUserCurrentPage(1);
                   }}
-                  className="px-3 py-2 text-xs bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:border-[#0d9488] outline-none font-bold text-slate-700 cursor-pointer shadow-xs min-w-[130px]"
+                  className="px-3.5 py-2 text-xs bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:border-[#0d9488] outline-none font-bold text-slate-700 cursor-pointer shadow-xs min-w-[200px]"
+                  title="All-in-One Filter"
                 >
-                  <option value="all">All Status</option>
-                  <option value="Paid">Paid (Success)</option>
-                  <option value="Pending">Pending</option>
-                  <option value="Refunded">Refunded</option>
+                  <option value="all">All Payments ({orders.length})</option>
+                  <optgroup label="── Payment Status ──">
+                    <option value="STATUS_Paid">Paid (Success)</option>
+                    <option value="STATUS_Pending">Pending</option>
+                    <option value="STATUS_Refunded">Refunded</option>
+                  </optgroup>
+                  <optgroup label="── Payment Method ──">
+                    <option value="METHOD_Razorpay">Razorpay Checkout</option>
+                    <option value="METHOD_UPI">UPI Instant</option>
+                    <option value="METHOD_Net Banking">Net Banking</option>
+                  </optgroup>
                 </select>
 
-                {/* Payment Method Filter */}
-                <select
-                  value={userMethodFilter}
-                  onChange={e => {
-                    setUserMethodFilter(e.target.value);
-                    setUserCurrentPage(1);
-                  }}
-                  className="px-3 py-2 text-xs bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:border-[#0d9488] outline-none font-bold text-slate-700 cursor-pointer shadow-xs min-w-[140px]"
-                >
-                  <option value="all">All Methods</option>
-                  <option value="Razorpay">Razorpay Checkout</option>
-                  <option value="UPI">UPI Instant</option>
-                  <option value="Net Banking">Net Banking</option>
-                </select>
+                {(userUnifiedFilter !== 'all' || userSearchTerm) && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setUserUnifiedFilter('all');
+                      setUserSearchTerm('');
+                      setUserCurrentPage(1);
+                    }}
+                    className="text-[11px] font-bold text-[#0d9488] hover:text-[#04433d] underline cursor-pointer whitespace-nowrap"
+                  >
+                    Reset Filter
+                  </button>
+                )}
               </div>
             </div>
 

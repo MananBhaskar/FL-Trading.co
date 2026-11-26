@@ -122,8 +122,7 @@ export const ToursView: React.FC<ToursViewProps> = ({ onOpenCreateTour }) => {
 
   // Search & Filter for Winners List
   const [winnerSearch, setWinnerSearch] = useState('');
-  const [winnerRankFilter, setWinnerRankFilter] = useState('ALL');
-  const winnerStatusFilter = 'ALL';
+  const [winnerUnifiedFilter, setWinnerUnifiedFilter] = useState('ALL');
   const [winnerPage, setWinnerPage] = useState<number>(1);
   const [winnerPerPage, setWinnerPerPage] = useState<number>(10);
 
@@ -180,12 +179,21 @@ export const ToursView: React.FC<ToursViewProps> = ({ onOpenCreateTour }) => {
       const assocId = (tour.associateId || '').toLowerCase();
       const dest = (tour.destination || '').toLowerCase();
       const matchesSearch = !q || assocName.includes(q) || assocId.includes(q) || dest.includes(q);
-      const matchesRank = winnerRankFilter === 'ALL' || tour.rank === winnerRankFilter;
-      const matchesStatus =
-        winnerStatusFilter === 'ALL' || tour.status === winnerStatusFilter;
-      return matchesSearch && matchesRank && matchesStatus;
+
+      let matchesFilter = true;
+      if (winnerUnifiedFilter === 'ALL') {
+        matchesFilter = true;
+      } else if (winnerUnifiedFilter === 'STATUS_Confirmed') {
+        matchesFilter = tour.status === 'Confirmed';
+      } else if (winnerUnifiedFilter === 'STATUS_Qualified') {
+        matchesFilter = tour.status === 'Qualified';
+      } else if (winnerUnifiedFilter.startsWith('RANK_')) {
+        matchesFilter = tour.rank === winnerUnifiedFilter.replace('RANK_', '');
+      }
+
+      return matchesSearch && matchesFilter;
     });
-  }, [tours, winnerSearch, winnerRankFilter, winnerStatusFilter]);
+  }, [tours, winnerSearch, winnerUnifiedFilter]);
 
   const paginatedWinners = useMemo(() => {
     const start = (winnerPage - 1) * winnerPerPage;
@@ -551,25 +559,58 @@ export const ToursView: React.FC<ToursViewProps> = ({ onOpenCreateTour }) => {
                   value={winnerSearch}
                   onChange={e => { setWinnerSearch(e.target.value); setWinnerPage(1); }}
                   placeholder="Search by qualified leader, ID, or destination..."
-                  className="w-full pl-9 pr-3 py-2 text-xs bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 outline-none transition-all shadow-xs"
+                  className="w-full pl-9 pr-8 py-2 text-xs bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 outline-none transition-all shadow-xs"
                 />
+                {winnerSearch && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setWinnerSearch('');
+                      setWinnerPage(1);
+                    }}
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 p-0.5 text-slate-400 hover:text-slate-600 rounded-md cursor-pointer"
+                    title="Clear search"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                )}
               </div>
 
-              {/* Rank Filter Dropdown */}
-              <div className="flex items-center gap-2">
-                <label className="text-xs font-bold text-slate-600 whitespace-nowrap">Filter Rank:</label>
+              {/* Single Unified All-in-One Filter */}
+              <div className="flex items-center gap-2 flex-wrap">
                 <select
-                  value={winnerRankFilter}
-                  onChange={(e) => { setWinnerRankFilter(e.target.value); setWinnerPage(1); }}
-                  className="px-3.5 py-2 text-xs bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 outline-none transition-all shadow-xs font-bold text-slate-700 cursor-pointer min-w-[140px]"
+                  value={winnerUnifiedFilter}
+                  onChange={(e) => { setWinnerUnifiedFilter(e.target.value); setWinnerPage(1); }}
+                  className="px-3.5 py-2 text-xs bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 outline-none transition-all shadow-xs font-bold text-slate-700 cursor-pointer min-w-[190px]"
+                  title="All-in-One Filter"
                 >
-                  <option value="ALL">All Ranks</option>
-                  <option value="Ruby">Ruby</option>
-                  <option value="Platinum">Platinum</option>
-                  <option value="Diamond">Diamond</option>
-                  <option value="Crown">Crown</option>
-                  <option value="King">King</option>
+                  <option value="ALL">All Qualified Leaders ({tours.length})</option>
+                  <optgroup label="── Voucher Status ──">
+                    <option value="STATUS_Confirmed">Voucher Issued (Confirmed)</option>
+                    <option value="STATUS_Qualified">Pending Voucher (Qualified)</option>
+                  </optgroup>
+                  <optgroup label="── Tour Rank ──">
+                    <option value="RANK_Ruby">Ruby</option>
+                    <option value="RANK_Platinum">Platinum</option>
+                    <option value="RANK_Diamond">Diamond</option>
+                    <option value="RANK_Crown">Crown</option>
+                    <option value="RANK_King">King</option>
+                  </optgroup>
                 </select>
+
+                {(winnerUnifiedFilter !== 'ALL' || winnerSearch) && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setWinnerUnifiedFilter('ALL');
+                      setWinnerSearch('');
+                      setWinnerPage(1);
+                    }}
+                    className="text-[11px] font-bold text-[#0d9488] hover:text-[#04433d] underline cursor-pointer whitespace-nowrap"
+                  >
+                    Reset Filter
+                  </button>
+                )}
               </div>
             </div>
 
