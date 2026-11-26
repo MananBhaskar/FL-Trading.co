@@ -26,7 +26,21 @@ interface AdminProfileViewProps {
 }
 
 export const AdminProfileView: React.FC<AdminProfileViewProps> = ({ onBack }) => {
-  const { adminUser, updateAdminProfile, companyConfig, setIsLogoutConfirmOpen, showToast, setCurrentTab } = useAdmin();
+  const {
+    adminUser,
+    refreshAdminProfile,
+    updateAdminProfile,
+    changeAdminPassword,
+    companyConfig,
+    setIsLogoutConfirmOpen,
+    showToast,
+    setCurrentTab
+  } = useAdmin();
+
+  useEffect(() => {
+    void refreshAdminProfile();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const profile = adminUser || {
     id: 'SSH-10001',
@@ -94,7 +108,7 @@ export const AdminProfileView: React.FC<AdminProfileViewProps> = ({ onBack }) =>
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [showPasswordModal]);
 
-  const handleSaveProfile = (e: React.FormEvent) => {
+  const handleSaveProfile = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!editForm.name.trim() || !editForm.email.trim()) {
       showToast('Full name and email address are required.', 'error');
@@ -102,8 +116,8 @@ export const AdminProfileView: React.FC<AdminProfileViewProps> = ({ onBack }) =>
     }
 
     setIsSaving(true);
-    setTimeout(() => {
-      updateAdminProfile({
+    try {
+      const ok = await updateAdminProfile({
         name: editForm.name.trim(),
         phone: editForm.phone.trim(),
         email: editForm.email.trim(),
@@ -115,12 +129,13 @@ export const AdminProfileView: React.FC<AdminProfileViewProps> = ({ onBack }) =>
           pincode: editForm.pincode.trim()
         }
       });
+      if (ok) setIsEditing(false);
+    } finally {
       setIsSaving(false);
-      setIsEditing(false);
-    }, 250);
+    }
   };
 
-  const handleChangePassword = (e: React.FormEvent) => {
+  const handleChangePassword = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!passwordForm.currentPassword) {
       showToast('Please enter your current password.', 'error');
@@ -136,12 +151,15 @@ export const AdminProfileView: React.FC<AdminProfileViewProps> = ({ onBack }) =>
     }
 
     setIsChangingPassword(true);
-    setTimeout(() => {
+    try {
+      const ok = await changeAdminPassword(passwordForm.currentPassword, passwordForm.newPassword);
+      if (ok) {
+        setShowPasswordModal(false);
+        setPasswordForm({ currentPassword: '', newPassword: '', confirmPassword: '' });
+      }
+    } finally {
       setIsChangingPassword(false);
-      setShowPasswordModal(false);
-      setPasswordForm({ currentPassword: '', newPassword: '', confirmPassword: '' });
-      showToast('Admin password updated successfully! Keep your credentials confidential.', 'success');
-    }, 300);
+    }
   };
 
   const getInitials = (name: string) => {

@@ -8,7 +8,6 @@ import {
   Plus,
   ChevronDown,
   UserPlus,
-  ShoppingBag,
   PackagePlus,
   ShieldCheck,
   LogOut,
@@ -23,7 +22,6 @@ interface HeaderProps {
   onToggleCollapse: () => void;
   onToggleMobileSidebar: () => void;
   onOpenRegisterModal: () => void;
-  onOpenOrderModal: () => void;
   onOpenProductModal: () => void;
 }
 
@@ -32,7 +30,6 @@ export const Header: React.FC<HeaderProps> = ({
   onToggleCollapse,
   onToggleMobileSidebar,
   onOpenRegisterModal,
-  onOpenOrderModal,
   onOpenProductModal
 }) => {
   const {
@@ -143,16 +140,6 @@ export const Header: React.FC<HeaderProps> = ({
               >
                 <UserPlus className="w-4 h-4 text-teal-600" />
                 <span>Register User</span>
-              </button>
-              <button
-                onClick={() => {
-                  setQuickMenuOpen(false);
-                  onOpenOrderModal();
-                }}
-                className="w-full flex items-center gap-2.5 px-4 py-2.5 text-xs text-slate-700 hover:bg-slate-50 font-medium text-left cursor-pointer"
-              >
-                <ShoppingBag className="w-4 h-4 text-emerald-600" />
-                <span>Create Direct Order</span>
               </button>
               <button
                 onClick={() => {

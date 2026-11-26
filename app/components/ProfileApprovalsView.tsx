@@ -1,0 +1,493 @@
+'use client';
+
+import React, { useState, useMemo, useEffect } from 'react';
+import {
+  UserCheck,
+  Search,
+  CheckCircle,
+  XCircle,
+  Clock,
+  RefreshCw,
+  ArrowRight,
+  MapPin,
+  Phone,
+  Mail,
+  User,
+  X,
+  Loader2,
+  AlertCircle
+} from 'lucide-react';
+import { useAdmin } from '../context/AdminContext';
+import { ProfileChangeRequest } from '../types';
+import { TablePagination } from './TablePagination';
+
+export const ProfileApprovalsView: React.FC = () => {
+  const {
+    profileRequests,
+    isProfileRequestsLoading,
+    profileRequestsApiConnected,
+    refreshProfileRequests,
+    approveProfileRequest,
+    rejectProfileRequest
+  } = useAdmin();
+
+  const [searchTerm, setSearchTerm] = useState('');
+  const [statusFilter, setStatusFilter] = useState<'ALL' | 'PENDING_APPROVAL' | 'APPROVED' | 'REJECTED'>('ALL');
+  const [currentPage, setCurrentPage] = useState(1);
+  const [itemsPerPage, setItemsPerPage] = useState(6);
+
+  const [processingId, setProcessingId] = useState<string | null>(null);
+  const [rejectTarget, setRejectTarget] = useState<ProfileChangeRequest | null>(null);
+  const [rejectReason, setRejectReason] = useState('');
+
+  useEffect(() => {
+    void refreshProfileRequests();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !processingId) {
+        setRejectTarget(null);
+      }
+    };
+    if (rejectTarget) window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [rejectTarget, processingId]);
+
+  const counts = useMemo(() => {
+    const pending = profileRequests.filter(r => r.status === 'PENDING_APPROVAL').length;
+    const approved = profileRequests.filter(r => r.status === 'APPROVED').length;
+    const rejected = profileRequests.filter(r => r.status === 'REJECTED').length;
+    return { pending, approved, rejected, total: profileRequests.length };
+  }, [profileRequests]);
+
+  const filteredRequests = useMemo(() => {
+    const q = searchTerm.toLowerCase().trim();
+    return profileRequests.filter(req => {
+      const matchesStatus = statusFilter === 'ALL' || req.status === statusFilter;
+      const matchesSearch =
+        !q ||
+        req.id.toLowerCase().includes(q) ||
+        req.memberId.toLowerCase().includes(q) ||
+        req.memberName.toLowerCase().includes(q) ||
+        req.reason.toLowerCase().includes(q) ||
+        req.requestedChanges.name.toLowerCase().includes(q) ||
+        req.requestedChanges.phone.includes(searchTerm.trim()) ||
+        (req.requestedChanges.address?.city || '').toLowerCase().includes(q);
+      return matchesStatus && matchesSearch;
+    });
+  }, [profileRequests, searchTerm, statusFilter]);
+
+  const paginatedRequests = useMemo(() => {
+    const start = (currentPage - 1) * itemsPerPage;
+    return filteredRequests.slice(start, start + itemsPerPage);
+  }, [filteredRequests, currentPage, itemsPerPage]);
+
+  const formatTimestamp = (iso: string) => {
+    const d = new Date(iso);
+    if (Number.isNaN(d.getTime())) return iso;
+    return d.toLocaleString('en-IN', {
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit'
+    });
+  };
+
+  const formatAddress = (addr?: ProfileChangeRequest['currentData']['address']) => {
+    if (!addr) return 'N/A';
+    const parts = [addr.street, addr.city, addr.state, addr.pincode].filter(Boolean);
+    return parts.length > 0 ? parts.join(', ') : 'N/A';
+  };
+
+  const handleApprove = async (req: ProfileChangeRequest) => {
+    if (processingId) return;
+    setProcessingId(req.id);
+    try {
+      await approveProfileRequest(req.id);
+    } finally {
+      setProcessingId(null);
+    }
+  };
+
+  const handleConfirmReject = async () => {
+    if (!rejectTarget || processingId) return;
+    setProcessingId(rejectTarget.id);
+    try {
+      const ok = await rejectProfileRequest(rejectTarget.id, rejectReason.trim() || undefined);
+      if (ok) {
+        setRejectTarget(null);
+        setRejectReason('');
+      }
+    } finally {
+      setProcessingId(null);
+    }
+  };
+
+  return (
+    <div className="space-y-6">
+      {/* Top Status KPI Strip */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <button
+          type="button"
+          onClick={() => {
+            setStatusFilter('PENDING_APPROVAL');
+            setCurrentPage(1);
+          }}
+          className="bg-white p-5 rounded-3xl border border-slate-200/90 shadow-sm hover:border-amber-300 text-left transition-all cursor-pointer"
+        >
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Pending Requests</span>
+            <Clock className="w-5 h-5 text-amber-500" />
+          </div>
+          <p className="text-2xl font-black text-amber-700 mt-2">{counts.pending}</p>
+          <p className="text-[11px] text-slate-500 mt-1">Awaiting admin review & approval</p>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => {
+            setStatusFilter('APPROVED');
+            setCurrentPage(1);
+          }}
+          className="bg-white p-5 rounded-3xl border border-slate-200/90 shadow-sm hover:border-emerald-300 text-left transition-all cursor-pointer"
+        >
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Approved Edits</span>
+            <CheckCircle className="w-5 h-5 text-emerald-500" />
+          </div>
+          <p className="text-2xl font-black text-emerald-700 mt-2">{counts.approved}</p>
+          <p className="text-[11px] text-slate-500 mt-1">Synced to user profiles</p>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => {
+            setStatusFilter('REJECTED');
+            setCurrentPage(1);
+          }}
+          className="bg-white p-5 rounded-3xl border border-slate-200/90 shadow-sm hover:border-rose-300 text-left transition-all cursor-pointer"
+        >
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Rejected Edits</span>
+            <XCircle className="w-5 h-5 text-rose-500" />
+          </div>
+          <p className="text-2xl font-black text-rose-700 mt-2">{counts.rejected}</p>
+          <p className="text-[11px] text-slate-500 mt-1">Returned with admin remarks</p>
+        </button>
+      </div>
+
+      {/* Main Profile Change Requests Card */}
+      <div className="neu-card p-6 space-y-4">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-slate-200/80">
+          <div>
+            <h3 className="text-base font-black text-charcoal-900 tracking-tight flex items-center gap-2">
+              <UserCheck className="w-5 h-5 text-[#0d9488]" />
+              Profile Edit Approval Queue
+              {isProfileRequestsLoading && <Loader2 className="w-4 h-4 animate-spin text-[#0d9488]" />}
+            </h3>
+            <p className="text-[11px] text-charcoal-500 font-medium mt-0.5">
+              Review profile correction requests submitted by users from the member website before updating live records.
+            </p>
+          </div>
+
+          <div className="flex items-center gap-2.5 flex-wrap">
+            <div className="relative">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+              <input
+                type="text"
+                placeholder="Search user, ID, reason..."
+                value={searchTerm}
+                onChange={(e) => {
+                  setSearchTerm(e.target.value);
+                  setCurrentPage(1);
+                }}
+                className="w-52 sm:w-64 pl-9 pr-3 py-2 text-xs bg-slate-50 border border-slate-300 rounded-xl font-medium placeholder-slate-400 focus:bg-white focus:outline-none focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 transition-all shadow-xs"
+              />
+            </div>
+
+            <select
+              value={statusFilter}
+              onChange={(e) => {
+                setStatusFilter(e.target.value as 'ALL' | 'PENDING_APPROVAL' | 'APPROVED' | 'REJECTED');
+                setCurrentPage(1);
+              }}
+              className="px-3.5 py-2 text-xs font-bold text-slate-700 bg-slate-50 hover:bg-slate-100 border border-slate-300 rounded-xl focus:outline-none focus:border-[#0d9488] transition-all shadow-xs cursor-pointer"
+            >
+              <option value="ALL">All Requests ({counts.total})</option>
+              <option value="PENDING_APPROVAL">Pending ({counts.pending})</option>
+              <option value="APPROVED">Approved ({counts.approved})</option>
+              <option value="REJECTED">Rejected ({counts.rejected})</option>
+            </select>
+
+            <button
+              type="button"
+              onClick={() => refreshProfileRequests()}
+              disabled={isProfileRequestsLoading}
+              className="p-2 text-slate-700 hover:text-[#04433d] bg-slate-50 hover:bg-teal-50 border border-slate-300 hover:border-teal-300 rounded-xl transition-all shadow-xs cursor-pointer disabled:opacity-50"
+              title="Refresh Profile Requests"
+            >
+              <RefreshCw className={`w-4 h-4 ${isProfileRequestsLoading ? 'animate-spin text-[#0d9488]' : ''}`} />
+            </button>
+          </div>
+        </div>
+
+        {!profileRequestsApiConnected && (
+          <div className="px-4 py-2.5 rounded-2xl bg-amber-50 border border-amber-200 text-amber-800 text-xs flex items-center gap-2">
+            <AlertCircle className="w-4 h-4 text-amber-600 shrink-0" />
+            <span>
+              Backend endpoint <code className="font-mono font-semibold">/api/admin/profile-requests</code> is not live yet — showing local preview queue until deployed.
+            </span>
+          </div>
+        )}
+
+        {/* Requests List */}
+        {paginatedRequests.length === 0 ? (
+          <div className="py-12 text-center text-slate-400">
+            <UserCheck className="w-10 h-10 mx-auto mb-2 text-emerald-400" />
+            <p className="font-bold text-slate-700 text-sm">No profile edit requests found</p>
+            <p className="text-xs text-slate-500 mt-0.5">
+              Requests submitted from the user website&apos;s My Profile page appear here.
+            </p>
+          </div>
+        ) : (
+          <div className="space-y-4">
+            {paginatedRequests.map(req => {
+              const nameChanged = req.currentData.name !== req.requestedChanges.name;
+              const phoneChanged = req.currentData.phone !== req.requestedChanges.phone;
+              const emailChanged = req.currentData.email !== req.requestedChanges.email;
+              const oldAddr = formatAddress(req.currentData.address);
+              const newAddr = formatAddress(req.requestedChanges.address);
+              const addrChanged = oldAddr !== newAddr;
+
+              return (
+                <div
+                  key={req.id}
+                  className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs space-y-4 hover:border-teal-300 transition-colors"
+                >
+                  {/* Top Meta Row */}
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
+                    <div className="flex items-center gap-2.5 flex-wrap">
+                      <span className="font-mono text-xs font-bold text-slate-900 bg-slate-100 px-2.5 py-1 rounded-lg border border-slate-200">
+                        {req.id}
+                      </span>
+                      <span className="text-sm font-black text-slate-900">{req.memberName}</span>
+                      <span className="font-mono text-[11px] font-bold text-[#04433d] bg-teal-50 px-2 py-0.5 rounded-md border border-teal-200">
+                        {req.memberCode || req.memberId}
+                      </span>
+                      <span
+                        className={`text-[10px] font-extrabold px-2.5 py-0.5 rounded-full border ${
+                          req.status === 'APPROVED'
+                            ? 'bg-emerald-100 text-emerald-800 border-emerald-200'
+                            : req.status === 'REJECTED'
+                              ? 'bg-rose-100 text-rose-800 border-rose-200'
+                              : 'bg-amber-100 text-amber-800 border-amber-200'
+                        }`}
+                      >
+                        {req.status === 'PENDING_APPROVAL'
+                          ? 'Pending Approval'
+                          : req.status === 'APPROVED'
+                            ? 'Approved'
+                            : 'Rejected'}
+                      </span>
+                    </div>
+
+                    <div className="text-[11px] text-slate-500 font-medium">
+                      Submitted: <strong className="text-slate-700">{formatTimestamp(req.submittedAt)}</strong>
+                    </div>
+                  </div>
+
+                  {/* Diff Comparison Grid */}
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+                    {/* Current Snapshot */}
+                    <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2">
+                      <p className="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">
+                        Current Profile Data
+                      </p>
+                      <div className="flex items-center gap-2 text-slate-700">
+                        <User className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                        <span>{req.currentData.name || '—'}</span>
+                      </div>
+                      <div className="flex items-center gap-2 text-slate-700">
+                        <Phone className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                        <span>{req.currentData.phone || '—'}</span>
+                      </div>
+                      <div className="flex items-center gap-2 text-slate-700">
+                        <Mail className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                        <span className="truncate">{req.currentData.email || '—'}</span>
+                      </div>
+                      <div className="flex items-start gap-2 text-slate-700">
+                        <MapPin className="w-3.5 h-3.5 text-slate-400 shrink-0 mt-0.5" />
+                        <span>{oldAddr}</span>
+                      </div>
+                    </div>
+
+                    {/* Requested Changes */}
+                    <div className="p-4 rounded-2xl bg-teal-50/50 border border-teal-200 space-y-2">
+                      <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#04433d] flex items-center gap-1">
+                        Requested Profile Changes <ArrowRight className="w-3 h-3" />
+                      </p>
+                      <div className={`flex items-center gap-2 ${nameChanged ? 'font-bold text-teal-900' : 'text-slate-600'}`}>
+                        <User className="w-3.5 h-3.5 text-[#0d9488] shrink-0" />
+                        <span>{req.requestedChanges.name || '—'}</span>
+                        {nameChanged && (
+                          <span className="text-[9px] font-extrabold uppercase px-1.5 py-0.2 rounded bg-teal-200/70 text-[#04433d]">
+                            Edited
+                          </span>
+                        )}
+                      </div>
+                      <div className={`flex items-center gap-2 ${phoneChanged ? 'font-bold text-teal-900' : 'text-slate-600'}`}>
+                        <Phone className="w-3.5 h-3.5 text-[#0d9488] shrink-0" />
+                        <span>{req.requestedChanges.phone || '—'}</span>
+                        {phoneChanged && (
+                          <span className="text-[9px] font-extrabold uppercase px-1.5 py-0.2 rounded bg-teal-200/70 text-[#04433d]">
+                            Edited
+                          </span>
+                        )}
+                      </div>
+                      <div className={`flex items-center gap-2 ${emailChanged ? 'font-bold text-teal-900' : 'text-slate-600'}`}>
+                        <Mail className="w-3.5 h-3.5 text-[#0d9488] shrink-0" />
+                        <span className="truncate">{req.requestedChanges.email || '—'}</span>
+                        {emailChanged && (
+                          <span className="text-[9px] font-extrabold uppercase px-1.5 py-0.2 rounded bg-teal-200/70 text-[#04433d]">
+                            Edited
+                          </span>
+                        )}
+                      </div>
+                      <div className={`flex items-start gap-2 ${addrChanged ? 'font-bold text-teal-900' : 'text-slate-600'}`}>
+                        <MapPin className="w-3.5 h-3.5 text-[#0d9488] shrink-0 mt-0.5" />
+                        <span>{newAddr}</span>
+                        {addrChanged && (
+                          <span className="text-[9px] font-extrabold uppercase px-1.5 py-0.2 rounded bg-teal-200/70 text-[#04433d] shrink-0">
+                            Edited
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Reason & Actions Footer */}
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2">
+                    <div className="text-xs text-slate-600">
+                      <span className="font-bold text-slate-800">User Reason:</span> {req.reason || 'Profile correction requested'}
+                      {req.status === 'REJECTED' && req.rejectionReason && (
+                        <p className="text-rose-700 font-semibold mt-1">
+                          Rejection Remark: {req.rejectionReason}
+                        </p>
+                      )}
+                    </div>
+
+                    {req.status === 'PENDING_APPROVAL' ? (
+                      <div className="flex items-center gap-2 shrink-0">
+                        <button
+                          type="button"
+                          disabled={processingId === req.id}
+                          onClick={() => {
+                            setRejectTarget(req);
+                            setRejectReason('');
+                          }}
+                          className="px-3.5 py-2 rounded-xl text-xs font-bold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 cursor-pointer flex items-center gap-1.5 transition-all disabled:opacity-50"
+                        >
+                          <XCircle className="w-4 h-4" />
+                          Reject
+                        </button>
+                        <button
+                          type="button"
+                          disabled={processingId === req.id}
+                          onClick={() => handleApprove(req)}
+                          className="px-4 py-2 rounded-xl text-xs font-bold text-white bg-[#04433d] hover:bg-[#065f56] shadow-xs cursor-pointer flex items-center gap-1.5 transition-all disabled:opacity-60"
+                        >
+                          <CheckCircle className="w-4 h-4" />
+                          {processingId === req.id ? 'Processing...' : 'Approve & Update Profile'}
+                        </button>
+                      </div>
+                    ) : (
+                      <span className="text-[11px] font-semibold text-slate-500">
+                        {req.reviewedBy ? `Reviewed by ${req.reviewedBy}` : 'Processed'}
+                      </span>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+
+        <TablePagination
+          currentPage={currentPage}
+          setCurrentPage={setCurrentPage}
+          itemsPerPage={itemsPerPage}
+          setItemsPerPage={setItemsPerPage}
+          totalItems={filteredRequests.length}
+          itemLabel="Requests"
+        />
+      </div>
+
+      {/* Reject Profile Change Request Modal */}
+      {rejectTarget && (
+        <div
+          className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center z-50 p-4"
+          onClick={() => !processingId && setRejectTarget(null)}
+        >
+          <div
+            className="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-200/90 animate-in zoom-in-95"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+              <h3 className="font-bold text-slate-900 text-base flex items-center gap-2">
+                <XCircle className="w-5 h-5 text-rose-600" />
+                Reject Profile Edit — {rejectTarget.memberName}
+              </h3>
+              <button
+                type="button"
+                onClick={() => !processingId && setRejectTarget(null)}
+                className="p-1 text-slate-400 hover:text-slate-700 rounded-lg cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="mt-4 space-y-3">
+              <p className="text-xs text-slate-600">
+                Request <strong className="font-mono">{rejectTarget.id}</strong> ({rejectTarget.memberCode || rejectTarget.memberId})
+              </p>
+              <div>
+                <label className="text-xs font-bold text-slate-700 block mb-1">
+                  Rejection Reason (shown to user on website):
+                </label>
+                <textarea
+                  rows={3}
+                  value={rejectReason}
+                  onChange={(e) => setRejectReason(e.target.value)}
+                  placeholder="e.g. Mobile number must match registered ID details"
+                  className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:border-[#0d9488]"
+                />
+              </div>
+
+              <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-slate-100">
+                <button
+                  type="button"
+                  onClick={() => setRejectTarget(null)}
+                  disabled={Boolean(processingId)}
+                  className="px-4 py-2 text-xs font-bold text-slate-600 hover:bg-slate-100 rounded-xl cursor-pointer disabled:opacity-50"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  disabled={Boolean(processingId)}
+                  onClick={handleConfirmReject}
+                  className="px-4 py-2 text-xs font-bold text-white bg-rose-600 hover:bg-rose-700 rounded-xl shadow-sm cursor-pointer disabled:opacity-60"
+                >
+                  {processingId ? 'Rejecting...' : 'Confirm Reject'}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};

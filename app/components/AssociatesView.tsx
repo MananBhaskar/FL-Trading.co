@@ -4,31 +4,44 @@ import React, { useState, useMemo, useEffect, useRef } from 'react';
 import {
   Users,
   Search,
-  Clock,
-  ShieldCheck,
   Eye,
   Trash2,
   AlertTriangle,
-  X
+  X,
+  RefreshCw,
+  Loader2,
+  UserPlus
 } from 'lucide-react';
 import { useAdmin } from '../context/AdminContext';
 import { RankType, Associate } from '../types';
+import { memberService } from '../services/memberService';
 import { TablePagination } from './TablePagination';
+import { RegisterAssociateModal } from './Modals';
 
 export const AssociatesView: React.FC = () => {
   const {
     associates,
+    isMembersLoading,
+    refreshMembers,
     setSelectedAssociate,
-    adjustBV,
     deleteAssociate
   } = useAdmin();
 
+  const [isRegisterOpen, setIsRegisterOpen] = useState(false);
+
+  // Users Directory Filters
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedRank, setSelectedRank] = useState<string>('all');
-  const [selectedKYC, setSelectedKYC] = useState<string>('all');
+  const [serverAssociates, setServerAssociates] = useState<Associate[] | null>(null);
+  const [isQueryingUsers, setIsQueryingUsers] = useState(false);
+
+  // Delete User Modal
+  const [associateToDelete, setAssociateToDelete] = useState<Associate | null>(null);
+  const [isDeletingUser, setIsDeletingUser] = useState(false);
+
+  // Pagination
   const [currentPage, setCurrentPage] = useState<number>(1);
   const [itemsPerPage, setItemsPerPage] = useState<number>(6);
-  const [associateToDelete, setAssociateToDelete] = useState<Associate | null>(null);
   const tableContainerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -39,11 +52,63 @@ export const AssociatesView: React.FC = () => {
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setAssociateToDelete(null);
+      if (e.key === 'Escape' && !isDeletingUser) {
+        setAssociateToDelete(null);
+      }
     };
-    if (associateToDelete) window.addEventListener('keydown', handleKeyDown);
+    if (associateToDelete) {
+      window.addEventListener('keydown', handleKeyDown);
+    }
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [associateToDelete]);
+  }, [associateToDelete, isDeletingUser]);
+
+  // Query GET /api/admin/members?search=
+  const hasServerSearch = Boolean(searchTerm.trim());
+
+  useEffect(() => {
+    if (!hasServerSearch) {
+      setServerAssociates(null);
+      return;
+    }
+
+    let cancelled = false;
+    const timer = setTimeout(async () => {
+      setIsQueryingUsers(true);
+      try {
+        const res = await memberService.getMembers({
+          search: searchTerm.trim()
+        });
+        if (!cancelled) {
+          if (res.success && Array.isArray(res.data)) {
+            setServerAssociates(res.data);
+          } else {
+            setServerAssociates(null);
+          }
+        }
+      } catch {
+        if (!cancelled) setServerAssociates(null);
+      } finally {
+        if (!cancelled) setIsQueryingUsers(false);
+      }
+    }, 250);
+
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [hasServerSearch, searchTerm, associates]);
+
+  const handleManualRefresh = async () => {
+    await refreshMembers();
+    if (hasServerSearch) {
+      const res = await memberService.getMembers({
+        search: searchTerm.trim()
+      });
+      if (res.success && Array.isArray(res.data)) {
+        setServerAssociates(res.data);
+      }
+    }
+  };
 
   const ranksList: RankType[] = [
     'Registered Associate',
@@ -58,10 +123,12 @@ export const AssociatesView: React.FC = () => {
   ];
 
   const filteredAssociates = useMemo(() => {
+    const source = hasServerSearch && serverAssociates !== null ? serverAssociates : associates;
     const q = (searchTerm || '').toLowerCase().trim();
-    return (associates || []).filter(a => {
+    return (source || []).filter(a => {
       if (!a) return false;
-      const matchesSearch = !q ||
+      const matchesSearch =
+        !q ||
         (a.name || '').toLowerCase().includes(q) ||
         (a.id || '').toLowerCase().includes(q) ||
         (a.phone || '').includes(searchTerm) ||
@@ -69,11 +136,10 @@ export const AssociatesView: React.FC = () => {
         (a.city && a.city.toLowerCase().includes(q));
 
       const matchesRank = selectedRank === 'all' || a.rank === selectedRank;
-      const matchesKYC = selectedKYC === 'all' || a.kycStatus === selectedKYC;
 
-      return matchesSearch && matchesRank && matchesKYC;
+      return matchesSearch && matchesRank;
     });
-  }, [associates, searchTerm, selectedRank, selectedKYC]);
+  }, [associates, serverAssociates, hasServerSearch, searchTerm, selectedRank]);
 
   const paginatedAssociates = useMemo(() => {
     const start = (currentPage - 1) * itemsPerPage;
@@ -103,18 +169,21 @@ export const AssociatesView: React.FC = () => {
     }
   };
 
+  const isBusy = isMembersLoading || isQueryingUsers;
+
   return (
     <div className="space-y-6">
-      {/* Associates Table Card (Unified iCampus Neu Syntax) */}
+      {/* Associates Table Card */}
       <div className="neu-card p-6 space-y-4">
         {/* Table Header Controls */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div>
-            <h3 className="text-base font-black text-charcoal-900 tracking-tight">
+            <h3 className="text-base font-black text-charcoal-900 tracking-tight flex items-center gap-2">
               Users & Associate Network
+              {isBusy && <Loader2 className="w-4 h-4 animate-spin text-[#0d9488]" />}
             </h3>
             <p className="text-[11px] text-charcoal-500 font-medium">
-              Real-time user directory, KYC verification, rank status, and BV points tracking.
+              Real-time user directory, rank levels, sponsor hierarchy, and BV points tracking.
             </p>
           </div>
 
@@ -151,20 +220,24 @@ export const AssociatesView: React.FC = () => {
               ))}
             </select>
 
-            {/* KYC Filter */}
-            <select
-              value={selectedKYC}
-              onChange={(e) => {
-                setSelectedKYC(e.target.value);
-                setCurrentPage(1);
-              }}
-              className="px-3.5 py-2 text-xs font-bold text-slate-700 bg-slate-50 hover:bg-slate-100 border border-slate-300 rounded-xl focus:outline-none focus:border-[#0d9488] transition-all shadow-xs cursor-pointer"
+            <button
+              type="button"
+              onClick={handleManualRefresh}
+              disabled={isBusy}
+              className="p-2 text-slate-700 hover:text-[#04433d] bg-slate-50 hover:bg-teal-50 border border-slate-300 hover:border-teal-300 rounded-xl transition-all shadow-xs cursor-pointer disabled:opacity-50"
+              title="Refresh Users from Server"
             >
-              <option value="all">All KYC</option>
-              <option value="Verified">Verified</option>
-              <option value="Pending">Pending</option>
-              <option value="Rejected">Rejected</option>
-            </select>
+              <RefreshCw className={`w-4 h-4 ${isBusy ? 'animate-spin text-[#0d9488]' : ''}`} />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setIsRegisterOpen(true)}
+              className="px-3.5 py-2 text-xs font-bold bg-[#04433d] hover:bg-[#065f56] text-white rounded-xl shadow-xs flex items-center gap-1.5 transition-all cursor-pointer"
+            >
+              <UserPlus className="w-3.5 h-3.5" />
+              Register User
+            </button>
           </div>
         </div>
 
@@ -174,141 +247,128 @@ export const AssociatesView: React.FC = () => {
             <table className="admin-table w-full">
               <thead className="bg-[#04433d] text-white uppercase text-[11px] font-bold tracking-wider">
                 <tr>
-                  <th className="w-[28%] whitespace-nowrap">Associate</th>
-                  <th className="w-[14%] whitespace-nowrap">Rank / Level</th>
-                  <th className="w-[24%] whitespace-nowrap">Sponsor Details</th>
-                  <th className="text-center w-[16%] whitespace-nowrap">Directs / Team</th>
-                  <th className="text-center w-[10%] whitespace-nowrap">KYC Status</th>
-                  <th className="text-right w-[8%] whitespace-nowrap">Actions</th>
+                  <th className="w-[30%] whitespace-nowrap">Associate</th>
+                  <th className="w-[16%] whitespace-nowrap">Rank / Level</th>
+                  <th className="w-[26%] whitespace-nowrap">Sponsor Details</th>
+                  <th className="text-center w-[18%] whitespace-nowrap">Directs / Team</th>
+                  <th className="text-right w-[10%] whitespace-nowrap">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-charcoal-300/20 font-medium text-xs">
-              {paginatedAssociates.length === 0 ? (
-                <tr>
-                  <td colSpan={6} className="p-8 text-center text-charcoal-400">
-                    <Users className="w-8 h-8 mx-auto mb-2 text-charcoal-300" />
-                    <p className="font-semibold text-charcoal-600">No associates found matching criteria</p>
-                    <p className="text-[11px] text-charcoal-400 mt-0.5">Try clearing your search or filter options</p>
-                  </td>
-                </tr>
-              ) : (
-                paginatedAssociates.map((assoc) => (
-                  <tr key={assoc.id} className="hover:bg-white/60 transition-colors">
-                    {/* Associate Info */}
-                    <td className="py-2.5 px-2.5">
-                      <div className="flex items-center gap-2.5">
-                        <div className="w-7 h-7 rounded-full bg-gradient-to-tr from-teal-600 to-teal-400 text-white flex items-center justify-center font-black text-[11px] shadow-xs shrink-0">
-                          {(assoc.name || 'A').charAt(0).toUpperCase()}
-                        </div>
-                        <div className="min-w-0">
-                          <div className="flex items-center gap-1.5 flex-wrap">
-                            <span className="font-bold text-charcoal-900 truncate">{assoc.name}</span>
-                            <span className="font-mono text-[9px] font-semibold bg-charcoal-100 text-charcoal-600 px-1 py-0.2 rounded border border-charcoal-200/60">
-                              {assoc.id}
-                            </span>
-                          </div>
-                        </div>
-                      </div>
-                    </td>
-
-                    {/* Rank */}
-                    <td className="py-2.5 px-2.5 whitespace-nowrap">
-                      <span
-                        className={`inline-block text-[10px] font-extrabold px-2.5 py-0.5 rounded-full border shadow-2xs ${getRankBadgeClass(
-                          assoc.rank
-                        )}`}
-                      >
-                        {assoc.rank}
-                      </span>
-                    </td>
-
-                    {/* Sponsor */}
-                    <td className="py-2.5 px-2.5 whitespace-nowrap">
-                      <p className="font-bold text-charcoal-800 text-xs">{assoc.sponsorName}</p>
-                      <p className="font-mono text-[9px] text-charcoal-400 mt-0.5">{assoc.sponsorId}</p>
-                    </td>
-
-                    {/* Directs / Team */}
-                    <td className="py-2.5 px-2.5 text-center whitespace-nowrap">
-                      <div className="inline-flex items-center gap-1 bg-charcoal-50/70 px-2 py-0.5 rounded-lg border border-charcoal-200/50 text-[11px] font-bold text-charcoal-700">
-                        <span className="text-royal-700">{assoc.directCount} Directs</span>
-                        <span className="text-charcoal-300">/</span>
-                        <span className="text-charcoal-600">{assoc.teamSize} Team</span>
-                      </div>
-                    </td>
-
-                    {/* KYC */}
-                    <td className="py-2.5 px-2.5 text-center whitespace-nowrap">
-                      <span
-                        className={`inline-flex items-center gap-1 text-[10px] font-extrabold px-2 py-0.5 rounded-full border ${assoc.kycStatus === 'Verified'
-                          ? 'bg-emerald-100 text-emerald-800 border-emerald-200'
-                          : assoc.kycStatus === 'Pending'
-                            ? 'bg-amber-100 text-amber-800 border-amber-200'
-                            : 'bg-rose-100 text-rose-800 border-rose-200'
-                          }`}
-                      >
-                        {assoc.kycStatus === 'Verified' ? (
-                          <ShieldCheck className="w-3 h-3 text-emerald-600" />
-                        ) : (
-                          <Clock className="w-3 h-3 text-amber-600" />
-                        )}
-                        {assoc.kycStatus}
-                      </span>
-                    </td>
-
-                    {/* Actions */}
-                    <td className="py-2.5 px-2.5 text-right whitespace-nowrap">
-                      <div className="flex items-center justify-end gap-1.5">
-                        <button
-                          onClick={() => setSelectedAssociate(assoc)}
-                          className="px-2.5 py-1 rounded-xl text-xs font-bold text-[#04433d] hover:text-[#0d9488] bg-teal-50 hover:bg-teal-100 border border-teal-200 cursor-pointer flex items-center gap-1 shadow-2xs transition-all"
-                          title={`Manage ${assoc.name}`}
-                        >
-                          <Eye className="w-3.5 h-3.5 text-[#0d9488]" />
-                          <span>Manage</span>
-                        </button>
-                        <button
-                          onClick={() => setAssociateToDelete(assoc)}
-                          className="p-1 rounded-xl text-rose-700 hover:text-rose-900 bg-rose-50 hover:bg-rose-100 border border-rose-200/80 cursor-pointer flex items-center shadow-2xs transition-all"
-                          title={`Delete ${assoc.name}`}
-                          aria-label={`Delete user ${assoc.name}`}
-                        >
-                          <Trash2 className="w-3.5 h-3.5 text-rose-600" />
-                        </button>
-                      </div>
+                {paginatedAssociates.length === 0 ? (
+                  <tr>
+                    <td colSpan={5} className="p-8 text-center text-charcoal-400">
+                      <Users className="w-8 h-8 mx-auto mb-2 text-charcoal-300" />
+                      <p className="font-semibold text-charcoal-600">No associates found matching criteria</p>
+                      <p className="text-[11px] text-charcoal-400 mt-0.5">Try clearing your search or filter options</p>
                     </td>
                   </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-        </div>
+                ) : (
+                  paginatedAssociates.map((assoc) => (
+                    <tr key={assoc.id} className="hover:bg-white/60 transition-colors">
+                      {/* Associate Info */}
+                      <td className="py-2.5 px-2.5">
+                        <div className="flex items-center gap-2.5">
+                          <div className="w-7 h-7 rounded-full bg-gradient-to-tr from-teal-600 to-teal-400 text-white flex items-center justify-center font-black text-[11px] shadow-xs shrink-0">
+                            {(assoc.name || 'A').charAt(0).toUpperCase()}
+                          </div>
+                          <div className="min-w-0">
+                            <div className="flex items-center gap-1.5 flex-wrap">
+                              <span className="font-bold text-charcoal-900 truncate">{assoc.name}</span>
+                              <span className="font-mono text-[9px] font-semibold bg-charcoal-100 text-charcoal-600 px-1 py-0.2 rounded border border-charcoal-200/60">
+                                {assoc.id}
+                              </span>
+                            </div>
+                          </div>
+                        </div>
+                      </td>
 
-        {/* Pagination */}
-        <TablePagination
-          currentPage={currentPage}
-          setCurrentPage={setCurrentPage}
-          itemsPerPage={itemsPerPage}
-          setItemsPerPage={setItemsPerPage}
-          totalItems={filteredAssociates.length}
-          itemLabel="Users"
-        />
+                      {/* Rank */}
+                      <td className="py-2.5 px-2.5 whitespace-nowrap">
+                        <span
+                          className={`inline-block text-[10px] font-extrabold px-2.5 py-0.5 rounded-full border shadow-2xs ${getRankBadgeClass(
+                            assoc.rank
+                          )}`}
+                        >
+                          {assoc.rank}
+                        </span>
+                      </td>
+
+                      {/* Sponsor */}
+                      <td className="py-2.5 px-2.5 whitespace-nowrap">
+                        <p className="font-bold text-charcoal-800 text-xs">{assoc.sponsorName}</p>
+                        {assoc.sponsorId && (
+                          <p className="font-mono text-[9px] text-charcoal-400 mt-0.5">{assoc.sponsorId}</p>
+                        )}
+                      </td>
+
+                      {/* Directs / Team */}
+                      <td className="py-2.5 px-2.5 text-center whitespace-nowrap">
+                        <div className="inline-flex items-center gap-1 bg-charcoal-50/70 px-2 py-0.5 rounded-lg border border-charcoal-200/50 text-[11px] font-bold text-charcoal-700">
+                          <span className="text-royal-700">{assoc.directCount} Directs</span>
+                          <span className="text-charcoal-300">/</span>
+                          <span className="text-charcoal-600">{assoc.teamSize} Team</span>
+                        </div>
+                      </td>
+
+                      {/* Actions */}
+                      <td className="py-2.5 px-2.5 text-right whitespace-nowrap">
+                        <div className="flex items-center justify-end gap-1.5">
+                          <button
+                            onClick={() => setSelectedAssociate(assoc)}
+                            className="px-2.5 py-1 rounded-xl text-xs font-bold text-[#04433d] hover:text-[#0d9488] bg-teal-50 hover:bg-teal-100 border border-teal-200 cursor-pointer flex items-center gap-1 shadow-2xs transition-all"
+                            title={`Manage ${assoc.name}`}
+                          >
+                            <Eye className="w-3.5 h-3.5 text-[#0d9488]" />
+                            <span>Manage</span>
+                          </button>
+                          <button
+                            onClick={() => setAssociateToDelete(assoc)}
+                            className="p-1 rounded-xl text-rose-700 hover:text-rose-900 bg-rose-50 hover:bg-rose-100 border border-rose-200/80 cursor-pointer flex items-center shadow-2xs transition-all"
+                            title={`Delete ${assoc.name}`}
+                            aria-label={`Delete user ${assoc.name}`}
+                          >
+                            <Trash2 className="w-3.5 h-3.5 text-rose-600" />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
+
+          {/* Pagination */}
+          <TablePagination
+            currentPage={currentPage}
+            setCurrentPage={setCurrentPage}
+            itemsPerPage={itemsPerPage}
+            setItemsPerPage={setItemsPerPage}
+            totalItems={filteredAssociates.length}
+            itemLabel="Users"
+          />
+        </div>
       </div>
-      </div>
+
+      {/* Register User Modal */}
+      <RegisterAssociateModal
+        isOpen={isRegisterOpen}
+        onClose={() => setIsRegisterOpen(false)}
+      />
 
       {/* Delete User Confirmation Card Modal */}
       {associateToDelete && (
         <div
           className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center z-50 p-4 animate-in fade-in-50"
           onClick={(e) => {
-            if (e.target === e.currentTarget) setAssociateToDelete(null);
+            if (e.target === e.currentTarget && !isDeletingUser) setAssociateToDelete(null);
           }}
         >
           <div
             className="bg-white rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl border border-slate-200/90 animate-in zoom-in-95 overflow-hidden"
             onClick={(e) => e.stopPropagation()}
           >
-            {/* Header with Close */}
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <div className="flex items-center gap-2 text-rose-600">
                 <AlertTriangle className="w-5 h-5 text-rose-600" />
@@ -316,7 +376,7 @@ export const AssociatesView: React.FC = () => {
               </div>
               <button
                 type="button"
-                onClick={() => setAssociateToDelete(null)}
+                onClick={() => !isDeletingUser && setAssociateToDelete(null)}
                 className="p-1.5 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-lg cursor-pointer transition-colors"
                 aria-label="Close"
               >
@@ -324,7 +384,6 @@ export const AssociatesView: React.FC = () => {
               </button>
             </div>
 
-            {/* Body */}
             <div className="mt-4 text-center">
               <div className="w-14 h-14 mx-auto mb-3 rounded-2xl bg-rose-50 border border-rose-200 flex items-center justify-center text-rose-600 shadow-2xs">
                 <Trash2 className="w-7 h-7" />
@@ -334,25 +393,31 @@ export const AssociatesView: React.FC = () => {
                 User <strong className="text-slate-900">{associateToDelete.name}</strong> will be permanently removed from the system. This action cannot be undone.
               </p>
 
-              {/* Action Buttons */}
               <div className="flex items-center gap-3 pt-5">
                 <button
                   type="button"
                   onClick={() => setAssociateToDelete(null)}
-                  className="flex-1 py-2.5 px-4 rounded-xl text-xs font-bold text-slate-700 bg-white hover:bg-slate-100 border border-slate-300 transition-all cursor-pointer shadow-xs"
+                  disabled={isDeletingUser}
+                  className="flex-1 py-2.5 px-4 rounded-xl text-xs font-bold text-slate-700 bg-white hover:bg-slate-100 border border-slate-300 transition-all cursor-pointer shadow-xs disabled:opacity-50"
                 >
                   Cancel
                 </button>
                 <button
                   type="button"
-                  onClick={() => {
-                    deleteAssociate(associateToDelete.id);
-                    setAssociateToDelete(null);
+                  disabled={isDeletingUser}
+                  onClick={async () => {
+                    setIsDeletingUser(true);
+                    try {
+                      const ok = await deleteAssociate(associateToDelete.id);
+                      if (ok) setAssociateToDelete(null);
+                    } finally {
+                      setIsDeletingUser(false);
+                    }
                   }}
-                  className="flex-1 py-2.5 px-4 rounded-xl text-xs font-bold text-white bg-rose-600 hover:bg-rose-700 border border-rose-700 shadow-md transition-all cursor-pointer flex items-center justify-center gap-1.5"
+                  className="flex-1 py-2.5 px-4 rounded-xl text-xs font-bold text-white bg-rose-600 hover:bg-rose-700 border border-rose-700 shadow-md transition-all cursor-pointer flex items-center justify-center gap-1.5 disabled:opacity-60"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
-                  <span>Confirm Delete</span>
+                  <span>{isDeletingUser ? 'Deleting...' : 'Confirm Delete'}</span>
                 </button>
               </div>
             </div>

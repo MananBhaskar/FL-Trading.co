@@ -284,16 +284,16 @@ export const tourService = {
   },
 
   /**
-   * 7. POST Upload Tour Image (multipart/form-data)
-   * Endpoint: POST /api/admin/upload?type=tours
+   * 7. POST Upload Admin Image (multipart/form-data)
+   * Endpoint: POST /api/admin/upload?type=tours|products
    */
-  async uploadTourImage(file: File): Promise<UploadTourImageResponse> {
+  async uploadAdminImage(file: File, type: 'tours' | 'products' = 'tours'): Promise<UploadTourImageResponse> {
     try {
       const base = getApiBase();
       const formData = new FormData();
       formData.append('file', file);
 
-      const res = await fetch(`${base}/api/admin/upload?type=tours`, {
+      const res = await fetch(`${base}/api/admin/upload?type=${encodeURIComponent(type)}`, {
         method: 'POST',
         headers: getAuthHeaders(false),
         body: formData
@@ -311,11 +311,15 @@ export const tourService = {
       };
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : String(err);
-      console.warn('[tourService.uploadTourImage] Upload failed:', msg);
+      console.warn(`[tourService.uploadAdminImage(${type})] Upload failed:`, msg);
       return {
         success: false,
         error: msg || 'Image upload failed'
       };
     }
+  },
+
+  async uploadTourImage(file: File): Promise<UploadTourImageResponse> {
+    return this.uploadAdminImage(file, 'tours');
   }
 };

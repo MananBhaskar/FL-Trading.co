@@ -6,6 +6,7 @@ import { Sidebar } from './components/Sidebar';
 import { Header } from './components/Header';
 import { DashboardView } from './components/DashboardView';
 import { AssociatesView } from './components/AssociatesView';
+import { ProfileApprovalsView } from './components/ProfileApprovalsView';
 import { OrdersView } from './components/OrdersView';
 import { ProductsView } from './components/ProductsView';
 import { PayoutsView } from './components/PayoutsView';
@@ -13,19 +14,20 @@ import { ToursView } from './components/ToursView';
 import { PhysicalRewardsView } from './components/PhysicalRewardsView';
 import { SettingsView } from './components/SettingsView';
 import { AdminProfileView } from './components/AdminProfileView';
+import { LoginPage } from './components/LoginPage';
 import { InvoiceModal } from './components/InvoiceModal';
 import { CreateProductView } from './components/CreateProductView';
 import { CreateTourView } from './components/CreateTourView';
 import { CreateRewardView } from './components/CreateRewardView';
 import {
   RegisterAssociateModal,
-  CreateOrderModal,
   AssociateDetailModal
 } from './components/Modals';
 import { CheckCircle2, AlertTriangle, Info, LogOut } from 'lucide-react';
 
 const AdminContent: React.FC = () => {
   const {
+    isAuthenticated,
     currentTab,
     setCurrentTab,
     selectedOrder,
@@ -46,7 +48,6 @@ const AdminContent: React.FC = () => {
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
 
   const [registerModalOpen, setRegisterModalOpen] = useState(false);
-  const [orderModalOpen, setOrderModalOpen] = useState(false);
 
   // Client-side hydration synchronization guard to prevent SSR mismatch
   const [mounted, setMounted] = useState(false);
@@ -65,12 +66,18 @@ const AdminContent: React.FC = () => {
     );
   }
 
+  if (!isAuthenticated) {
+    return <LoginPage />;
+  }
+
   const renderActiveView = () => {
     switch (currentTab) {
       case 'dashboard':
         return <DashboardView />;
       case 'associates':
         return <AssociatesView />;
+      case 'profile-approvals':
+        return <ProfileApprovalsView />;
       case 'orders':
         return <OrdersView />;
       case 'products':
@@ -116,7 +123,6 @@ const AdminContent: React.FC = () => {
           onToggleCollapse={() => setIsSidebarCollapsed(!isSidebarCollapsed)}
           onToggleMobileSidebar={() => setSidebarOpen(true)}
           onOpenRegisterModal={() => setRegisterModalOpen(true)}
-          onOpenOrderModal={() => setOrderModalOpen(true)}
           onOpenProductModal={() => setCurrentTab('create-product')}
         />
 
@@ -129,11 +135,6 @@ const AdminContent: React.FC = () => {
       <RegisterAssociateModal
         isOpen={registerModalOpen}
         onClose={() => setRegisterModalOpen(false)}
-      />
-
-      <CreateOrderModal
-        isOpen={orderModalOpen}
-        onClose={() => setOrderModalOpen(false)}
       />
 
       <AssociateDetailModal
@@ -191,7 +192,7 @@ const AdminContent: React.FC = () => {
 
       {/* Toast Notification */}
       {toast && (
-        <div className="fixed bottom-6 right-6 z-50 animate-in fade-in slide-in-from-bottom-5">
+        <div className="fixed bottom-6 right-6 z-[60] animate-in fade-in slide-in-from-bottom-5">
           <div
             className={`flex items-center gap-2.5 px-4 py-3 rounded-2xl shadow-xl text-xs font-bold border ${toast.type === 'success'
               ? 'bg-emerald-900 text-emerald-100 border-emerald-500/50'

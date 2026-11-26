@@ -17,13 +17,18 @@ export interface BankDetails {
   upi?: string;
 }
 
+export type MemberAccountStatus = 'ACTIVE' | 'INACTIVE' | 'SUSPENDED';
+
 export interface Associate {
+  dbId?: number;
+  referralCode?: string;
   id: string;
   name: string;
   email: string;
   phone: string;
   gender: string;
   rank: RankType;
+  status?: MemberAccountStatus | string;
   sponsorId: string;
   sponsorName: string;
   directCount: number;
@@ -31,12 +36,32 @@ export interface Associate {
   bvPoints: number;
   joinedDate: string;
   isActivated: boolean;
+  kycId?: number;
   kycStatus: 'Verified' | 'Pending' | 'Rejected';
+  kycRejectionReason?: string;
   pan: string;
   bankDetails: BankDetails;
   city?: string;
   state?: string;
   activeLegsCount?: number;
+  parentMatrixId?: number;
+}
+
+export interface KycRecord {
+  id: number | string;
+  userId?: number;
+  memberId?: string;
+  referralCode?: string;
+  memberName: string;
+  phone?: string;
+  email?: string;
+  panNumber: string;
+  aadharNumber?: string;
+  documentUrl?: string;
+  status: 'PENDING' | 'VERIFIED' | 'REJECTED' | string;
+  rejectionReason?: string | null;
+  submittedAt?: string;
+  reviewedAt?: string | null;
 }
 
 export interface ProductItem {
@@ -74,23 +99,42 @@ export interface ShippingAddress {
   name: string;
   phone: string;
   address: string;
+  addressLine?: string;
   city: string;
   state: string;
   pincode: string;
 }
 
+export type BackendOrderStatus = 'PENDING' | 'PAID' | 'CANCELLED' | 'FAILED';
+export type BackendDispatchStatus = 'PENDING' | 'PACKED' | 'SHIPPED' | 'DELIVERED' | 'CANCELLED';
+
 export interface Order {
+  id?: number;
+  orderNo?: string;
+  userId?: number;
+  shippingAddressId?: number;
+  orderType?: 'ACTIVATION' | 'REPURCHASE' | string;
   orderId: string;
   invoiceNo: string;
+  memberId?: string;
+  memberName?: string;
   date: string;
   items: OrderItem[];
   amount: number;
   bv: number;
+  totalAmount?: number;
+  totalBv?: number;
+  status?: BackendOrderStatus | string;
+  dispatchStatus?: BackendDispatchStatus | string;
   paymentMethod: string;
   paymentStatus: 'Paid' | 'Pending' | 'Failed' | 'Refunded';
   fulfillmentStatus: 'Confirmed' | 'Shipped' | 'Delivered' | 'Cancelled';
   courierName?: string;
   trackingNo?: string;
+  trackingNumber?: string | null;
+  dispatchNotes?: string | null;
+  dispatchedAt?: string | null;
+  placedAt?: string;
   shippingAddress: ShippingAddress;
   gstin?: string;
   taxBreakdown?: {
@@ -101,6 +145,7 @@ export interface Order {
 }
 
 export interface PayoutRequest {
+  dbId?: number;
   id: string;
   associateId: string;
   associateName: string;
@@ -191,4 +236,64 @@ export interface CompanyConfig {
   minWithdrawal: number;
   tdsPercent: number;
   adminChargePercent: number;
+}
+
+export interface ProfileAddressSnapshot {
+  street: string;
+  city: string;
+  state: string;
+  pincode: string;
+}
+
+export interface ProfileDataSnapshot {
+  name: string;
+  phone: string;
+  email: string;
+  avatar?: string;
+  address: ProfileAddressSnapshot;
+}
+
+export type ProfileChangeRequestStatus = 'PENDING_APPROVAL' | 'APPROVED' | 'REJECTED';
+
+export interface ProfileChangeRequest {
+  dbId?: number;
+  userId?: number;
+  id: string;
+  memberId: string;
+  memberCode?: string;
+  memberName: string;
+  currentData: ProfileDataSnapshot;
+  requestedChanges: ProfileDataSnapshot;
+  reason: string;
+  status: ProfileChangeRequestStatus;
+  submittedAt: string;
+  reviewedAt?: string | null;
+  reviewedBy?: string | null;
+  rejectionReason?: string | null;
+}
+
+export interface BackendDashboardSummary {
+  activeMembersCount: number;
+  totalMembersCount: number;
+  totalKitCollections: string | number;
+  generationPayoutLiability: string | number;
+  skyFeeInfrastructureReserve?: string | number;
+  totalRevenue?: string | number;
+  totalOrdersCount?: number;
+  ordersPipelineCounts?: {
+    paid?: number;
+    confirmed?: number;
+    shipped?: number;
+    delivered?: number;
+    cancelled?: number;
+  };
+  totalBV?: number;
+  pendingWithdrawalAmount?: string | number;
+  qualifiedLeadersCount?: number;
+  rankDistribution?: Record<string, number>;
+  pendingActionQueues?: {
+    pendingWithdrawals?: number;
+    pendingKyc?: number;
+    pendingProfileRequests?: number;
+  };
 }

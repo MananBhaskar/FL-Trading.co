@@ -1,4 +1,5 @@
 import { ProductItem } from '../types';
+import { tourService, resolveTourImageUrl, UploadTourImageResponse } from './tourService';
 
 // Supports relative path /api (via Next.js rewrites) or direct full backend URL
 const getApiBase = () => {
@@ -83,7 +84,14 @@ export const productService = {
         throw new Error(errorData.error || `Server responded with status ${res.status}`);
       }
 
-      return await res.json();
+      const body = await res.json();
+      if (body?.data?.products && Array.isArray(body.data.products)) {
+        body.data.products = body.data.products.map((p: ProductItem) => ({
+          ...p,
+          image: resolveTourImageUrl(p.image) || '/skyfee-product.jpg'
+        }));
+      }
+      return body;
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : String(err);
       console.warn('[productService.getProducts] Backend fetch failed:', msg);
@@ -116,7 +124,14 @@ export const productService = {
         throw new Error(errorData.error || `Server responded with status ${res.status}`);
       }
 
-      return await res.json();
+      const body = await res.json();
+      if (body?.data && typeof body.data === 'object') {
+        body.data = {
+          ...body.data,
+          image: resolveTourImageUrl(body.data.image) || '/skyfee-product.jpg'
+        };
+      }
+      return body;
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : String(err);
       console.warn(`[productService.getProductById] Failed for ID ${id}:`, msg);
@@ -243,4 +258,12 @@ export const productService = {
       };
     }
   },
+
+  /**
+   * 6. POST Upload Product Image (multipart/form-data)
+   * Endpoint: POST /api/admin/upload?type=products
+   */
+  async uploadProductImage(file: File): Promise<UploadTourImageResponse> {
+    return tourService.uploadAdminImage(file, 'products');
+  }
 };

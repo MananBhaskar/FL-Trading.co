@@ -1,120 +1,110 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import {
   Network,
   ChevronDown,
   ChevronRight,
-  Layers
+  Layers,
+  Users
 } from 'lucide-react';
 import { useAdmin } from '../context/AdminContext';
+import { Associate } from '../types';
+
+const DEFAULT_LEVEL_REWARDS: Record<number, string> = {
+  1: '1 Bonus Pack',
+  2: '2 Bonus Packs',
+  3: 'Dinner Set + Trophy',
+  4: 'Microwave + Shimla Tour',
+  5: 'Smartphone + Manali',
+  6: 'Honda Activa + Goa',
+  7: 'Swift Car + Singapore',
+  8: 'BMW Car + Grand Europe'
+};
+
+const DEFAULT_MILESTONES = [
+  { level: 1, rank: 'Star', team: 5, generation: '₹1,000', pool: '₹1,000', reward: '1 Bonus Pack' },
+  { level: 2, rank: 'Silver', team: 25, generation: '₹2,000', pool: '₹2,000', reward: '2 Bonus Packs' },
+  { level: 3, rank: 'Gold', team: 125, generation: '₹4,000', pool: '₹4,000', reward: 'Dinner Set + Trophy' },
+  { level: 4, rank: 'Ruby', team: 625, generation: '₹20,000', pool: '₹25,000', reward: 'Microwave + Shimla Tour' },
+  { level: 5, rank: 'Platinum', team: 3125, generation: '₹1.00 Lakh', pool: '₹1.25 Lakh', reward: 'Smartphone + Manali' },
+  { level: 6, rank: 'Diamond', team: 15625, generation: '₹5.00 Lakh', pool: '₹6.25 Lakh', reward: 'Honda Activa + Goa' },
+  { level: 7, rank: 'Crown', team: 78125, generation: '₹25.00 Lakh', pool: '₹31.25 Lakh', reward: 'Swift Car + Singapore' },
+  { level: 8, rank: 'King', team: 390625, generation: '₹3.00 Crore', pool: '₹3.00 Crore', reward: 'BMW Car + Grand Europe' }
+];
+
+const getDirectChildren = (node: Associate | undefined, list: Associate[]): Associate[] => {
+  if (!node) return [];
+  const keys = new Set(
+    [node.id, node.referralCode || '', node.dbId !== undefined ? String(node.dbId) : '']
+      .map(k => k.trim())
+      .filter(Boolean)
+  );
+  return list.filter(item => {
+    if (item.id === node.id) return false;
+    const parentMatrixKey = item.parentMatrixId !== undefined ? String(item.parentMatrixId) : '';
+    const sponsorKey = (item.sponsorId || '').trim();
+    return (parentMatrixKey && keys.has(parentMatrixKey)) || (sponsorKey && keys.has(sponsorKey));
+  });
+};
 
 export const GenealogyView: React.FC = () => {
-  const { associates } = useAdmin();
+  const { associates, ranksList } = useAdmin();
 
-  // Root associate selection
-  const [selectedRootId, setSelectedRootId] = useState<string>(
-    associates[0]?.id || 'SSH-849204'
-  );
-
+  const [selectedRootId, setSelectedRootId] = useState<string>(associates[0]?.id || '');
   const [expandedLeg, setExpandedLeg] = useState<number | null>(0);
+
+  useEffect(() => {
+    if (associates.length > 0 && !associates.some(a => a.id === selectedRootId)) {
+      setSelectedRootId(associates[0].id);
+    }
+  }, [associates, selectedRootId]);
 
   const rootUser = associates.find(a => a.id === selectedRootId) || associates[0];
 
-  // Simulated 5 Direct Legs with downstream nodes
-  const directLegs = [
-    {
-      id: "SSH-1011",
-      name: "Priya Sharma",
-      rank: "Silver Leader",
-      joined: "14 Oct 2024",
-      teamCount: 28,
-      bv: 1200,
-      active: true,
-      subTeam: [
-        { id: "SSH-201", name: "Kavita Rao", rank: "Associate", bv: 100, active: true },
-        { id: "SSH-202", name: "Sunita Joshi", rank: "Star Leader", bv: 400, active: true },
-        { id: "SSH-203", name: "Meena Patel", rank: "Associate", bv: 100, active: true },
-        { id: "SSH-204", name: "Pooja D.", rank: "Associate", bv: 100, active: true },
-        { id: "SSH-205", name: "Aarushi Jain", rank: "Associate", bv: 100, active: true }
-      ]
-    },
-    {
-      id: "SSH-1012",
-      name: "Rohit Bansal",
-      rank: "Gold Leader",
-      joined: "15 Oct 2024",
-      teamCount: 132,
-      bv: 3400,
-      active: true,
-      subTeam: [
-        { id: "SSH-211", name: "Amit Kumar", rank: "Star", bv: 200, active: true },
-        { id: "SSH-212", name: "Deepak S.", rank: "Associate", bv: 100, active: true },
-        { id: "SSH-213", name: "Vikas Sethi", rank: "Star", bv: 300, active: true },
-        { id: "SSH-214", name: "Nitin Goel", rank: "Associate", bv: 100, active: true },
-        { id: "SSH-215", name: "Sachin T.", rank: "Associate", bv: 100, active: true }
-      ]
-    },
-    {
-      id: "SSH-1013",
-      name: "Ananya Deshmukh",
-      rank: "Ruby Leader",
-      joined: "16 Oct 2024",
-      teamCount: 640,
-      bv: 15400,
-      active: true,
-      subTeam: [
-        { id: "SSH-221", name: "Sneha Roy", rank: "Gold", bv: 1500, active: true },
-        { id: "SSH-222", name: "Divya N.", rank: "Silver", bv: 800, active: true },
-        { id: "SSH-223", name: "Tanvi Malik", rank: "Silver", bv: 900, active: true },
-        { id: "SSH-224", name: "Ritu Mittal", rank: "Gold", bv: 1800, active: true },
-        { id: "SSH-225", name: "Kajal Verma", rank: "Star", bv: 500, active: true }
-      ]
-    },
-    {
-      id: "SSH-1014",
-      name: "Vikram Malhotra",
-      rank: "Star Leader",
-      joined: "18 Oct 2024",
-      teamCount: 22,
-      bv: 800,
-      active: true,
-      subTeam: [
-        { id: "SSH-231", name: "Harish Gupta", rank: "Associate", bv: 100, active: true },
-        { id: "SSH-232", name: "Gaurav Singh", rank: "Associate", bv: 100, active: true },
-        { id: "SSH-233", name: "Manoj Chawla", rank: "Associate", bv: 100, active: true },
-        { id: "SSH-234", name: "Kamal Arora", rank: "Associate", bv: 100, active: true },
-        { id: "SSH-235", name: "Tarun Bajaj", rank: "Associate", bv: 100, active: true }
-      ]
-    },
-    {
-      id: "SSH-1015",
-      name: "Neha Aggarwal",
-      rank: "Star Leader",
-      joined: "19 Oct 2024",
-      teamCount: 25,
-      bv: 600,
-      active: true,
-      subTeam: [
-        { id: "SSH-241", name: "Bhavna P.", rank: "Associate", bv: 100, active: true },
-        { id: "SSH-242", name: "Komal Ahuja", rank: "Associate", bv: 100, active: true },
-        { id: "SSH-243", name: "Pallavi S.", rank: "Associate", bv: 100, active: true },
-        { id: "SSH-244", name: "Simran Kaur", rank: "Associate", bv: 100, active: true },
-        { id: "SSH-245", name: "Garima Tyagi", rank: "Associate", bv: 100, active: true }
-      ]
-    }
-  ];
+  const directLegs = useMemo(() => {
+    const children = getDirectChildren(rootUser, associates);
+    return children.map(child => {
+      const subTeam = getDirectChildren(child, associates).map(sub => ({
+        id: sub.id,
+        name: sub.name,
+        rank: sub.rank,
+        bv: sub.bvPoints,
+        active: sub.isActivated
+      }));
+      return {
+        id: child.id,
+        name: child.name,
+        rank: child.rank,
+        joined: child.joinedDate,
+        teamCount: child.teamSize || subTeam.length,
+        bv: child.bvPoints,
+        active: child.isActivated,
+        subTeam
+      };
+    });
+  }, [rootUser, associates]);
 
-  const levelsMilestones = [
-    { level: 1, rank: 'Star', team: 5, generation: '₹1,000', pool: '₹1,000', reward: '1 Bonus Pack' },
-    { level: 2, rank: 'Silver', team: 25, generation: '₹2,000', pool: '₹2,000', reward: '2 Bonus Packs' },
-    { level: 3, rank: 'Gold', team: 125, generation: '₹4,000', pool: '₹4,000', reward: 'Dinner Set + Trophy' },
-    { level: 4, rank: 'Ruby', team: 625, generation: '₹20,000', pool: '₹25,000', reward: 'Microwave + Shimla Tour' },
-    { level: 5, rank: 'Platinum', team: 3125, generation: '₹1.00 Lakh', pool: '₹1.25 Lakh', reward: 'Smartphone + Manali' },
-    { level: 6, rank: 'Diamond', team: 15625, generation: '₹5.00 Lakh', pool: '₹6.25 Lakh', reward: 'Honda Activa + Goa' },
-    { level: 7, rank: 'Crown', team: 78125, generation: '₹25.00 Lakh', pool: '₹31.25 Lakh', reward: 'Swift Car + Singapore' },
-    { level: 8, rank: 'King', team: 390625, generation: '₹3.00 Crore', pool: '₹3.00 Crore', reward: 'BMW Car + Grand Europe' }
-  ];
+  const levelsMilestones = useMemo(() => {
+    if (ranksList && ranksList.length > 0) {
+      return [...ranksList]
+        .sort((a, b) => a.level - b.level)
+        .map(r => {
+          const perEntry = Number(r.perEntryAmount || 0);
+          const genIncome = perEntry * (r.teamTarget || 0);
+          const poolAmt = Number(r.poolAmount || 0);
+          return {
+            level: r.level,
+            rank: r.name,
+            team: r.teamTarget,
+            generation: `₹${Math.round(genIncome).toLocaleString('en-IN')}`,
+            pool: `₹${Math.round(poolAmt).toLocaleString('en-IN')}`,
+            reward: DEFAULT_LEVEL_REWARDS[r.level] || `${r.name} Milestone`
+          };
+        });
+    }
+    return DEFAULT_MILESTONES;
+  }, [ranksList]);
 
   return (
     <div className="space-y-6">
@@ -161,7 +151,9 @@ export const GenealogyView: React.FC = () => {
           </div>
           <div className="flex items-center gap-2 bg-[#032e29] px-3.5 py-1.5 rounded-xl border border-[#14b8a6]/40 text-xs text-teal-200 font-semibold">
             <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping" />
-            <span>5/5 Directs Active (Star Qualified)</span>
+            <span>
+              {directLegs.length}/5 Directs Active ({rootUser?.rank || 'Registered Associate'})
+            </span>
           </div>
         </div>
 
@@ -180,18 +172,18 @@ export const GenealogyView: React.FC = () => {
                   {rootUser?.rank} Leader
                 </span>
                 <span className="bg-[#021f1c] text-[#2dd4bf] font-bold text-[10px] px-2.5 py-0.5 rounded-full border border-teal-500/40">
-                  {rootUser?.bvPoints || 500} BV
+                  {rootUser?.bvPoints ?? 0} BV
                 </span>
               </div>
 
               <div className="grid grid-cols-2 gap-4 w-full mt-4 pt-3 border-t border-teal-800/60 text-xs">
                 <div>
                   <span className="text-teal-300/80 text-[10px] uppercase font-semibold">Direct Leg Count</span>
-                  <p className="font-black text-white text-sm">{rootUser?.directCount || 5} Directs</p>
+                  <p className="font-black text-white text-sm">{rootUser?.directCount ?? directLegs.length} Directs</p>
                 </div>
                 <div>
                   <span className="text-teal-300/80 text-[10px] uppercase font-semibold">Total Downline</span>
-                  <p className="font-black text-white text-sm">{rootUser?.teamSize || 30} Associates</p>
+                  <p className="font-black text-white text-sm">{rootUser?.teamSize ?? 0} Associates</p>
                 </div>
               </div>
             </div>
@@ -200,12 +192,21 @@ export const GenealogyView: React.FC = () => {
           {/* Connection Line */}
           <div className="w-0.5 h-8 bg-gradient-to-b from-teal-400 to-teal-600 my-1" />
           <div className="text-[11px] font-bold bg-[#032e29] text-teal-300 px-3 py-1 rounded-full border border-teal-500/30">
-            Generation 1 (5 Direct Power Legs)
+            Generation 1 ({directLegs.length} Direct Power {directLegs.length === 1 ? 'Leg' : 'Legs'})
           </div>
           <div className="w-0.5 h-6 bg-teal-600 my-1" />
         </div>
 
-        {/* 5 First-Generation Legs */}
+        {/* First-Generation Legs */}
+        {directLegs.length === 0 ? (
+          <div className="bg-[#032e29] border border-dashed border-teal-500/30 rounded-2xl p-8 text-center text-teal-200/80">
+            <Users className="w-8 h-8 mx-auto mb-2 text-teal-400/80" />
+            <p className="text-sm font-bold text-white">No direct downline legs synced for {rootUser?.name || 'this user'} yet</p>
+            <p className="text-xs text-teal-300/70 mt-1">
+              Members registered with sponsor {rootUser?.id || ''} will automatically appear here.
+            </p>
+          </div>
+        ) : (
         <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
           {directLegs.map((leg, idx) => {
             const isExpanded = expandedLeg === idx;
@@ -217,7 +218,7 @@ export const GenealogyView: React.FC = () => {
                 <div>
                   <div className="flex items-center justify-between">
                     <span className="text-[10px] font-mono text-teal-400 font-bold">Leg #{idx + 1}</span>
-                    <span className="w-2 h-2 rounded-full bg-emerald-400" />
+                    <span className={`w-2 h-2 rounded-full ${leg.active ? 'bg-emerald-400' : 'bg-amber-400'}`} />
                   </div>
 
                   <div className="mt-2">
@@ -252,7 +253,9 @@ export const GenealogyView: React.FC = () => {
 
                   {isExpanded && (
                     <div className="mt-3 space-y-1.5 pt-2 border-t border-teal-800/40 animate-in fade-in-50">
-                      {leg.subTeam.map(sub => (
+                      {leg.subTeam.length === 0 ? (
+                        <p className="text-[11px] text-teal-300/60 italic py-1">No sub-legs yet</p>
+                      ) : leg.subTeam.map(sub => (
                         <div
                           key={sub.id}
                           className="p-2 bg-[#021f1c] rounded-lg border border-teal-500/20 text-[11px]"
@@ -274,6 +277,7 @@ export const GenealogyView: React.FC = () => {
             );
           })}
         </div>
+        )}
       </div>
 
       {/* 5×5 Matrix Duplication Roadmap Table */}

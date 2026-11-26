@@ -1,4 +1,4 @@
-import { Associate, Order, ProductItem, PayoutRequest, TourQualification, TourPackage, FastTrackRewardClaim, PhysicalRewardMilestone, CompanyConfig } from '../types';
+import { Associate, Order, ProductItem, PayoutRequest, TourQualification, TourPackage, FastTrackRewardClaim, PhysicalRewardMilestone, CompanyConfig, ProfileChangeRequest } from '../types';
 
 export const INITIAL_COMPANY_CONFIG: CompanyConfig = {
   name: "SS Healthcare",
@@ -849,3 +849,5 @@ export const INITIAL_REWARD_MILESTONES: PhysicalRewardMilestone[] = [
     image: "https://images.unsplash.com/photo-1555215695-3004980ad54e?auto=format&fit=crop&w=600&q=80"
   }
 ];
+
+export const INITIAL_PROFILE_REQUESTS: ProfileChangeRequest[] = [];

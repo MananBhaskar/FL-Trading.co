@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { useAdmin } from '../context/AdminContext';
 import { ProductItem } from '../types';
+import { productService } from '../services/productService';
 import { TablePagination } from './TablePagination';
 
 interface ProductsViewProps {
@@ -525,11 +526,19 @@ export const ProductsView: React.FC<ProductsViewProps> = ({ onOpenProductModal }
                       <input
                         type="file"
                         accept="image/*"
-                        onChange={(e) => {
+                        onChange={async (e) => {
                           const file = e.target.files?.[0];
                           if (file) {
                             if (file.size > 5 * 1024 * 1024) {
                               alert('Image size should be less than 5MB');
+                              return;
+                            }
+                            const uploadRes = await productService.uploadProductImage(file);
+                            if (uploadRes.success && uploadRes.url) {
+                              setEditingProduct({
+                                ...editingProduct,
+                                image: uploadRes.url
+                              });
                               return;
                             }
                             const reader = new FileReader();

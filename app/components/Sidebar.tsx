@@ -9,6 +9,7 @@ import {
   CreditCard,
   Settings,
   ShieldCheck,
+  UserCheck,
   LogOut,
   Palmtree,
   Gift
@@ -42,6 +43,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
       label: 'Users',
       icon: Users,
       badge: `${stats.activeAssociates}/${stats.totalAssociates}`
+    },
+    {
+      id: 'profile-approvals',
+      label: 'Approvals',
+      icon: UserCheck,
+      badge: stats.pendingProfileRequestsCount > 0 ? `${stats.pendingProfileRequestsCount} Pending` : null,
+      badgeColor: 'bg-amber-500'
     },
     {
       id: 'orders',

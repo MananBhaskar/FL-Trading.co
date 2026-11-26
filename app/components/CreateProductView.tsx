@@ -15,6 +15,7 @@ import {
   Loader2
 } from 'lucide-react';
 import { useAdmin } from '../context/AdminContext';
+import { productService } from '../services/productService';
 
 interface CreateProductViewProps {
   onBack: () => void;
@@ -40,14 +41,15 @@ export const CreateProductView: React.FC<CreateProductViewProps> = ({ onBack }) 
   const [badge, setBadge] = useState('');
   const [image, setImage] = useState<string>('');
   const [imageError, setImageError] = useState<string | null>(null);
+  const [isUploadingImage, setIsUploadingImage] = useState<boolean>(false);
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
 
   // Feature bullets
   const [features, setFeatures] = useState<string[]>([]);
   const [newFeatureText, setNewFeatureText] = useState('');
 
-  // Handle Image File selection
-  const handleImageFile = (file: File) => {
+  // Handle Image File selection via POST /api/admin/upload?type=products
+  const handleImageFile = async (file: File) => {
     if (!file.type.startsWith('image/')) {
       setImageError('Please select a valid image file (PNG, JPG, WEBP).');
       return;
@@ -57,6 +59,16 @@ export const CreateProductView: React.FC<CreateProductViewProps> = ({ onBack }) 
       return;
     }
     setImageError(null);
+    setIsUploadingImage(true);
+    const uploadRes = await productService.uploadProductImage(file);
+    setIsUploadingImage(false);
+
+    if (uploadRes.success && uploadRes.url) {
+      setImage(uploadRes.url);
+      showToast('Product image uploaded to server!', 'success');
+      return;
+    }
+
     const reader = new FileReader();
     reader.onloadend = () => {
       setImage(reader.result as string);
@@ -677,7 +689,7 @@ export const CreateProductView: React.FC<CreateProductViewProps> = ({ onBack }) 
             <button
               type="button"
               onClick={handleSubmit}
-              disabled={isSubmitting}
+              disabled={isSubmitting || isUploadingImage}
               className="w-full flex items-center justify-center gap-2 py-3 px-4 bg-gradient-to-r from-[#04433d] to-[#0d9488] hover:from-[#032e29] hover:to-[#0f766e] text-white font-bold rounded-xl shadow-md transition-all cursor-pointer text-xs disabled:opacity-50"
             >
               {isSubmitting ? (

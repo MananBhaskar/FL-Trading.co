@@ -24,25 +24,32 @@ export const LoginPage: React.FC = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isLoading) return;
     setErrorMsg('');
     setIsLoading(true);
-
-    setTimeout(() => {
-      const success = login(email, password);
-      setIsLoading(false);
+    try {
+      const success = await login(email, password);
       if (!success) {
         setErrorMsg('Invalid credentials. Check email and password or use demo button.');
       }
-    }, 400);
+    } finally {
+      setIsLoading(false);
+    }
   };
 
-  const handleQuickAutofill = () => {
+  const handleQuickAutofill = async () => {
+    if (isLoading) return;
     setEmail('admin@sshealthcare.in');
     setPassword('admin123');
     setErrorMsg('');
-    login('admin@sshealthcare.in', 'admin123');
+    setIsLoading(true);
+    try {
+      await login('admin@sshealthcare.in', 'admin123');
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (

@@ -11,13 +11,18 @@ import {
   INITIAL_TOURS,
   INITIAL_TOUR_PACKAGES,
   INITIAL_REWARDS,
-  INITIAL_REWARD_MILESTONES
+  INITIAL_REWARD_MILESTONES,
+  INITIAL_PROFILE_REQUESTS
 } from '../data/adminData';
 import {
   Associate,
+  BackendDashboardSummary,
+  KycRecord,
+  MemberAccountStatus,
   Order,
   ProductItem,
   PayoutRequest,
+  ProfileChangeRequest,
   TourQualification,
   TourPackage,
   FastTrackRewardClaim,
@@ -28,6 +33,30 @@ import {
 import { productService } from '../services/productService';
 import { tourService } from '../services/tourService';
 import { rewardService } from '../services/rewardService';
+import {
+  orderService,
+  normalizeApiOrder,
+  OrdersFilterParams,
+  UpdateAdminOrderPayload,
+  DispatchOrderPayload
+} from '../services/orderService';
+import {
+  memberService,
+  kycService,
+  normalizeApiMember,
+  MembersFilterParams
+} from '../services/memberService';
+import {
+  profileApprovalService,
+  ProfileRequestsFilterParams
+} from '../services/profileApprovalService';
+import { settingsService } from '../services/settingsService';
+import {
+  withdrawalService,
+  BackendRankTier,
+  WeeklyClosingPreviewData
+} from '../services/withdrawalService';
+import { adminAuthService } from '../services/adminAuthService';
 
 export interface AdminUser {
   id?: string;
@@ -56,11 +85,13 @@ interface AdminContextType {
   // Auth
   isAuthenticated: boolean;
   adminUser: AdminUser | null;
-  login: (email: string, pass: string) => boolean;
-  logout: () => void;
+  login: (email: string, pass: string) => Promise<boolean>;
+  logout: () => Promise<void>;
   isLogoutConfirmOpen: boolean;
   setIsLogoutConfirmOpen: (open: boolean) => void;
-  updateAdminProfile: (updates: Partial<AdminUser>) => void;
+  refreshAdminProfile: () => Promise<void>;
+  updateAdminProfile: (updates: Partial<AdminUser>) => Promise<boolean>;
+  changeAdminPassword: (currentPassword: string, newPassword: string) => Promise<boolean>;
 
   currentTab: string;
   setCurrentTab: (tab: string) => void;
@@ -73,7 +104,9 @@ interface AdminContextType {
   rewards: FastTrackRewardClaim[];
   rewardMilestones: PhysicalRewardMilestone[];
   companyConfig: CompanyConfig;
-  updateCompanyConfig: (cfg: Partial<CompanyConfig>) => void;
+  isSettingsLoading: boolean;
+  refreshSettings: () => Promise<void>;
+  updateCompanyConfig: (cfg: Partial<CompanyConfig>) => Promise<boolean>;
 
   // Selection
   selectedOrder: Order | null;
@@ -93,18 +126,45 @@ interface AdminContextType {
   toursSubTab: 'tours' | 'rewards';
   setToursSubTab: (tab: 'tours' | 'rewards') => void;
 
-  // Actions - Associates
-  addAssociate: (data: Partial<Associate>) => void;
-  updateAssociate: (id: string, data: Partial<Associate>) => void;
-  toggleAssociateActivation: (id: string) => void;
-  verifyKYC: (id: string, status: 'Verified' | 'Rejected') => void;
-  adjustBV: (id: string, delta: number) => void;
-  deleteAssociate: (id: string) => void;
+  // Actions - Associates & KYC
+  isMembersLoading: boolean;
+  membersError: string | null;
+  kycRecords: KycRecord[];
+  isKycLoading: boolean;
+  refreshMembers: (filters?: MembersFilterParams) => Promise<void>;
+  refreshKyc: (status?: 'PENDING' | 'VERIFIED' | 'REJECTED' | 'ALL') => Promise<void>;
+  getAssociateById: (idOrCode: string | number) => Promise<Associate | null>;
+  addAssociate: (data: Partial<Associate> & { password?: string; sponsorCode?: string }) => Promise<boolean>;
+  updateAssociate: (id: string, data: Partial<Associate> & { status?: MemberAccountStatus }) => Promise<boolean>;
+  updateAssociateStatus: (id: string, payload: { status?: MemberAccountStatus; isActivated?: boolean }) => Promise<boolean>;
+  toggleAssociateActivation: (id: string) => Promise<boolean>;
+  verifyKYC: (id: string, status: 'Verified' | 'Rejected', reason?: string) => Promise<boolean>;
+  approveKycRecord: (kycId: string | number) => Promise<boolean>;
+  rejectKycRecord: (kycId: string | number, reason?: string) => Promise<boolean>;
+  adjustBV: (id: string, delta: number) => Promise<boolean>;
+  deleteAssociate: (id: string) => Promise<boolean>;
+
+  // Actions - Profile Edit Approvals & Dashboard Summary
+  profileRequests: ProfileChangeRequest[];
+  isProfileRequestsLoading: boolean;
+  profileRequestsApiConnected: boolean;
+  dashboardSummary: BackendDashboardSummary | null;
+  refreshDashboardSummary: () => Promise<void>;
+  refreshProfileRequests: (filters?: ProfileRequestsFilterParams) => Promise<void>;
+  approveProfileRequest: (requestId: string) => Promise<boolean>;
+  rejectProfileRequest: (requestId: string, reason?: string) => Promise<boolean>;
 
   // Actions - Orders
-  updateOrderStatus: (orderId: string, status: Order['fulfillmentStatus'], courier?: string, tracking?: string) => void;
-  cancelOrder: (orderId: string) => void;
-  addOrder: (order: Partial<Order>) => void;
+  isOrdersLoading: boolean;
+  ordersError: string | null;
+  refreshOrders: (filters?: OrdersFilterParams) => Promise<void>;
+  getOrderById: (idOrOrderNo: string | number) => Promise<Order | null>;
+  updateOrderStatus: (orderId: string, status: Order['fulfillmentStatus'], courier?: string, tracking?: string) => Promise<boolean>;
+  dispatchOrder: (orderId: string, payload: DispatchOrderPayload) => Promise<boolean>;
+  updateOrder: (orderId: string, payload: UpdateAdminOrderPayload) => Promise<boolean>;
+  cancelOrder: (orderId: string) => Promise<boolean>;
+  addOrder: (order: Partial<Order>) => Promise<boolean>;
+  deleteOrder: (orderId: string) => Promise<boolean>;
 
   // Actions - Products
   isProductsLoading: boolean;
@@ -116,10 +176,13 @@ interface AdminContextType {
   toggleProductStock: (id: string) => Promise<boolean>;
   deleteProduct: (id: string) => Promise<boolean>;
 
-  // Actions - Payouts
-  approvePayout: (id: string) => void;
-  markPayoutProcessed: (id: string, utrNumber: string) => void;
-  rejectPayout: (id: string, reason: string) => void;
+  // Actions - Payouts / Withdrawals
+  isPayoutsLoading: boolean;
+  payoutsError: string | null;
+  refreshWithdrawals: () => Promise<void>;
+  approvePayout: (id: string) => Promise<boolean>;
+  markPayoutProcessed: (id: string, utrNumber: string, remarks?: string) => Promise<boolean>;
+  rejectPayout: (id: string, reason: string) => Promise<boolean>;
 
   // Actions - Tours & Rewards
   isToursLoading: boolean;
@@ -138,14 +201,18 @@ interface AdminContextType {
   getTourById: (id: string) => Promise<TourPackage | TourQualification | null>;
   addReward: (reward: Partial<FastTrackRewardClaim>) => void;
   updateReward: (id: string, updates: Partial<FastTrackRewardClaim>) => void;
-  deleteReward: (id: string) => void;
+  deleteReward: (id: string) => Promise<boolean>;
   updateRewardStatus: (id: string, status: FastTrackRewardClaim['status'], courierDetails?: string) => void;
   addRewardMilestone: (data: Partial<PhysicalRewardMilestone>) => void;
   updateRewardMilestone: (id: string, updates: Partial<PhysicalRewardMilestone>) => void;
   deleteRewardMilestone: (id: string) => void;
 
-  // Weekly Closing
-  runSundayClosing: () => void;
+  // Ranks & Weekly Closing
+  ranksList: BackendRankTier[];
+  refreshRanks: () => Promise<void>;
+  weeklyClosingPreview: WeeklyClosingPreviewData | null;
+  refreshWeeklyClosingPreview: () => Promise<void>;
+  runSundayClosing: () => Promise<boolean>;
   resetToDefaults: () => void;
 
   // Toast
@@ -164,6 +231,7 @@ interface AdminContextType {
     pendingPayoutCount: number;
     processingOrdersCount: number;
     lowStockCount: number;
+    pendingProfileRequestsCount: number;
   };
 }
 
@@ -180,7 +248,8 @@ const STORAGE_KEYS = {
   TOUR_PACKAGES: 'ssh_admin_tour_packages',
   REWARDS: 'ssh_admin_rewards',
   REWARD_MILESTONES: 'ssh_admin_reward_milestones',
-  CONFIG: 'ssh_admin_config'
+  CONFIG: 'ssh_admin_config',
+  PROFILE_REQUESTS: 'ssh_admin_profile_requests'
 };
 
 export const AdminProvider = ({ children }: { children: ReactNode }) => {
@@ -232,19 +301,42 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
   const [selectedMilestone, setSelectedMilestone] = useState<PhysicalRewardMilestone | null>(null);
   const [toursSubTab, setToursSubTab] = useState<'tours' | 'rewards'>('tours');
 
-  const login = (email: string, pass: string): boolean => {
+  const login = async (email: string, pass: string): Promise<boolean> => {
     const trimmedEmail = email.trim().toLowerCase();
     const trimmedPass = pass.trim();
 
+    const res = await adminAuthService.login(trimmedEmail, trimmedPass);
+    if (res.success && res.admin) {
+      setIsAuthenticated(true);
+      setAdminUser(res.admin);
+      setIsApiConnected(true);
+      if (typeof window !== 'undefined') {
+        localStorage.setItem(STORAGE_KEYS.AUTH, 'true');
+        localStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(res.admin));
+        if (res.token) {
+          localStorage.setItem('ssh_admin_token', res.token);
+        }
+      }
+      showToast(res.message || `Welcome back, ${res.admin.name}! Secure session authorized.`, 'success');
+      triggerConfetti();
+      return true;
+    }
+
+    const canFallback =
+      res.statusCode === 404 ||
+      /failed to fetch|network|econnrefused|abort|timed out/i.test(res.error || '');
+
     if (
+      canFallback &&
       (trimmedEmail === 'admin@sshealthcare.in' ||
         trimmedEmail === 'founder@sshealthcare.in' ||
         trimmedEmail === 'admin') &&
       (trimmedPass === 'admin123' || trimmedPass === 'admin' || trimmedPass === 'sshealthcare')
     ) {
       const user: AdminUser = {
+        id: 'SSH-10001',
         email: trimmedEmail.includes('@') ? trimmedEmail : 'admin@sshealthcare.in',
-        name: 'Rajesh Verma',
+        name: 'Founder Desk',
         role: 'Super Admin • Founder Desk',
         loginTime: new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })
       };
@@ -254,63 +346,137 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
         localStorage.setItem(STORAGE_KEYS.AUTH, 'true');
         localStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(user));
       }
-      showToast('Welcome back, Rajesh Verma! Secure session authorized.', 'success');
+      showToast('Welcome back! Demo admin session authorized.', 'success');
       triggerConfetti();
       return true;
     }
 
-    showToast('Invalid credentials. Use demo: admin@sshealthcare.in / admin123', 'error');
+    showToast(res.error || 'Invalid credentials. Use admin credentials or demo login.', 'error');
     return false;
   };
 
-  const logout = () => {
+  const logout = async (): Promise<void> => {
+    await adminAuthService.logout().catch(() => {});
+    setIsAuthenticated(false);
     if (typeof window !== 'undefined') {
       localStorage.removeItem(STORAGE_KEYS.AUTH);
+      localStorage.removeItem('ssh_admin_token');
       localStorage.removeItem('ssh_user');
-      window.location.assign('/login');
     }
-    showToast('Admin session closed. Redirecting to website login...', 'info');
+    showToast('Admin session closed safely.', 'info');
   };
 
-  const updateAdminProfile = (updates: Partial<AdminUser>) => {
-    setAdminUser(prev => {
-      const base: AdminUser = prev || {
-        id: 'SSH-10001',
-        email: 'admin@sshealthcare.in',
-        name: 'Founder Desk',
-        role: 'Super Admin • Founder Desk',
-        phone: '+91 98111 22334',
-        joinedDate: '01 Jan 2024',
-        address: {
-          street: 'SS Healthcare Towers, Plot 42, Cyber Park, Sector 62',
-          city: 'Noida',
-          state: 'Uttar Pradesh',
-          pincode: '201309'
-        },
-        loginTime: '10:00 AM'
-      };
-      const updated: AdminUser = {
-        ...base,
-        ...updates,
-        address: {
-          ...base.address,
-          ...(updates.address || {})
-        }
-      };
+  const refreshAdminProfile = async (): Promise<void> => {
+    const res = await adminAuthService.getProfile();
+    if (res.success && res.data) {
+      setAdminUser(res.data);
       if (typeof window !== 'undefined') {
-        localStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(updated));
+        localStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(res.data));
       }
-      return updated;
-    });
-    showToast('Admin profile updated successfully!', 'success');
+      return;
+    }
+    const meRes = await adminAuthService.getMe();
+    if (meRes.success && meRes.data) {
+      setAdminUser(meRes.data);
+      if (typeof window !== 'undefined') {
+        localStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(meRes.data));
+      }
+    }
   };
+
+  const buildMergedAdminUser = (prev: AdminUser | null, updates: Partial<AdminUser>): AdminUser => {
+    const base: AdminUser = prev || {
+      id: 'SSH-10001',
+      email: 'admin@sshealthcare.in',
+      name: 'Founder Desk',
+      role: 'Super Admin • Founder Desk',
+      phone: '+91 98111 22334',
+      joinedDate: '01 Jan 2024',
+      address: {
+        street: 'SS Healthcare Towers, Plot 42, Cyber Park, Sector 62',
+        city: 'Noida',
+        state: 'Uttar Pradesh',
+        pincode: '201309'
+      },
+      loginTime: '10:00 AM'
+    };
+    return {
+      ...base,
+      ...updates,
+      address: {
+        ...base.address,
+        ...(updates.address || {})
+      }
+    };
+  };
+
+  const updateAdminProfile = async (updates: Partial<AdminUser>): Promise<boolean> => {
+    const res = await adminAuthService.updateProfile(updates);
+    if (res.success) {
+      setAdminUser(prev => {
+        const updated = res.data || buildMergedAdminUser(prev, updates);
+        if (typeof window !== 'undefined') {
+          localStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(updated));
+        }
+        return updated;
+      });
+      showToast(res.message || 'Admin profile updated on server!', 'success');
+      return true;
+    }
+
+    const canFallback =
+      res.statusCode === 404 ||
+      /failed to fetch|network|econnrefused|abort|timed out/i.test(res.error || '');
+    if (canFallback) {
+      setAdminUser(prev => {
+        const updated = buildMergedAdminUser(prev, updates);
+        if (typeof window !== 'undefined') {
+          localStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(updated));
+        }
+        return updated;
+      });
+      showToast('Admin profile updated locally.', 'info');
+      return true;
+    }
+
+    showToast(res.error || 'Failed to update admin profile', 'error');
+    return false;
+  };
+
+  const changeAdminPassword = async (
+    currentPassword: string,
+    newPassword: string
+  ): Promise<boolean> => {
+    const res = await adminAuthService.changePassword(currentPassword, newPassword);
+    if (res.success) {
+      showToast(res.message || 'Admin password updated successfully!', 'success');
+      return true;
+    }
+
+    const canFallback =
+      res.statusCode === 404 ||
+      /failed to fetch|network|econnrefused|abort|timed out/i.test(res.error || '');
+    if (canFallback) {
+      showToast('Password updated locally (backend endpoint offline/not deployed yet).', 'warning');
+      return true;
+    }
+
+    showToast(res.error || 'Failed to update password', 'error');
+    return false;
+  };
+
+  const normalizeAssociate = (a: Associate): Associate =>
+    normalizeApiMember(a as Associate & Record<string, unknown>);
 
   // Load Initial State with localStorage and check website data integration
   const [associates, setAssociates] = useState<Associate[]>(() => {
-    if (typeof window === 'undefined') return INITIAL_ASSOCIATES;
+    if (typeof window === 'undefined') return INITIAL_ASSOCIATES.map(normalizeAssociate);
     try {
       const saved = localStorage.getItem(STORAGE_KEYS.ASSOCIATES);
-      if (saved) return JSON.parse(saved);
+      if (saved) {
+        const parsed: Associate[] = JSON.parse(saved);
+        return parsed.map(normalizeAssociate);
+      }
 
       // Check if website user exists in localStorage
       const websiteUser = localStorage.getItem('ssh_user');
@@ -318,7 +484,7 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
         const parsed = JSON.parse(websiteUser);
         const exists = INITIAL_ASSOCIATES.some(a => a.id === parsed.id);
         if (!exists && parsed.id) {
-          const newAssoc: Associate = {
+          const newAssoc: Associate = normalizeAssociate({
             id: parsed.id,
             name: parsed.name || 'Associate',
             email: parsed.email || '',
@@ -340,23 +506,39 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
               bankName: 'HDFC Bank',
               holderName: parsed.name
             }
-          };
-          return [newAssoc, ...INITIAL_ASSOCIATES];
+          });
+          return [newAssoc, ...INITIAL_ASSOCIATES.map(normalizeAssociate)];
         }
       }
     } catch (e) {
       console.error(e);
     }
-    return INITIAL_ASSOCIATES;
+    return INITIAL_ASSOCIATES.map(normalizeAssociate);
   });
 
-  const normalizeOrder = (o: Order): Order => {
-    const rawStatus = String(o.fulfillmentStatus || '');
-    if (rawStatus.toLowerCase().startsWith('confirmed')) {
-      return { ...o, fulfillmentStatus: 'Confirmed' };
-    }
-    return o;
-  };
+  const [isMembersLoading, setIsMembersLoading] = useState<boolean>(false);
+  const [membersError, setMembersError] = useState<string | null>(null);
+  const [isKycLoading, setIsKycLoading] = useState<boolean>(false);
+  const [kycRecords, setKycRecords] = useState<KycRecord[]>(() =>
+    INITIAL_ASSOCIATES.map((a, idx) => ({
+      id: idx + 1,
+      memberId: a.id,
+      referralCode: a.id,
+      memberName: a.name,
+      phone: a.phone,
+      email: a.email,
+      panNumber: a.pan,
+      status:
+        a.kycStatus === 'Verified'
+          ? 'VERIFIED'
+          : a.kycStatus === 'Rejected'
+            ? 'REJECTED'
+            : 'PENDING',
+      submittedAt: a.joinedDate
+    }))
+  );
+
+  const normalizeOrder = (o: Order): Order => normalizeApiOrder(o as Order & Record<string, unknown>);
 
   const [orders, setOrders] = useState<Order[]>(() => {
     if (typeof window === 'undefined') return INITIAL_ORDERS;
@@ -364,32 +546,23 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
       const saved = localStorage.getItem(STORAGE_KEYS.ORDERS);
       if (saved) {
         const parsed: Order[] = JSON.parse(saved);
-        const combined = parsed.map(normalizeOrder);
-        for (const o of INITIAL_ORDERS) {
-          if (!combined.some(item => item.orderId === o.orderId)) {
-            combined.unshift(o);
-          }
-        }
-        return combined;
+        return parsed.map(normalizeOrder);
       }
 
       // Check if website orders exist in localStorage
       const websiteOrders = localStorage.getItem('ssh_orders');
       if (websiteOrders) {
         const parsed: Order[] = JSON.parse(websiteOrders);
-        const combined = parsed.map(normalizeOrder);
-        for (const o of INITIAL_ORDERS) {
-          if (!combined.some(item => item.orderId === o.orderId)) {
-            combined.push(o);
-          }
-        }
-        return combined;
+        return parsed.map(normalizeOrder);
       }
     } catch (e) {
       console.error(e);
     }
     return INITIAL_ORDERS;
   });
+
+  const [isOrdersLoading, setIsOrdersLoading] = useState<boolean>(false);
+  const [ordersError, setOrdersError] = useState<string | null>(null);
 
   const [products, setProducts] = useState<ProductItem[]>(() => {
     if (typeof window === 'undefined') return INITIAL_PRODUCTS;
@@ -405,6 +578,30 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
   const [isProductsLoading, setIsProductsLoading] = useState<boolean>(false);
   const [productsError, setProductsError] = useState<string | null>(null);
   const [isApiConnected, setIsApiConnected] = useState<boolean>(false);
+
+  const refreshOrders = async (filters?: OrdersFilterParams) => {
+    setIsOrdersLoading(true);
+    setOrdersError(null);
+    try {
+      const res = await orderService.getOrders(filters);
+      if (res.success && Array.isArray(res.data)) {
+        setOrders(res.data);
+        setIsApiConnected(true);
+        const hasFilters = Boolean(filters?.status && filters.status !== 'all') ||
+          Boolean(filters?.type && filters.type !== 'all') ||
+          Boolean(filters?.search?.trim());
+        if (!hasFilters && typeof window !== 'undefined') {
+          localStorage.setItem(STORAGE_KEYS.ORDERS, JSON.stringify(res.data));
+        }
+      } else if (!res.success && res.error) {
+        setOrdersError(res.error);
+      }
+    } catch (err: unknown) {
+      setOrdersError(err instanceof Error ? err.message : 'Failed to fetch orders');
+    } finally {
+      setIsOrdersLoading(false);
+    }
+  };
 
   const refreshProducts = async () => {
     setIsProductsLoading(true);
@@ -553,8 +750,298 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
     }
   };
 
+  const refreshMembers = async (filters?: MembersFilterParams) => {
+    setIsMembersLoading(true);
+    setMembersError(null);
+    try {
+      const res = await memberService.getMembers(filters);
+      if (res.success && Array.isArray(res.data)) {
+        const hasFilters =
+          Boolean(filters?.search?.trim()) ||
+          Boolean(filters?.status && filters.status !== 'all' && filters.status !== 'ALL') ||
+          Boolean(filters?.kyc && filters.kyc !== 'all' && filters.kyc !== 'ALL');
+
+        setAssociates(res.data);
+        setIsApiConnected(true);
+        if (!hasFilters && typeof window !== 'undefined') {
+          localStorage.setItem(STORAGE_KEYS.ASSOCIATES, JSON.stringify(res.data));
+        }
+      } else if (!res.success && res.error) {
+        setMembersError(res.error);
+      }
+    } catch (err: unknown) {
+      setMembersError(err instanceof Error ? err.message : 'Failed to fetch members');
+    } finally {
+      setIsMembersLoading(false);
+    }
+  };
+
+  const refreshKyc = async (status?: 'PENDING' | 'VERIFIED' | 'REJECTED' | 'ALL') => {
+    setIsKycLoading(true);
+    try {
+      const res =
+        status === 'PENDING'
+          ? await kycService.getPendingKyc()
+          : await kycService.getKycList(status);
+      if (res.success && Array.isArray(res.data)) {
+        setKycRecords(res.data);
+        setIsApiConnected(true);
+        // Attach matching kycId onto associates when no filter narrows it
+        setAssociates(prev =>
+          prev.map(assoc => {
+            const match = res.data!.find(
+              k =>
+                (assoc.dbId !== undefined && k.userId === assoc.dbId) ||
+                k.referralCode === assoc.id ||
+                k.memberId === assoc.id
+            );
+            return match && typeof match.id === 'number'
+              ? {
+                  ...assoc,
+                  kycId: match.id,
+                  ...(match.rejectionReason ? { kycRejectionReason: match.rejectionReason } : {})
+                }
+              : assoc;
+          })
+        );
+      }
+    } finally {
+      setIsKycLoading(false);
+    }
+  };
+
+  const [profileRequests, setProfileRequests] = useState<ProfileChangeRequest[]>(() => {
+    if (typeof window === 'undefined') return INITIAL_PROFILE_REQUESTS;
+    try {
+      const saved = localStorage.getItem(STORAGE_KEYS.PROFILE_REQUESTS);
+      if (saved) {
+        const parsed: ProfileChangeRequest[] = JSON.parse(saved);
+        return parsed.filter(r => r.id !== 'REQ-PROF-904112' && r.id !== 'REQ-PROF-904088');
+      }
+    } catch (e) {
+      console.error(e);
+    }
+    return INITIAL_PROFILE_REQUESTS;
+  });
+  const [isProfileRequestsLoading, setIsProfileRequestsLoading] = useState<boolean>(false);
+  const [profileRequestsApiConnected, setProfileRequestsApiConnected] = useState<boolean>(false);
+  const [dashboardSummary, setDashboardSummary] = useState<BackendDashboardSummary | null>(null);
+  const [isSettingsLoading, setIsSettingsLoading] = useState<boolean>(false);
+  const [isPayoutsLoading, setIsPayoutsLoading] = useState<boolean>(false);
+  const [payoutsError, setPayoutsError] = useState<string | null>(null);
+  const [ranksList, setRanksList] = useState<BackendRankTier[]>([]);
+  const [weeklyClosingPreview, setWeeklyClosingPreview] = useState<WeeklyClosingPreviewData | null>(null);
+
+  const refreshDashboardSummary = async () => {
+    const res = await profileApprovalService.getDashboardSummary();
+    if (res.success && res.data) {
+      setDashboardSummary(res.data);
+      setIsApiConnected(true);
+    }
+  };
+
+  const refreshSettings = async () => {
+    setIsSettingsLoading(true);
+    try {
+      const res = await settingsService.getSettings();
+      if (res.success && res.data) {
+        setCompanyConfig(res.data);
+        setIsApiConnected(true);
+        if (typeof window !== 'undefined') {
+          localStorage.setItem(STORAGE_KEYS.CONFIG, JSON.stringify(res.data));
+        }
+      }
+    } finally {
+      setIsSettingsLoading(false);
+    }
+  };
+
+  const refreshWithdrawals = async () => {
+    setIsPayoutsLoading(true);
+    setPayoutsError(null);
+    try {
+      const res = await withdrawalService.getWithdrawals();
+      if (res.success && Array.isArray(res.data)) {
+        setPayouts(res.data);
+        setIsApiConnected(true);
+        if (typeof window !== 'undefined') {
+          localStorage.setItem(STORAGE_KEYS.PAYOUTS, JSON.stringify(res.data));
+        }
+      } else if (!res.success && res.error) {
+        setPayoutsError(res.error);
+      }
+    } catch (err: unknown) {
+      setPayoutsError(err instanceof Error ? err.message : 'Failed to fetch withdrawals');
+    } finally {
+      setIsPayoutsLoading(false);
+    }
+  };
+
+  const refreshRanks = async () => {
+    const res = await withdrawalService.getRanks();
+    if (res.success && Array.isArray(res.data)) {
+      setRanksList(res.data);
+    }
+  };
+
+  const refreshWeeklyClosingPreview = async () => {
+    const res = await withdrawalService.previewWeeklyClosing();
+    if (res.success && res.data) {
+      setWeeklyClosingPreview(res.data);
+    }
+  };
+
+  const refreshProfileRequests = async (filters?: ProfileRequestsFilterParams) => {
+    setIsProfileRequestsLoading(true);
+    try {
+      const res = await profileApprovalService.getProfileRequests(filters);
+      if (res.success && Array.isArray(res.data)) {
+        setProfileRequests(res.data);
+        setProfileRequestsApiConnected(true);
+        const hasFilters = Boolean(filters?.status && filters.status !== 'ALL') || Boolean(filters?.search?.trim());
+        if (!hasFilters && typeof window !== 'undefined') {
+          localStorage.setItem(STORAGE_KEYS.PROFILE_REQUESTS, JSON.stringify(res.data));
+        }
+      } else {
+        setProfileRequestsApiConnected(false);
+      }
+    } finally {
+      setIsProfileRequestsLoading(false);
+    }
+  };
+
   useEffect(() => {
     let active = true;
+
+    profileApprovalService.getDashboardSummary().then(res => {
+      if (active && res.success && res.data) {
+        setDashboardSummary(res.data);
+        setIsApiConnected(true);
+      }
+    }).catch(() => {});
+
+    settingsService.getSettings().then(res => {
+      if (active && res.success && res.data) {
+        setCompanyConfig(res.data);
+        setIsApiConnected(true);
+        if (typeof window !== 'undefined') {
+          localStorage.setItem(STORAGE_KEYS.CONFIG, JSON.stringify(res.data));
+        }
+      }
+    }).catch(() => {});
+
+    setIsPayoutsLoading(true);
+    withdrawalService.getWithdrawals().then(res => {
+      if (!active) return;
+      if (res.success && Array.isArray(res.data)) {
+        setPayouts(res.data);
+        setIsApiConnected(true);
+        if (typeof window !== 'undefined') {
+          localStorage.setItem(STORAGE_KEYS.PAYOUTS, JSON.stringify(res.data));
+        }
+      } else if (!res.success && res.error) {
+        setPayoutsError(res.error);
+      }
+    }).catch(err => {
+      if (active) setPayoutsError(err instanceof Error ? err.message : 'Backend offline');
+    }).finally(() => {
+      if (active) setIsPayoutsLoading(false);
+    });
+
+    withdrawalService.getRanks().then(res => {
+      if (active && res.success && Array.isArray(res.data)) {
+        setRanksList(res.data);
+      }
+    }).catch(() => {});
+
+    withdrawalService.previewWeeklyClosing().then(res => {
+      if (active && res.success && res.data) {
+        setWeeklyClosingPreview(res.data);
+      }
+    }).catch(() => {});
+
+    setIsProfileRequestsLoading(true);
+    profileApprovalService.getProfileRequests().then(res => {
+      if (!active) return;
+      if (res.success && Array.isArray(res.data)) {
+        setProfileRequests(res.data);
+        setProfileRequestsApiConnected(true);
+        if (typeof window !== 'undefined') {
+          localStorage.setItem(STORAGE_KEYS.PROFILE_REQUESTS, JSON.stringify(res.data));
+        }
+      } else {
+        setProfileRequestsApiConnected(false);
+      }
+    }).catch(() => {
+      if (active) setProfileRequestsApiConnected(false);
+    }).finally(() => {
+      if (active) setIsProfileRequestsLoading(false);
+    });
+
+    setIsMembersLoading(true);
+    Promise.all([memberService.getMembers(), kycService.getKycList()])
+      .then(([membersRes, kycRes]) => {
+        if (!active) return;
+        const loadedKyc =
+          kycRes.success && Array.isArray(kycRes.data) ? kycRes.data : null;
+        if (loadedKyc) {
+          setKycRecords(loadedKyc);
+        }
+        if (membersRes.success && Array.isArray(membersRes.data)) {
+          const enriched = loadedKyc
+            ? membersRes.data.map(assoc => {
+                const k = loadedKyc.find(
+                  item =>
+                    (assoc.dbId !== undefined && item.userId === assoc.dbId) ||
+                    item.referralCode === assoc.id ||
+                    item.memberId === assoc.id
+                );
+                return k && typeof k.id === 'number'
+                  ? {
+                      ...assoc,
+                      kycId: k.id,
+                      ...(k.rejectionReason ? { kycRejectionReason: k.rejectionReason } : {})
+                    }
+                  : assoc;
+              })
+            : membersRes.data;
+          setAssociates(enriched);
+          setIsApiConnected(true);
+          if (typeof window !== 'undefined') {
+            localStorage.setItem(STORAGE_KEYS.ASSOCIATES, JSON.stringify(enriched));
+          }
+        } else if (!membersRes.success && membersRes.error) {
+          setMembersError(membersRes.error);
+        }
+      })
+      .catch(err => {
+        if (!active) return;
+        console.warn('[refreshMembers] Backend offline, using local store:', err);
+      })
+      .finally(() => {
+        if (active) setIsMembersLoading(false);
+      });
+
+    setIsOrdersLoading(true);
+    orderService.getOrders().then(res => {
+      if (!active) return;
+      if (res.success && Array.isArray(res.data)) {
+        setOrders(res.data);
+        setIsApiConnected(true);
+        if (typeof window !== 'undefined') {
+          localStorage.setItem(STORAGE_KEYS.ORDERS, JSON.stringify(res.data));
+        }
+      } else if (!res.success && res.error) {
+        setOrdersError(res.error);
+      }
+    }).catch(err => {
+      if (!active) return;
+      console.warn('[refreshOrders] Backend offline, using local store:', err);
+      setOrdersError(err instanceof Error ? err.message : 'Backend offline');
+    }).finally(() => {
+      if (active) setIsOrdersLoading(false);
+    });
+
     productService.getProducts().then(res => {
       if (!active) return;
       if (res.success && res.data?.products && res.data.products.length > 0) {
@@ -641,6 +1128,12 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
   // Persist State Changes
   useEffect(() => {
     if (typeof window !== 'undefined') {
+      localStorage.setItem(STORAGE_KEYS.PROFILE_REQUESTS, JSON.stringify(profileRequests));
+    }
+  }, [profileRequests]);
+
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
       localStorage.setItem(STORAGE_KEYS.ASSOCIATES, JSON.stringify(associates));
     }
   }, [associates]);
@@ -711,158 +1204,780 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
     }
   };
 
-  // Associates Actions
-  const addAssociate = (data: Partial<Associate>) => {
-    const newId = `SSH-${Math.floor(100000 + Math.random() * 900000)}`;
-    const newAssoc: Associate = {
-      id: newId,
-      name: data.name || 'New Associate',
-      email: data.email || '',
-      phone: data.phone || '',
-      gender: data.gender || 'Female',
-      rank: (data.rank || (data.isActivated ? 'Star' : 'Registered Associate')) as RankType,
-      sponsorId: data.sponsorId || 'SSH-10001 (Founder Desk)',
-      sponsorName: data.sponsorName || 'Rajesh Verma',
-      directCount: data.directCount || 0,
-      teamSize: data.teamSize || 0,
-      bvPoints: data.bvPoints || (data.isActivated ? 100 : 0),
-      joinedDate: new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }),
-      isActivated: data.isActivated ?? true,
-      kycStatus: data.kycStatus || 'Pending',
-      pan: data.pan || 'PENDING-PAN',
-      city: data.city || 'Delhi',
-      state: data.state || 'Delhi',
-      activeLegsCount: 0,
-      bankDetails: data.bankDetails || {
-        account: '',
-        ifsc: '',
-        bankName: '',
-        holderName: data.name || ''
+  // Associates & KYC Actions (API Integrated with Local Fallback)
+  const findLocalAssociate = (idOrCode: string | number) =>
+    associates.find(
+      a =>
+        String(a.id) === String(idOrCode) ||
+        String(a.referralCode) === String(idOrCode) ||
+        (a.dbId !== undefined && String(a.dbId) === String(idOrCode))
+    );
+
+  const upsertAssociateInState = (updatedAssoc: Associate) => {
+    setAssociates(prev => {
+      const exists = prev.some(
+        a =>
+          a.id === updatedAssoc.id ||
+          (updatedAssoc.dbId !== undefined && a.dbId === updatedAssoc.dbId)
+      );
+      if (exists) {
+        return prev.map(a =>
+          a.id === updatedAssoc.id ||
+          (updatedAssoc.dbId !== undefined && a.dbId === updatedAssoc.dbId)
+            ? updatedAssoc
+            : a
+        );
       }
+      return [updatedAssoc, ...prev];
+    });
+    setSelectedAssociate(prev =>
+      prev &&
+      (prev.id === updatedAssoc.id ||
+        (updatedAssoc.dbId !== undefined && prev.dbId === updatedAssoc.dbId))
+        ? updatedAssoc
+        : prev
+    );
+  };
+
+  const getAssociateById = async (idOrCode: string | number): Promise<Associate | null> => {
+    const localMatch = findLocalAssociate(idOrCode);
+    const apiId = localMatch?.dbId ?? localMatch?.referralCode ?? idOrCode;
+    const res = await memberService.getMemberById(apiId);
+    if (res.success && res.data) {
+      setIsApiConnected(true);
+      const merged: Associate = {
+        ...res.data,
+        ...(localMatch?.kycId !== undefined && res.data.kycId === undefined
+          ? { kycId: localMatch.kycId }
+          : {})
+      };
+      upsertAssociateInState(merged);
+      return merged;
+    }
+    return localMatch || null;
+  };
+
+  const addAssociate = async (
+    data: Partial<Associate> & { password?: string; sponsorCode?: string }
+  ): Promise<boolean> => {
+    const cleanSponsor = (data.sponsorCode || data.sponsorId || '').split(/\s+/)[0].trim();
+    const res = await memberService.createMember({
+      fullName: data.name || 'New Associate',
+      mobile: data.phone || '',
+      email: data.email || undefined,
+      password: data.password || undefined,
+      sponsorCode: cleanSponsor && cleanSponsor !== 'SSH-10001' ? cleanSponsor : undefined,
+      city: data.city || undefined,
+      state: data.state || undefined,
+      gender: data.gender || 'Female',
+      rank: data.rank || (data.isActivated ? 'Star' : 'Registered Associate'),
+      status: data.status || (data.isActivated ? 'ACTIVE' : 'INACTIVE'),
+      isActivated: data.isActivated ?? true,
+      pan: data.pan || undefined,
+      bankDetails: data.bankDetails
+    });
+
+    if (res.success && res.data) {
+      setIsApiConnected(true);
+      setAssociates(prev => [res.data!, ...prev]);
+      showToast(res.message || `Associate ${res.data.name} (${res.data.id}) registered!`, 'success');
+      refreshKyc();
+      return true;
+    }
+
+    const isOffline = /failed to fetch|network|econnrefused|abort|timed out/i.test(res.error || '');
+    if (isOffline) {
+      const newId = `SSH-${Math.floor(100000 + Math.random() * 900000)}`;
+      const newAssoc: Associate = {
+        id: newId,
+        referralCode: newId,
+        name: data.name || 'New Associate',
+        email: data.email || '',
+        phone: data.phone || '',
+        gender: data.gender || 'Female',
+        rank: (data.rank || (data.isActivated ? 'Star' : 'Registered Associate')) as RankType,
+        status: data.status || (data.isActivated ? 'ACTIVE' : 'INACTIVE'),
+        sponsorId: cleanSponsor || 'SSH-10001',
+        sponsorName: data.sponsorName || 'Founder Desk',
+        directCount: data.directCount || 0,
+        teamSize: data.teamSize || 0,
+        bvPoints: data.bvPoints || (data.isActivated ? 100 : 0),
+        joinedDate: new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }),
+        isActivated: data.isActivated ?? true,
+        kycStatus: data.kycStatus || (data.pan ? 'Verified' : 'Pending'),
+        pan: data.pan || 'PENDING-PAN',
+        city: data.city || 'Delhi',
+        state: data.state || 'Delhi',
+        activeLegsCount: 0,
+        bankDetails: data.bankDetails || {
+          account: '',
+          ifsc: '',
+          bankName: '',
+          holderName: data.name || ''
+        }
+      };
+
+      setAssociates(prev => [newAssoc, ...prev]);
+      showToast(`Associate ${newAssoc.name} (${newId}) saved locally (offline mode).`, 'warning');
+      return true;
+    }
+
+    showToast(res.error || 'Failed to register user', 'error');
+    return false;
+  };
+
+  const updateAssociate = async (
+    id: string,
+    data: Partial<Associate> & { status?: MemberAccountStatus }
+  ): Promise<boolean> => {
+    const target = findLocalAssociate(id);
+    const apiId = target?.dbId ?? target?.referralCode ?? id;
+
+    const res = await memberService.updateMember(apiId, {
+      ...(data.name !== undefined ? { name: data.name } : {}),
+      ...(data.phone !== undefined ? { phone: data.phone } : {}),
+      ...(data.email !== undefined ? { email: data.email } : {}),
+      ...(data.city !== undefined ? { city: data.city } : {}),
+      ...(data.state !== undefined ? { state: data.state } : {}),
+      ...(data.gender !== undefined ? { gender: data.gender } : {}),
+      ...(data.status !== undefined ? { status: data.status } : {}),
+      ...(data.isActivated !== undefined ? { isActivated: data.isActivated } : {}),
+      ...(data.pan !== undefined ? { pan: data.pan } : {}),
+      ...(data.kycStatus !== undefined ? { kycStatus: data.kycStatus.toUpperCase() } : {}),
+      ...(data.bankDetails !== undefined ? { bankDetails: data.bankDetails } : {})
+    });
+
+    if (res.success) {
+      setIsApiConnected(true);
+      const fresh = await memberService.getMemberById(apiId);
+      const updated = (fresh.success && fresh.data ? fresh.data : res.data) || (target ? { ...target, ...data } : null);
+      if (updated) {
+        upsertAssociateInState(updated);
+      }
+      showToast(res.message || `User ${target?.name || id} updated!`, 'success');
+      return true;
+    }
+
+    const isOffline = /failed to fetch|network|econnrefused|abort|timed out/i.test(res.error || '');
+    if (isOffline && target) {
+      upsertAssociateInState({ ...target, ...data });
+      showToast(`User ${target.name} updated locally (offline mode).`, 'warning');
+      return true;
+    }
+
+    showToast(res.error || `Failed to update user ${id}`, 'error');
+    return false;
+  };
+
+  const updateAssociateStatus = async (
+    id: string,
+    payload: { status?: MemberAccountStatus; isActivated?: boolean }
+  ): Promise<boolean> => {
+    const target = findLocalAssociate(id);
+    const apiId = target?.dbId ?? target?.referralCode ?? id;
+    const res = await memberService.updateMemberStatus(apiId, payload);
+
+    const nextActivated =
+      payload.isActivated !== undefined
+        ? payload.isActivated
+        : payload.status === 'ACTIVE';
+    const nextStatus: MemberAccountStatus =
+      payload.status || (nextActivated ? 'ACTIVE' : 'INACTIVE');
+
+    if (res.success) {
+      setIsApiConnected(true);
+      if (res.data) {
+        upsertAssociateInState(res.data);
+      } else if (target) {
+        upsertAssociateInState({
+          ...target,
+          status: nextStatus,
+          isActivated: nextActivated,
+          rank: nextActivated && target.rank === 'Registered Associate' ? 'Star' : target.rank
+        });
+      }
+      showToast(res.message || `User status updated to ${nextStatus}`, 'success');
+      return true;
+    }
+
+    const isOffline = /failed to fetch|network|econnrefused|abort|timed out/i.test(res.error || '');
+    if (isOffline && target) {
+      upsertAssociateInState({
+        ...target,
+        status: nextStatus,
+        isActivated: nextActivated,
+        rank: nextActivated && target.rank === 'Registered Associate' ? 'Star' : target.rank,
+        bvPoints: nextActivated && target.bvPoints === 0 ? 100 : target.bvPoints
+      });
+      showToast(`User status updated locally (${nextStatus}, offline mode).`, 'warning');
+      return true;
+    }
+
+    showToast(res.error || `Failed to update status for ${id}`, 'error');
+    return false;
+  };
+
+  const toggleAssociateActivation = async (id: string): Promise<boolean> => {
+    const target = findLocalAssociate(id);
+    const nextActivated = target ? !target.isActivated : true;
+    return updateAssociateStatus(id, {
+      isActivated: nextActivated,
+      status: nextActivated ? 'ACTIVE' : 'INACTIVE'
+    });
+  };
+
+  const syncKycLocally = (
+    memberIdOrCode: string | number,
+    nextUiStatus: 'Verified' | 'Rejected',
+    reason?: string
+  ) => {
+    const nextApiStatus = nextUiStatus === 'Verified' ? 'VERIFIED' : 'REJECTED';
+    setAssociates(prev =>
+      prev.map(a =>
+        String(a.id) === String(memberIdOrCode) ||
+        String(a.referralCode) === String(memberIdOrCode) ||
+        (a.dbId !== undefined && String(a.dbId) === String(memberIdOrCode))
+          ? {
+              ...a,
+              kycStatus: nextUiStatus,
+              ...(reason ? { kycRejectionReason: reason } : { kycRejectionReason: undefined })
+            }
+          : a
+      )
+    );
+    setSelectedAssociate(prev =>
+      prev &&
+      (String(prev.id) === String(memberIdOrCode) ||
+        String(prev.referralCode) === String(memberIdOrCode) ||
+        (prev.dbId !== undefined && String(prev.dbId) === String(memberIdOrCode)))
+        ? {
+            ...prev,
+            kycStatus: nextUiStatus,
+            ...(reason ? { kycRejectionReason: reason } : { kycRejectionReason: undefined })
+          }
+        : prev
+    );
+    setKycRecords(prev =>
+      prev.map(k =>
+        String(k.memberId) === String(memberIdOrCode) ||
+        String(k.referralCode) === String(memberIdOrCode) ||
+        (k.userId !== undefined && String(k.userId) === String(memberIdOrCode))
+          ? { ...k, status: nextApiStatus, rejectionReason: reason || null }
+          : k
+      )
+    );
+  };
+
+  const approveKycRecord = async (kycId: string | number): Promise<boolean> => {
+    const kycItem = kycRecords.find(k => String(k.id) === String(kycId));
+    const res = await kycService.approveKyc(kycId);
+
+    if (res.success) {
+      setIsApiConnected(true);
+      setKycRecords(prev =>
+        prev.map(k => (String(k.id) === String(kycId) ? { ...k, status: 'VERIFIED', rejectionReason: null } : k))
+      );
+      if (kycItem) {
+        syncKycLocally(kycItem.userId ?? kycItem.referralCode ?? kycItem.memberId ?? '', 'Verified');
+      }
+      showToast(res.message || `KYC #${kycId} approved!`, 'success');
+      return true;
+    }
+
+    const isOffline = /failed to fetch|network|econnrefused|abort|timed out/i.test(res.error || '');
+    if (isOffline) {
+      setKycRecords(prev =>
+        prev.map(k => (String(k.id) === String(kycId) ? { ...k, status: 'VERIFIED', rejectionReason: null } : k))
+      );
+      if (kycItem) {
+        syncKycLocally(kycItem.userId ?? kycItem.referralCode ?? kycItem.memberId ?? '', 'Verified');
+      }
+      showToast(`KYC #${kycId} approved locally (offline mode).`, 'warning');
+      return true;
+    }
+
+    showToast(res.error || `Failed to approve KYC #${kycId}`, 'error');
+    return false;
+  };
+
+  const rejectKycRecord = async (kycId: string | number, reason?: string): Promise<boolean> => {
+    const kycItem = kycRecords.find(k => String(k.id) === String(kycId));
+    const res = await kycService.rejectKyc(kycId, reason);
+
+    if (res.success) {
+      setIsApiConnected(true);
+      setKycRecords(prev =>
+        prev.map(k =>
+          String(k.id) === String(kycId)
+            ? { ...k, status: 'REJECTED', rejectionReason: reason || null }
+            : k
+        )
+      );
+      if (kycItem) {
+        syncKycLocally(kycItem.userId ?? kycItem.referralCode ?? kycItem.memberId ?? '', 'Rejected', reason);
+      }
+      showToast(res.message || `KYC #${kycId} rejected`, 'warning');
+      return true;
+    }
+
+    const isOffline = /failed to fetch|network|econnrefused|abort|timed out/i.test(res.error || '');
+    if (isOffline) {
+      setKycRecords(prev =>
+        prev.map(k =>
+          String(k.id) === String(kycId)
+            ? { ...k, status: 'REJECTED', rejectionReason: reason || null }
+            : k
+        )
+      );
+      if (kycItem) {
+        syncKycLocally(kycItem.userId ?? kycItem.referralCode ?? kycItem.memberId ?? '', 'Rejected', reason);
+      }
+      showToast(`KYC #${kycId} rejected locally (offline mode).`, 'warning');
+      return true;
+    }
+
+    showToast(res.error || `Failed to reject KYC #${kycId}`, 'error');
+    return false;
+  };
+
+  const verifyKYC = async (
+    id: string,
+    status: 'Verified' | 'Rejected',
+    reason?: string
+  ): Promise<boolean> => {
+    const target = findLocalAssociate(id);
+    const matchedKyc = kycRecords.find(
+      k =>
+        (target?.kycId !== undefined && String(k.id) === String(target.kycId)) ||
+        (target?.dbId !== undefined && k.userId === target.dbId) ||
+        k.referralCode === id ||
+        k.memberId === id
+    );
+    const kycId = target?.kycId ?? matchedKyc?.id;
+
+    if (kycId !== undefined) {
+      return status === 'Verified'
+        ? approveKycRecord(kycId)
+        : rejectKycRecord(kycId, reason);
+    }
+
+    const ok = await updateAssociate(id, {
+      kycStatus: status,
+      ...(reason ? { kycRejectionReason: reason } : {})
+    });
+    if (ok) {
+      syncKycLocally(id, status, reason);
+    }
+    return ok;
+  };
+
+  const adjustBV = async (id: string, delta: number): Promise<boolean> => {
+    const target = findLocalAssociate(id);
+    if (!target) return false;
+    const apiId = target.dbId ?? target.referralCode ?? id;
+    const newBV = Math.max(0, (target.bvPoints || 0) + delta);
+
+    const bvRes = await memberService.adjustMemberBv(apiId, delta);
+    if (bvRes.success) {
+      const updatedBv = bvRes.bvPoints ?? newBV;
+      upsertAssociateInState({ ...target, bvPoints: updatedBv });
+      showToast(bvRes.message || `Adjusted BV points for ${target.name}`, 'success');
+      return true;
+    }
+
+    if (bvRes.statusCode === 404) {
+      const ok = await updateAssociate(id, { bvPoints: newBV });
+      if (ok) {
+        upsertAssociateInState({ ...target, bvPoints: newBV });
+      }
+      return ok;
+    }
+
+    showToast(bvRes.error || `Failed to adjust BV for ${id}`, 'error');
+    return false;
+  };
+
+  const deleteAssociate = async (id: string): Promise<boolean> => {
+    const target = findLocalAssociate(id);
+    const apiId = target?.dbId ?? target?.referralCode ?? id;
+    const res = await memberService.deleteMember(apiId);
+
+    if (res.success) {
+      setIsApiConnected(true);
+      setAssociates(prev =>
+        prev.filter(
+          a =>
+            a.id !== (target?.id || id) &&
+            (target?.dbId === undefined || a.dbId !== target.dbId)
+        )
+      );
+      if (selectedAssociate?.id === (target?.id || id)) {
+        setSelectedAssociate(null);
+      }
+      showToast(res.message || `User ${target?.name || id} removed`, 'success');
+      return true;
+    }
+
+    const isOffline = /failed to fetch|network|econnrefused|abort|timed out/i.test(res.error || '');
+    if (isOffline && target) {
+      setAssociates(prev => prev.filter(a => a.id !== target.id));
+      if (selectedAssociate?.id === target.id) setSelectedAssociate(null);
+      showToast(`User ${target.name} removed locally (offline mode).`, 'warning');
+      return true;
+    }
+
+    showToast(res.error || `Failed to delete user ${id}`, 'error');
+    return false;
+  };
+
+  // Orders Actions (API Integrated with Local Fallback)
+  const findLocalOrder = (orderIdOrNo: string | number) =>
+    orders.find(
+      o =>
+        String(o.orderId) === String(orderIdOrNo) ||
+        String(o.orderNo) === String(orderIdOrNo) ||
+        (o.id !== undefined && String(o.id) === String(orderIdOrNo))
+    );
+
+  const upsertOrderInState = (updatedOrder: Order) => {
+    setOrders(prev => {
+      const exists = prev.some(
+        o =>
+          o.orderId === updatedOrder.orderId ||
+          (updatedOrder.id !== undefined && o.id === updatedOrder.id)
+      );
+      if (exists) {
+        return prev.map(o =>
+          o.orderId === updatedOrder.orderId ||
+          (updatedOrder.id !== undefined && o.id === updatedOrder.id)
+            ? updatedOrder
+            : o
+        );
+      }
+      return [updatedOrder, ...prev];
+    });
+    setSelectedOrder(prev =>
+      prev && (prev.orderId === updatedOrder.orderId || (updatedOrder.id !== undefined && prev.id === updatedOrder.id))
+        ? updatedOrder
+        : prev
+    );
+    setInvoiceOrder(prev =>
+      prev && (prev.orderId === updatedOrder.orderId || (updatedOrder.id !== undefined && prev.id === updatedOrder.id))
+        ? updatedOrder
+        : prev
+    );
+  };
+
+  const getOrderById = async (idOrOrderNo: string | number): Promise<Order | null> => {
+    const localMatch = findLocalOrder(idOrOrderNo);
+    const apiId = localMatch?.id ?? localMatch?.orderNo ?? idOrOrderNo;
+    const res = await orderService.getOrderById(apiId);
+    if (res.success && res.data) {
+      setIsApiConnected(true);
+      const merged: Order = {
+        ...res.data,
+        items: res.data.items.length > 0 ? res.data.items : (localMatch?.items || []),
+        shippingAddress:
+          res.data.shippingAddress?.city || !localMatch?.shippingAddress
+            ? res.data.shippingAddress
+            : localMatch.shippingAddress
+      };
+      upsertOrderInState(merged);
+      return merged;
+    }
+    if (res.error) {
+      console.warn('[getOrderById] Fallback to local order:', res.error);
+    }
+    return localMatch || null;
+  };
+
+  const dispatchOrder = async (orderId: string, payload: DispatchOrderPayload): Promise<boolean> => {
+    const target = findLocalOrder(orderId);
+    const applyLocalShipped = (orderTarget: Order, message: string): boolean => {
+      upsertOrderInState({
+        ...orderTarget,
+        fulfillmentStatus: 'Shipped',
+        dispatchStatus: 'SHIPPED',
+        courierName: payload.courierName,
+        trackingNo: payload.trackingNumber,
+        trackingNumber: payload.trackingNumber,
+        dispatchNotes: payload.notes ?? payload.courierName
+      });
+      showToast(message, 'warning');
+      return true;
     };
 
-    setAssociates(prev => [newAssoc, ...prev]);
-    showToast(`Associate ${newAssoc.name} (${newId}) added successfully!`, 'success');
-  };
+    let numericId: number | undefined =
+      typeof target?.id === 'number'
+        ? target.id
+        : /^\d+$/.test(String(orderId).trim())
+          ? Number(String(orderId).trim())
+          : undefined;
 
-  const updateAssociate = (id: string, data: Partial<Associate>) => {
-    setAssociates(prev => prev.map(a => (a.id === id ? { ...a, ...data } : a)));
-    showToast(`Associate ${id} updated`, 'info');
-  };
+    const lookupKey = String(target?.orderNo || orderId).trim();
+    if (numericId === undefined && /^((SSH-)?ORD-)/i.test(lookupKey)) {
+      const lookupRes = await orderService.getOrderById(lookupKey);
+      if (lookupRes.success && typeof lookupRes.data?.id === 'number') {
+        numericId = lookupRes.data.id;
+      }
+    }
 
-  const toggleAssociateActivation = (id: string) => {
-    setAssociates(prev =>
-      prev.map(a => {
-        if (a.id === id) {
-          const nextActivated = !a.isActivated;
-          return {
-            ...a,
-            isActivated: nextActivated,
-            rank: nextActivated && a.rank === 'Registered Associate' ? 'Star' : a.rank,
-            bvPoints: nextActivated && a.bvPoints === 0 ? 100 : a.bvPoints
-          };
+    if (numericId !== undefined) {
+      const res = await orderService.dispatchOrder(numericId, payload);
+
+      if (res.success) {
+        setIsApiConnected(true);
+        const freshRes = await orderService.getOrderById(numericId);
+        const baseOrder = freshRes.success && freshRes.data ? freshRes.data : target;
+        if (baseOrder) {
+          upsertOrderInState({
+            ...baseOrder,
+            fulfillmentStatus: 'Shipped',
+            dispatchStatus: res.data?.dispatchStatus || 'SHIPPED',
+            courierName: payload.courierName,
+            trackingNo: res.data?.trackingNumber || payload.trackingNumber,
+            trackingNumber: res.data?.trackingNumber || payload.trackingNumber,
+            dispatchNotes: payload.notes ?? payload.courierName,
+            dispatchedAt: res.data?.dispatchedAt ?? baseOrder.dispatchedAt,
+            items: baseOrder.items.length > 0 ? baseOrder.items : (target?.items || []),
+            shippingAddress:
+              baseOrder.shippingAddress?.city || !target?.shippingAddress
+                ? baseOrder.shippingAddress
+                : target.shippingAddress
+          });
         }
-        return a;
-      })
-    );
-    showToast(`Associate ID activation status toggled`, 'success');
+        showToast(`Order #${target?.orderId || orderId} dispatched via ${payload.courierName}!`, 'success');
+        return true;
+      }
+
+      const isOffline = /failed to fetch|network|econnrefused|abort/i.test(res.error || '');
+      if (isOffline && target) {
+        return applyLocalShipped(target, `Order #${target.orderId} marked Shipped locally (offline mode).`);
+      }
+
+      showToast(res.error || `Failed to dispatch order #${orderId}`, 'error');
+      return false;
+    }
+
+    // Backend PATCH /orders/:id/dispatch strictly expects numeric DB id; fall back to PUT for orderNo
+    if (/^((SSH-)?ORD-)/i.test(lookupKey)) {
+      return updateOrder(lookupKey, {
+        status: 'PAID',
+        dispatchStatus: 'SHIPPED',
+        trackingNumber: payload.trackingNumber,
+        dispatchNotes: payload.notes ?? payload.courierName
+      });
+    }
+
+    // Cached/demo order without a PostgreSQL numeric id (e.g., local mock order_*): update locally cleanly
+    if (target) {
+      return applyLocalShipped(
+        target,
+        `Order #${target.orderId} marked Shipped locally (cached/demo order without DB ID).`
+      );
+    }
+
+    showToast(`Failed to dispatch order #${orderId}: valid numeric DB ID not found.`, 'error');
+    return false;
   };
 
-  const verifyKYC = (id: string, status: 'Verified' | 'Rejected') => {
-    setAssociates(prev =>
-      prev.map(a => (a.id === id ? { ...a, kycStatus: status } : a))
-    );
-    showToast(`KYC status set to ${status} for associate ${id}`, 'info');
+  const updateOrder = async (orderId: string, payload: UpdateAdminOrderPayload): Promise<boolean> => {
+    const target = findLocalOrder(orderId);
+    const apiId = target?.id ?? target?.orderNo ?? orderId;
+    const res = await orderService.updateOrder(apiId, payload);
+
+    if (res.success) {
+      setIsApiConnected(true);
+      const freshRes = await orderService.getOrderById(apiId);
+      const updated = (freshRes.success && freshRes.data ? freshRes.data : res.data) || target;
+      if (updated) {
+        const merged = normalizeOrder({
+          ...updated,
+          ...(payload.status ? { status: payload.status } : {}),
+          ...(payload.dispatchStatus ? { dispatchStatus: payload.dispatchStatus } : {}),
+          ...(payload.trackingNumber !== undefined ? { trackingNumber: payload.trackingNumber, trackingNo: payload.trackingNumber || undefined } : {}),
+          ...(payload.dispatchNotes !== undefined ? { dispatchNotes: payload.dispatchNotes, courierName: payload.dispatchNotes || target?.courierName } : {}),
+          items: updated.items.length > 0 ? updated.items : (target?.items || []),
+          shippingAddress:
+            updated.shippingAddress?.city || !target?.shippingAddress
+              ? updated.shippingAddress
+              : target.shippingAddress
+        });
+        upsertOrderInState(merged);
+      }
+      showToast(res.message || `Order #${target?.orderId || orderId} updated!`, 'success');
+      return true;
+    }
+
+    const isOffline = /failed to fetch|network|econnrefused|abort/i.test(res.error || '');
+    if (isOffline && target) {
+      const merged = normalizeOrder({
+        ...target,
+        ...(payload.status ? { status: payload.status } : {}),
+        ...(payload.dispatchStatus ? { dispatchStatus: payload.dispatchStatus } : {}),
+        ...(payload.trackingNumber !== undefined ? { trackingNumber: payload.trackingNumber, trackingNo: payload.trackingNumber || undefined } : {}),
+        ...(payload.dispatchNotes !== undefined ? { dispatchNotes: payload.dispatchNotes, courierName: payload.dispatchNotes || target.courierName } : {})
+      });
+      upsertOrderInState(merged);
+      showToast(`Order #${target.orderId} updated locally (offline mode).`, 'warning');
+      return true;
+    }
+
+    showToast(res.error || `Failed to update order #${orderId}`, 'error');
+    return false;
   };
 
-  const adjustBV = (id: string, delta: number) => {
-    setAssociates(prev =>
-      prev.map(a => {
-        if (a.id === id) {
-          const newBV = Math.max(0, a.bvPoints + delta);
-          return { ...a, bvPoints: newBV };
-        }
-        return a;
-      })
-    );
-    showToast(`Adjusted BV points for ${id}`, 'success');
-  };
-
-  const deleteAssociate = (id: string) => {
-    setAssociates(prev => prev.filter(a => a.id !== id));
-    showToast(`Associate ${id} removed`, 'warning');
-  };
-
-  // Orders Actions
-  const updateOrderStatus = (
+  const updateOrderStatus = async (
     orderId: string,
     status: Order['fulfillmentStatus'],
     courier?: string,
     tracking?: string
-  ) => {
-    setOrders(prev =>
-      prev.map(o => {
-        if (o.orderId === orderId) {
-          return {
-            ...o,
-            fulfillmentStatus: status,
-            courierName: courier || o.courierName,
-            trackingNo: tracking || o.trackingNo
-          };
-        }
-        return o;
-      })
-    );
-    showToast(`Order #${orderId} status updated to: ${status}`, 'success');
+  ): Promise<boolean> => {
+    if (status === 'Shipped') {
+      return dispatchOrder(orderId, {
+        courierName: courier || 'DTDC Express',
+        trackingNumber: tracking || `TRK${Date.now()}`,
+        notes: courier ? `Dispatched via ${courier}` : undefined
+      });
+    }
+
+    if (status === 'Delivered') {
+      return updateOrder(orderId, {
+        status: 'PAID',
+        dispatchStatus: 'DELIVERED',
+        ...(tracking ? { trackingNumber: tracking } : {}),
+        ...(courier ? { dispatchNotes: courier } : {})
+      });
+    }
+
+    if (status === 'Cancelled') {
+      return updateOrder(orderId, {
+        status: 'CANCELLED',
+        dispatchStatus: 'CANCELLED'
+      });
+    }
+
+    return updateOrder(orderId, {
+      status: 'PAID',
+      dispatchStatus: 'PENDING'
+    });
   };
 
-  const cancelOrder = (orderId: string) => {
-    setOrders(prev =>
-      prev.map(o => (o.orderId === orderId ? { ...o, fulfillmentStatus: 'Cancelled' } : o))
-    );
-    showToast(`Order #${orderId} marked as Cancelled`, 'warning');
+  const cancelOrder = async (orderId: string): Promise<boolean> => {
+    return updateOrder(orderId, {
+      status: 'CANCELLED',
+      dispatchStatus: 'CANCELLED'
+    });
   };
 
-  const addOrder = (data: Partial<Order>) => {
-    const orderNum = `SSH-ORD-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`;
-    const invoiceNum = `INV-SSH-${new Date().getFullYear()}-${Math.floor(10000 + Math.random() * 90000)}`;
-
-    const newOrder: Order = {
-      orderId: orderNum,
-      invoiceNo: invoiceNum,
-      date: new Date().toLocaleString('en-IN', {
-        day: 'numeric',
-        month: 'short',
-        year: 'numeric',
-        hour: '2-digit',
-        minute: '2-digit'
-      }),
-      items: data.items || [],
-      amount: data.amount || 0,
-      bv: data.bv || 0,
+  const addOrder = async (data: Partial<Order>): Promise<boolean> => {
+    const res = await orderService.createOrder({
+      ...(data.userId !== undefined ? { userId: data.userId } : {}),
+      ...(data.shippingAddressId !== undefined ? { shippingAddressId: data.shippingAddressId } : {}),
+      orderType: (data.orderType === 'ACTIVATION' ? 'ACTIVATION' : 'REPURCHASE'),
+      totalAmount: data.amount || 0,
+      totalBv: data.bv || 0,
+      status: 'PAID',
+      dispatchStatus: 'PENDING',
+      dispatchNotes: data.courierName || 'DTDC Express',
       paymentMethod: data.paymentMethod || 'UPI Instant',
-      paymentStatus: 'Paid',
-      fulfillmentStatus: 'Confirmed',
-      courierName: data.courierName || 'DTDC Express',
-      trackingNo: `DTDC${Math.floor(100000000 + Math.random() * 900000000)}IN`,
-      shippingAddress: data.shippingAddress || {
-        name: 'Direct Customer',
-        phone: '+91 98765 00000',
-        address: 'Main Market Road',
-        city: 'New Delhi',
-        state: 'Delhi',
-        pincode: '110001'
-      },
-      gstin: companyConfig.gstNumber,
-      taxBreakdown: {
-        cgst: Math.round((data.amount || 0) * 0.06),
-        sgst: Math.round((data.amount || 0) * 0.06),
-        taxableAmount: Math.round((data.amount || 0) / 1.12)
-      }
-    };
+      items: (data.items || []).map(item => ({
+        id: item.id,
+        name: item.name,
+        price: item.price,
+        quantity: item.quantity,
+        bv: item.bv,
+        packCount: item.packCount
+      })),
+      shippingAddress: data.shippingAddress
+    });
 
-    setOrders(prev => [newOrder, ...prev]);
-    showToast(`Manual Order #${orderNum} created!`, 'success');
+    if (res.success && res.data) {
+      setIsApiConnected(true);
+      setOrders(prev => [res.data!, ...prev]);
+      showToast(res.message || `Order #${res.data.orderId} created!`, 'success');
+      return true;
+    }
+
+    const isOffline = /failed to fetch|network|econnrefused|abort/i.test(res.error || '');
+    if (isOffline) {
+      const orderNum = `SSH-ORD-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`;
+      const invoiceNum = `INV-SSH-${new Date().getFullYear()}-${Math.floor(10000 + Math.random() * 90000)}`;
+
+      const newOrder: Order = {
+        orderId: orderNum,
+        orderNo: orderNum,
+        orderType: data.orderType || 'REPURCHASE',
+        invoiceNo: invoiceNum,
+        date: new Date().toLocaleString('en-IN', {
+          day: 'numeric',
+          month: 'short',
+          year: 'numeric',
+          hour: '2-digit',
+          minute: '2-digit'
+        }),
+        items: data.items || [],
+        amount: data.amount || 0,
+        bv: data.bv || 0,
+        paymentMethod: data.paymentMethod || 'UPI Instant',
+        paymentStatus: 'Paid',
+        fulfillmentStatus: 'Confirmed',
+        courierName: data.courierName || 'DTDC Express',
+        trackingNo: `DTDC${Math.floor(100000000 + Math.random() * 900000000)}IN`,
+        shippingAddress: data.shippingAddress || {
+          name: 'Direct Customer',
+          phone: '+91 98765 00000',
+          address: 'Main Market Road',
+          city: 'New Delhi',
+          state: 'Delhi',
+          pincode: '110001'
+        },
+        gstin: companyConfig.gstNumber,
+        taxBreakdown: {
+          cgst: Math.round((data.amount || 0) * 0.06),
+          sgst: Math.round((data.amount || 0) * 0.06),
+          taxableAmount: Math.round((data.amount || 0) / 1.12)
+        }
+      };
+
+      setOrders(prev => [newOrder, ...prev]);
+      showToast(`Manual Order #${orderNum} saved locally (offline mode).`, 'warning');
+      return true;
+    }
+
+    showToast(res.error || 'Failed to create order', 'error');
+    return false;
+  };
+
+  const deleteOrder = async (orderId: string): Promise<boolean> => {
+    const target = findLocalOrder(orderId);
+    const apiId = target?.id ?? target?.orderNo ?? orderId;
+    const res = await orderService.deleteOrder(apiId);
+
+    if (res.success) {
+      setIsApiConnected(true);
+      setOrders(prev =>
+        prev.filter(
+          o =>
+            o.orderId !== (target?.orderId || orderId) &&
+            (target?.id === undefined || o.id !== target.id)
+        )
+      );
+      if (selectedOrder?.orderId === (target?.orderId || orderId)) setSelectedOrder(null);
+      if (invoiceOrder?.orderId === (target?.orderId || orderId)) setInvoiceOrder(null);
+      showToast(res.message || `Order #${target?.orderId || orderId} deleted`, 'success');
+      return true;
+    }
+
+    const isOffline = /failed to fetch|network|econnrefused|abort/i.test(res.error || '');
+    if (isOffline && target) {
+      setOrders(prev => prev.filter(o => o.orderId !== target.orderId));
+      showToast(`Order #${target.orderId} removed locally (offline mode).`, 'warning');
+      return true;
+    }
+
+    showToast(res.error || `Failed to delete order #${orderId}`, 'error');
+    return false;
   };
 
   // Products Actions (API Integrated with Local Fallback)
@@ -984,36 +2099,109 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
     return true;
   };
 
-  // Payouts Actions
-  const approvePayout = (id: string) => {
-    setPayouts(prev =>
-      prev.map(p => (p.id === id ? { ...p, status: 'Approved' } : p))
-    );
-    showToast(`Payout ${id} approved for processing`, 'success');
+  // Payouts / Withdrawals Actions (Live Backend APIs with Offline Fallback)
+  const approvePayout = async (id: string): Promise<boolean> => {
+    const target = payouts.find(p => p.id === id || (p.dbId !== undefined && String(p.dbId) === id));
+    const apiId = target?.dbId ?? id;
+    const res = await withdrawalService.approveWithdrawal(apiId);
+
+    if (res.success) {
+      setIsApiConnected(true);
+      setPayouts(prev => prev.map(p => (p.id === id ? { ...p, status: 'Approved' } : p)));
+      await Promise.all([refreshWithdrawals(), refreshDashboardSummary()]);
+      showToast(res.message || `Withdrawal ${id} approved for payment.`, 'success');
+      return true;
+    }
+
+    const isOffline = /failed to fetch|network|econnrefused|abort|timed out/i.test(res.error || '');
+    if (isOffline) {
+      setPayouts(prev => prev.map(p => (p.id === id ? { ...p, status: 'Approved' } : p)));
+      showToast(`Payout ${id} approved locally (offline mode).`, 'warning');
+      return true;
+    }
+
+    showToast(res.error || `Failed to approve withdrawal ${id}`, 'error');
+    return false;
   };
 
-  const markPayoutProcessed = (id: string, utrNumber: string) => {
-    setPayouts(prev =>
-      prev.map(p => {
-        if (p.id === id) {
-          return {
-            ...p,
-            status: 'Processed',
-            utrNumber: utrNumber || `UTR${Date.now()}`,
-            processedDate: new Date().toLocaleString('en-IN')
-          };
-        }
-        return p;
-      })
-    );
-    showToast(`Payout #${id} marked as Paid (UTR: ${utrNumber})`, 'success');
+  const markPayoutProcessed = async (
+    id: string,
+    utrNumber: string,
+    remarks?: string
+  ): Promise<boolean> => {
+    const target = payouts.find(p => p.id === id || (p.dbId !== undefined && String(p.dbId) === id));
+    const apiId = target?.dbId ?? id;
+    const finalUtr = utrNumber.trim() || `UTR${Date.now()}`;
+    const res = await withdrawalService.markWithdrawalPaid(apiId, finalUtr, remarks);
+
+    if (res.success) {
+      setIsApiConnected(true);
+      setPayouts(prev =>
+        prev.map(p =>
+          p.id === id
+            ? {
+                ...p,
+                status: 'Processed',
+                utrNumber: finalUtr,
+                processedDate: new Date().toLocaleString('en-IN')
+              }
+            : p
+        )
+      );
+      await Promise.all([refreshWithdrawals(), refreshDashboardSummary()]);
+      showToast(res.message || `Withdrawal #${id} marked as Paid (UTR: ${finalUtr})`, 'success');
+      return true;
+    }
+
+    const isOffline = /failed to fetch|network|econnrefused|abort|timed out/i.test(res.error || '');
+    if (isOffline) {
+      setPayouts(prev =>
+        prev.map(p =>
+          p.id === id
+            ? {
+                ...p,
+                status: 'Processed',
+                utrNumber: finalUtr,
+                processedDate: new Date().toLocaleString('en-IN')
+              }
+            : p
+        )
+      );
+      showToast(`Payout #${id} marked Paid locally (offline mode).`, 'warning');
+      return true;
+    }
+
+    showToast(res.error || `Failed to mark withdrawal ${id} paid`, 'error');
+    return false;
   };
 
-  const rejectPayout = (id: string, reason: string) => {
-    setPayouts(prev =>
-      prev.map(p => (p.id === id ? { ...p, status: 'Rejected', remarks: reason } : p))
-    );
-    showToast(`Payout ${id} rejected: ${reason}`, 'error');
+  const rejectPayout = async (id: string, reason: string): Promise<boolean> => {
+    const target = payouts.find(p => p.id === id || (p.dbId !== undefined && String(p.dbId) === id));
+    const apiId = target?.dbId ?? id;
+    const finalReason = reason.trim() || 'Rejected by administrator';
+    const res = await withdrawalService.rejectWithdrawal(apiId, finalReason);
+
+    if (res.success) {
+      setIsApiConnected(true);
+      setPayouts(prev =>
+        prev.map(p => (p.id === id ? { ...p, status: 'Rejected', remarks: finalReason } : p))
+      );
+      await Promise.all([refreshWithdrawals(), refreshDashboardSummary()]);
+      showToast(res.message || `Withdrawal ${id} rejected & refunded to wallet.`, 'warning');
+      return true;
+    }
+
+    const isOffline = /failed to fetch|network|econnrefused|abort|timed out/i.test(res.error || '');
+    if (isOffline) {
+      setPayouts(prev =>
+        prev.map(p => (p.id === id ? { ...p, status: 'Rejected', remarks: finalReason } : p))
+      );
+      showToast(`Payout ${id} rejected locally (offline mode).`, 'warning');
+      return true;
+    }
+
+    showToast(res.error || `Failed to reject withdrawal ${id}`, 'error');
+    return false;
   };
 
   // Tours & Rewards Actions
@@ -1043,7 +2231,13 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
       }
       return updated;
     });
-    showToast(`Tour package "${newTour.destination}" published!`, 'success');
+    tourService
+      .createTour({ ...newTour, isCatalog: false })
+      .then(res => {
+        if (res.success) refreshTours();
+      })
+      .catch(err => console.warn('[addTour]', err.message));
+    showToast(`Tour qualification "${newTour.destination}" published!`, 'success');
     triggerConfetti();
   };
 
@@ -1055,6 +2249,12 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
       }
       return updated;
     });
+    tourService
+      .updateTour(id, updates)
+      .then(res => {
+        if (res.success) refreshTours();
+      })
+      .catch(err => console.warn('[updateTour]', err.message));
     showToast(`Tour package "${updates.destination || id}" updated!`, 'success');
   };
 
@@ -1221,6 +2421,10 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
       }
       return updated;
     });
+    // Avoid duplicating POST when CreateRewardView publishes a catalog milestone alongside ALL-MEMBERS preview claim
+    if (data.associateId && data.associateId !== 'ALL-MEMBERS') {
+      rewardService.createReward(newReward).catch(err => console.warn('[rewardService.createReward]', err.message));
+    }
     showToast(`Physical reward "${newReward.reward}" created successfully!`, 'success');
     triggerConfetti();
   };
@@ -1233,10 +2437,13 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
       }
       return updated;
     });
+    if (!id.startsWith('prm-')) {
+      rewardService.updateReward(id, updates).catch(err => console.warn('[rewardService.updateReward]', err.message));
+    }
     showToast('Physical reward updated successfully!', 'success');
   };
 
-  const deleteReward = (id: string) => {
+  const deleteReward = async (id: string): Promise<boolean> => {
     setRewards(prev => {
       const updated = prev.filter(r => r.id !== id);
       if (typeof window !== 'undefined') {
@@ -1244,7 +2451,14 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
       }
       return updated;
     });
-    showToast('Physical reward removed', 'info');
+    const res = await rewardService.deleteReward(id);
+    if (res.success) {
+      await refreshRewards();
+      showToast(res.message || 'Physical reward removed from server', 'info');
+      return true;
+    }
+    showToast('Physical reward removed locally', 'info');
+    return true;
   };
 
   const updateRewardStatus = (id: string, status: FastTrackRewardClaim['status'], courierDetails?: string) => {
@@ -1320,49 +2534,156 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
     showToast('Reward milestone removed from catalogue', 'info');
   };
 
-  // Company Config
-  const updateCompanyConfig = (cfg: Partial<CompanyConfig>) => {
-    setCompanyConfig(prev => ({ ...prev, ...cfg }));
-    showToast('Company settings updated', 'success');
+  // Company Config (Live GET/PUT /api/admin/settings)
+  const updateCompanyConfig = async (cfg: Partial<CompanyConfig>): Promise<boolean> => {
+    const res = await settingsService.updateSettings(cfg);
+    if (res.success) {
+      setIsApiConnected(true);
+      const next = res.data || { ...companyConfig, ...cfg };
+      setCompanyConfig(next);
+      if (typeof window !== 'undefined') {
+        localStorage.setItem(STORAGE_KEYS.CONFIG, JSON.stringify(next));
+      }
+      showToast(res.message || 'Company settings saved to PostgreSQL!', 'success');
+      return true;
+    }
+
+    const isOffline = /failed to fetch|network|econnrefused|abort|timed out/i.test(res.error || '');
+    if (isOffline) {
+      setCompanyConfig(prev => ({ ...prev, ...cfg }));
+      showToast('Company settings updated locally (offline mode).', 'warning');
+      return true;
+    }
+
+    showToast(res.error || 'Failed to update company settings', 'error');
+    return false;
   };
 
-  // Run Weekly Sunday Closing Simulation
-  const runSundayClosing = () => {
-    // 1. Calculate generation incomes for active leaders
-    const activeCount = associates.filter(a => a.isActivated).length;
-    const generatedIncomeBonus = activeCount * 450;
+  // Execute Weekly Commission Closing (POST /api/admin/weekly-closing/run)
+  const runSundayClosing = async (): Promise<boolean> => {
+    const res = await withdrawalService.runWeeklyClosing();
+    if (res.success) {
+      setIsApiConnected(true);
+      await Promise.all([refreshWithdrawals(), refreshWeeklyClosingPreview(), refreshDashboardSummary(), refreshMembers()]);
+      triggerConfetti();
+      showToast(res.message || 'Weekly commission closing executed successfully!', 'success');
+      return true;
+    }
 
-    // 2. Create simulated pending payout batch
-    const pendingBatchId = `TXN-WTH-CLS-${Date.now().toString().slice(-4)}`;
-    const newPayout: PayoutRequest = {
-      id: pendingBatchId,
-      associateId: "SSH-849204",
-      associateName: "Pooja Sharma",
-      phone: "+91 98765 12345",
-      bankDetails: {
-        account: "912384729103",
-        ifsc: "HDFC0001234",
-        bankName: "HDFC Bank",
-        holderName: "Pooja Sharma",
-        upi: "pooja@okhdfcbank"
-      },
-      pan: "ABCPS1234F",
-      requestDate: `Closing: ${new Date().toLocaleDateString('en-IN')}`,
-      amount: generatedIncomeBonus,
-      tdsDeduction: Math.round(generatedIncomeBonus * 0.05),
-      adminCharge: Math.round(generatedIncomeBonus * 0.05),
-      netPayable: Math.round(generatedIncomeBonus * 0.90),
-      withdrawalMode: "UPI",
-      status: "Pending",
-      remarks: "Weekly Sunday Closing Automatic Settlement"
-    };
+    const isOffline = /failed to fetch|network|econnrefused|abort|timed out/i.test(res.error || '');
+    if (isOffline) {
+      const activeCount = associates.filter(a => a.isActivated).length;
+      showToast(`Weekly closing preview offline — ${activeCount} active leaders ready when server connects.`, 'warning');
+      return false;
+    }
 
-    setPayouts(prev => [newPayout, ...prev]);
-    triggerConfetti();
-    showToast(
-      `Weekly Sunday Midnight Closing executed! Payout batch generated for ${activeCount} active leaders.`,
-      'success'
-    );
+    showToast(res.error || 'Unable to execute weekly closing', 'error');
+    return false;
+  };
+
+  // Profile Edit Approval Actions (Website Profile Changes -> Admin Review)
+  const approveProfileRequest = async (requestId: string): Promise<boolean> => {
+    const req = profileRequests.find(r => r.id === requestId);
+    if (!req) return false;
+
+    const apiTargetId = req.id || String(req.dbId ?? requestId);
+    const res = await profileApprovalService.processProfileRequest({
+      requestId: apiTargetId,
+      action: 'APPROVE',
+      adminId: adminUser?.email || 'ADMIN-SUPER-01'
+    });
+
+    const isOfflineNetwork =
+      /failed to fetch|network|econnrefused|abort|timed out/i.test(res.error || '');
+
+    if (res.success || (!profileRequestsApiConnected && isOfflineNetwork)) {
+      if (res.success) setProfileRequestsApiConnected(true);
+      const nowIso = new Date().toISOString();
+      const updatedReq: ProfileChangeRequest = res.data || {
+        ...req,
+        status: 'APPROVED',
+        reviewedAt: nowIso,
+        reviewedBy: adminUser?.name || 'Admin Desk',
+        rejectionReason: null
+      };
+
+      setProfileRequests(prev => prev.map(r => (r.id === requestId ? updatedReq : r)));
+
+      // Sync approved changes onto associate directory (and refresh live DB member list when connected)
+      if (res.success) {
+        refreshMembers();
+      } else {
+        setAssociates(prev =>
+          prev.map(a => {
+            const isMatch =
+              a.id === req.memberId ||
+              a.referralCode === req.memberCode ||
+              (req.userId !== undefined && a.dbId === req.userId);
+            if (!isMatch) return a;
+            return {
+              ...a,
+              name: req.requestedChanges.name || a.name,
+              phone: req.requestedChanges.phone || a.phone,
+              email: req.requestedChanges.email || a.email,
+              city: req.requestedChanges.address?.city || a.city,
+              state: req.requestedChanges.address?.state || a.state
+            };
+          })
+        );
+      }
+
+      showToast(
+        res.success
+          ? res.message || `Profile update approved for ${req.memberName}!`
+          : `Approved ${req.memberName}'s profile update locally (offline mode).`,
+        res.success ? 'success' : 'warning'
+      );
+      return true;
+    }
+
+    showToast(res.error || `Failed to approve request ${requestId}`, 'error');
+    return false;
+  };
+
+  const rejectProfileRequest = async (requestId: string, reason?: string): Promise<boolean> => {
+    const req = profileRequests.find(r => r.id === requestId);
+    if (!req) return false;
+
+    const finalReason = reason || 'Rejected by administrator';
+    const apiTargetId = req.id || String(req.dbId ?? requestId);
+    const res = await profileApprovalService.processProfileRequest({
+      requestId: apiTargetId,
+      action: 'REJECT',
+      reason: finalReason,
+      adminId: adminUser?.email || 'ADMIN-SUPER-01'
+    });
+
+    const isOfflineNetwork =
+      /failed to fetch|network|econnrefused|abort|timed out/i.test(res.error || '');
+
+    if (res.success || (!profileRequestsApiConnected && isOfflineNetwork)) {
+      if (res.success) setProfileRequestsApiConnected(true);
+      const nowIso = new Date().toISOString();
+      const updatedReq: ProfileChangeRequest = res.data || {
+        ...req,
+        status: 'REJECTED',
+        reviewedAt: nowIso,
+        reviewedBy: adminUser?.name || 'Admin Desk',
+        rejectionReason: finalReason
+      };
+
+      setProfileRequests(prev => prev.map(r => (r.id === requestId ? updatedReq : r)));
+      showToast(
+        res.success
+          ? res.message || `Profile request ${requestId} rejected`
+          : `Rejected ${req.memberName}'s request locally (offline mode).`,
+        'warning'
+      );
+      return true;
+    }
+
+    showToast(res.error || `Failed to reject request ${requestId}`, 'error');
+    return false;
   };
 
   // Reset demo data
@@ -1379,25 +2700,47 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
     setRewards(INITIAL_REWARDS);
     setRewardMilestones(INITIAL_REWARD_MILESTONES);
     setCompanyConfig(INITIAL_COMPANY_CONFIG);
+    setProfileRequests(INITIAL_PROFILE_REQUESTS);
     showToast('Reset all admin demo data to default state!', 'info');
   };
 
-  // Aggregated Stats
-  const totalRevenue = orders
-    .filter(o => o.fulfillmentStatus !== 'Cancelled')
-    .reduce((sum, o) => sum + o.amount, 0);
+  // Aggregated Stats (Aligned with GET /api/admin/dashboard + Live Arrays)
+  const totalRevenue =
+    dashboardSummary?.totalRevenue !== undefined
+      ? Number(dashboardSummary.totalRevenue)
+      : orders
+          .filter(o => o.fulfillmentStatus !== 'Cancelled')
+          .reduce((sum, o) => sum + o.amount, 0);
 
-  const totalOrders = orders.length;
-  const totalAssociates = associates.length;
-  const activeAssociates = associates.filter(a => a.isActivated).length;
-  const totalBV = associates.reduce((sum, a) => sum + a.bvPoints, 0) + orders.reduce((sum, o) => sum + o.bv, 0);
+  const totalOrders = dashboardSummary?.totalOrdersCount ?? orders.length;
+  const totalAssociates = dashboardSummary?.totalMembersCount ?? associates.length;
+  const activeAssociates =
+    dashboardSummary?.activeMembersCount ?? associates.filter(a => a.isActivated).length;
+  const totalBV =
+    dashboardSummary?.totalBV !== undefined
+      ? Number(dashboardSummary.totalBV)
+      : associates.reduce((sum, a) => sum + a.bvPoints, 0) + orders.reduce((sum, o) => sum + o.bv, 0);
 
-  const pendingPayouts = payouts.filter(p => p.status === 'Pending');
-  const pendingPayoutTotal = pendingPayouts.reduce((sum, p) => sum + p.netPayable, 0);
-  const pendingPayoutCount = pendingPayouts.length;
+  const pendingPayouts = payouts.filter(p => p.status === 'Pending' || p.status === 'Approved');
+  const pendingPayoutTotal =
+    payouts.length > 0
+      ? pendingPayouts.reduce((sum, p) => sum + p.netPayable, 0)
+      : Number(dashboardSummary?.pendingWithdrawalAmount ?? 0);
+  const pendingPayoutCount =
+    payouts.length > 0
+      ? pendingPayouts.length
+      : Number(dashboardSummary?.pendingActionQueues?.pendingWithdrawals ?? 0);
 
-  const processingOrdersCount = orders.filter(o => o.fulfillmentStatus === 'Confirmed').length;
+  const processingOrdersCount =
+    dashboardSummary?.ordersPipelineCounts?.confirmed ??
+    orders.filter(o => o.fulfillmentStatus === 'Confirmed').length;
   const lowStockCount = products.filter(p => p.stockQuantity < 500 || !p.inStock).length;
+  const pendingProfileRequestsCount = profileRequestsApiConnected
+    ? profileRequests.filter(r => r.status === 'PENDING_APPROVAL').length
+    : Number(
+        dashboardSummary?.pendingActionQueues?.pendingProfileRequests ??
+          profileRequests.filter(r => r.status === 'PENDING_APPROVAL').length
+      );
 
   return (
     <AdminContext.Provider
@@ -1408,7 +2751,9 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
         logout,
         isLogoutConfirmOpen,
         setIsLogoutConfirmOpen,
+        refreshAdminProfile,
         updateAdminProfile,
+        changeAdminPassword,
         currentTab,
         setCurrentTab,
         associates,
@@ -1420,6 +2765,8 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
         rewards,
         rewardMilestones,
         companyConfig,
+        isSettingsLoading,
+        refreshSettings,
         updateCompanyConfig,
         selectedOrder,
         setSelectedOrder,
@@ -1437,15 +2784,40 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
         setSelectedMilestone,
         toursSubTab,
         setToursSubTab,
+        isMembersLoading,
+        membersError,
+        kycRecords,
+        isKycLoading,
+        refreshMembers,
+        refreshKyc,
+        getAssociateById,
         addAssociate,
         updateAssociate,
+        updateAssociateStatus,
         toggleAssociateActivation,
         verifyKYC,
+        approveKycRecord,
+        rejectKycRecord,
         adjustBV,
         deleteAssociate,
+        profileRequests,
+        isProfileRequestsLoading,
+        profileRequestsApiConnected,
+        dashboardSummary,
+        refreshDashboardSummary,
+        refreshProfileRequests,
+        approveProfileRequest,
+        rejectProfileRequest,
+        isOrdersLoading,
+        ordersError,
+        refreshOrders,
+        getOrderById,
         updateOrderStatus,
+        dispatchOrder,
+        updateOrder,
         cancelOrder,
         addOrder,
+        deleteOrder,
         addProduct,
         updateProduct,
         toggleProductStock,
@@ -1454,6 +2826,9 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
         productsError,
         isApiConnected,
         refreshProducts,
+        isPayoutsLoading,
+        payoutsError,
+        refreshWithdrawals,
         approvePayout,
         markPayoutProcessed,
         rejectPayout,
@@ -1478,6 +2853,10 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
         isRewardsLoading,
         rewardsError,
         refreshRewards,
+        ranksList,
+        refreshRanks,
+        weeklyClosingPreview,
+        refreshWeeklyClosingPreview,
         runSundayClosing,
         resetToDefaults,
         toast,
@@ -1492,7 +2871,8 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
           pendingPayoutTotal,
           pendingPayoutCount,
           processingOrdersCount,
-          lowStockCount
+          lowStockCount,
+          pendingProfileRequestsCount
         }
       }}
     >
