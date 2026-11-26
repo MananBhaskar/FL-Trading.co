@@ -114,8 +114,10 @@ export interface Order {
   userId?: number;
   shippingAddressId?: number;
   orderType?: 'ACTIVATION' | 'REPURCHASE' | string;
+  type?: 'ACTIVATION' | 'REPURCHASE' | string;
   orderId: string;
   invoiceNo: string;
+  invoiceNumber?: string;
   memberId?: string;
   memberName?: string;
   date: string;
