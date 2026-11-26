@@ -16,10 +16,15 @@ const nextConfig: NextConfig = {
     },
   },
   async rewrites() {
+    const backendUrl = process.env.BACKEND_API_URL || process.env.NEXT_PUBLIC_API_URL || 'http://192.168.1.11:4000';
     return [
       {
         source: '/api/:path*',
-        destination: `${process.env.BACKEND_API_URL || process.env.NEXT_PUBLIC_API_URL || 'http://192.168.1.11:4000'}/api/:path*`,
+        destination: `${backendUrl}/api/:path*`,
+      },
+      {
+        source: '/uploads/:path*',
+        destination: `${backendUrl}/uploads/:path*`,
       },
     ];
   },

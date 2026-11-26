@@ -88,7 +88,7 @@ export interface Order {
   bv: number;
   paymentMethod: string;
   paymentStatus: 'Paid' | 'Pending' | 'Failed' | 'Refunded';
-  fulfillmentStatus: 'Confirmed - Packaging in Progress' | 'Shipped' | 'Delivered' | 'Cancelled';
+  fulfillmentStatus: 'Confirmed' | 'Shipped' | 'Delivered' | 'Cancelled';
   courierName?: string;
   trackingNo?: string;
   shippingAddress: ShippingAddress;

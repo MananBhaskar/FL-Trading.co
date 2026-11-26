@@ -366,7 +366,7 @@ export const INITIAL_ORDERS: Order[] = [
     bv: 200,
     paymentMethod: "Razorpay Secure Checkout (UPI/Card/NetBanking)",
     paymentStatus: "Paid",
-    fulfillmentStatus: "Confirmed - Packaging in Progress",
+    fulfillmentStatus: "Confirmed",
     courierName: "DTDC Express",
     trackingNo: "DTDC176583052IN",
     shippingAddress: {
@@ -474,7 +474,7 @@ export const INITIAL_ORDERS: Order[] = [
     bv: 500,
     paymentMethod: "UPI Instant (PhonePe)",
     paymentStatus: "Paid",
-    fulfillmentStatus: "Confirmed - Packaging in Progress",
+    fulfillmentStatus: "Confirmed",
     courierName: "BlueDart Express",
     trackingNo: "BLU49281092IN",
     shippingAddress: {
@@ -510,7 +510,7 @@ export const INITIAL_ORDERS: Order[] = [
     bv: 75,
     paymentMethod: "UPI Instant (Google Pay)",
     paymentStatus: "Paid",
-    fulfillmentStatus: "Confirmed - Packaging in Progress",
+    fulfillmentStatus: "Confirmed",
     courierName: "India Post Speed Post",
     trackingNo: "INP9021948IN",
     shippingAddress: {

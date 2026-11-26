@@ -3,8 +3,7 @@ import { ProductItem } from '../types';
 // Supports relative path /api (via Next.js rewrites) or direct full backend URL
 const getApiBase = () => {
   if (typeof window !== 'undefined') {
-    // In browser: relative URL works seamlessly with Next.js rewrites or same-origin
-    return process.env.NEXT_PUBLIC_API_URL || '';
+    return process.env.NEXT_PUBLIC_API_URL || 'http://192.168.1.11:4000';
   }
   return process.env.NEXT_PUBLIC_API_URL || process.env.BACKEND_API_URL || 'http://192.168.1.11:4000';
 };

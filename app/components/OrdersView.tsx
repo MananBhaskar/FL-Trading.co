@@ -71,7 +71,7 @@ export const OrdersView: React.FC = () => {
 
   const getStatusBadge = (status: Order['fulfillmentStatus']) => {
     switch (status) {
-      case 'Confirmed - Packaging in Progress':
+      case 'Confirmed':
         return 'bg-amber-100 text-amber-800 border-amber-200';
       case 'Shipped':
         return 'bg-blue-100 text-blue-800 border-blue-200';
@@ -81,6 +81,20 @@ export const OrdersView: React.FC = () => {
         return 'bg-rose-100 text-rose-800 border-rose-200';
       default:
         return 'bg-charcoal-100 text-charcoal-700 border-charcoal-200';
+    }
+  };
+
+  const getPaymentBadge = (status: Order['paymentStatus']) => {
+    switch (status) {
+      case 'Paid':
+        return 'text-emerald-800 bg-emerald-100 border-emerald-200';
+      case 'Pending':
+        return 'text-amber-800 bg-amber-100 border-amber-200';
+      case 'Failed':
+      case 'Refunded':
+        return 'text-rose-800 bg-rose-100 border-rose-200';
+      default:
+        return 'text-slate-700 bg-slate-100 border-slate-200';
     }
   };
 
@@ -125,7 +139,7 @@ export const OrdersView: React.FC = () => {
               className="px-3.5 py-2 text-xs font-bold text-slate-700 bg-slate-50 hover:bg-slate-100 border border-slate-300 rounded-xl focus:outline-none focus:border-[#0d9488] transition-all shadow-xs cursor-pointer"
             >
               <option value="all">All Orders ({orders.length})</option>
-              <option value="Confirmed - Packaging in Progress">Packaging in Progress</option>
+              <option value="Confirmed">Confirmed</option>
               <option value="Shipped">Shipped in Transit</option>
               <option value="Delivered">Delivered</option>
               <option value="Cancelled">Cancelled</option>
@@ -144,44 +158,58 @@ export const OrdersView: React.FC = () => {
               display: 'block'
             }}
           >
-            <table className="admin-table w-full min-w-[900px]">
+            <table className="admin-table w-full min-w-[920px]">
               <thead className="bg-[#04433d] text-white uppercase text-[11px] font-bold tracking-wider">
                 <tr>
-                  <th className="min-w-[170px] whitespace-nowrap">Customer</th>
-                  <th className="min-w-[220px] whitespace-nowrap">Ordered Products</th>
-                  <th className="text-center min-w-[100px] whitespace-nowrap">Amount</th>
-                  <th className="text-center min-w-[110px] whitespace-nowrap">Payment</th>
-                  <th className="text-center min-w-[150px] whitespace-nowrap">Fulfillment Status</th>
-                  <th className="text-right min-w-[130px] whitespace-nowrap">Actions</th>
+                  <th className="text-center whitespace-nowrap">Order ID</th>
+                  <th className="text-center whitespace-nowrap">Date</th>
+                  <th className="text-center whitespace-nowrap">Name</th>
+                  <th className="min-w-[210px] text-center whitespace-nowrap">Ordered Products</th>
+                  <th className="text-center whitespace-nowrap">Amount</th>
+                  <th className="text-center whitespace-nowrap">Payment Status</th>
+                  <th className="text-center whitespace-nowrap">Order Status</th>
+                  <th className="text-center whitespace-nowrap">Action</th>
                 </tr>
               </thead>
             <tbody className="divide-y divide-charcoal-300/20 font-medium text-xs">
               {paginatedOrders.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="p-8 text-center text-charcoal-400">
+                  <td colSpan={8} className="p-8 text-center text-charcoal-400">
                     <ShoppingBag className="w-8 h-8 mx-auto mb-2 text-charcoal-300" />
                     <p className="font-semibold text-charcoal-600">No orders found matching criteria</p>
                     <p className="text-[11px] text-charcoal-400 mt-0.5">Try clearing search or filter options</p>
                   </td>
                 </tr>
               ) : (
-                paginatedOrders.map((order) => (
-                  <tr key={order.orderId} className="hover:bg-slate-50/70 transition-colors">
-                    {/* Customer */}
-                    <td className="py-3 px-3">
-                      <p className="font-bold text-slate-900 text-xs">{order.shippingAddress.name}</p>
-                      <p className="text-[11px] font-mono text-slate-500 mt-0.5">{order.shippingAddress.phone}</p>
-                      <p className="text-[10px] text-slate-400 mt-0.5">
-                        {order.shippingAddress.city}, {order.shippingAddress.state}
+                paginatedOrders.map((order, idx) => {
+                  const rowOrderId = order.orderId?.trim() ? order.orderId : String((currentPage - 1) * itemsPerPage + idx + 1);
+                  return (
+                  <tr key={order.orderId || idx} className="hover:bg-slate-50/70 transition-colors">
+                    {/* Order ID (or 1, 2, 3, 4 fallback) */}
+                    <td className="py-3 px-3 whitespace-nowrap">
+                      <span className="font-mono text-[11px] font-bold text-slate-900 bg-slate-100 px-2 py-0.5 rounded border border-slate-200">
+                        {rowOrderId}
+                      </span>
+                    </td>
+
+                    {/* Date */}
+                    <td className="py-3 px-3 whitespace-nowrap text-xs font-medium text-slate-700">
+                      {order.date || 'Today'}
+                    </td>
+
+                    {/* Name */}
+                    <td className="py-3 px-3 whitespace-nowrap">
+                      <p className="font-bold text-slate-900 text-xs">
+                        {order.shippingAddress?.name || 'Direct Customer'}
                       </p>
                     </td>
 
-                    {/* Items */}
+                    {/* Quantity with Product Name */}
                     <td className="py-3 px-3">
                       <div className="space-y-1">
-                        {order.items.map((item, idx) => (
+                        {order.items.map((item, itemIdx) => (
                           <div
-                            key={idx}
+                            key={itemIdx}
                             className="text-xs font-medium text-slate-800 flex items-center gap-1.5"
                             title={`${item.quantity}× ${item.name}`}
                           >
@@ -196,20 +224,20 @@ export const OrdersView: React.FC = () => {
                       </div>
                     </td>
 
-                    {/* Amount (Clean - BV removed) */}
+                    {/* Amount */}
                     <td className="py-3 px-3 text-center whitespace-nowrap">
                       <p className="font-black text-slate-900 text-sm">₹{order.amount.toLocaleString('en-IN')}</p>
                     </td>
 
-                    {/* Payment Status (Clean - redundant method text removed) */}
+                    {/* Payment Status */}
                     <td className="py-3 px-3 text-center whitespace-nowrap">
-                      <span className="inline-flex items-center gap-1 text-[10px] font-extrabold text-emerald-800 bg-emerald-100 px-2.5 py-0.5 rounded-full border border-emerald-200">
-                        <CheckCircle className="w-3 h-3 text-emerald-600" />
+                      <span className={`inline-flex items-center gap-1 text-[10px] font-extrabold px-2.5 py-0.5 rounded-full border ${getPaymentBadge(order.paymentStatus)}`}>
+                        <CheckCircle className="w-3 h-3" />
                         {order.paymentStatus}
                       </span>
                     </td>
 
-                    {/* Fulfillment */}
+                    {/* Order Status */}
                     <td className="py-3 px-3 text-center whitespace-nowrap">
                       <span
                         className={`inline-block text-[10px] font-extrabold px-2.5 py-0.5 rounded-full border ${getStatusBadge(
@@ -218,17 +246,12 @@ export const OrdersView: React.FC = () => {
                       >
                         {order.fulfillmentStatus}
                       </span>
-                      {order.trackingNo && (
-                        <p className="font-mono text-[9px] text-slate-500 mt-1">
-                          {order.courierName}: <strong>{order.trackingNo}</strong>
-                        </p>
-                      )}
                     </td>
 
-                    {/* Actions */}
+                    {/* Action (includes Invoice) */}
                     <td className="py-3 px-3 text-right whitespace-nowrap">
                       <div className="flex items-center justify-end gap-1.5">
-                        {order.fulfillmentStatus === 'Confirmed - Packaging in Progress' && (
+                        {order.fulfillmentStatus === 'Confirmed' && (
                           <button
                             onClick={() => {
                               setSelectedForShipping(order);
@@ -262,7 +285,8 @@ export const OrdersView: React.FC = () => {
                       </div>
                     </td>
                   </tr>
-                ))
+                  );
+                })
               )}
             </tbody>
           </table>

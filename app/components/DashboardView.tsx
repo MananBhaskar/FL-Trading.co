@@ -42,7 +42,7 @@ export const DashboardView: React.FC = () => {
   }));
 
   const urgentOrders = orders
-    .filter(o => o.fulfillmentStatus === 'Confirmed - Packaging in Progress')
+    .filter(o => o.fulfillmentStatus === 'Confirmed')
     .slice(0, 4);
 
   return (

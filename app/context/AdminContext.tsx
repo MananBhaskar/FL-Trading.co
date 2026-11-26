@@ -350,13 +350,21 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
     return INITIAL_ASSOCIATES;
   });
 
+  const normalizeOrder = (o: Order): Order => {
+    const rawStatus = String(o.fulfillmentStatus || '');
+    if (rawStatus.toLowerCase().startsWith('confirmed')) {
+      return { ...o, fulfillmentStatus: 'Confirmed' };
+    }
+    return o;
+  };
+
   const [orders, setOrders] = useState<Order[]>(() => {
     if (typeof window === 'undefined') return INITIAL_ORDERS;
     try {
       const saved = localStorage.getItem(STORAGE_KEYS.ORDERS);
       if (saved) {
         const parsed: Order[] = JSON.parse(saved);
-        const combined = [...parsed];
+        const combined = parsed.map(normalizeOrder);
         for (const o of INITIAL_ORDERS) {
           if (!combined.some(item => item.orderId === o.orderId)) {
             combined.unshift(o);
@@ -369,7 +377,7 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
       const websiteOrders = localStorage.getItem('ssh_orders');
       if (websiteOrders) {
         const parsed: Order[] = JSON.parse(websiteOrders);
-        const combined = [...parsed];
+        const combined = parsed.map(normalizeOrder);
         for (const o of INITIAL_ORDERS) {
           if (!combined.some(item => item.orderId === o.orderId)) {
             combined.push(o);
@@ -494,6 +502,7 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
     try {
       const res = await tourService.getTours();
       if (res.success && res.data) {
+        setIsApiConnected(true);
         if (res.data.packages && res.data.packages.length > 0) {
           setTourPackages(res.data.packages);
           if (typeof window !== 'undefined') {
@@ -833,7 +842,7 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
       bv: data.bv || 0,
       paymentMethod: data.paymentMethod || 'UPI Instant',
       paymentStatus: 'Paid',
-      fulfillmentStatus: 'Confirmed - Packaging in Progress',
+      fulfillmentStatus: 'Confirmed',
       courierName: data.courierName || 'DTDC Express',
       trackingNo: `DTDC${Math.floor(100000000 + Math.random() * 900000000)}IN`,
       shippingAddress: data.shippingAddress || {
@@ -1387,7 +1396,7 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
   const pendingPayoutTotal = pendingPayouts.reduce((sum, p) => sum + p.netPayable, 0);
   const pendingPayoutCount = pendingPayouts.length;
 
-  const processingOrdersCount = orders.filter(o => o.fulfillmentStatus === 'Confirmed - Packaging in Progress').length;
+  const processingOrdersCount = orders.filter(o => o.fulfillmentStatus === 'Confirmed').length;
   const lowStockCount = products.filter(p => p.stockQuantity < 500 || !p.inStock).length;
 
   return (

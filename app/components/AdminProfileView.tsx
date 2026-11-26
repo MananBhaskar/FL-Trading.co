@@ -16,7 +16,6 @@ import {
   ShieldCheck,
   Calendar,
   RefreshCw,
-  Camera,
   Building2,
   ArrowLeft
 } from 'lucide-react';
@@ -53,7 +52,6 @@ export const AdminProfileView: React.FC<AdminProfileViewProps> = ({ onBack }) =>
     phone: profile.phone || '+91 98111 22334',
     email: profile.email || 'admin@sshealthcare.in',
     role: profile.role || 'Super Admin • Founder Desk',
-    avatar: profile.avatar || '',
     street: profile.address?.street || 'SS Healthcare Towers, Plot 42, Cyber Park, Sector 62',
     city: profile.address?.city || 'Noida',
     state: profile.address?.state || 'Uttar Pradesh',
@@ -67,7 +65,6 @@ export const AdminProfileView: React.FC<AdminProfileViewProps> = ({ onBack }) =>
         phone: adminUser.phone || '+91 98111 22334',
         email: adminUser.email || 'admin@sshealthcare.in',
         role: adminUser.role || 'Super Admin • Founder Desk',
-        avatar: adminUser.avatar || '',
         street: adminUser.address?.street || 'SS Healthcare Towers, Plot 42, Cyber Park, Sector 62',
         city: adminUser.address?.city || 'Noida',
         state: adminUser.address?.state || 'Uttar Pradesh',
@@ -111,7 +108,6 @@ export const AdminProfileView: React.FC<AdminProfileViewProps> = ({ onBack }) =>
         phone: editForm.phone.trim(),
         email: editForm.email.trim(),
         role: editForm.role.trim(),
-        avatar: editForm.avatar.trim(),
         address: {
           street: editForm.street.trim(),
           city: editForm.city.trim(),
@@ -175,27 +171,9 @@ export const AdminProfileView: React.FC<AdminProfileViewProps> = ({ onBack }) =>
       {/* ========================================================================= */}
       <section className="bg-gradient-to-r from-[#022421] via-[#04433d] to-[#022e28] rounded-3xl p-6 sm:p-8 border border-[#14b8a6]/40 text-white shadow-xl flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
         <div className="flex items-start sm:items-center gap-4 sm:gap-5">
-          {/* Profile Photo / Avatar with Initials Fallback */}
-          <div className="relative group">
-            <div className="w-18 h-18 sm:w-22 sm:h-22 rounded-2xl bg-gradient-to-tr from-[#14b8a6] via-[#0d9488] to-[#044841] border-2 border-[#2dd4bf]/70 flex items-center justify-center text-white font-black text-2xl sm:text-3xl shadow-xl shrink-0 overflow-hidden">
-              {profile.avatar ? (
-                <img
-                  src={profile.avatar}
-                  alt={profile.name}
-                  className="w-full h-full object-cover"
-                />
-              ) : (
-                <span>{getInitials(profile.name)}</span>
-              )}
-            </div>
-            <button
-              type="button"
-              onClick={() => setIsEditing(true)}
-              className="absolute -bottom-1 -right-1 p-1.5 rounded-full bg-[#022421] border border-[#2dd4bf] text-[#2dd4bf] hover:text-white hover:bg-[#0d9488] shadow-md transition-all cursor-pointer"
-              title="Update profile photo"
-            >
-              <Camera className="w-3.5 h-3.5" />
-            </button>
+          {/* Admin Initials Avatar */}
+          <div className="w-18 h-18 sm:w-22 sm:h-22 rounded-2xl bg-gradient-to-tr from-[#14b8a6] via-[#0d9488] to-[#044841] border-2 border-[#2dd4bf]/70 flex items-center justify-center text-white font-black text-2xl sm:text-3xl shadow-xl shrink-0">
+            <span>{getInitials(profile.name)}</span>
           </div>
 
           <div className="space-y-1">
@@ -258,7 +236,7 @@ export const AdminProfileView: React.FC<AdminProfileViewProps> = ({ onBack }) =>
                   Edit Admin Profile Information
                 </h3>
                 <span className="text-[10px] text-slate-400">
-                  Update your display name, contact mobile, email, photo URL, and office address
+                  Update your display name, contact mobile, email, role, and office address
                 </span>
               </div>
             </div>
@@ -313,17 +291,6 @@ export const AdminProfileView: React.FC<AdminProfileViewProps> = ({ onBack }) =>
                 />
               </div>
 
-              <div className="sm:col-span-2 space-y-1">
-                <label className="font-bold text-slate-700">Profile Photo Image URL (Optional)</label>
-                <input
-                  type="url"
-                  placeholder="https://example.com/photo.jpg"
-                  value={editForm.avatar}
-                  onChange={e => setEditForm({ ...editForm, avatar: e.target.value })}
-                  className="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-medium focus:ring-1 focus:ring-[#0d9488] outline-none"
-                />
-              </div>
-
               <div className="space-y-1">
                 <label className="font-bold text-slate-700">Role / Designation</label>
                 <input
@@ -334,7 +301,7 @@ export const AdminProfileView: React.FC<AdminProfileViewProps> = ({ onBack }) =>
                 />
               </div>
 
-              <div className="sm:col-span-3 space-y-1">
+              <div className="sm:col-span-2 space-y-1">
                 <label className="font-bold text-slate-700">Office Address</label>
                 <input
                   type="text"

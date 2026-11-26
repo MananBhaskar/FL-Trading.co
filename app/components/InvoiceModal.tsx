@@ -242,20 +242,10 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({ order, onClose }) =>
             </div>
           </div>
 
-          {/* Signature / Company Seal */}
-          <div className="mt-6 pt-5 border-t border-slate-200 flex items-center justify-between">
-            <div className="text-[11px] text-slate-500">
-              <p>Generated electronically by SS Healthcare Enterprise ERP.</p>
-              <p className="text-[10px] text-slate-400">Authentic computer-generated invoice requiring no physical signature.</p>
-            </div>
-
-            <div className="text-center">
-              <div className="h-9 flex items-center justify-center">
-                <span className="font-script text-slate-700 italic font-bold">Rajesh Verma</span>
-              </div>
-              <p className="text-xs font-bold text-slate-900">Authorized Signatory</p>
-              <p className="text-[10px] text-slate-500 font-medium">For SS Healthcare</p>
-            </div>
+          {/* Electronic Invoice Footer */}
+          <div className="mt-6 pt-5 border-t border-slate-200 text-center text-[11px] text-slate-500">
+            <p>Generated electronically by SS Healthcare Enterprise ERP.</p>
+            <p className="text-[10px] text-slate-400">Authentic computer-generated invoice requiring no physical signature.</p>
           </div>
         </div>
 
