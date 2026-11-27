@@ -171,10 +171,10 @@ export const PhysicalRewardsView: React.FC<PhysicalRewardsViewProps> = ({ onOpen
   const deliveredCount = rewards.filter(r => r.status === 'Delivered').length;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6 min-w-0 max-w-full">
       {/* Quick Summary Metrics */}
-      <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
-        <div className="neu-card p-4 flex items-center justify-between">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div className="neu-card p-3.5 sm:p-4 flex items-center justify-between">
           <div>
             <p className="text-[11px] font-bold text-charcoal-500 uppercase tracking-wider">
               Configured Milestones
@@ -189,7 +189,7 @@ export const PhysicalRewardsView: React.FC<PhysicalRewardsViewProps> = ({ onOpen
           </div>
         </div>
 
-        <div className="neu-card p-4 flex items-center justify-between">
+        <div className="neu-card p-3.5 sm:p-4 flex items-center justify-between">
           <div>
             <p className="text-[11px] font-bold text-charcoal-500 uppercase tracking-wider">
               Total Qualified Winners
@@ -204,7 +204,7 @@ export const PhysicalRewardsView: React.FC<PhysicalRewardsViewProps> = ({ onOpen
           </div>
         </div>
 
-        <div className="neu-card p-4 flex items-center justify-between">
+        <div className="neu-card p-3.5 sm:p-4 flex items-center justify-between">
           <div>
             <p className="text-[11px] font-bold text-charcoal-500 uppercase tracking-wider">
               Delivered Successfully
@@ -219,7 +219,7 @@ export const PhysicalRewardsView: React.FC<PhysicalRewardsViewProps> = ({ onOpen
           </div>
         </div>
 
-        <div className="neu-card p-4 flex items-center justify-between">
+        <div className="neu-card p-3.5 sm:p-4 flex items-center justify-between">
           <div>
             <p className="text-[11px] font-bold text-charcoal-500 uppercase tracking-wider">
               Pending Dispatches
@@ -236,45 +236,45 @@ export const PhysicalRewardsView: React.FC<PhysicalRewardsViewProps> = ({ onOpen
       </div>
 
       {/* Main Container Card */}
-      <div className="neu-card p-6 space-y-4">
+      <div className="neu-card p-3.5 sm:p-6 space-y-4 min-w-0 max-w-full">
         {/* Card Header Controls */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
           <div>
             <h3 className="text-base font-black text-charcoal-900 tracking-tight flex items-center gap-2">
-              <Gift className="w-5 h-5 text-teal-600" />
-              Physical Milestone Rewards & Winners Ledger
+              <Gift className="w-5 h-5 text-teal-600 shrink-0" />
+              <span>Physical Milestone Rewards & Winners Ledger</span>
             </h3>
-            <p className="text-[11px] text-charcoal-500 font-medium">
+            <p className="text-[11px] text-charcoal-500 font-medium mt-0.5">
               Manage 8-month accelerated physical rewards and associate claim dispatch tracking.
             </p>
           </div>
 
-          <div className="flex items-center gap-2.5 flex-nowrap shrink-0">
+          <div className="flex items-center gap-2 flex-wrap w-full sm:w-auto justify-between sm:justify-end">
             {/* Separate Sub-tabs: Reward List vs Winners List */}
-            <div className="flex items-center gap-1.5 bg-slate-100 p-1 rounded-2xl border border-slate-200/90">
+            <div className="flex items-center gap-1.5 bg-slate-100 p-1 rounded-2xl border border-slate-200/90 overflow-x-auto max-w-full no-scrollbar">
               <button
                 type="button"
                 onClick={() => { setActiveTab('rewards'); setRewardPage(1); }}
-                className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
                   activeTab === 'rewards'
                     ? 'bg-[#04433d] text-white shadow-2xs'
                     : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
-                <Gift className="w-3.5 h-3.5" />
+                <Gift className="w-3.5 h-3.5 shrink-0" />
                 <span>Reward List ({rewardMilestones.length})</span>
               </button>
 
               <button
                 type="button"
                 onClick={() => { setActiveTab('winners'); setWinnerPage(1); }}
-                className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
                   activeTab === 'winners'
                     ? 'bg-[#04433d] text-white shadow-2xs'
                     : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
-                <Trophy className="w-3.5 h-3.5" />
+                <Trophy className="w-3.5 h-3.5 shrink-0" />
                 <span>Winners List ({rewards.length})</span>
               </button>
             </div>
@@ -283,9 +283,9 @@ export const PhysicalRewardsView: React.FC<PhysicalRewardsViewProps> = ({ onOpen
             <button
               type="button"
               onClick={handleOpenCreate}
-              className="neu-btn-primary px-4 py-2 rounded-xl text-xs font-black cursor-pointer flex items-center gap-1.5 shadow-sm whitespace-nowrap"
+              className="neu-btn-primary px-3.5 py-1.5 sm:py-2 rounded-xl text-xs font-black cursor-pointer flex items-center justify-center gap-1.5 shadow-sm whitespace-nowrap w-full sm:w-auto"
             >
-              <Plus className="w-4 h-4" />
+              <Plus className="w-4 h-4 shrink-0" />
               <span>Create Reward</span>
             </button>
           </div>
@@ -312,9 +312,9 @@ export const PhysicalRewardsView: React.FC<PhysicalRewardsViewProps> = ({ onOpen
             </div>
 
             {/* Table View */}
-            <div className="rounded-[10px] border border-slate-200/80 shadow-sm overflow-hidden bg-white">
-              <div className="table-responsive-clean">
-                <table className="admin-table w-full">
+            <div className="rounded-[10px] border border-slate-200/80 shadow-sm overflow-hidden bg-white w-full min-w-0 max-w-full">
+              <div className="table-responsive-clean w-full min-w-0">
+                <table className="admin-table w-full min-w-[750px]">
                   <thead className="bg-[#04433d] text-white uppercase text-[11px] font-bold tracking-wider">
                     <tr>
                       <th className="w-8 text-center whitespace-nowrap">#</th>
@@ -421,11 +421,11 @@ export const PhysicalRewardsView: React.FC<PhysicalRewardsViewProps> = ({ onOpen
               </div>
 
               {/* Single Master Unified Filter */}
-              <div className="flex items-center gap-2 flex-wrap">
+              <div className="flex items-center gap-2 flex-wrap w-full sm:w-auto">
                 <select
                   value={winnerStatusFilter}
                   onChange={e => { setWinnerStatusFilter(e.target.value); setWinnerPage(1); }}
-                  className="px-3.5 py-2 text-xs bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:border-[#0d9488] outline-none font-bold text-slate-700 cursor-pointer shadow-xs min-w-[190px]"
+                  className="px-3.5 py-2 text-xs bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:border-[#0d9488] outline-none font-bold text-slate-700 cursor-pointer shadow-xs w-full sm:w-auto min-w-0 sm:min-w-[190px]"
                   title="All-in-One Filter"
                 >
                   <option value="ALL">All Winners ({rewards.length})</option>
@@ -453,9 +453,9 @@ export const PhysicalRewardsView: React.FC<PhysicalRewardsViewProps> = ({ onOpen
             </div>
 
             {/* Winners Table */}
-            <div className="rounded-[10px] border border-slate-200/80 shadow-sm overflow-hidden bg-white">
-              <div className="table-responsive-clean">
-                <table className="admin-table w-full">
+            <div className="rounded-[10px] border border-slate-200/80 shadow-sm overflow-hidden bg-white w-full min-w-0 max-w-full">
+              <div className="table-responsive-clean w-full min-w-0">
+                <table className="admin-table w-full min-w-[750px]">
                   <thead className="bg-[#04433d] text-white uppercase text-[11px] font-bold tracking-wider">
                     <tr>
                       <th className="w-[12%] whitespace-nowrap">Claim ID</th>

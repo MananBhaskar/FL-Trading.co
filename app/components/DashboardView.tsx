@@ -174,9 +174,9 @@ export const DashboardView: React.FC = () => {
   );
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4 sm:space-y-5 min-w-0 max-w-full">
       {/* Executive Header Bar */}
-      <div className="neu-card px-5 py-4 sm:px-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="neu-card p-3.5 sm:px-6 sm:py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 min-w-0 max-w-full">
         <div className="flex items-center gap-3.5">
           <div className="w-11 h-11 rounded-2xl bg-gradient-to-tr from-[#04433d] to-[#0d9488] text-white flex items-center justify-center shadow-sm shrink-0">
             <Sparkles className="w-5 h-5" />
@@ -214,7 +214,7 @@ export const DashboardView: React.FC = () => {
       </div>
 
       {/* KPI Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4">
         {/* 1. Sales Revenue */}
         <div className="neu-card p-5 flex flex-col justify-between">
           <div>

@@ -83,12 +83,10 @@ export const OrdersView: React.FC = () => {
   const getServerFilterParams = () => {
     const params: { status?: string; type?: string; search?: string } = {};
     if (searchTerm.trim()) params.search = searchTerm.trim();
-    if (unifiedFilter === 'TYPE_ACTIVATION') params.type = 'ACTIVATION';
-    else if (unifiedFilter === 'TYPE_REPURCHASE') params.type = 'REPURCHASE';
-    else if (unifiedFilter === 'PAY_PAID') params.status = 'PAID';
-    else if (unifiedFilter === 'PAY_PENDING') params.status = 'PENDING';
-    else if (unifiedFilter === 'PAY_CANCELLED') params.status = 'CANCELLED';
-    else if (unifiedFilter === 'PAY_FAILED') params.status = 'FAILED';
+    if (unifiedFilter === 'STATUS_CONFIRMED') params.status = 'Confirmed';
+    else if (unifiedFilter === 'STATUS_SHIPPED') params.status = 'Shipped';
+    else if (unifiedFilter === 'STATUS_DELIVERED') params.status = 'Delivered';
+    else if (unifiedFilter === 'STATUS_CANCELLED') params.status = 'Cancelled';
     return params;
   };
 
@@ -150,7 +148,7 @@ export const OrdersView: React.FC = () => {
         !q ||
         (o.orderId || '').toLowerCase().includes(q) ||
         (o.orderNo || '').toLowerCase().includes(q) ||
-        (o.invoiceNo || o.invoiceNumber || '').toLowerCase().includes(q) ||
+        (o.invoiceNo || '').toLowerCase().includes(q) ||
         (o.shippingAddress?.name || '').toLowerCase().includes(q) ||
         (o.memberName || '').toLowerCase().includes(q) ||
         (o.shippingAddress?.phone || '').includes(searchTerm) ||
@@ -165,18 +163,6 @@ export const OrdersView: React.FC = () => {
       let matchesFilter = true;
       if (unifiedFilter === 'ALL') {
         matchesFilter = true;
-      } else if (unifiedFilter === 'TYPE_ACTIVATION') {
-        matchesFilter = (o.orderType || o.type || '').toUpperCase() === 'ACTIVATION';
-      } else if (unifiedFilter === 'TYPE_REPURCHASE') {
-        matchesFilter = (o.orderType || o.type || '').toUpperCase() === 'REPURCHASE';
-      } else if (unifiedFilter === 'PAY_PAID') {
-        matchesFilter = (o.status || o.paymentStatus || '').toUpperCase() === 'PAID';
-      } else if (unifiedFilter === 'PAY_PENDING') {
-        matchesFilter = (o.status || o.paymentStatus || '').toUpperCase() === 'PENDING';
-      } else if (unifiedFilter === 'PAY_CANCELLED') {
-        matchesFilter = (o.status || o.paymentStatus || '').toUpperCase() === 'CANCELLED';
-      } else if (unifiedFilter === 'PAY_FAILED') {
-        matchesFilter = (o.status || o.paymentStatus || '').toUpperCase() === 'FAILED';
       } else if (unifiedFilter === 'STATUS_CONFIRMED') {
         matchesFilter = o.fulfillmentStatus === 'Confirmed';
       } else if (unifiedFilter === 'STATUS_SHIPPED') {
@@ -331,24 +317,24 @@ export const OrdersView: React.FC = () => {
   const isBusy = isOrdersLoading || isQueryingServer;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6 min-w-0 max-w-full">
       {/* Orders Table Card (Exact iCampus Neu Syntax) */}
-      <div className="neu-card p-6 space-y-4">
+      <div className="neu-card p-3.5 sm:p-6 space-y-4 min-w-0 max-w-full">
         {/* Table Header Controls */}
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div>
             <h3 className="text-base font-black text-charcoal-900 tracking-tight flex items-center gap-2">
-              Customer Orders & Invoicing Ledger
+              <span>Customer Orders & Invoicing Ledger</span>
               {isBusy && <Loader2 className="w-4 h-4 animate-spin text-[#0d9488]" />}
             </h3>
-            <p className="text-[11px] text-charcoal-500 font-medium">
+            <p className="text-[11px] text-charcoal-500 font-medium mt-0.5">
               Real-time order fulfillment, tracking numbers, and GST tax invoice generation.
             </p>
           </div>
 
-          <div className="flex items-center gap-2 flex-wrap">
+          <div className="flex items-center gap-2 flex-wrap w-full lg:w-auto">
             {/* Universal Search */}
-            <div className="relative">
+            <div className="relative w-full sm:w-72">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
               <input
                 type="text"
@@ -358,7 +344,7 @@ export const OrdersView: React.FC = () => {
                   setSearchTerm(e.target.value);
                   setCurrentPage(1);
                 }}
-                className="w-56 sm:w-72 pl-9 pr-8 py-2 text-xs bg-slate-50 border border-slate-300 rounded-xl font-medium placeholder-slate-400 focus:bg-white focus:outline-none focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 transition-all shadow-xs"
+                className="w-full pl-9 pr-8 py-2 text-xs bg-slate-50 border border-slate-300 rounded-xl font-medium placeholder-slate-400 focus:bg-white focus:outline-none focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 transition-all shadow-xs"
               />
               {searchTerm && (
                 <button
@@ -382,26 +368,14 @@ export const OrdersView: React.FC = () => {
                 setUnifiedFilter(e.target.value);
                 setCurrentPage(1);
               }}
-              className="px-3.5 py-2 text-xs font-bold text-slate-700 bg-slate-50 hover:bg-slate-100 border border-slate-300 rounded-xl focus:outline-none focus:border-[#0d9488] transition-all shadow-xs cursor-pointer min-w-[200px]"
-              title="Filter Orders"
+              className="px-3.5 py-2 text-xs font-bold text-slate-700 bg-slate-50 hover:bg-slate-100 border border-slate-300 rounded-xl focus:outline-none focus:border-[#0d9488] transition-all shadow-xs cursor-pointer w-full sm:w-auto min-w-0 sm:min-w-[200px]"
+              title="Filter Orders by Fulfillment Status"
             >
               <option value="ALL">All Orders ({orders.length})</option>
-              <optgroup label="── Order Type ──">
-                <option value="TYPE_ACTIVATION">Activation Kits</option>
-                <option value="TYPE_REPURCHASE">Repurchase Orders</option>
-              </optgroup>
-              <optgroup label="── Payment Status ──">
-                <option value="PAY_PAID">Paid (Success)</option>
-                <option value="PAY_PENDING">Payment Pending</option>
-                <option value="PAY_FAILED">Payment Failed</option>
-                <option value="PAY_CANCELLED">Payment Cancelled</option>
-              </optgroup>
-              <optgroup label="── Delivery / Fulfillment ──">
-                <option value="STATUS_CONFIRMED">Confirmed (Pending Dispatch)</option>
-                <option value="STATUS_SHIPPED">Shipped in Transit</option>
-                <option value="STATUS_DELIVERED">Delivered</option>
-                <option value="STATUS_CANCELLED">Cancelled</option>
-              </optgroup>
+              <option value="STATUS_CONFIRMED">Confirmed (Pending Dispatch)</option>
+              <option value="STATUS_SHIPPED">Shipped in Transit</option>
+              <option value="STATUS_DELIVERED">Delivered</option>
+              <option value="STATUS_CANCELLED">Cancelled</option>
             </select>
 
             {(unifiedFilter !== 'ALL' || searchTerm) && (
@@ -432,10 +406,10 @@ export const OrdersView: React.FC = () => {
         </div>
 
         {/* Orders Table Container (Sliding Table) */}
-        <div className="rounded-[10px] border border-slate-200/80 shadow-sm bg-white overflow-hidden">
+        <div className="rounded-[10px] border border-slate-200/80 shadow-sm bg-white overflow-hidden w-full min-w-0 max-w-full">
           <div
             ref={tableContainerRef}
-            className="table-responsive-sliding w-full"
+            className="table-responsive-sliding w-full min-w-0"
             style={{
               overflowX: 'auto',
               WebkitOverflowScrolling: 'touch',
@@ -452,13 +426,14 @@ export const OrdersView: React.FC = () => {
                   <th className="text-center whitespace-nowrap">Amount</th>
                   <th className="text-center whitespace-nowrap">Payment Status</th>
                   <th className="text-center whitespace-nowrap">Order Status</th>
+                  <th className="text-center whitespace-nowrap">Invoice</th>
                   <th className="text-center whitespace-nowrap">Action</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-charcoal-300/20 font-medium text-xs">
                 {paginatedOrders.length === 0 ? (
                   <tr>
-                    <td colSpan={8} className="p-8 text-center text-charcoal-400">
+                    <td colSpan={9} className="p-8 text-center text-charcoal-400">
                       <ShoppingBag className="w-8 h-8 mx-auto mb-2 text-charcoal-300" />
                       <p className="font-semibold text-charcoal-600">No orders found matching criteria</p>
                       <p className="text-[11px] text-charcoal-400 mt-0.5">Try clearing search or filter options</p>
@@ -539,27 +514,22 @@ export const OrdersView: React.FC = () => {
                           </span>
                         </td>
 
-                        {/* Action (includes View, Edit, Ship/Delivered, Invoice, Delete) */}
-                        <td className="py-3 px-3 text-right whitespace-nowrap">
-                          <div className="flex items-center justify-end gap-1.5">
-                            {/* <button
-                              type="button"
-                              onClick={() => handleOpenView(order)}
-                              className="p-1.5 rounded-xl text-slate-600 hover:text-[#04433d] bg-slate-50 hover:bg-teal-50 border border-slate-200 hover:border-teal-200 cursor-pointer shadow-xs transition-all"
-                              title="View Order Details"
-                            >
-                              <Eye className="w-3.5 h-3.5" />
-                            </button> */}
-                            <button
-                              type="button"
-                              onClick={() => handleOpenInvoice(order)}
-                              className="px-2.5 py-1.5 rounded-xl text-xs font-bold text-[#04433d] hover:text-[#0d9488] bg-teal-50 hover:bg-teal-100 border border-teal-200 cursor-pointer flex items-center gap-1 shadow-xs transition-all"
-                              title="Generate GST Tax Invoice"
-                            >
-                              <FileText className="w-3.5 h-3.5 text-[#0d9488]" />
-                              Invoice
-                            </button>
+                        {/* Invoice */}
+                        <td className="py-3 px-3 text-center whitespace-nowrap">
+                          <button
+                            type="button"
+                            onClick={() => handleOpenInvoice(order)}
+                            className="px-2.5 py-1.5 rounded-xl text-xs font-bold text-[#04433d] hover:text-[#0d9488] bg-teal-50 hover:bg-teal-100 border border-teal-200 cursor-pointer inline-flex items-center gap-1 shadow-xs transition-all"
+                            title="Generate GST Tax Invoice"
+                          >
+                            <FileText className="w-3.5 h-3.5 text-[#0d9488]" />
+                            <span>Invoice</span>
+                          </button>
+                        </td>
 
+                        {/* Action (Edit and Delete only) */}
+                        <td className="py-3 px-3 text-center whitespace-nowrap">
+                          <div className="flex items-center justify-center gap-1.5">
                             <button
                               type="button"
                               onClick={() => handleOpenEdit(order)}
@@ -568,39 +538,6 @@ export const OrdersView: React.FC = () => {
                             >
                               <Edit2 className="w-3.5 h-3.5" />
                             </button>
-
-                            {order.fulfillmentStatus === 'Confirmed' && (
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  setDispatchError(null);
-                                  setSelectedForShipping(order);
-                                  setCourierInput(order.courierName || 'DTDC Express');
-                                  setTrackingInput(
-                                    order.trackingNo || `DTDC${Math.floor(100000000 + Math.random() * 900000000)}IN`
-                                  );
-                                  setDispatchNotesInput(order.dispatchNotes || '');
-                                }}
-                                className="px-2 py-1 text-[11px] font-bold text-amber-700 hover:text-amber-900 bg-amber-50 hover:bg-amber-100 border border-amber-200 rounded-xl flex items-center gap-1 cursor-pointer shadow-xs transition-all"
-                                title="Dispatch Order"
-                              >
-                                <Truck className="w-3 h-3 text-amber-600" /> Ship
-                              </button>
-                            )}
-
-
-                            {order.fulfillmentStatus === 'Shipped' && (
-                              <button
-                                type="button"
-                                onClick={() => updateOrderStatus(order.orderId, 'Delivered')}
-                                className="px-2 py-1 text-[11px] font-bold text-emerald-700 hover:text-emerald-900 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-xl flex items-center gap-1 cursor-pointer shadow-xs transition-all"
-                                title="Mark Delivered"
-                              >
-                                <CheckCircle className="w-3 h-3 text-emerald-600" /> Delivered
-                              </button>
-                            )}
-
-
 
                             <button
                               type="button"

@@ -102,7 +102,7 @@ export const PayoutsView: React.FC = () => {
       if (!o) return false;
       const matchesSearch =
         !q ||
-        (o.invoiceNo || o.invoiceNumber || '').toLowerCase().includes(q) ||
+        (o.invoiceNo || '').toLowerCase().includes(q) ||
         (o.orderId || '').toLowerCase().includes(q) ||
         (o.shippingAddress?.name || '').toLowerCase().includes(q) ||
         (o.shippingAddress?.phone || '').includes(q) ||
@@ -119,14 +119,6 @@ export const PayoutsView: React.FC = () => {
         matchesFilter = o.paymentStatus === 'Pending';
       } else if (userUnifiedFilter === 'STATUS_Refunded') {
         matchesFilter = o.paymentStatus === 'Refunded';
-      } else if (userUnifiedFilter === 'METHOD_Razorpay') {
-        matchesFilter = (o.paymentMethod || '').toLowerCase().includes('razorpay');
-      } else if (userUnifiedFilter === 'METHOD_UPI') {
-        matchesFilter = (o.paymentMethod || '').toLowerCase().includes('upi');
-      } else if (userUnifiedFilter === 'METHOD_Net Banking') {
-        matchesFilter =
-          (o.paymentMethod || '').toLowerCase().includes('net banking') ||
-          (o.paymentMethod || '').toLowerCase().includes('imps');
       }
 
       return matchesSearch && matchesFilter;
@@ -180,7 +172,7 @@ export const PayoutsView: React.FC = () => {
       'Items Purchased',
       'Quantity',
       'Credited BV',
-      'Taxable Value (INR)',
+      'Price (INR)',
       'CGST 6% (INR)',
       'SGST 6% (INR)',
       'Total GST 12% (INR)',
@@ -267,6 +259,29 @@ export const PayoutsView: React.FC = () => {
     return filteredPayouts.slice(start, start + payoutItemsPerPage);
   }, [filteredPayouts, payoutPage, payoutItemsPerPage]);
 
+  const { claimableCount, carriedForwardCount } = useMemo(() => {
+    if (!weeklyClosingPreview?.breakdown || !Array.isArray(weeklyClosingPreview.breakdown)) {
+      return {
+        claimableCount: weeklyClosingPreview?.eligibleMembersCount ?? 0,
+        carriedForwardCount: 0
+      };
+    }
+    let claimable = 0;
+    let carried = 0;
+    weeklyClosingPreview.breakdown.forEach(item => {
+      const amt = Number(item.amount) || 0;
+      if (amt >= 1000) {
+        claimable++;
+      } else {
+        carried++;
+      }
+    });
+    return {
+      claimableCount: claimable,
+      carriedForwardCount: carried
+    };
+  }, [weeklyClosingPreview]);
+
   const handleUTRSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedForUTR || processingPayoutId) return;
@@ -311,7 +326,13 @@ export const PayoutsView: React.FC = () => {
     if (isRunningClosing) return;
     setIsRunningClosing(true);
     try {
-      await runSundayClosing();
+      const ok = await runSundayClosing();
+      if (ok) {
+        showToast(
+          'Weekly closing completed! ' + claimableCount + ' members claimable (>= Rs 1,000), ' + carriedForwardCount + ' carried forward (< Rs 1,000).',
+          'success'
+        );
+      }
     } finally {
       setIsRunningClosing(false);
     }
@@ -381,11 +402,11 @@ export const PayoutsView: React.FC = () => {
     .reduce((s, p) => s + p.netPayable, 0);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6 min-w-0 max-w-full">
       {/* Overview Cards */}
       {mainTab === 'user-payments' ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <div className="bg-white p-5 rounded-3xl border border-slate-200/80 shadow-sm">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+          <div className="bg-white p-4 sm:p-5 rounded-2xl sm:rounded-3xl border border-slate-200/80 shadow-sm">
             <div className="flex items-center justify-between">
               <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
                 Total Inflow Collected
@@ -463,7 +484,7 @@ export const PayoutsView: React.FC = () => {
               ₹{totalNetPending.toLocaleString('en-IN')}
             </p>
             <p className="text-xs text-slate-500 mt-1">
-              Gross ₹{totalGrossPending.toLocaleString('en-IN')} (Net after 10% TDS & fee)
+              Gross ₹{totalGrossPending.toLocaleString('en-IN')} (Net after applicable deductions)
             </p>
           </div>
 
@@ -482,39 +503,40 @@ export const PayoutsView: React.FC = () => {
       )}
 
       {/* Main Container Card */}
-      <div className="neu-card p-6 space-y-4">
+      <div className="neu-card p-3.5 sm:p-6 space-y-4 min-w-0 max-w-full">
         {/* Navigation & Header Controls */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
           <div>
             <h3 className="text-base font-black text-charcoal-900 tracking-tight flex items-center gap-2">
-              <CreditCard className="w-5 h-5 text-[#04433d]" />
-              {mainTab === 'user-payments'
-                ? 'User Payments & Billing Ledger'
-                : 'Associate Commission Payouts'}
+              <CreditCard className="w-5 h-5 text-[#04433d] shrink-0" />
+              <span>
+                {mainTab === 'user-payments'
+                  ? 'User Payments & Billing Ledger'
+                  : 'Associate Commission Payouts'}
+              </span>
             </h3>
-            <p className="text-[11px] text-charcoal-500 font-medium">
+            <p className="text-[11px] text-charcoal-500 font-medium mt-0.5">
               {mainTab === 'user-payments'
                 ? 'Live record of customer & associate checkout payments, tax breakdowns, and official GST tax invoices.'
                 : 'Direct NEFT / IMPS / UPI disbursement ledger with automated 5% TDS and 5% admin charges.'}
             </p>
           </div>
 
-          <div className="flex items-center gap-2.5 flex-wrap">
+          <div className="flex items-center gap-2 flex-wrap w-full sm:w-auto justify-between sm:justify-end">
             {/* Primary Sub-tab switcher */}
-            <div className="flex items-center gap-1.5 bg-slate-100 p-1 rounded-2xl border border-slate-200/90">
+            <div className="flex items-center gap-1.5 bg-slate-100 p-1 rounded-2xl border border-slate-200/90 overflow-x-auto max-w-full no-scrollbar">
               <button
                 type="button"
                 onClick={() => {
                   setMainTab('user-payments');
                   setUserCurrentPage(1);
                 }}
-                className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
-                  mainTab === 'user-payments'
-                    ? 'bg-[#04433d] text-white shadow-2xs'
-                    : 'text-slate-600 hover:text-slate-900'
-                }`}
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap shrink-0 ${mainTab === 'user-payments'
+                  ? 'bg-[#04433d] text-white shadow-2xs'
+                  : 'text-slate-600 hover:text-slate-900'
+                  }`}
               >
-                <ArrowDownLeft className="w-3.5 h-3.5" />
+                <ArrowDownLeft className="w-3.5 h-3.5 shrink-0" />
                 <span>User Payments ({orders.length})</span>
               </button>
 
@@ -524,42 +546,43 @@ export const PayoutsView: React.FC = () => {
                   setMainTab('associate-payouts');
                   setPayoutPage(1);
                 }}
-                className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
-                  mainTab === 'associate-payouts'
-                    ? 'bg-[#04433d] text-white shadow-2xs'
-                    : 'text-slate-600 hover:text-slate-900'
-                }`}
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap shrink-0 ${mainTab === 'associate-payouts'
+                  ? 'bg-[#04433d] text-white shadow-2xs'
+                  : 'text-slate-600 hover:text-slate-900'
+                  }`}
               >
-                <ArrowUpRight className="w-3.5 h-3.5" />
+                <ArrowUpRight className="w-3.5 h-3.5 shrink-0" />
                 <span>Associate Withdrawals ({payouts.length})</span>
               </button>
             </div>
 
-            <button
-              type="button"
-              onClick={() => {
-                if (mainTab === 'user-payments') {
-                  void refreshOrders();
-                } else {
-                  void Promise.all([refreshWithdrawals(), refreshWeeklyClosingPreview()]);
-                }
-              }}
-              disabled={isPayoutsLoading}
-              className="p-2 text-slate-700 hover:text-[#04433d] bg-white hover:bg-teal-50 border border-slate-300 hover:border-teal-300 rounded-xl transition-all shadow-xs cursor-pointer disabled:opacity-50"
-              title="Sync Live Records"
-            >
-              <RefreshCw className={`w-4 h-4 ${isPayoutsLoading ? 'animate-spin text-[#0d9488]' : ''}`} />
-            </button>
+            <div className="flex items-center gap-1.5 shrink-0">
+              <button
+                type="button"
+                onClick={() => {
+                  if (mainTab === 'user-payments') {
+                    void refreshOrders();
+                  } else {
+                    void Promise.all([refreshWithdrawals(), refreshWeeklyClosingPreview()]);
+                  }
+                }}
+                disabled={isPayoutsLoading}
+                className="p-2 text-slate-700 hover:text-[#04433d] bg-white hover:bg-teal-50 border border-slate-300 hover:border-teal-300 rounded-xl transition-all shadow-xs cursor-pointer disabled:opacity-50"
+                title="Sync Live Records"
+              >
+                <RefreshCw className={`w-4 h-4 ${isPayoutsLoading ? 'animate-spin text-[#0d9488]' : ''}`} />
+              </button>
 
-            {/* Export CSV Button */}
-            <button
-              type="button"
-              onClick={mainTab === 'user-payments' ? exportUserPaymentsCSV : exportPayoutsCSV}
-              className="px-3.5 py-2 rounded-xl text-xs font-bold text-slate-700 hover:text-slate-900 bg-white hover:bg-slate-50 border border-slate-300 shadow-xs cursor-pointer flex items-center gap-1.5 transition-all whitespace-nowrap"
-            >
-              <Download className="w-3.5 h-3.5 text-[#0d9488]" />
-              <span>Export CSV</span>
-            </button>
+              {/* Export CSV Button */}
+              <button
+                type="button"
+                onClick={mainTab === 'user-payments' ? exportUserPaymentsCSV : exportPayoutsCSV}
+                className="px-3 py-1.5 sm:py-2 rounded-xl text-xs font-bold text-slate-700 hover:text-slate-900 bg-white hover:bg-slate-50 border border-slate-300 shadow-xs cursor-pointer flex items-center gap-1.5 transition-all whitespace-nowrap"
+              >
+                <Download className="w-3.5 h-3.5 text-[#0d9488] shrink-0" />
+                <span>Export CSV</span>
+              </button>
+            </div>
           </div>
         </div>
 
@@ -567,7 +590,7 @@ export const PayoutsView: React.FC = () => {
         {/* TAB 1: USER PAYMENTS LEDGER (Matches Official GST Bill)  */}
         {/* ======================================================== */}
         {mainTab === 'user-payments' && (
-          <div className="space-y-4 pt-1">
+          <div className="space-y-4 pt-1 min-w-0 max-w-full">
             {/* Search & Filter Toolbar */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="relative w-full sm:w-80">
@@ -597,7 +620,7 @@ export const PayoutsView: React.FC = () => {
                 )}
               </div>
 
-              <div className="flex items-center gap-2 flex-wrap">
+              <div className="flex items-center gap-2 flex-wrap w-full sm:w-auto">
                 {/* Single Master Unified Filter */}
                 <select
                   value={userUnifiedFilter}
@@ -605,20 +628,13 @@ export const PayoutsView: React.FC = () => {
                     setUserUnifiedFilter(e.target.value);
                     setUserCurrentPage(1);
                   }}
-                  className="px-3.5 py-2 text-xs bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:border-[#0d9488] outline-none font-bold text-slate-700 cursor-pointer shadow-xs min-w-[200px]"
-                  title="All-in-One Filter"
+                  className="px-3.5 py-2 text-xs bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:border-[#0d9488] outline-none font-bold text-slate-700 cursor-pointer shadow-xs w-full sm:w-auto min-w-0 sm:min-w-[200px]"
+                  title="Filter by Status"
                 >
                   <option value="all">All Payments ({orders.length})</option>
-                  <optgroup label="── Payment Status ──">
-                    <option value="STATUS_Paid">Paid (Success)</option>
-                    <option value="STATUS_Pending">Pending</option>
-                    <option value="STATUS_Refunded">Refunded</option>
-                  </optgroup>
-                  <optgroup label="── Payment Method ──">
-                    <option value="METHOD_Razorpay">Razorpay Checkout</option>
-                    <option value="METHOD_UPI">UPI Instant</option>
-                    <option value="METHOD_Net Banking">Net Banking</option>
-                  </optgroup>
+                  <option value="STATUS_Paid">Paid (Success)</option>
+                  <option value="STATUS_Pending">Pending</option>
+                  <option value="STATUS_Refunded">Refunded</option>
                 </select>
 
                 {(userUnifiedFilter !== 'all' || userSearchTerm) && (
@@ -638,10 +654,10 @@ export const PayoutsView: React.FC = () => {
             </div>
 
             {/* User Payments Table Container (Optimized for Laptop Screens) */}
-            <div className="rounded-[10px] border border-slate-200/80 shadow-sm bg-white overflow-hidden">
+            <div className="rounded-[10px] border border-slate-200/80 shadow-sm bg-white overflow-hidden w-full min-w-0 max-w-full">
               <div
                 ref={userTableRef}
-                className="table-responsive-sliding w-full"
+                className="table-responsive-sliding w-full min-w-0"
                 style={{
                   overflowX: 'auto',
                   WebkitOverflowScrolling: 'touch',
@@ -655,7 +671,7 @@ export const PayoutsView: React.FC = () => {
                       <th className="whitespace-nowrap">Date</th>
                       <th className="whitespace-nowrap">Customer</th>
                       <th className="whitespace-nowrap">Items Purchased</th>
-                      <th className="text-right whitespace-nowrap">Taxable Value</th>
+                      <th className="text-right whitespace-nowrap">Price</th>
                       <th className="text-center whitespace-nowrap">GST (12%)</th>
                       <th className="text-right whitespace-nowrap">Grand Total</th>
                       <th className="text-center whitespace-nowrap">Payment Status</th>
@@ -716,7 +732,7 @@ export const PayoutsView: React.FC = () => {
                               </p>
                             </td>
 
-                            {/* Taxable Value */}
+                            {/* Price */}
                             <td className="py-3 px-3 text-right font-bold text-slate-800 text-xs whitespace-nowrap">
                               ₹{taxableAmount.toLocaleString('en-IN')}
                             </td>
@@ -738,30 +754,20 @@ export const PayoutsView: React.FC = () => {
                             {/* Payment Status (Clean badge) */}
                             <td className="py-3 px-3 text-center whitespace-nowrap">
                               <span
-                                className={`inline-block text-[9px] font-black px-2.5 py-0.5 rounded-full border ${
-                                  order.paymentStatus === 'Paid'
-                                    ? 'bg-emerald-100 text-emerald-800 border-emerald-300'
-                                    : order.paymentStatus === 'Pending'
+                                className={`inline-block text-[9px] font-black px-2.5 py-0.5 rounded-full border ${order.paymentStatus === 'Paid'
+                                  ? 'bg-emerald-100 text-emerald-800 border-emerald-300'
+                                  : order.paymentStatus === 'Pending'
                                     ? 'bg-amber-100 text-amber-800 border-amber-300'
                                     : 'bg-rose-100 text-rose-800 border-rose-300'
-                                }`}
+                                  }`}
                               >
                                 {order.paymentStatus === 'Paid' ? 'PAID' : order.paymentStatus}
                               </span>
                             </td>
 
-                            {/* Actions (Eye Info Button + Invoice Slip) */}
+                            {/* Actions (Invoice Slip) */}
                             <td className="py-3 px-3 text-right whitespace-nowrap">
                               <div className="flex items-center justify-end gap-1.5 ml-auto">
-                                <button
-                                  type="button"
-                                  onClick={() => setViewingOrderInfo(order)}
-                                  className="px-2.5 py-1.5 rounded-xl text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-300 cursor-pointer flex items-center gap-1 shadow-2xs transition-all"
-                                  title="View Customer & Payment Details"
-                                >
-                                  <Eye className="w-3.5 h-3.5 text-slate-700" />
-                                  <span>Details</span>
-                                </button>
                                 <button
                                   type="button"
                                   onClick={() => setInvoiceOrder(order)}
@@ -801,18 +807,17 @@ export const PayoutsView: React.FC = () => {
           <div className="space-y-4 pt-1">
             {/* Payout Tabs + Weekly Commission Closing Preview */}
             <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-              <div className="flex items-center gap-1.5 bg-slate-100 p-1 rounded-2xl border border-slate-200/90 w-fit">
+              <div className="flex items-center gap-1.5 bg-slate-100 p-1 rounded-2xl border border-slate-200/90 overflow-x-auto max-w-full no-scrollbar">
                 <button
                   type="button"
                   onClick={() => {
                     setPayoutTab('pending');
                     setPayoutPage(1);
                   }}
-                  className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                    payoutTab === 'pending'
-                      ? 'bg-[#04433d] text-white shadow-2xs'
-                      : 'text-slate-600 hover:text-slate-900'
-                  }`}
+                  className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap shrink-0 ${payoutTab === 'pending'
+                    ? 'bg-[#04433d] text-white shadow-2xs'
+                    : 'text-slate-600 hover:text-slate-900'
+                    }`}
                 >
                   Pending (
                   {
@@ -827,11 +832,10 @@ export const PayoutsView: React.FC = () => {
                     setPayoutTab('processed');
                     setPayoutPage(1);
                   }}
-                  className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                    payoutTab === 'processed'
-                      ? 'bg-[#04433d] text-white shadow-2xs'
-                      : 'text-slate-600 hover:text-slate-900'
-                  }`}
+                  className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap shrink-0 ${payoutTab === 'processed'
+                    ? 'bg-[#04433d] text-white shadow-2xs'
+                    : 'text-slate-600 hover:text-slate-900'
+                    }`}
                 >
                   Processed ({payouts.filter(p => p.status === 'Processed').length})
                 </button>
@@ -841,19 +845,18 @@ export const PayoutsView: React.FC = () => {
                     setPayoutTab('all');
                     setPayoutPage(1);
                   }}
-                  className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                    payoutTab === 'all'
-                      ? 'bg-[#04433d] text-white shadow-2xs'
-                      : 'text-slate-600 hover:text-slate-900'
-                  }`}
+                  className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap shrink-0 ${payoutTab === 'all'
+                    ? 'bg-[#04433d] text-white shadow-2xs'
+                    : 'text-slate-600 hover:text-slate-900'
+                    }`}
                 >
                   All ({payouts.length})
                 </button>
               </div>
 
               {/* Weekly Commission Closing Strip (GET /weekly-closing/preview & POST /weekly-closing/run) */}
-              <div className="flex items-center gap-3 px-3.5 py-2 rounded-2xl bg-teal-50/70 border border-teal-200 text-xs flex-wrap">
-                <div className="flex items-center gap-2 text-[#04433d]">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-3.5 sm:px-4 py-2.5 rounded-2xl bg-teal-50/80 border border-teal-200 text-xs">
+                <div className="flex items-center gap-2 text-[#04433d] flex-wrap">
                   <CalendarClock className="w-4 h-4 text-[#0d9488] shrink-0" />
                   <span>
                     Weekly Closing Preview:{' '}
@@ -863,24 +866,32 @@ export const PayoutsView: React.FC = () => {
                     ({weeklyClosingPreview?.eligibleMembersCount ?? 0} members /{' '}
                     {weeklyClosingPreview?.eligibleCommissionsCount ?? 0} commissions)
                   </span>
+                  <div className="flex items-center gap-1.5 flex-wrap ml-0 sm:ml-1 mt-1 sm:mt-0">
+                    <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">
+                      Claimable (≥ ₹1,000): {claimableCount}
+                    </span>
+                    <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-200">
+                      Carried Forward (&lt; ₹1,000): {carriedForwardCount}
+                    </span>
+                  </div>
                 </div>
                 <button
                   type="button"
                   disabled={isRunningClosing}
                   onClick={handleRunWeeklyClosing}
-                  className="px-3 py-1.5 rounded-xl text-[11px] font-bold bg-[#04433d] hover:bg-[#065f56] text-white cursor-pointer disabled:opacity-60 flex items-center gap-1 transition-all"
+                  className="w-full sm:w-auto justify-center px-3.5 py-1.5 rounded-xl text-[11px] font-bold bg-[#04433d] hover:bg-[#065f56] text-white cursor-pointer disabled:opacity-60 flex items-center gap-1.5 shadow-xs transition-all shrink-0"
                 >
-                  {isRunningClosing && <Loader2 className="w-3 h-3 animate-spin" />}
-                  <span>{isRunningClosing ? 'Closing...' : 'Run Weekly Closing'}</span>
+                  {isRunningClosing && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+                  <span>{isRunningClosing ? 'Executing...' : 'Run Weekly Closing'}</span>
                 </button>
               </div>
             </div>
 
             {/* Payouts Table Container (Optimized for Laptop Screens) */}
-            <div className="rounded-[10px] border border-slate-200/80 shadow-sm bg-white overflow-hidden">
+            <div className="rounded-[10px] border border-slate-200/80 shadow-sm bg-white overflow-hidden w-full min-w-0 max-w-full">
               <div
                 ref={payoutTableRef}
-                className="table-responsive-sliding w-full"
+                className="table-responsive-sliding w-full min-w-0"
                 style={{
                   overflowX: 'auto',
                   WebkitOverflowScrolling: 'touch',
@@ -894,7 +905,7 @@ export const PayoutsView: React.FC = () => {
                       <th className="whitespace-nowrap">Associate</th>
                       <th className="whitespace-nowrap">Bank / UPI</th>
                       <th className="text-right whitespace-nowrap">Gross Claim</th>
-                      <th className="text-center whitespace-nowrap">Deductions (10%)</th>
+                      <th className="text-center whitespace-nowrap">Deductions</th>
                       <th className="text-right whitespace-nowrap">Net Payable</th>
                       <th className="text-center whitespace-nowrap">Status</th>
                       <th className="text-right whitespace-nowrap">Actions</th>
@@ -942,27 +953,30 @@ export const PayoutsView: React.FC = () => {
 
                           <td className="py-3 px-2.5 text-center whitespace-nowrap">
                             <span className="text-[11px] text-slate-700 font-semibold">
-                              -₹{p.tdsDeduction + p.adminCharge}
+                              {(p.tdsDeduction || 0) + (p.adminCharge || 0) > 0 ? (
+                                `-₹${((p.tdsDeduction || 0) + (p.adminCharge || 0)).toLocaleString('en-IN')}`
+                              ) : (
+                                <span className="text-slate-400 font-normal">₹0</span>
+                              )}
                             </span>
                           </td>
 
                           <td className="py-3 px-2.5 text-right whitespace-nowrap">
                             <span className="font-black text-emerald-700 text-xs">
-                              ₹{p.netPayable.toLocaleString('en-IN')}
+                              ₹{(p.netPayable !== undefined ? p.netPayable : p.amount).toLocaleString('en-IN')}
                             </span>
                           </td>
 
                           <td className="py-3 px-2.5 text-center whitespace-nowrap">
                             <span
-                              className={`inline-block text-[9px] font-extrabold px-2 py-0.5 rounded-full border ${
-                                p.status === 'Processed'
-                                  ? 'bg-emerald-100 text-emerald-800 border-emerald-200'
-                                  : p.status === 'Approved'
+                              className={`inline-block text-[9px] font-extrabold px-2 py-0.5 rounded-full border ${p.status === 'Processed'
+                                ? 'bg-emerald-100 text-emerald-800 border-emerald-200'
+                                : p.status === 'Approved'
                                   ? 'bg-blue-100 text-blue-800 border-blue-200'
                                   : p.status === 'Pending'
-                                  ? 'bg-amber-100 text-amber-800 border-amber-200'
-                                  : 'bg-rose-100 text-rose-800 border-rose-200'
-                              }`}
+                                    ? 'bg-amber-100 text-amber-800 border-amber-200'
+                                    : 'bg-rose-100 text-rose-800 border-rose-200'
+                                }`}
                             >
                               {p.status}
                             </span>
@@ -1162,11 +1176,10 @@ export const PayoutsView: React.FC = () => {
               </div>
               <div className="flex items-center gap-2">
                 <span
-                  className={`inline-block text-[10px] font-black px-2.5 py-0.5 rounded-full border ${
-                    viewingOrderInfo.paymentStatus === 'Paid'
-                      ? 'bg-emerald-100 text-emerald-800 border-emerald-300'
-                      : 'bg-amber-100 text-amber-800 border-amber-300'
-                  }`}
+                  className={`inline-block text-[10px] font-black px-2.5 py-0.5 rounded-full border ${viewingOrderInfo.paymentStatus === 'Paid'
+                    ? 'bg-emerald-100 text-emerald-800 border-emerald-300'
+                    : 'bg-amber-100 text-amber-800 border-amber-300'
+                    }`}
                 >
                   {viewingOrderInfo.paymentStatus === 'Paid' ? 'PAID' : viewingOrderInfo.paymentStatus}
                 </span>
@@ -1266,7 +1279,7 @@ export const PayoutsView: React.FC = () => {
                 return (
                   <div className="p-4 bg-teal-50/60 rounded-2xl border border-teal-200/80 text-xs space-y-1.5">
                     <div className="flex justify-between text-slate-600">
-                      <span>Taxable Value:</span>
+                      <span>Price:</span>
                       <strong className="font-mono text-slate-800">₹{taxableAmount.toLocaleString('en-IN')}</strong>
                     </div>
                     <div className="flex justify-between text-slate-600">

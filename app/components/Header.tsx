@@ -81,7 +81,7 @@ export const Header: React.FC<HeaderProps> = ({
   }, []);
 
   return (
-    <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200 px-4 sm:px-6 py-2.5 flex items-center justify-between gap-4 shadow-xs transition-all duration-300">
+    <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200 px-3 sm:px-6 py-2 sm:py-2.5 flex items-center justify-between gap-2 sm:gap-4 shadow-xs transition-all duration-300 w-full min-w-0 max-w-full">
       {/* Left Section: Sidebar Toggle & Organization Badge */}
       <div className="flex items-center gap-3">
         {/* Desktop Sidebar Toggle Button matching reference screenshot */}
@@ -173,11 +173,8 @@ export const Header: React.FC<HeaderProps> = ({
               )}
             </div>
             <div className="text-left hidden sm:block">
-              <p className="text-xs font-bold text-slate-800 leading-tight flex items-center gap-1">
+              <p className="text-xs font-bold text-slate-800 leading-tight">
                 {displayName}
-              </p>
-              <p className="text-[10px] font-semibold text-emerald-600 leading-tight">
-                Super Admin • Verified
               </p>
             </div>
             <ChevronDown className="w-4 h-4 text-slate-400" />
@@ -201,9 +198,6 @@ export const Header: React.FC<HeaderProps> = ({
                       <ShieldCheck className="w-3.5 h-3.5 text-teal-600 shrink-0" />
                     </h4>
                     <p className="text-[11px] text-slate-500">{adminUser?.id || 'SSH-10001'}</p>
-                    <span className="inline-block text-[9px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.2 rounded border border-emerald-200 mt-0.5">
-                      Verified Enterprise Master
-                    </span>
                   </div>
                 </div>
               </div>
@@ -230,17 +224,6 @@ export const Header: React.FC<HeaderProps> = ({
                 >
                   <Settings className="w-4 h-4 text-slate-400" />
                   <span>System Setting</span>
-                </button>
-
-                <button
-                  onClick={() => {
-                    setProfileMenuOpen(false);
-                    resetToDefaults();
-                  }}
-                  className="w-full flex items-center gap-2.5 px-4 py-2 text-xs text-slate-700 hover:bg-slate-50 font-medium text-left cursor-pointer"
-                >
-                  <RefreshCw className="w-4 h-4 text-slate-400" />
-                  <span>Reset Demo Data to Initial</span>
                 </button>
 
                 <div className="my-1 border-t border-slate-100" />

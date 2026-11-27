@@ -36,6 +36,9 @@
     padding: 0;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    width: 100%;
+    max-width: 100vw;
+    overflow-x: hidden;
   }
 
   button, input, select, textarea {
@@ -50,6 +53,8 @@
   border-radius: 24px;
   box-shadow: 0 1px 3px 0 rgba(15, 23, 42, 0.04), 0 4px 14px -2px rgba(13, 148, 136, 0.04);
   transition: box-shadow 0.22s ease, border-color 0.22s ease;
+  min-width: 0;
+  max-width: 100%;
 }
 
 /* Website Style Tables: Signature Deep Forest Teal (#04433d) with crisp dividing lines */
@@ -107,6 +112,8 @@
 .table-responsive-clean {
   overflow-x: auto !important;
   width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
   display: block !important;
   -webkit-overflow-scrolling: touch !important;
   scrollbar-width: thin !important;
@@ -128,6 +135,8 @@
 .table-responsive-sliding {
   overflow-x: auto !important;
   width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
   display: block !important;
   -webkit-overflow-scrolling: touch !important;
   scrollbar-width: thin !important;
@@ -147,6 +156,15 @@
 }
 .table-responsive-sliding::-webkit-scrollbar-thumb:hover {
   background: #0d9488 !important;
+}
+
+/* Hide scrollbar helper */
+.no-scrollbar::-webkit-scrollbar {
+  display: none !important;
+}
+.no-scrollbar {
+  -ms-overflow-style: none !important;
+  scrollbar-width: none !important;
 }
 
 /* Website Style Buttons */

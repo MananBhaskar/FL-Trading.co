@@ -11,8 +11,8 @@ import {
   Plus,
   UploadCloud,
   Trash2,
-  X,
-  AlertCircle
+  AlertCircle,
+  Loader2
 } from 'lucide-react';
 import { useAdmin } from '../context/AdminContext';
 import { RankType, TourQualification } from '../types';
@@ -106,7 +106,7 @@ export const CreateTourView: React.FC<CreateTourViewProps> = ({ onBack }) => {
       setTourType(selectedTourPackage.tourType && selectedTourPackage.tourType.toLowerCase() !== 'product stock' ? selectedTourPackage.tourType : '');
       setDestination(selectedTourPackage.destination || '');
       setTeamNeeded(selectedTourPackage.teamNeeded);
-      setImage(selectedTourPackage.image && !selectedTourPackage.image.includes('skyfee') ? selectedTourPackage.image : '');
+      setImage(selectedTourPackage.image && !selectedTourPackage.image.includes('skyfee') ? resolveTourImageUrl(selectedTourPackage.image) : '');
       setHighlightsText(
         selectedTourPackage.highlights && selectedTourPackage.highlights.length > 0
           ? selectedTourPackage.highlights.join('\n')
@@ -120,7 +120,7 @@ export const CreateTourView: React.FC<CreateTourViewProps> = ({ onBack }) => {
       setTourType(getTourType(selectedTour) && getTourType(selectedTour).toLowerCase() !== 'product stock' ? getTourType(selectedTour) : '');
       setDestination(selectedTour.destination || '');
       setTeamNeeded(getTeamNeeded(selectedTour));
-      setImage(selectedTour.image && !selectedTour.image.includes('skyfee') ? selectedTour.image : '');
+      setImage(selectedTour.image && !selectedTour.image.includes('skyfee') ? resolveTourImageUrl(selectedTour.image) : '');
       setHighlightsText(
         selectedTour.highlights && selectedTour.highlights.length > 0
           ? selectedTour.highlights.join('\n')
@@ -253,8 +253,7 @@ export const CreateTourView: React.FC<CreateTourViewProps> = ({ onBack }) => {
     setIsSubmitting(true);
     try {
       if (editingTourId) {
-        // Update existing tour package via PUT /api/admin/tours/:id
-        await updateTourPackage(editingTourId, {
+        const payload = {
           rank,
           destination: destination.trim(),
           duration: duration.trim(),
@@ -263,17 +262,12 @@ export const CreateTourView: React.FC<CreateTourViewProps> = ({ onBack }) => {
           teamNeeded: teamNeeded.trim(),
           highlights: parsedHighlights,
           notes: `${tourType.trim()} • Criteria: ${teamNeeded.trim()}`
-        });
-        updateTour(editingTourId, {
-          rank,
-          destination: destination.trim(),
-          duration: duration.trim(),
-          tourType: tourType.trim(),
-          image: image.trim(),
-          teamNeeded: teamNeeded.trim(),
-          highlights: parsedHighlights,
-          notes: `${tourType.trim()} • Criteria: ${teamNeeded.trim()}`
-        });
+        };
+        // Update tour package in catalog and qualifications list
+        await updateTourPackage(editingTourId, payload);
+        if (selectedTour) {
+          updateTour(editingTourId, payload);
+        }
         setSelectedTour(null);
         setSelectedTourPackage(null);
         resetForm();
@@ -293,6 +287,9 @@ export const CreateTourView: React.FC<CreateTourViewProps> = ({ onBack }) => {
         resetForm();
         onBack();
       }
+    } catch (err: unknown) {
+      console.error('[CreateTourView.handleSubmit]', err);
+      showToast(err instanceof Error ? err.message : 'Failed to save tour package', 'error');
     } finally {
       setIsSubmitting(false);
     }
@@ -325,16 +322,6 @@ export const CreateTourView: React.FC<CreateTourViewProps> = ({ onBack }) => {
         </div>
 
         <div className="flex items-center gap-2">
-          {editingTourId && (
-            <button
-              type="button"
-              onClick={resetForm}
-              className="px-4 py-2 text-xs font-bold text-slate-600 hover:bg-slate-100 rounded-xl border border-slate-200 transition-colors cursor-pointer flex items-center gap-1.5"
-            >
-              <X className="w-3.5 h-3.5" />
-              <span>Cancel Edit</span>
-            </button>
-          )}
           <button
             type="button"
             onClick={handleBack}
@@ -345,10 +332,23 @@ export const CreateTourView: React.FC<CreateTourViewProps> = ({ onBack }) => {
           <button
             type="button"
             onClick={handleSubmit}
-            className="flex items-center gap-1.5 bg-gradient-to-r from-[#04433d] to-[#0d9488] hover:from-[#032e29] hover:to-[#0f766e] text-white px-5 py-2.5 rounded-xl text-xs font-bold shadow-md transition-all cursor-pointer"
+            disabled={isSubmitting}
+            className="flex items-center gap-1.5 bg-gradient-to-r from-[#04433d] to-[#0d9488] hover:from-[#032e29] hover:to-[#0f766e] text-white px-5 py-2.5 rounded-xl text-xs font-bold shadow-md transition-all cursor-pointer disabled:opacity-50"
           >
-            {editingTourId ? <CheckCircle2 className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
-            <span>{editingTourId ? 'Save & Update Package' : 'Publish Tour Package'}</span>
+            {isSubmitting ? (
+              <Loader2 className="w-4 h-4 animate-spin" />
+            ) : editingTourId ? (
+              <CheckCircle2 className="w-4 h-4" />
+            ) : (
+              <Plus className="w-4 h-4" />
+            )}
+            <span>
+              {isSubmitting
+                ? 'Saving...'
+                : editingTourId
+                ? 'Save & Update Package'
+                : 'Publish Tour Package'}
+            </span>
           </button>
         </div>
       </div>
@@ -456,7 +456,7 @@ export const CreateTourView: React.FC<CreateTourViewProps> = ({ onBack }) => {
                 <div className="border border-slate-200 rounded-2xl p-4 bg-slate-50/70 flex flex-col sm:flex-row items-center gap-4">
                   <div className="w-28 h-20 rounded-xl overflow-hidden border border-slate-300 shadow-xs shrink-0 bg-slate-200">
                     <img
-                      src={image}
+                      src={resolveTourImageUrl(image) || image}
                       alt="Uploaded Tour"
                       className="w-full h-full object-cover"
                     />
@@ -475,7 +475,10 @@ export const CreateTourView: React.FC<CreateTourViewProps> = ({ onBack }) => {
                         <input
                           type="file"
                           accept="image/*"
-                          onChange={handleFileChange}
+                          onChange={(e) => {
+                            handleFileChange(e);
+                            e.target.value = '';
+                          }}
                           className="hidden"
                         />
                       </label>
@@ -506,7 +509,10 @@ export const CreateTourView: React.FC<CreateTourViewProps> = ({ onBack }) => {
                     id="tour-file-input"
                     type="file"
                     accept="image/*"
-                    onChange={handleFileChange}
+                    onChange={(e) => {
+                      handleFileChange(e);
+                      e.target.value = '';
+                    }}
                     className="hidden"
                   />
                   <div className="flex flex-col items-center justify-center gap-2">
@@ -570,24 +576,6 @@ export const CreateTourView: React.FC<CreateTourViewProps> = ({ onBack }) => {
               <p className="text-[10px] text-slate-400 mt-1">Each line is rendered with a green checkmark on the card</p>
             </div>
           </div>
-
-          {/* Form Action Buttons */}
-          <div className="flex items-center justify-end gap-3 pt-2">
-            <button
-              type="button"
-              onClick={resetForm}
-              className="px-4 py-2.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50 transition-colors cursor-pointer"
-            >
-              Reset Fields
-            </button>
-            <button
-              type="submit"
-              className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-[#04433d] to-[#0d9488] hover:from-[#032e29] hover:to-[#0f766e] text-white text-xs font-bold shadow-md transition-all cursor-pointer flex items-center gap-2"
-            >
-              <CheckCircle2 className="w-4 h-4" />
-              <span>{editingTourId ? 'Save & Update Package' : 'Publish Tour Package'}</span>
-            </button>
-          </div>
         </form>
 
         {/* Right Preview Column (5 Cols) - Exact Website Tour Card Preview */}
@@ -597,9 +585,6 @@ export const CreateTourView: React.FC<CreateTourViewProps> = ({ onBack }) => {
               <span className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
                 <Globe className="w-4 h-4 text-[#0d9488]" />
                 Live Website Trip Card Preview
-              </span>
-              <span className="text-[10px] font-bold text-[#0d9488] bg-teal-50 border border-teal-200 px-2.5 py-0.5 rounded-full">
-                localhost:3001/ranks-rewards
               </span>
             </div>
 
