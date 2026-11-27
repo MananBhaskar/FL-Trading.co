@@ -14,7 +14,6 @@ import {
   Search,
   AlertTriangle,
   X,
-  Eye,
   Loader2,
   CheckCircle2,
   MapPin
@@ -49,12 +48,8 @@ const getRankColorClass = (rank: RankType) => {
   }
 };
 
-const getTourDestinationImage = (pkg: TourPackage): string => {
-  const resolved = resolveTourImageUrl(pkg.image);
-  if (resolved && !resolved.includes('skyfee') && !resolved.includes('product') && (resolved.startsWith('http') || resolved.startsWith('data:'))) {
-    return resolved;
-  }
-  const dest = (pkg.destination || '').toLowerCase();
+export const getFallbackDestinationImage = (destination?: string): string => {
+  const dest = (destination || '').toLowerCase();
   if (dest.includes('kasauli') || dest.includes('shimla')) {
     return 'https://images.unsplash.com/photo-1597074866923-dc0589150358?auto=format&fit=crop&w=800&q=80';
   }
@@ -71,6 +66,21 @@ const getTourDestinationImage = (pkg: TourPackage): string => {
     return 'https://images.unsplash.com/photo-1502602898657-3e91760cbb34?auto=format&fit=crop&w=800&q=80';
   }
   return 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=800&q=80';
+};
+
+const getTourDestinationImage = (pkg: TourPackage): string => {
+  if (!pkg.image || typeof pkg.image !== 'string') {
+    return getFallbackDestinationImage(pkg.destination);
+  }
+  const clean = pkg.image.trim();
+  if (clean.includes('skyfee') || clean.includes('product.jpg')) {
+    return getFallbackDestinationImage(pkg.destination);
+  }
+  const resolved = resolveTourImageUrl(clean);
+  if (resolved && (resolved.startsWith('http') || resolved.startsWith('data:') || resolved.startsWith('/'))) {
+    return resolved;
+  }
+  return getFallbackDestinationImage(pkg.destination);
 };
 
 const getTourCategoryDisplay = (pkg: TourPackage): string => {
@@ -225,10 +235,6 @@ export const ToursView: React.FC<ToursViewProps> = ({ onOpenCreateTour }) => {
     } else {
       setCurrentTab('create-tour');
     }
-    // Fetch fresh details in background without blocking UI navigation
-    void getTourById(pkg.id).then(fresh => {
-      if (fresh) setSelectedTourPackage(fresh as TourPackage);
-    }).catch(() => {});
   };
 
   const handleDeletePackage = (pkg: TourPackage) => {
@@ -260,10 +266,10 @@ export const ToursView: React.FC<ToursViewProps> = ({ onOpenCreateTour }) => {
   const pendingCount = (tours || []).filter(t => t?.status === 'Qualified').length;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6 min-w-0 max-w-full">
       {/* Quick Summary Metrics */}
-      <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
-        <div className="neu-card p-4 flex items-center justify-between">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div className="neu-card p-3.5 sm:p-4 flex items-center justify-between">
           <div>
             <p className="text-[11px] font-bold text-charcoal-500 uppercase tracking-wider">
               Total Tour Packages
@@ -278,7 +284,7 @@ export const ToursView: React.FC<ToursViewProps> = ({ onOpenCreateTour }) => {
           </div>
         </div>
 
-        <div className="neu-card p-4 flex items-center justify-between">
+        <div className="neu-card p-3.5 sm:p-4 flex items-center justify-between">
           <div>
             <p className="text-[11px] font-bold text-charcoal-500 uppercase tracking-wider">
               Total Qualified Winners
@@ -293,7 +299,7 @@ export const ToursView: React.FC<ToursViewProps> = ({ onOpenCreateTour }) => {
           </div>
         </div>
 
-        <div className="neu-card p-4 flex items-center justify-between">
+        <div className="neu-card p-3.5 sm:p-4 flex items-center justify-between">
           <div>
             <p className="text-[11px] font-bold text-charcoal-500 uppercase tracking-wider">
               Travel Vouchers Issued
@@ -308,7 +314,7 @@ export const ToursView: React.FC<ToursViewProps> = ({ onOpenCreateTour }) => {
           </div>
         </div>
 
-        <div className="neu-card p-4 flex items-center justify-between">
+        <div className="neu-card p-3.5 sm:p-4 flex items-center justify-between">
           <div>
             <p className="text-[11px] font-bold text-charcoal-500 uppercase tracking-wider">
               Pending Vouchers
@@ -325,43 +331,43 @@ export const ToursView: React.FC<ToursViewProps> = ({ onOpenCreateTour }) => {
       </div>
 
       {/* Main Container Card */}
-      <div className="neu-card p-6 space-y-4">
+      <div className="neu-card p-3.5 sm:p-6 space-y-4 min-w-0 max-w-full">
         {/* Card Header Controls */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
           <div>
             <h3 className="text-base font-black text-charcoal-900 tracking-tight flex items-center gap-2">
-              <Palmtree className="w-5 h-5 text-teal-600" />
-              Leadership Tours & Travel Packages
+              <Palmtree className="w-5 h-5 text-teal-600 shrink-0" />
+              <span>Leadership Tours & Travel Packages</span>
             </h3>
-            <p className="text-[11px] text-charcoal-500 font-medium">
+            <p className="text-[11px] text-charcoal-500 font-medium mt-0.5">
               Zero time pressure lifetime validity on all national & international luxury leadership tours.
             </p>
           </div>
 
-          <div className="flex items-center gap-2.5 flex-nowrap shrink-0">
+          <div className="flex items-center gap-2 flex-wrap w-full sm:w-auto justify-between sm:justify-end">
             {/* Separate Sub-tabs: Tour Packages vs Winners List */}
-            <div className="flex items-center gap-1.5 bg-slate-100 p-1 rounded-2xl border border-slate-200/90">
+            <div className="flex items-center gap-1.5 bg-slate-100 p-1 rounded-2xl border border-slate-200/90 overflow-x-auto max-w-full no-scrollbar">
               <button
                 type="button"
                 onClick={() => { setActiveTab('tours'); setPkgPage(1); }}
-                className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${activeTab === 'tours'
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap shrink-0 ${activeTab === 'tours'
                   ? 'bg-[#04433d] text-white shadow-2xs'
                   : 'text-slate-600 hover:text-slate-900'
                   }`}
               >
-                <Palmtree className="w-3.5 h-3.5" />
+                <Palmtree className="w-3.5 h-3.5 shrink-0" />
                 <span>Tour Packages ({tourPackages.length})</span>
               </button>
 
               <button
                 type="button"
                 onClick={() => { setActiveTab('winners'); setWinnerPage(1); }}
-                className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${activeTab === 'winners'
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap shrink-0 ${activeTab === 'winners'
                   ? 'bg-[#04433d] text-white shadow-2xs'
                   : 'text-slate-600 hover:text-slate-900'
                   }`}
               >
-                <Trophy className="w-3.5 h-3.5" />
+                <Trophy className="w-3.5 h-3.5 shrink-0" />
                 <span>Winners List ({tours.length})</span>
               </button>
             </div>
@@ -370,9 +376,9 @@ export const ToursView: React.FC<ToursViewProps> = ({ onOpenCreateTour }) => {
             <button
               type="button"
               onClick={handleOpenCreate}
-              className="neu-btn-primary px-4 py-2 rounded-xl text-xs font-black cursor-pointer flex items-center gap-1.5 shadow-sm whitespace-nowrap"
+              className="neu-btn-primary px-3.5 py-1.5 sm:py-2 rounded-xl text-xs font-black cursor-pointer flex items-center justify-center gap-1.5 shadow-sm whitespace-nowrap w-full sm:w-auto"
             >
-              <Plus className="w-4 h-4" />
+              <Plus className="w-4 h-4 shrink-0" />
               <span>Create Tour</span>
             </button>
           </div>
@@ -382,7 +388,7 @@ export const ToursView: React.FC<ToursViewProps> = ({ onOpenCreateTour }) => {
         {/* TAB 1: TOUR PACKAGES (Default: ONLY TOURS SHOWN)          */}
         {/* ======================================================== */}
         {activeTab === 'tours' && (
-          <div className="space-y-4 pt-2">
+          <div className="space-y-4 pt-2 min-w-0 max-w-full">
             {/* Top Toolbar for Tour Packages */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="relative w-full sm:w-80">
@@ -397,11 +403,11 @@ export const ToursView: React.FC<ToursViewProps> = ({ onOpenCreateTour }) => {
               </div>
 
               {/* Rank Filter Dropdown */}
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 w-full sm:w-auto">
                 <select
                   value={tourRankFilter}
                   onChange={(e) => { setTourRankFilter(e.target.value); setPkgPage(1); }}
-                  className="px-3.5 py-2 text-xs bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 outline-none transition-all shadow-xs font-bold text-slate-700 cursor-pointer min-w-[140px]"
+                  className="px-3.5 py-2 text-xs bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 outline-none transition-all shadow-xs font-bold text-slate-700 cursor-pointer w-full sm:w-auto min-w-0 sm:min-w-[140px]"
                 >
                   <option value="ALL">All Ranks</option>
                   <option value="Ruby">Ruby</option>
@@ -414,9 +420,9 @@ export const ToursView: React.FC<ToursViewProps> = ({ onOpenCreateTour }) => {
             </div>
 
             {/* Tour Packages Table (Dedicated Admin Table) */}
-            <div className="rounded-[10px] border border-slate-200/90 shadow-sm overflow-hidden bg-white">
-              <div className="table-responsive-clean">
-                <table className="admin-table w-full">
+            <div className="rounded-[10px] border border-slate-200/90 shadow-sm overflow-hidden bg-white w-full min-w-0 max-w-full">
+              <div className="table-responsive-clean w-full min-w-0">
+                <table className="admin-table w-full min-w-[700px]">
                   <thead className="bg-[#04433d] text-white uppercase text-[11px] font-bold tracking-wider">
                     <tr>
                       <th className="w-8 text-center whitespace-nowrap">#</th>
@@ -453,6 +459,12 @@ export const ToursView: React.FC<ToursViewProps> = ({ onOpenCreateTour }) => {
                                     src={getTourDestinationImage(pkg)}
                                     alt={pkg.destination}
                                     className="w-full h-full object-cover"
+                                    onError={(e) => {
+                                      const fallback = getFallbackDestinationImage(pkg.destination);
+                                      if (e.currentTarget.src !== fallback) {
+                                        e.currentTarget.src = fallback;
+                                      }
+                                    }}
                                   />
                                 ) : (
                                   <div className="w-full h-full flex items-center justify-center text-slate-400 bg-slate-100">
@@ -496,15 +508,6 @@ export const ToursView: React.FC<ToursViewProps> = ({ onOpenCreateTour }) => {
                           {/* Actions */}
                           <td className="py-2.5 px-2 text-right whitespace-nowrap">
                             <div className="flex items-center justify-end gap-1">
-                              <button
-                                type="button"
-                                onClick={() => handleViewPackage(pkg)}
-                                className="px-2 py-1 rounded-xl text-[11px] font-bold text-slate-700 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 border border-slate-300/80 cursor-pointer flex items-center gap-1 shadow-2xs transition-all"
-                                title="View tour package details (GetById)"
-                              >
-                                <Eye className="w-3 h-3 text-slate-600" />
-                                <span>View</span>
-                              </button>
                               <button
                                 type="button"
                                 onClick={() => handleEditPackage(pkg)}
@@ -576,11 +579,11 @@ export const ToursView: React.FC<ToursViewProps> = ({ onOpenCreateTour }) => {
               </div>
 
               {/* Single Unified All-in-One Filter */}
-              <div className="flex items-center gap-2 flex-wrap">
+              <div className="flex items-center gap-2 flex-wrap w-full sm:w-auto">
                 <select
                   value={winnerUnifiedFilter}
                   onChange={(e) => { setWinnerUnifiedFilter(e.target.value); setWinnerPage(1); }}
-                  className="px-3.5 py-2 text-xs bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 outline-none transition-all shadow-xs font-bold text-slate-700 cursor-pointer min-w-[190px]"
+                  className="px-3.5 py-2 text-xs bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 outline-none transition-all shadow-xs font-bold text-slate-700 cursor-pointer w-full sm:w-auto min-w-0 sm:min-w-[190px]"
                   title="Filter by Rank"
                 >
                   <option value="ALL">All Qualified Leaders ({tours.length})</option>
@@ -608,9 +611,9 @@ export const ToursView: React.FC<ToursViewProps> = ({ onOpenCreateTour }) => {
             </div>
 
             {/* Winners List Table */}
-            <div className="rounded-[10px] border border-slate-200/80 shadow-sm overflow-hidden bg-white">
-              <div className="table-responsive-clean">
-                <table className="admin-table w-full">
+            <div className="rounded-[10px] border border-slate-200/80 shadow-sm overflow-hidden bg-white w-full min-w-0 max-w-full">
+              <div className="table-responsive-clean w-full min-w-0">
+                <table className="admin-table w-full min-w-[700px]">
                   <thead className="bg-[#04433d] text-white uppercase text-[11px] font-bold tracking-wider">
                     <tr>
                       <th className="w-8 text-center whitespace-nowrap">#</th>
@@ -929,6 +932,12 @@ export const ToursView: React.FC<ToursViewProps> = ({ onOpenCreateTour }) => {
                 src={getTourDestinationImage(viewingPackage)}
                 alt={viewingPackage.destination}
                 className="w-full h-full object-cover"
+                onError={(e) => {
+                  const fallback = getFallbackDestinationImage(viewingPackage.destination);
+                  if (e.currentTarget.src !== fallback) {
+                    e.currentTarget.src = fallback;
+                  }
+                }}
               />
               <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-900/20 to-transparent" />
               <button

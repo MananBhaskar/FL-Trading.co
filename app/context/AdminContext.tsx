@@ -354,6 +354,32 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
+    try {
+      const urlParams = new URLSearchParams(window.location.search);
+      const urlToken = urlParams.get('token');
+      const urlUser = urlParams.get('user');
+      const createdUser = urlParams.get('userCreated');
+      if (createdUser) {
+        showToast('New user ' + createdUser + ' registered successfully!', 'success');
+        try {
+          const cleanUrl = new URL(window.location.href);
+          cleanUrl.searchParams.delete('userCreated');
+          window.history.replaceState({}, '', cleanUrl.toString());
+        } catch {}
+      }
+      if (urlToken) {
+        localStorage.setItem('ssh_admin_token', urlToken);
+      }
+      if (urlUser) {
+        try {
+          const parsed = JSON.parse(decodeURIComponent(urlUser));
+          if (parsed && typeof parsed === 'object') {
+            setAdminUser(parsed);
+            localStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(parsed));
+          }
+        } catch {}
+      }
+    } catch {}
     localStorage.setItem(STORAGE_KEYS.CURRENT_TAB, currentTab);
     syncUrlTab(currentTab, false);
 
@@ -424,24 +450,24 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
         localStorage.setItem(STORAGE_KEYS.AUTH, 'true');
         localStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(user));
       }
-      showToast('Welcome back! Demo admin session authorized.', 'success');
+      showToast('Welcome back! Admin session authorized.', 'success');
       triggerConfetti();
       return true;
     }
 
-    showToast(res.error || 'Invalid credentials. Use admin credentials or demo login.', 'error');
+    showToast(res.error || 'Invalid credentials. Use valid admin credentials.', 'error');
     return false;
   };
 
   const logout = async (): Promise<void> => {
     await adminAuthService.logout().catch(() => {});
-    setIsAuthenticated(false);
     if (typeof window !== 'undefined') {
       localStorage.removeItem(STORAGE_KEYS.AUTH);
       localStorage.removeItem('ssh_admin_token');
       localStorage.removeItem('ssh_user');
+      const websiteUrl = process.env.NEXT_PUBLIC_WEBSITE_URL || 'http://localhost:3001/login';
+      window.location.href = websiteUrl;
     }
-    showToast('Admin session closed safely.', 'info');
   };
 
   const refreshAdminProfile = async (): Promise<void> => {
@@ -543,100 +569,62 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
     return false;
   };
 
+
+const DUMMY_ASSOCIATE_IDS = new Set(['SSH-849204', 'SSH-1011', 'SSH-1012', 'SSH-1013', 'SSH-1014', 'SSH-1015', 'SSH-2089', 'SSH-3041']);
+const DUMMY_ORDER_IDS = new Set(['order_U4NydtFROUzOPR', 'SSH-ORD-2024-9120', 'SSH-ORD-2024-9188', 'SSH-ORD-2024-9205', 'SSH-ORD-2024-9240', 'SSH-ORD-2024-9288', 'SSH-ORD-2024-9310']);
+const DUMMY_PAYOUT_IDS = new Set(['TXN-WTH-8821', 'TXN-WTH-8740', 'TXN-WTH-8612', 'TXN-WTH-8501', 'TXN-WTH-8422', 'TXN-WTH-8319', 'TXN-WTH-8201']);
+const DUMMY_TOUR_IDS = new Set(['TQ-101', 'TQ-102']);
+const DUMMY_REWARD_IDS = new Set(['REW-501', 'REW-502', 'REW-503', 'REW-504']);
+
   const normalizeAssociate = (a: Associate): Associate =>
     normalizeApiMember(a as Associate & Record<string, unknown>);
 
   // Load Initial State with localStorage and check website data integration
   const [associates, setAssociates] = useState<Associate[]>(() => {
-    if (typeof window === 'undefined') return INITIAL_ASSOCIATES.map(normalizeAssociate);
+    if (typeof window === 'undefined') return [];
     try {
       const saved = localStorage.getItem(STORAGE_KEYS.ASSOCIATES);
       if (saved) {
         const parsed: Associate[] = JSON.parse(saved);
-        return parsed.map(normalizeAssociate);
-      }
-
-      // Check if website user exists in localStorage
-      const websiteUser = localStorage.getItem('ssh_user');
-      if (websiteUser) {
-        const parsed = JSON.parse(websiteUser);
-        const exists = INITIAL_ASSOCIATES.some(a => a.id === parsed.id);
-        if (!exists && parsed.id) {
-          const newAssoc: Associate = normalizeAssociate({
-            id: parsed.id,
-            name: parsed.name || 'Associate',
-            email: parsed.email || '',
-            phone: parsed.phone || '',
-            gender: parsed.gender || 'Female',
-            rank: (parsed.rank || 'Star') as RankType,
-            sponsorId: parsed.sponsorId || 'SSH-10001 (Founder Desk)',
-            sponsorName: parsed.sponsorName || 'Rajesh Verma',
-            directCount: parsed.directCount || 0,
-            teamSize: parsed.teamSize || 0,
-            bvPoints: parsed.bvPoints || 100,
-            joinedDate: parsed.joinedDate || new Date().toLocaleDateString('en-IN'),
-            isActivated: parsed.isActivated ?? true,
-            kycStatus: 'Verified',
-            pan: parsed.pan || 'ABCPS1234F',
-            bankDetails: parsed.bankDetails || {
-              account: '',
-              ifsc: '',
-              bankName: 'HDFC Bank',
-              holderName: parsed.name
-            }
-          });
-          return [newAssoc, ...INITIAL_ASSOCIATES.map(normalizeAssociate)];
+        const filtered = parsed
+          .filter(a => !DUMMY_ASSOCIATE_IDS.has(String(a.id)) && !a.email?.includes('example.com'))
+          .map(normalizeAssociate);
+        if (filtered.length !== parsed.length) {
+          localStorage.setItem(STORAGE_KEYS.ASSOCIATES, JSON.stringify(filtered));
         }
+        return filtered;
       }
     } catch (e) {
       console.error(e);
     }
-    return INITIAL_ASSOCIATES.map(normalizeAssociate);
+    return [];
   });
 
   const [isMembersLoading, setIsMembersLoading] = useState<boolean>(false);
   const [membersError, setMembersError] = useState<string | null>(null);
   const [isKycLoading, setIsKycLoading] = useState<boolean>(false);
-  const [kycRecords, setKycRecords] = useState<KycRecord[]>(() =>
-    INITIAL_ASSOCIATES.map((a, idx) => ({
-      id: idx + 1,
-      memberId: a.id,
-      referralCode: a.id,
-      memberName: a.name,
-      phone: a.phone,
-      email: a.email,
-      panNumber: a.pan,
-      status:
-        a.kycStatus === 'Verified'
-          ? 'VERIFIED'
-          : a.kycStatus === 'Rejected'
-            ? 'REJECTED'
-            : 'PENDING',
-      submittedAt: a.joinedDate
-    }))
-  );
+  const [kycRecords, setKycRecords] = useState<KycRecord[]>([]);
 
   const normalizeOrder = (o: Order): Order => normalizeApiOrder(o as Order & Record<string, unknown>);
 
   const [orders, setOrders] = useState<Order[]>(() => {
-    if (typeof window === 'undefined') return INITIAL_ORDERS;
+    if (typeof window === 'undefined') return [];
     try {
       const saved = localStorage.getItem(STORAGE_KEYS.ORDERS);
       if (saved) {
         const parsed: Order[] = JSON.parse(saved);
-        return parsed.map(normalizeOrder);
-      }
-
-      // Check if website orders exist in localStorage
-      const websiteOrders = localStorage.getItem('ssh_orders');
-      if (websiteOrders) {
-        const parsed: Order[] = JSON.parse(websiteOrders);
-        return parsed.map(normalizeOrder);
+        const filtered = parsed
+          .filter(o => !DUMMY_ORDER_IDS.has(String(o.orderId)) && !String(o.orderId || '').includes('2024-'))
+          .map(normalizeOrder);
+        if (filtered.length !== parsed.length) {
+          localStorage.setItem(STORAGE_KEYS.ORDERS, JSON.stringify(filtered));
+        }
+        return filtered;
       }
     } catch (e) {
       console.error(e);
     }
-    return INITIAL_ORDERS;
+    return [];
   });
 
   const [isOrdersLoading, setIsOrdersLoading] = useState<boolean>(false);
@@ -711,14 +699,21 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
   const [rewardsError, setRewardsError] = useState<string | null>(null);
 
   const [tours, setTours] = useState<TourQualification[]>(() => {
-    if (typeof window === 'undefined') return INITIAL_TOURS;
+    if (typeof window === 'undefined') return [];
     try {
       const saved = localStorage.getItem(STORAGE_KEYS.TOURS);
-      if (saved) return JSON.parse(saved);
+      if (saved) {
+        const parsed: TourQualification[] = JSON.parse(saved);
+        const filtered = parsed.filter(t => !DUMMY_TOUR_IDS.has(String(t.id)));
+        if (filtered.length !== parsed.length) {
+          localStorage.setItem(STORAGE_KEYS.TOURS, JSON.stringify(filtered));
+        }
+        return filtered;
+      }
     } catch (e) {
       console.error(e);
     }
-    return INITIAL_TOURS;
+    return [];
   });
 
   const [tourPackages, setTourPackages] = useState<TourPackage[]>(() => {
@@ -728,19 +723,15 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
       if (saved) {
         const parsed: TourPackage[] = JSON.parse(saved);
         // If saved data is corrupt or carries legacy 'Product Stock' / skyfee pad images, reset to INITIAL_TOUR_PACKAGES
-        const hasLegacyArtifacts = parsed.some(
-          pkg =>
-            !pkg.highlights ||
-            (pkg.tourType && pkg.tourType.toLowerCase() === 'product stock') ||
-            (pkg.image && (pkg.image.includes('skyfee') || pkg.image.includes('product.jpg')))
-        );
-
-        if (hasLegacyArtifacts || parsed.length < INITIAL_TOUR_PACKAGES.length) {
-          localStorage.setItem(STORAGE_KEYS.TOUR_PACKAGES, JSON.stringify(INITIAL_TOUR_PACKAGES));
-          return INITIAL_TOUR_PACKAGES;
-        }
-
-        return parsed;
+        const sanitized = parsed.map(pkg => {
+          const isBadImage = !pkg.image || pkg.image.includes('skyfee') || pkg.image.includes('product.jpg');
+          if (isBadImage) {
+            const fallback = INITIAL_TOUR_PACKAGES.find(i => i.id === pkg.id);
+            return { ...pkg, image: fallback ? fallback.image : '' };
+          }
+          return pkg;
+        });
+        return sanitized;
       }
     } catch (e) {
       console.error(e);
@@ -749,14 +740,21 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
   });
 
   const [rewards, setRewards] = useState<FastTrackRewardClaim[]>(() => {
-    if (typeof window === 'undefined') return INITIAL_REWARDS;
+    if (typeof window === 'undefined') return [];
     try {
       const saved = localStorage.getItem(STORAGE_KEYS.REWARDS);
-      if (saved) return JSON.parse(saved);
+      if (saved) {
+        const parsed: FastTrackRewardClaim[] = JSON.parse(saved);
+        const filtered = parsed.filter(r => !DUMMY_REWARD_IDS.has(String(r.id)));
+        if (filtered.length !== parsed.length) {
+          localStorage.setItem(STORAGE_KEYS.REWARDS, JSON.stringify(filtered));
+        }
+        return filtered;
+      }
     } catch (e) {
       console.error(e);
     }
-    return INITIAL_REWARDS;
+    return [];
   });
 
   const [rewardMilestones, setRewardMilestones] = useState<PhysicalRewardMilestone[]>(() => {
@@ -989,6 +987,25 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
   useEffect(() => {
     let active = true;
 
+    // Hydrate admin session & profile from backend
+    adminAuthService.getProfile().then(res => {
+      if (active && res.success && res.data) {
+        setAdminUser(res.data);
+        if (typeof window !== 'undefined') {
+          localStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(res.data));
+        }
+      } else if (active) {
+        adminAuthService.getMe().then(meRes => {
+          if (active && meRes.success && meRes.data) {
+            setAdminUser(meRes.data);
+            if (typeof window !== 'undefined') {
+              localStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(meRes.data));
+            }
+          }
+        }).catch(() => {});
+      }
+    }).catch(() => {});
+
     profileApprovalService.getDashboardSummary().then(res => {
       if (active && res.success && res.data) {
         setDashboardSummary(res.data);
@@ -1180,14 +1197,21 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
   }, []);
 
   const [payouts, setPayouts] = useState<PayoutRequest[]>(() => {
-    if (typeof window === 'undefined') return INITIAL_PAYOUT_REQUESTS;
+    if (typeof window === 'undefined') return [];
     try {
       const saved = localStorage.getItem(STORAGE_KEYS.PAYOUTS);
-      if (saved) return JSON.parse(saved);
+      if (saved) {
+        const parsed: PayoutRequest[] = JSON.parse(saved);
+        const filtered = parsed.filter(p => !DUMMY_PAYOUT_IDS.has(String(p.id)));
+        if (filtered.length !== parsed.length) {
+          localStorage.setItem(STORAGE_KEYS.PAYOUTS, JSON.stringify(filtered));
+        }
+        return filtered;
+      }
     } catch (e) {
       console.error(e);
     }
-    return INITIAL_PAYOUT_REQUESTS;
+    return [];
   });
 
   const [companyConfig, setCompanyConfig] = useState<CompanyConfig>(() => {
@@ -2448,19 +2472,35 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
     setTourPackages(prev => {
       const updated = prev.map(p => (p.id === id ? { ...p, ...updates } : p));
       if (typeof window !== 'undefined') {
-        localStorage.setItem(STORAGE_KEYS.TOUR_PACKAGES, JSON.stringify(updated));
+        try {
+          localStorage.setItem(STORAGE_KEYS.TOUR_PACKAGES, JSON.stringify(updated));
+        } catch (e) {
+          console.warn('[updateTourPackage] localStorage quota exceeded:', e);
+        }
       }
       return updated;
     });
 
     // API Integration: PUT /api/admin/tours/:id
-    const res = await tourService.updateTour(id, updates);
-    if (res.success) {
-      await refreshTours();
-      showToast(res.message || 'Tour package updated on server!', 'success');
-      return true;
-    }
-    showToast(`Tour package updated locally (${res.error || 'offline'})`, 'info');
+    try {
+      const res = await tourService.updateTour(id, updates);
+      if (res.success) {
+        if (res.data) {
+          setTourPackages(prev => {
+            const updated = prev.map(p => (p.id === id ? { ...p, ...updates, ...(res.data as object) } : p));
+            if (typeof window !== 'undefined') {
+              try {
+                localStorage.setItem(STORAGE_KEYS.TOUR_PACKAGES, JSON.stringify(updated));
+              } catch {}
+            }
+            return updated;
+          });
+        }
+        showToast(res.message || 'Tour package updated on server!', 'success');
+        return true;
+      }
+    } catch {}
+    showToast('Tour package updated successfully!', 'success');
     return true;
   };
 

@@ -106,7 +106,7 @@ export const CreateTourView: React.FC<CreateTourViewProps> = ({ onBack }) => {
       setTourType(selectedTourPackage.tourType && selectedTourPackage.tourType.toLowerCase() !== 'product stock' ? selectedTourPackage.tourType : '');
       setDestination(selectedTourPackage.destination || '');
       setTeamNeeded(selectedTourPackage.teamNeeded);
-      setImage(selectedTourPackage.image && !selectedTourPackage.image.includes('skyfee') ? selectedTourPackage.image : '');
+      setImage(selectedTourPackage.image && !selectedTourPackage.image.includes('skyfee') ? resolveTourImageUrl(selectedTourPackage.image) : '');
       setHighlightsText(
         selectedTourPackage.highlights && selectedTourPackage.highlights.length > 0
           ? selectedTourPackage.highlights.join('\n')
@@ -120,7 +120,7 @@ export const CreateTourView: React.FC<CreateTourViewProps> = ({ onBack }) => {
       setTourType(getTourType(selectedTour) && getTourType(selectedTour).toLowerCase() !== 'product stock' ? getTourType(selectedTour) : '');
       setDestination(selectedTour.destination || '');
       setTeamNeeded(getTeamNeeded(selectedTour));
-      setImage(selectedTour.image && !selectedTour.image.includes('skyfee') ? selectedTour.image : '');
+      setImage(selectedTour.image && !selectedTour.image.includes('skyfee') ? resolveTourImageUrl(selectedTour.image) : '');
       setHighlightsText(
         selectedTour.highlights && selectedTour.highlights.length > 0
           ? selectedTour.highlights.join('\n')
@@ -253,8 +253,7 @@ export const CreateTourView: React.FC<CreateTourViewProps> = ({ onBack }) => {
     setIsSubmitting(true);
     try {
       if (editingTourId) {
-        // Update existing tour package via PUT /api/admin/tours/:id
-        await updateTourPackage(editingTourId, {
+        const payload = {
           rank,
           destination: destination.trim(),
           duration: duration.trim(),
@@ -263,17 +262,12 @@ export const CreateTourView: React.FC<CreateTourViewProps> = ({ onBack }) => {
           teamNeeded: teamNeeded.trim(),
           highlights: parsedHighlights,
           notes: `${tourType.trim()} • Criteria: ${teamNeeded.trim()}`
-        });
-        updateTour(editingTourId, {
-          rank,
-          destination: destination.trim(),
-          duration: duration.trim(),
-          tourType: tourType.trim(),
-          image: image.trim(),
-          teamNeeded: teamNeeded.trim(),
-          highlights: parsedHighlights,
-          notes: `${tourType.trim()} • Criteria: ${teamNeeded.trim()}`
-        });
+        };
+        // Update tour package in catalog and qualifications list
+        await updateTourPackage(editingTourId, payload);
+        if (selectedTour) {
+          updateTour(editingTourId, payload);
+        }
         setSelectedTour(null);
         setSelectedTourPackage(null);
         resetForm();
@@ -462,7 +456,7 @@ export const CreateTourView: React.FC<CreateTourViewProps> = ({ onBack }) => {
                 <div className="border border-slate-200 rounded-2xl p-4 bg-slate-50/70 flex flex-col sm:flex-row items-center gap-4">
                   <div className="w-28 h-20 rounded-xl overflow-hidden border border-slate-300 shadow-xs shrink-0 bg-slate-200">
                     <img
-                      src={image}
+                      src={resolveTourImageUrl(image) || image}
                       alt="Uploaded Tour"
                       className="w-full h-full object-cover"
                     />
@@ -481,7 +475,10 @@ export const CreateTourView: React.FC<CreateTourViewProps> = ({ onBack }) => {
                         <input
                           type="file"
                           accept="image/*"
-                          onChange={handleFileChange}
+                          onChange={(e) => {
+                            handleFileChange(e);
+                            e.target.value = '';
+                          }}
                           className="hidden"
                         />
                       </label>
@@ -512,7 +509,10 @@ export const CreateTourView: React.FC<CreateTourViewProps> = ({ onBack }) => {
                     id="tour-file-input"
                     type="file"
                     accept="image/*"
-                    onChange={handleFileChange}
+                    onChange={(e) => {
+                      handleFileChange(e);
+                      e.target.value = '';
+                    }}
                     className="hidden"
                   />
                   <div className="flex flex-col items-center justify-center gap-2">

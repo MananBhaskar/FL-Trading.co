@@ -37,7 +37,6 @@ export const ProductsView: React.FC<ProductsViewProps> = ({ onOpenProductModal }
 
   const [editingProduct, setEditingProduct] = useState<ProductItem | null>(null);
   const [searchTerm, setSearchTerm] = useState('');
-  const [unifiedFilter, setUnifiedFilter] = useState<string>('All');
   const [currentPage, setCurrentPage] = useState<number>(1);
   const [itemsPerPage, setItemsPerPage] = useState<number>(6);
   const tableContainerRef = useRef<HTMLDivElement>(null);
@@ -66,39 +65,21 @@ export const ProductsView: React.FC<ProductsViewProps> = ({ onOpenProductModal }
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [productToDelete]);
 
-  // Categories list
-  const categories = useMemo(() => {
-    const set = new Set(products.map((p) => p.category));
-    return ['All', ...Array.from(set)];
-  }, [products]);
-
   // Filtered products
   const filteredProducts = useMemo(() => {
     const q = searchTerm.toLowerCase().trim();
     return products.filter((p) => {
-      const matchesSearch =
+      return (
         !q ||
         p.name.toLowerCase().includes(q) ||
         (p.tagline || '').toLowerCase().includes(q) ||
         (p.category || '').toLowerCase().includes(q) ||
         String(p.price || '').includes(q) ||
         String(p.bv || '').includes(q) ||
-        String(p.id || '').toLowerCase().includes(q);
-
-      let matchesFilter = true;
-      if (unifiedFilter === 'All' || unifiedFilter === 'ALL') {
-        matchesFilter = true;
-      } else if (unifiedFilter === 'STOCK_IN') {
-        matchesFilter = Boolean(p.inStock);
-      } else if (unifiedFilter === 'STOCK_OUT') {
-        matchesFilter = !p.inStock;
-      } else if (unifiedFilter.startsWith('CAT_')) {
-        matchesFilter = p.category === unifiedFilter.replace('CAT_', '');
-      }
-
-      return matchesSearch && matchesFilter;
+        String(p.id || '').toLowerCase().includes(q)
+      );
     });
-  }, [products, searchTerm, unifiedFilter]);
+  }, [products, searchTerm]);
 
   // Paginated products
   const paginatedProducts = useMemo(() => {
@@ -179,8 +160,8 @@ export const ProductsView: React.FC<ProductsViewProps> = ({ onOpenProductModal }
       </div>
 
       {/* KPI Stats Strip */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-        <div className="bg-white p-5 rounded-3xl border border-slate-200/80 shadow-sm flex items-center justify-between">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div className="bg-white p-4 sm:p-5 rounded-2xl sm:rounded-3xl border border-slate-200/80 shadow-sm flex items-center justify-between">
           <div>
             <span className="text-[11px] font-bold text-slate-500 uppercase">Total SKUs</span>
             <p className="text-xl font-black text-slate-900 mt-0.5">{products.length} Products</p>
@@ -190,7 +171,7 @@ export const ProductsView: React.FC<ProductsViewProps> = ({ onOpenProductModal }
           </div>
         </div>
 
-        <div className="bg-white p-5 rounded-3xl border border-slate-200/80 shadow-sm flex items-center justify-between">
+        <div className="bg-white p-4 sm:p-5 rounded-2xl sm:rounded-3xl border border-slate-200/80 shadow-sm flex items-center justify-between">
           <div>
             <span className="text-[11px] font-bold text-slate-500 uppercase">In Stock</span>
             <p className="text-xl font-black text-emerald-700 mt-0.5">{inStockCount} Active</p>
@@ -200,7 +181,7 @@ export const ProductsView: React.FC<ProductsViewProps> = ({ onOpenProductModal }
           </div>
         </div>
 
-        <div className="bg-white p-5 rounded-3xl border border-slate-200/80 shadow-sm flex items-center justify-between">
+        <div className="bg-white p-4 sm:p-5 rounded-2xl sm:rounded-3xl border border-slate-200/80 shadow-sm flex items-center justify-between">
           <div>
             <span className="text-[11px] font-bold text-slate-500 uppercase">Inventory Units</span>
             <p className="text-xl font-black text-slate-900 mt-0.5">{totalUnits.toLocaleString('en-IN')}</p>
@@ -210,7 +191,7 @@ export const ProductsView: React.FC<ProductsViewProps> = ({ onOpenProductModal }
           </div>
         </div>
 
-        <div className="bg-white p-5 rounded-3xl border border-slate-200/80 shadow-sm flex items-center justify-between">
+        <div className="bg-white p-4 sm:p-5 rounded-2xl sm:rounded-3xl border border-slate-200/80 shadow-sm flex items-center justify-between">
           <div>
             <span className="text-[11px] font-bold text-purple-600 uppercase">Catalog BV Pool</span>
             <p className="text-xl font-black text-purple-700 mt-0.5">+{totalCatalogBV} BV</p>
@@ -222,19 +203,18 @@ export const ProductsView: React.FC<ProductsViewProps> = ({ onOpenProductModal }
       </div>
 
       {/* Products Table Card (Exact iCampusPro Table Design & Neu Syntax) */}
-      <div className="neu-card p-6 space-y-4">
+      <div className="neu-card p-3.5 sm:p-6 space-y-4 min-w-0 max-w-full">
         {/* Table Header Controls */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
           <div>
             <h3 className="text-base font-black text-charcoal-900 tracking-tight">
               Product Catalog & Inventory
             </h3>
-
           </div>
 
-          <div className="flex items-center gap-2.5 flex-wrap">
+          <div className="flex items-center gap-2.5 flex-wrap w-full sm:w-auto">
             {/* Universal Search */}
-            <div className="relative">
+            <div className="relative w-full sm:w-64">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
               <input
                 type="text"
@@ -244,7 +224,7 @@ export const ProductsView: React.FC<ProductsViewProps> = ({ onOpenProductModal }
                   setSearchTerm(e.target.value);
                   setCurrentPage(1);
                 }}
-                className="w-48 sm:w-64 pl-9 pr-8 py-2 text-xs bg-slate-50 border border-slate-300 rounded-xl font-medium placeholder-slate-400 focus:bg-white focus:outline-none focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 transition-all shadow-xs"
+                className="w-full pl-9 pr-8 py-2 text-xs bg-slate-50 border border-slate-300 rounded-xl font-medium placeholder-slate-400 focus:bg-white focus:outline-none focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 transition-all shadow-xs"
               />
               {searchTerm && (
                 <button
@@ -260,68 +240,29 @@ export const ProductsView: React.FC<ProductsViewProps> = ({ onOpenProductModal }
                 </button>
               )}
             </div>
-
-            {/* Single Unified Master Filter */}
-            <select
-              value={unifiedFilter}
-              onChange={(e) => {
-                setUnifiedFilter(e.target.value);
-                setCurrentPage(1);
-              }}
-              className="px-3.5 py-2 text-xs font-bold text-slate-700 bg-slate-50 hover:bg-slate-100 border border-slate-300 rounded-xl focus:outline-none focus:border-[#0d9488] transition-all shadow-xs cursor-pointer min-w-[190px]"
-              title="All-in-One Filter"
-            >
-              <option value="All">All Products ({products.length})</option>
-              <optgroup label="── Stock Availability ──">
-                <option value="STOCK_IN">In Stock</option>
-                <option value="STOCK_OUT">Out of Stock</option>
-              </optgroup>
-              <optgroup label="── Product Categories ──">
-                {categories.filter(c => c !== 'All').map((cat) => (
-                  <option key={cat} value={`CAT_${cat}`}>
-                    {cat}
-                  </option>
-                ))}
-              </optgroup>
-            </select>
-
-            {(unifiedFilter !== 'All' || searchTerm) && (
-              <button
-                type="button"
-                onClick={() => {
-                  setUnifiedFilter('All');
-                  setSearchTerm('');
-                  setCurrentPage(1);
-                }}
-                className="text-[11px] font-bold text-[#0d9488] hover:text-[#04433d] underline cursor-pointer whitespace-nowrap"
-              >
-                Reset Filter
-              </button>
-            )}
           </div>
         </div>
 
         {/* Table Container */}
-        <div className="rounded-[10px] border border-slate-200/80 shadow-sm overflow-hidden bg-white">
-          <div ref={tableContainerRef} className="table-responsive-sliding w-full">
-            <table className="admin-table w-full">
+        <div className="rounded-[10px] border border-slate-200/80 shadow-sm overflow-hidden bg-white w-full min-w-0 max-w-full">
+          <div ref={tableContainerRef} className="table-responsive-sliding w-full min-w-0">
+            <table className="admin-table w-full min-w-[700px]">
               <thead className="bg-[#04433d] text-white uppercase text-[11px] font-bold tracking-wider">
                 <tr>
                   <th className="w-8 text-center whitespace-nowrap">#</th>
-                  <th className="w-[32%] whitespace-nowrap">Product Details</th>
-                  <th className="w-[12%] whitespace-nowrap">Category</th>
-                  <th className="text-right w-[10%] whitespace-nowrap">DP Price</th>
-                  <th className="text-right w-[10%] whitespace-nowrap">MRP</th>
-                  <th className="text-right w-[12%] whitespace-nowrap">Margin</th>
-                  <th className="w-[14%] whitespace-nowrap">Pack & Specs</th>
-                  <th className="text-center w-[10%] whitespace-nowrap">Actions</th>
+                  <th className="w-[35%] whitespace-nowrap">Product Details</th>
+                  <th className="w-[14%] whitespace-nowrap">Category</th>
+                  <th className="text-right w-[12%] whitespace-nowrap">DP Price</th>
+                  <th className="text-right w-[12%] whitespace-nowrap">MRP</th>
+                  <th className="w-[15%] whitespace-nowrap">Pack & Specs</th>
+                  <th className="text-center w-[12%] whitespace-nowrap">Actions</th>
                 </tr>
               </thead>
 
               <tbody className="divide-y divide-charcoal-300/20 font-medium text-xs">
                 {isProductsLoading ? (
                   <tr>
-                    <td colSpan={8} className="p-12 text-center text-charcoal-400">
+                    <td colSpan={7} className="p-12 text-center text-charcoal-400">
                       <Loader2 className="w-8 h-8 mx-auto mb-2 text-[#0d9488] animate-spin" />
                       <p className="font-bold text-charcoal-700">Connecting to Backend Products API...</p>
                       <p className="text-[11px] text-charcoal-400 mt-0.5">Fetching latest catalog records from /api/member/products</p>
@@ -329,7 +270,7 @@ export const ProductsView: React.FC<ProductsViewProps> = ({ onOpenProductModal }
                   </tr>
                 ) : paginatedProducts.length === 0 ? (
                   <tr>
-                    <td colSpan={8} className="p-8 text-center text-charcoal-400">
+                    <td colSpan={7} className="p-8 text-center text-charcoal-400">
                       <Package className="w-8 h-8 mx-auto mb-2 text-charcoal-300" />
                       <p className="font-semibold text-charcoal-600">No products found matching criteria</p>
                       <p className="text-[11px] text-charcoal-400 mt-0.5">Try clearing your search or category filters</p>
@@ -337,8 +278,6 @@ export const ProductsView: React.FC<ProductsViewProps> = ({ onOpenProductModal }
                   </tr>
                 ) : (
                   paginatedProducts.map((prod, idx) => {
-                    const retailMargin = Math.max(0, prod.mrp - prod.price);
-                    const marginPercent = prod.mrp > 0 ? Math.round((retailMargin / prod.mrp) * 100) : 0;
                     const itemIndex = (currentPage - 1) * itemsPerPage + idx + 1;
 
                     return (
@@ -407,12 +346,6 @@ export const ProductsView: React.FC<ProductsViewProps> = ({ onOpenProductModal }
                         {/* MRP */}
                         <td className="py-2 px-1.5 text-right text-charcoal-400 whitespace-nowrap line-through text-[11px]">
                           ₹{prod.mrp}
-                        </td>
-
-                        {/* Retail Margin */}
-                        <td className="py-2 px-1.5 text-right whitespace-nowrap">
-                          <span className="font-bold text-emerald-700 text-xs">₹{retailMargin}</span>
-                          <span className="text-[9px] text-emerald-600 ml-0.5 font-semibold">({marginPercent}%)</span>
                         </td>
 
                         {/* Pack & Specs */}

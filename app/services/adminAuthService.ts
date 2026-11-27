@@ -9,6 +9,7 @@ const getAuthHeaders = (isJson = true): Record<string, string> => {
   if (typeof window !== 'undefined') {
     const token =
       localStorage.getItem('ssh_admin_token') ||
+      localStorage.getItem('ssh_auth_token') ||
       localStorage.getItem('ssh_token') ||
       localStorage.getItem('token');
     if (token) {

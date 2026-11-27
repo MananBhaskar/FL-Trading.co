@@ -14,7 +14,6 @@ import { ToursView } from './components/ToursView';
 import { PhysicalRewardsView } from './components/PhysicalRewardsView';
 import { SettingsView } from './components/SettingsView';
 import { AdminProfileView } from './components/AdminProfileView';
-import { LoginPage } from './components/LoginPage';
 import { InvoiceModal } from './components/InvoiceModal';
 import { CreateProductView } from './components/CreateProductView';
 import { CreateTourView } from './components/CreateTourView';
@@ -23,6 +22,7 @@ import {
   RegisterAssociateModal,
   AssociateDetailModal
 } from './components/Modals';
+import { redirectToWebsiteRegister } from './utils/websiteNavigation';
 import { CheckCircle2, AlertTriangle, Info, LogOut } from 'lucide-react';
 
 const AdminContent: React.FC = () => {
@@ -66,10 +66,6 @@ const AdminContent: React.FC = () => {
     );
   }
 
-  if (!isAuthenticated) {
-    return <LoginPage />;
-  }
-
   const renderActiveView = () => {
     switch (currentTab) {
       case 'dashboard':
@@ -104,7 +100,7 @@ const AdminContent: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen flex bg-[#f8fafc]">
+    <div className="min-h-screen flex bg-[#f8fafc] w-full max-w-full overflow-x-hidden">
       {/* Sidebar with open and collapse rail support */}
       <Sidebar
         isOpen={sidebarOpen}
@@ -115,18 +111,18 @@ const AdminContent: React.FC = () => {
 
       {/* Main Container dynamically adjusts left padding based on sidebar rail state */}
       <div
-        className={`flex-1 flex flex-col min-w-0 transition-all duration-300 ease-in-out ${isSidebarCollapsed ? 'lg:pl-[68px]' : 'lg:pl-64'
+        className={`flex-1 flex flex-col min-w-0 w-full max-w-full overflow-x-hidden transition-all duration-300 ease-in-out ${isSidebarCollapsed ? 'lg:pl-[68px]' : 'lg:pl-64'
           }`}
       >
         <Header
           isSidebarCollapsed={isSidebarCollapsed}
           onToggleCollapse={() => setIsSidebarCollapsed(!isSidebarCollapsed)}
           onToggleMobileSidebar={() => setSidebarOpen(true)}
-          onOpenRegisterModal={() => setRegisterModalOpen(true)}
+          onOpenRegisterModal={() => redirectToWebsiteRegister('dashboard')}
           onOpenProductModal={() => setCurrentTab('create-product')}
         />
 
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto">
+        <main className="flex-1 p-3.5 sm:p-6 lg:p-8 max-w-7xl w-full min-w-0 mx-auto">
           {renderActiveView()}
         </main>
       </div>
