@@ -83,12 +83,10 @@ export const OrdersView: React.FC = () => {
   const getServerFilterParams = () => {
     const params: { status?: string; type?: string; search?: string } = {};
     if (searchTerm.trim()) params.search = searchTerm.trim();
-    if (unifiedFilter === 'TYPE_ACTIVATION') params.type = 'ACTIVATION';
-    else if (unifiedFilter === 'TYPE_REPURCHASE') params.type = 'REPURCHASE';
-    else if (unifiedFilter === 'PAY_PAID') params.status = 'PAID';
-    else if (unifiedFilter === 'PAY_PENDING') params.status = 'PENDING';
-    else if (unifiedFilter === 'PAY_CANCELLED') params.status = 'CANCELLED';
-    else if (unifiedFilter === 'PAY_FAILED') params.status = 'FAILED';
+    if (unifiedFilter === 'STATUS_CONFIRMED') params.status = 'Confirmed';
+    else if (unifiedFilter === 'STATUS_SHIPPED') params.status = 'Shipped';
+    else if (unifiedFilter === 'STATUS_DELIVERED') params.status = 'Delivered';
+    else if (unifiedFilter === 'STATUS_CANCELLED') params.status = 'Cancelled';
     return params;
   };
 
@@ -150,7 +148,7 @@ export const OrdersView: React.FC = () => {
         !q ||
         (o.orderId || '').toLowerCase().includes(q) ||
         (o.orderNo || '').toLowerCase().includes(q) ||
-        (o.invoiceNo || o.invoiceNumber || '').toLowerCase().includes(q) ||
+        (o.invoiceNo || '').toLowerCase().includes(q) ||
         (o.shippingAddress?.name || '').toLowerCase().includes(q) ||
         (o.memberName || '').toLowerCase().includes(q) ||
         (o.shippingAddress?.phone || '').includes(searchTerm) ||
@@ -165,18 +163,6 @@ export const OrdersView: React.FC = () => {
       let matchesFilter = true;
       if (unifiedFilter === 'ALL') {
         matchesFilter = true;
-      } else if (unifiedFilter === 'TYPE_ACTIVATION') {
-        matchesFilter = (o.orderType || o.type || '').toUpperCase() === 'ACTIVATION';
-      } else if (unifiedFilter === 'TYPE_REPURCHASE') {
-        matchesFilter = (o.orderType || o.type || '').toUpperCase() === 'REPURCHASE';
-      } else if (unifiedFilter === 'PAY_PAID') {
-        matchesFilter = (o.status || o.paymentStatus || '').toUpperCase() === 'PAID';
-      } else if (unifiedFilter === 'PAY_PENDING') {
-        matchesFilter = (o.status || o.paymentStatus || '').toUpperCase() === 'PENDING';
-      } else if (unifiedFilter === 'PAY_CANCELLED') {
-        matchesFilter = (o.status || o.paymentStatus || '').toUpperCase() === 'CANCELLED';
-      } else if (unifiedFilter === 'PAY_FAILED') {
-        matchesFilter = (o.status || o.paymentStatus || '').toUpperCase() === 'FAILED';
       } else if (unifiedFilter === 'STATUS_CONFIRMED') {
         matchesFilter = o.fulfillmentStatus === 'Confirmed';
       } else if (unifiedFilter === 'STATUS_SHIPPED') {
@@ -383,25 +369,13 @@ export const OrdersView: React.FC = () => {
                 setCurrentPage(1);
               }}
               className="px-3.5 py-2 text-xs font-bold text-slate-700 bg-slate-50 hover:bg-slate-100 border border-slate-300 rounded-xl focus:outline-none focus:border-[#0d9488] transition-all shadow-xs cursor-pointer min-w-[200px]"
-              title="Filter Orders"
+              title="Filter Orders by Fulfillment Status"
             >
               <option value="ALL">All Orders ({orders.length})</option>
-              <optgroup label="── Order Type ──">
-                <option value="TYPE_ACTIVATION">Activation Kits</option>
-                <option value="TYPE_REPURCHASE">Repurchase Orders</option>
-              </optgroup>
-              <optgroup label="── Payment Status ──">
-                <option value="PAY_PAID">Paid (Success)</option>
-                <option value="PAY_PENDING">Payment Pending</option>
-                <option value="PAY_FAILED">Payment Failed</option>
-                <option value="PAY_CANCELLED">Payment Cancelled</option>
-              </optgroup>
-              <optgroup label="── Delivery / Fulfillment ──">
-                <option value="STATUS_CONFIRMED">Confirmed (Pending Dispatch)</option>
-                <option value="STATUS_SHIPPED">Shipped in Transit</option>
-                <option value="STATUS_DELIVERED">Delivered</option>
-                <option value="STATUS_CANCELLED">Cancelled</option>
-              </optgroup>
+              <option value="STATUS_CONFIRMED">Confirmed (Pending Dispatch)</option>
+              <option value="STATUS_SHIPPED">Shipped in Transit</option>
+              <option value="STATUS_DELIVERED">Delivered</option>
+              <option value="STATUS_CANCELLED">Cancelled</option>
             </select>
 
             {(unifiedFilter !== 'ALL' || searchTerm) && (

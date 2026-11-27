@@ -173,11 +173,8 @@ export const Header: React.FC<HeaderProps> = ({
               )}
             </div>
             <div className="text-left hidden sm:block">
-              <p className="text-xs font-bold text-slate-800 leading-tight flex items-center gap-1">
+              <p className="text-xs font-bold text-slate-800 leading-tight">
                 {displayName}
-              </p>
-              <p className="text-[10px] font-semibold text-emerald-600 leading-tight">
-                Super Admin • Verified
               </p>
             </div>
             <ChevronDown className="w-4 h-4 text-slate-400" />
@@ -201,9 +198,6 @@ export const Header: React.FC<HeaderProps> = ({
                       <ShieldCheck className="w-3.5 h-3.5 text-teal-600 shrink-0" />
                     </h4>
                     <p className="text-[11px] text-slate-500">{adminUser?.id || 'SSH-10001'}</p>
-                    <span className="inline-block text-[9px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.2 rounded border border-emerald-200 mt-0.5">
-                      Verified Enterprise Master
-                    </span>
                   </div>
                 </div>
               </div>

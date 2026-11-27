@@ -102,7 +102,7 @@ export const PayoutsView: React.FC = () => {
       if (!o) return false;
       const matchesSearch =
         !q ||
-        (o.invoiceNo || o.invoiceNumber || '').toLowerCase().includes(q) ||
+        (o.invoiceNo || '').toLowerCase().includes(q) ||
         (o.orderId || '').toLowerCase().includes(q) ||
         (o.shippingAddress?.name || '').toLowerCase().includes(q) ||
         (o.shippingAddress?.phone || '').includes(q) ||
@@ -119,14 +119,6 @@ export const PayoutsView: React.FC = () => {
         matchesFilter = o.paymentStatus === 'Pending';
       } else if (userUnifiedFilter === 'STATUS_Refunded') {
         matchesFilter = o.paymentStatus === 'Refunded';
-      } else if (userUnifiedFilter === 'METHOD_Razorpay') {
-        matchesFilter = (o.paymentMethod || '').toLowerCase().includes('razorpay');
-      } else if (userUnifiedFilter === 'METHOD_UPI') {
-        matchesFilter = (o.paymentMethod || '').toLowerCase().includes('upi');
-      } else if (userUnifiedFilter === 'METHOD_Net Banking') {
-        matchesFilter =
-          (o.paymentMethod || '').toLowerCase().includes('net banking') ||
-          (o.paymentMethod || '').toLowerCase().includes('imps');
       }
 
       return matchesSearch && matchesFilter;
@@ -180,7 +172,7 @@ export const PayoutsView: React.FC = () => {
       'Items Purchased',
       'Quantity',
       'Credited BV',
-      'Taxable Value (INR)',
+      'Price (INR)',
       'CGST 6% (INR)',
       'SGST 6% (INR)',
       'Total GST 12% (INR)',
@@ -508,11 +500,10 @@ export const PayoutsView: React.FC = () => {
                   setMainTab('user-payments');
                   setUserCurrentPage(1);
                 }}
-                className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
-                  mainTab === 'user-payments'
-                    ? 'bg-[#04433d] text-white shadow-2xs'
-                    : 'text-slate-600 hover:text-slate-900'
-                }`}
+                className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${mainTab === 'user-payments'
+                  ? 'bg-[#04433d] text-white shadow-2xs'
+                  : 'text-slate-600 hover:text-slate-900'
+                  }`}
               >
                 <ArrowDownLeft className="w-3.5 h-3.5" />
                 <span>User Payments ({orders.length})</span>
@@ -524,11 +515,10 @@ export const PayoutsView: React.FC = () => {
                   setMainTab('associate-payouts');
                   setPayoutPage(1);
                 }}
-                className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
-                  mainTab === 'associate-payouts'
-                    ? 'bg-[#04433d] text-white shadow-2xs'
-                    : 'text-slate-600 hover:text-slate-900'
-                }`}
+                className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${mainTab === 'associate-payouts'
+                  ? 'bg-[#04433d] text-white shadow-2xs'
+                  : 'text-slate-600 hover:text-slate-900'
+                  }`}
               >
                 <ArrowUpRight className="w-3.5 h-3.5" />
                 <span>Associate Withdrawals ({payouts.length})</span>
@@ -606,19 +596,12 @@ export const PayoutsView: React.FC = () => {
                     setUserCurrentPage(1);
                   }}
                   className="px-3.5 py-2 text-xs bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:border-[#0d9488] outline-none font-bold text-slate-700 cursor-pointer shadow-xs min-w-[200px]"
-                  title="All-in-One Filter"
+                  title="Filter by Status"
                 >
                   <option value="all">All Payments ({orders.length})</option>
-                  <optgroup label="── Payment Status ──">
-                    <option value="STATUS_Paid">Paid (Success)</option>
-                    <option value="STATUS_Pending">Pending</option>
-                    <option value="STATUS_Refunded">Refunded</option>
-                  </optgroup>
-                  <optgroup label="── Payment Method ──">
-                    <option value="METHOD_Razorpay">Razorpay Checkout</option>
-                    <option value="METHOD_UPI">UPI Instant</option>
-                    <option value="METHOD_Net Banking">Net Banking</option>
-                  </optgroup>
+                  <option value="STATUS_Paid">Paid (Success)</option>
+                  <option value="STATUS_Pending">Pending</option>
+                  <option value="STATUS_Refunded">Refunded</option>
                 </select>
 
                 {(userUnifiedFilter !== 'all' || userSearchTerm) && (
@@ -655,7 +638,7 @@ export const PayoutsView: React.FC = () => {
                       <th className="whitespace-nowrap">Date</th>
                       <th className="whitespace-nowrap">Customer</th>
                       <th className="whitespace-nowrap">Items Purchased</th>
-                      <th className="text-right whitespace-nowrap">Taxable Value</th>
+                      <th className="text-right whitespace-nowrap">Price</th>
                       <th className="text-center whitespace-nowrap">GST (12%)</th>
                       <th className="text-right whitespace-nowrap">Grand Total</th>
                       <th className="text-center whitespace-nowrap">Payment Status</th>
@@ -716,7 +699,7 @@ export const PayoutsView: React.FC = () => {
                               </p>
                             </td>
 
-                            {/* Taxable Value */}
+                            {/* Price */}
                             <td className="py-3 px-3 text-right font-bold text-slate-800 text-xs whitespace-nowrap">
                               ₹{taxableAmount.toLocaleString('en-IN')}
                             </td>
@@ -738,13 +721,12 @@ export const PayoutsView: React.FC = () => {
                             {/* Payment Status (Clean badge) */}
                             <td className="py-3 px-3 text-center whitespace-nowrap">
                               <span
-                                className={`inline-block text-[9px] font-black px-2.5 py-0.5 rounded-full border ${
-                                  order.paymentStatus === 'Paid'
-                                    ? 'bg-emerald-100 text-emerald-800 border-emerald-300'
-                                    : order.paymentStatus === 'Pending'
+                                className={`inline-block text-[9px] font-black px-2.5 py-0.5 rounded-full border ${order.paymentStatus === 'Paid'
+                                  ? 'bg-emerald-100 text-emerald-800 border-emerald-300'
+                                  : order.paymentStatus === 'Pending'
                                     ? 'bg-amber-100 text-amber-800 border-amber-300'
                                     : 'bg-rose-100 text-rose-800 border-rose-300'
-                                }`}
+                                  }`}
                               >
                                 {order.paymentStatus === 'Paid' ? 'PAID' : order.paymentStatus}
                               </span>
@@ -808,11 +790,10 @@ export const PayoutsView: React.FC = () => {
                     setPayoutTab('pending');
                     setPayoutPage(1);
                   }}
-                  className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                    payoutTab === 'pending'
-                      ? 'bg-[#04433d] text-white shadow-2xs'
-                      : 'text-slate-600 hover:text-slate-900'
-                  }`}
+                  className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${payoutTab === 'pending'
+                    ? 'bg-[#04433d] text-white shadow-2xs'
+                    : 'text-slate-600 hover:text-slate-900'
+                    }`}
                 >
                   Pending (
                   {
@@ -827,11 +808,10 @@ export const PayoutsView: React.FC = () => {
                     setPayoutTab('processed');
                     setPayoutPage(1);
                   }}
-                  className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                    payoutTab === 'processed'
-                      ? 'bg-[#04433d] text-white shadow-2xs'
-                      : 'text-slate-600 hover:text-slate-900'
-                  }`}
+                  className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${payoutTab === 'processed'
+                    ? 'bg-[#04433d] text-white shadow-2xs'
+                    : 'text-slate-600 hover:text-slate-900'
+                    }`}
                 >
                   Processed ({payouts.filter(p => p.status === 'Processed').length})
                 </button>
@@ -841,11 +821,10 @@ export const PayoutsView: React.FC = () => {
                     setPayoutTab('all');
                     setPayoutPage(1);
                   }}
-                  className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                    payoutTab === 'all'
-                      ? 'bg-[#04433d] text-white shadow-2xs'
-                      : 'text-slate-600 hover:text-slate-900'
-                  }`}
+                  className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${payoutTab === 'all'
+                    ? 'bg-[#04433d] text-white shadow-2xs'
+                    : 'text-slate-600 hover:text-slate-900'
+                    }`}
                 >
                   All ({payouts.length})
                 </button>
@@ -954,15 +933,14 @@ export const PayoutsView: React.FC = () => {
 
                           <td className="py-3 px-2.5 text-center whitespace-nowrap">
                             <span
-                              className={`inline-block text-[9px] font-extrabold px-2 py-0.5 rounded-full border ${
-                                p.status === 'Processed'
-                                  ? 'bg-emerald-100 text-emerald-800 border-emerald-200'
-                                  : p.status === 'Approved'
+                              className={`inline-block text-[9px] font-extrabold px-2 py-0.5 rounded-full border ${p.status === 'Processed'
+                                ? 'bg-emerald-100 text-emerald-800 border-emerald-200'
+                                : p.status === 'Approved'
                                   ? 'bg-blue-100 text-blue-800 border-blue-200'
                                   : p.status === 'Pending'
-                                  ? 'bg-amber-100 text-amber-800 border-amber-200'
-                                  : 'bg-rose-100 text-rose-800 border-rose-200'
-                              }`}
+                                    ? 'bg-amber-100 text-amber-800 border-amber-200'
+                                    : 'bg-rose-100 text-rose-800 border-rose-200'
+                                }`}
                             >
                               {p.status}
                             </span>
@@ -1162,11 +1140,10 @@ export const PayoutsView: React.FC = () => {
               </div>
               <div className="flex items-center gap-2">
                 <span
-                  className={`inline-block text-[10px] font-black px-2.5 py-0.5 rounded-full border ${
-                    viewingOrderInfo.paymentStatus === 'Paid'
-                      ? 'bg-emerald-100 text-emerald-800 border-emerald-300'
-                      : 'bg-amber-100 text-amber-800 border-amber-300'
-                  }`}
+                  className={`inline-block text-[10px] font-black px-2.5 py-0.5 rounded-full border ${viewingOrderInfo.paymentStatus === 'Paid'
+                    ? 'bg-emerald-100 text-emerald-800 border-emerald-300'
+                    : 'bg-amber-100 text-amber-800 border-amber-300'
+                    }`}
                 >
                   {viewingOrderInfo.paymentStatus === 'Paid' ? 'PAID' : viewingOrderInfo.paymentStatus}
                 </span>
@@ -1266,7 +1243,7 @@ export const PayoutsView: React.FC = () => {
                 return (
                   <div className="p-4 bg-teal-50/60 rounded-2xl border border-teal-200/80 text-xs space-y-1.5">
                     <div className="flex justify-between text-slate-600">
-                      <span>Taxable Value:</span>
+                      <span>Price:</span>
                       <strong className="font-mono text-slate-800">₹{taxableAmount.toLocaleString('en-IN')}</strong>
                     </div>
                     <div className="flex justify-between text-slate-600">

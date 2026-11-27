@@ -8,7 +8,6 @@ import {
   Package,
   CreditCard,
   Settings,
-  ShieldCheck,
   UserCheck,
   LogOut,
   Palmtree,
@@ -86,7 +85,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
     },
     {
       id: 'settings',
-      label: 'Setting',
+      label: 'Settings',
       icon: Settings,
       badge: null
     }
@@ -253,50 +252,33 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
         {/* Footer Admin Info */}
         <div
-          className={`border-t border-[#0d9488]/30 bg-[#021d1a] transition-all duration-300 ${isCollapsed ? 'p-2 flex flex-col items-center gap-2' : 'p-3 space-y-2'
-            }`}
+          className={`border-t border-[#0d9488]/30 bg-[#021d1a] transition-all duration-300 ${
+            isCollapsed ? 'p-2 flex flex-col items-center gap-2' : 'p-3'
+          }`}
         >
           {isCollapsed ? (
-            /* Collapsed Admin Mini Avatar */
+            /* Collapsed Sign Out Button */
             <div className="relative group">
               <button
                 onClick={() => setIsLogoutConfirmOpen(true)}
-                className="w-10 h-10 rounded-xl bg-[#032e29] hover:bg-rose-950/50 text-teal-300 hover:text-rose-300 border border-[#0d9488]/40 flex items-center justify-center font-bold text-xs cursor-pointer transition-colors"
-                title="Super Admin • Sign Out"
+                className="w-10 h-10 rounded-xl bg-[#032e29] hover:bg-rose-950/50 text-teal-300 hover:text-rose-300 border border-[#0d9488]/40 flex items-center justify-center cursor-pointer transition-colors"
+                title="Sign Out"
               >
-                FD
+                <LogOut className="w-4 h-4" />
               </button>
               <div className="absolute left-full ml-3 top-1/2 -translate-y-1/2 px-3 py-1.5 bg-slate-900/95 text-white text-xs font-medium rounded-lg shadow-xl whitespace-nowrap z-50 pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity border border-slate-700">
-                Founder Desk • Sign Out
+                Sign Out
               </div>
             </div>
           ) : (
-            /* Expanded Admin Card with Sign Out */
-            <>
-              <div className="flex items-center justify-between p-2 rounded-xl bg-[#032e29] border border-[#0d9488]/40">
-                <div className="flex items-center gap-2.5 min-w-0">
-                  <div className="w-8 h-8 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 flex items-center justify-center font-bold text-xs shrink-0">
-                    FD
-                  </div>
-                  <div className="min-w-0">
-                    <p className="text-xs font-bold text-white flex items-center gap-1 truncate">
-                      Founder Desk
-                      <ShieldCheck className="w-3.5 h-3.5 text-teal-400 shrink-0" />
-                    </p>
-                    <p className="text-[10px] text-teal-300/70 truncate">Super Admin • SSH-10001</p>
-                  </div>
-                </div>
-                <div className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse shrink-0" title="System Live" />
-              </div>
-
-              <button
-                onClick={() => setIsLogoutConfirmOpen(true)}
-                className="w-full flex items-center justify-center gap-2 py-1.5 px-3 rounded-xl bg-[#032e29]/70 hover:bg-rose-950/40 text-teal-300 hover:text-rose-300 border border-teal-500/20 hover:border-rose-500/30 text-xs font-semibold transition-colors cursor-pointer"
-              >
-                <LogOut className="w-3.5 h-3.5" />
-                <span>Exit Portal</span>
-              </button>
-            </>
+            /* Expanded Sign Out */
+            <button
+              onClick={() => setIsLogoutConfirmOpen(true)}
+              className="w-full flex items-center justify-center gap-2 py-2 px-3 rounded-xl bg-[#032e29]/70 hover:bg-rose-950/40 text-teal-300 hover:text-rose-300 border border-teal-500/20 hover:border-rose-500/30 text-xs font-semibold transition-colors cursor-pointer"
+            >
+              <LogOut className="w-3.5 h-3.5" />
+              <span>Exit Portal</span>
+            </button>
           )}
         </div>
       </aside>

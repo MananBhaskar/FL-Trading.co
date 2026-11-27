@@ -732,8 +732,7 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
           pkg =>
             !pkg.highlights ||
             (pkg.tourType && pkg.tourType.toLowerCase() === 'product stock') ||
-            (pkg.image && (pkg.image.includes('skyfee') || pkg.image.includes('product.jpg'))) ||
-            (pkg.teamNeeded && pkg.teamNeeded.includes('Associates'))
+            (pkg.image && (pkg.image.includes('skyfee') || pkg.image.includes('product.jpg')))
         );
 
         if (hasLegacyArtifacts || parsed.length < INITIAL_TOUR_PACKAGES.length) {

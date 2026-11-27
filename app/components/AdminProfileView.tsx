@@ -206,9 +206,6 @@ export const AdminProfileView: React.FC<AdminProfileViewProps> = ({ onBack }) =>
             </div>
 
             <div className="flex flex-wrap items-center gap-3 text-xs text-teal-200/90 font-medium pt-1">
-              <span className="font-mono bg-black/40 px-2.5 py-1 rounded-lg border border-teal-400/30">
-                Admin ID: <strong className="text-white">{profile.id || 'SSH-10001'}</strong>
-              </span>
               <span className="flex items-center gap-1">
                 <Calendar className="w-3.5 h-3.5 text-teal-300" />
                 <span>Active Since: {profile.joinedDate || '01 Jan 2024'}</span>
@@ -474,13 +471,6 @@ export const AdminProfileView: React.FC<AdminProfileViewProps> = ({ onBack }) =>
 
           <div className="space-y-3 text-xs">
             <div className="flex items-center justify-between p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
-              <span className="text-slate-500 font-medium">Admin ID:</span>
-              <strong className="font-mono text-slate-900 text-sm font-black">
-                {profile.id || 'SSH-10001'}
-              </strong>
-            </div>
-
-            <div className="flex items-center justify-between p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
               <span className="text-slate-500 font-medium flex items-center gap-1.5">
                 <Building2 className="w-3.5 h-3.5 text-slate-400" />
                 <span>Organization:</span>
@@ -491,28 +481,10 @@ export const AdminProfileView: React.FC<AdminProfileViewProps> = ({ onBack }) =>
             </div>
 
             <div className="flex items-center justify-between p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
-              <span className="text-slate-500 font-medium">Account Status:</span>
-              <span className="inline-flex items-center gap-1.5 font-bold text-xs text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200">
-                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
-                <span>Verified Active</span>
-              </span>
-            </div>
-
-            <div className="flex items-center justify-between p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
               <span className="text-slate-500 font-medium">Access Level:</span>
               <strong className="text-[#04433d] font-bold">
                 {profile.role || 'Super Admin • Founder Desk'}
               </strong>
-            </div>
-
-            <div className="flex items-center justify-between p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
-              <span className="text-slate-500 font-medium flex items-center gap-1.5">
-                <Calendar className="w-3.5 h-3.5 text-slate-400" />
-                <span>Last Session Login:</span>
-              </span>
-              <span className="text-slate-800 font-mono font-medium">
-                Today, {profile.loginTime || '10:00 AM'}
-              </span>
             </div>
           </div>
         </div>
@@ -547,15 +519,6 @@ export const AdminProfileView: React.FC<AdminProfileViewProps> = ({ onBack }) =>
           </div>
 
           <div className="flex items-center gap-3">
-            <button
-              type="button"
-              onClick={() => setShowPasswordModal(true)}
-              className="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer"
-            >
-              <KeyRound className="w-3.5 h-3.5 text-[#0d9488]" />
-              <span>Change Password</span>
-            </button>
-
             <button
               type="button"
               onClick={() => setIsLogoutConfirmOpen(true)}

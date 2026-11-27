@@ -4,7 +4,6 @@ import React, { useState, useEffect } from 'react';
 import {
   Building,
   ShieldCheck,
-  Percent,
   Save,
   RefreshCw,
   Loader2
@@ -50,11 +49,11 @@ export const SettingsView: React.FC = () => {
         <div>
           <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2">
             <Building className="w-5 h-5 text-[#0d9488]" />
-            Setting & System Configurations
+            Settings & System Configurations
             {isSettingsLoading && <Loader2 className="w-4 h-4 animate-spin text-[#0d9488]" />}
           </h2>
           <p className="text-xs text-slate-500 mt-0.5">
-            Manage legal credentials, GST tax profile, corporate address, and financial settlement thresholds.
+            Manage legal credentials, GST tax profile, and corporate headquarters address.
           </p>
         </div>
 
@@ -186,98 +185,17 @@ export const SettingsView: React.FC = () => {
                 />
               </div>
             </div>
-          </div>
-        </div>
 
-        {/* Payout & Commission Rules */}
-        <div className="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-6 sm:p-7">
-          <div className="pb-4 border-b border-slate-100 flex items-center justify-between">
-            <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
-              <Percent className="w-4 h-4 text-teal-600" />
-              Financial Payout & Statutory Deductions
-            </h3>
-            <span className="text-[11px] text-slate-400">Saved directly to PostgreSQL platform settings</span>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5 mt-5">
-            <div className="p-5 bg-slate-50/80 rounded-2xl border border-slate-200/90 shadow-2xs space-y-2">
-              <label className="text-[11px] font-extrabold text-slate-500 uppercase tracking-wider block">
-                TDS Deduction (%)
-              </label>
-              <input
-                type="number"
-                min={0}
-                max={30}
-                step={0.5}
-                value={formData.tdsPercent}
-                onChange={e => setFormData({ ...formData, tdsPercent: Number(e.target.value) })}
-                className="w-full px-3 py-2 text-lg font-black text-slate-900 bg-white border border-slate-300 rounded-xl focus:border-[#0d9488] focus:outline-none"
-              />
-              <p className="text-xs text-slate-500">Section 194H Compliant on PAN</p>
+            <div className="pt-5 mt-5 border-t border-slate-200 flex justify-end">
+              <button
+                type="submit"
+                disabled={isSaving}
+                className="flex items-center gap-2 bg-gradient-to-r from-[#04433d] to-[#0d9488] hover:from-[#032e29] hover:to-[#0f766e] text-white font-bold text-xs px-6 py-2.5 rounded-xl shadow-md transition-all cursor-pointer disabled:opacity-60"
+              >
+                {isSaving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
+                <span>{isSaving ? 'Saving Settings...' : 'Save Settings to Server'}</span>
+              </button>
             </div>
-
-            <div className="p-5 bg-slate-50/80 rounded-2xl border border-slate-200/90 shadow-2xs space-y-2">
-              <label className="text-[11px] font-extrabold text-slate-500 uppercase tracking-wider block">
-                Platform & Admin Charge (%)
-              </label>
-              <input
-                type="number"
-                min={0}
-                max={30}
-                step={0.5}
-                value={formData.adminChargePercent}
-                onChange={e => setFormData({ ...formData, adminChargePercent: Number(e.target.value) })}
-                className="w-full px-3 py-2 text-lg font-black text-slate-900 bg-white border border-slate-300 rounded-xl focus:border-[#0d9488] focus:outline-none"
-              />
-              <p className="text-xs text-slate-500">Platform service & banking fee</p>
-            </div>
-
-            <div className="p-5 bg-slate-50/80 rounded-2xl border border-slate-200/90 shadow-2xs space-y-2">
-              <label className="text-[11px] font-extrabold text-slate-500 uppercase tracking-wider block">
-                Minimum Withdrawal Threshold (₹)
-              </label>
-              <input
-                type="number"
-                min={0}
-                step={50}
-                value={formData.minWithdrawal}
-                onChange={e => setFormData({ ...formData, minWithdrawal: Number(e.target.value) })}
-                className="w-full px-3 py-2 text-lg font-black text-teal-700 bg-white border border-slate-300 rounded-xl focus:border-[#0d9488] focus:outline-none"
-              />
-              <p className="text-xs text-slate-500">Threshold for associate payout claims</p>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
-            <div>
-              <label className="text-xs font-bold text-slate-700 block mb-1">Weekly Closing Schedule:</label>
-              <input
-                type="text"
-                value={formData.closingSchedule}
-                onChange={e => setFormData({ ...formData, closingSchedule: e.target.value })}
-                className="w-full px-3.5 py-2.5 text-xs bg-white border border-slate-300 rounded-xl focus:border-[#0d9488] focus:outline-none shadow-xs"
-              />
-            </div>
-            <div>
-              <label className="text-xs font-bold text-slate-700 block mb-1">Withdrawal Request Window:</label>
-              <input
-                type="text"
-                value={formData.withdrawalWindow}
-                onChange={e => setFormData({ ...formData, withdrawalWindow: e.target.value })}
-                className="w-full px-3.5 py-2.5 text-xs bg-white border border-slate-300 rounded-xl focus:border-[#0d9488] focus:outline-none shadow-xs"
-              />
-            </div>
-          </div>
-
-          <div className="pt-5 mt-5 border-t border-slate-200 flex justify-end">
-            <button
-              type="submit"
-              disabled={isSaving}
-              className="flex items-center gap-2 bg-gradient-to-r from-[#04433d] to-[#0d9488] hover:from-[#032e29] hover:to-[#0f766e] text-white font-bold text-xs px-6 py-2.5 rounded-xl shadow-md transition-all cursor-pointer disabled:opacity-60"
-            >
-              {isSaving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
-              <span>{isSaving ? 'Saving Settings...' : 'Save Settings to Server'}</span>
-            </button>
           </div>
         </div>
       </form>

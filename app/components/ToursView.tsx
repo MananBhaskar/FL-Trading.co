@@ -183,10 +183,6 @@ export const ToursView: React.FC<ToursViewProps> = ({ onOpenCreateTour }) => {
       let matchesFilter = true;
       if (winnerUnifiedFilter === 'ALL') {
         matchesFilter = true;
-      } else if (winnerUnifiedFilter === 'STATUS_Confirmed') {
-        matchesFilter = tour.status === 'Confirmed';
-      } else if (winnerUnifiedFilter === 'STATUS_Qualified') {
-        matchesFilter = tour.status === 'Qualified';
       } else if (winnerUnifiedFilter.startsWith('RANK_')) {
         matchesFilter = tour.rank === winnerUnifiedFilter.replace('RANK_', '');
       }
@@ -221,15 +217,18 @@ export const ToursView: React.FC<ToursViewProps> = ({ onOpenCreateTour }) => {
     setIsFetchingDetail(false);
   };
 
-  const handleEditPackage = async (pkg: TourPackage) => {
-    const fresh = await getTourById(pkg.id);
-    setSelectedTourPackage((fresh as TourPackage) || pkg);
+  const handleEditPackage = (pkg: TourPackage) => {
+    setSelectedTourPackage(pkg);
     setSelectedTour(null);
     if (onOpenCreateTour) {
       onOpenCreateTour();
     } else {
       setCurrentTab('create-tour');
     }
+    // Fetch fresh details in background without blocking UI navigation
+    void getTourById(pkg.id).then(fresh => {
+      if (fresh) setSelectedTourPackage(fresh as TourPackage);
+    }).catch(() => {});
   };
 
   const handleDeletePackage = (pkg: TourPackage) => {
@@ -582,20 +581,14 @@ export const ToursView: React.FC<ToursViewProps> = ({ onOpenCreateTour }) => {
                   value={winnerUnifiedFilter}
                   onChange={(e) => { setWinnerUnifiedFilter(e.target.value); setWinnerPage(1); }}
                   className="px-3.5 py-2 text-xs bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 outline-none transition-all shadow-xs font-bold text-slate-700 cursor-pointer min-w-[190px]"
-                  title="All-in-One Filter"
+                  title="Filter by Rank"
                 >
                   <option value="ALL">All Qualified Leaders ({tours.length})</option>
-                  <optgroup label="── Voucher Status ──">
-                    <option value="STATUS_Confirmed">Voucher Issued (Confirmed)</option>
-                    <option value="STATUS_Qualified">Pending Voucher (Qualified)</option>
-                  </optgroup>
-                  <optgroup label="── Tour Rank ──">
-                    <option value="RANK_Ruby">Ruby</option>
-                    <option value="RANK_Platinum">Platinum</option>
-                    <option value="RANK_Diamond">Diamond</option>
-                    <option value="RANK_Crown">Crown</option>
-                    <option value="RANK_King">King</option>
-                  </optgroup>
+                  <option value="RANK_Ruby">Ruby</option>
+                  <option value="RANK_Platinum">Platinum</option>
+                  <option value="RANK_Diamond">Diamond</option>
+                  <option value="RANK_Crown">Crown</option>
+                  <option value="RANK_King">King</option>
                 </select>
 
                 {(winnerUnifiedFilter !== 'ALL' || winnerSearch) && (

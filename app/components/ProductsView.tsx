@@ -10,7 +10,6 @@ import {
   CheckCircle2,
   Boxes,
   Zap,
-  RefreshCw,
   Loader2,
   AlertTriangle,
   X
@@ -53,7 +52,6 @@ export const ProductsView: React.FC<ProductsViewProps> = ({ onOpenProductModal }
   const [isSavingEdit, setIsSavingEdit] = useState<boolean>(false);
   const [togglingId, setTogglingId] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
-  const [isRefreshing, setIsRefreshing] = useState<boolean>(false);
   const [productToDelete, setProductToDelete] = useState<ProductItem | null>(null);
 
   useEffect(() => {
@@ -147,15 +145,6 @@ export const ProductsView: React.FC<ProductsViewProps> = ({ onOpenProductModal }
     setProductToDelete(prod);
   };
 
-  const handleManualRefresh = async () => {
-    setIsRefreshing(true);
-    try {
-      await refreshProducts();
-    } finally {
-      setIsRefreshing(false);
-    }
-  };
-
   return (
     <div className="space-y-6">
       {/* Top Banner & Header */}
@@ -173,23 +162,9 @@ export const ProductsView: React.FC<ProductsViewProps> = ({ onOpenProductModal }
               </span>
             )}
           </div>
-          <p className="text-xs text-slate-500 mt-0.5">
-            Admin ledger for distributor pricing (DP), customer MRP, Business Volume (BV), and warehouse stock.
-          </p>
         </div>
 
         <div className="flex items-center gap-2 shrink-0">
-          <button
-            type="button"
-            onClick={handleManualRefresh}
-            disabled={isRefreshing || isProductsLoading}
-            className="flex items-center gap-1.5 px-3 py-2.5 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-50 text-xs font-bold transition-all cursor-pointer disabled:opacity-50"
-            title="Fetch latest products from backend API"
-          >
-            <RefreshCw className={`w-3.5 h-3.5 ${isRefreshing || isProductsLoading ? 'animate-spin text-teal-600' : ''}`} />
-            <span>{isRefreshing || isProductsLoading ? 'Syncing...' : 'Sync APIs'}</span>
-          </button>
-
           <button
             onClick={() => {
               if (onOpenProductModal) onOpenProductModal();
@@ -254,9 +229,7 @@ export const ProductsView: React.FC<ProductsViewProps> = ({ onOpenProductModal }
             <h3 className="text-base font-black text-charcoal-900 tracking-tight">
               Product Catalog & Inventory
             </h3>
-            <p className="text-[11px] text-charcoal-500 font-medium">
-              Admin ledger for distributor pricing (DP), customer MRP, Business Volume (BV), and warehouse stock.
-            </p>
+
           </div>
 
           <div className="flex items-center gap-2.5 flex-wrap">
@@ -345,157 +318,157 @@ export const ProductsView: React.FC<ProductsViewProps> = ({ onOpenProductModal }
                 </tr>
               </thead>
 
-            <tbody className="divide-y divide-charcoal-300/20 font-medium text-xs">
-              {isProductsLoading ? (
-                <tr>
-                  <td colSpan={8} className="p-12 text-center text-charcoal-400">
-                    <Loader2 className="w-8 h-8 mx-auto mb-2 text-[#0d9488] animate-spin" />
-                    <p className="font-bold text-charcoal-700">Connecting to Backend Products API...</p>
-                    <p className="text-[11px] text-charcoal-400 mt-0.5">Fetching latest catalog records from /api/member/products</p>
-                  </td>
-                </tr>
-              ) : paginatedProducts.length === 0 ? (
-                <tr>
-                  <td colSpan={8} className="p-8 text-center text-charcoal-400">
-                    <Package className="w-8 h-8 mx-auto mb-2 text-charcoal-300" />
-                    <p className="font-semibold text-charcoal-600">No products found matching criteria</p>
-                    <p className="text-[11px] text-charcoal-400 mt-0.5">Try clearing your search or category filters</p>
-                  </td>
-                </tr>
-              ) : (
-                paginatedProducts.map((prod, idx) => {
-                  const retailMargin = Math.max(0, prod.mrp - prod.price);
-                  const marginPercent = prod.mrp > 0 ? Math.round((retailMargin / prod.mrp) * 100) : 0;
-                  const itemIndex = (currentPage - 1) * itemsPerPage + idx + 1;
+              <tbody className="divide-y divide-charcoal-300/20 font-medium text-xs">
+                {isProductsLoading ? (
+                  <tr>
+                    <td colSpan={8} className="p-12 text-center text-charcoal-400">
+                      <Loader2 className="w-8 h-8 mx-auto mb-2 text-[#0d9488] animate-spin" />
+                      <p className="font-bold text-charcoal-700">Connecting to Backend Products API...</p>
+                      <p className="text-[11px] text-charcoal-400 mt-0.5">Fetching latest catalog records from /api/member/products</p>
+                    </td>
+                  </tr>
+                ) : paginatedProducts.length === 0 ? (
+                  <tr>
+                    <td colSpan={8} className="p-8 text-center text-charcoal-400">
+                      <Package className="w-8 h-8 mx-auto mb-2 text-charcoal-300" />
+                      <p className="font-semibold text-charcoal-600">No products found matching criteria</p>
+                      <p className="text-[11px] text-charcoal-400 mt-0.5">Try clearing your search or category filters</p>
+                    </td>
+                  </tr>
+                ) : (
+                  paginatedProducts.map((prod, idx) => {
+                    const retailMargin = Math.max(0, prod.mrp - prod.price);
+                    const marginPercent = prod.mrp > 0 ? Math.round((retailMargin / prod.mrp) * 100) : 0;
+                    const itemIndex = (currentPage - 1) * itemsPerPage + idx + 1;
 
-                  return (
-                    <tr
-                      key={prod.id}
-                      className="hover:bg-white/60 transition-colors"
-                    >
-                      {/* Index */}
-                      <td className="py-2 px-1 text-center font-mono text-charcoal-500 text-[11px]">
-                        {itemIndex}
-                      </td>
+                    return (
+                      <tr
+                        key={prod.id}
+                        className="hover:bg-white/60 transition-colors"
+                      >
+                        {/* Index */}
+                        <td className="py-2 px-1 text-center font-mono text-charcoal-500 text-[11px]">
+                          {itemIndex}
+                        </td>
 
-                      {/* Product Details */}
-                      <td className="py-2 px-2">
-                        <div className="flex items-center gap-2">
-                          <div className="w-8 h-8 rounded-lg bg-charcoal-100/70 border border-charcoal-200/50 flex items-center justify-center p-0.5 shrink-0 overflow-hidden shadow-2xs">
-                            {prod.image ? (
-                              <img
-                                src={prod.image}
-                                alt={prod.name}
-                                className="w-full h-full object-contain rounded"
-                                onError={(e) => {
-                                  (e.target as HTMLElement).style.display = 'none';
-                                  const parent = (e.target as HTMLElement).parentElement;
-                                  const fallback = parent?.querySelector('.fallback-pkg-icon');
-                                  if (fallback) fallback.classList.remove('hidden');
-                                }}
+                        {/* Product Details */}
+                        <td className="py-2 px-2">
+                          <div className="flex items-center gap-2">
+                            <div className="w-8 h-8 rounded-lg bg-charcoal-100/70 border border-charcoal-200/50 flex items-center justify-center p-0.5 shrink-0 overflow-hidden shadow-2xs">
+                              {prod.image ? (
+                                <img
+                                  src={prod.image}
+                                  alt={prod.name}
+                                  className="w-full h-full object-contain rounded"
+                                  onError={(e) => {
+                                    (e.target as HTMLElement).style.display = 'none';
+                                    const parent = (e.target as HTMLElement).parentElement;
+                                    const fallback = parent?.querySelector('.fallback-pkg-icon');
+                                    if (fallback) fallback.classList.remove('hidden');
+                                  }}
+                                />
+                              ) : null}
+                              <Package
+                                className={`w-4 h-4 text-teal-600 fallback-pkg-icon ${prod.image ? 'hidden' : 'block'
+                                  }`}
                               />
-                            ) : null}
-                            <Package
-                              className={`w-4 h-4 text-teal-600 fallback-pkg-icon ${prod.image ? 'hidden' : 'block'
-                                }`}
-                            />
-                          </div>
-
-                          <div className="min-w-0 max-w-[230px]">
-                            <div className="flex items-center gap-1 flex-wrap">
-                              <h4 className="font-bold text-charcoal-900 text-xs truncate">
-                                {prod.name}
-                              </h4>
-                              {prod.isStarterKit && (
-                                <span className="bg-amber-400 text-slate-950 font-black text-[8px] uppercase px-1 py-0.2 rounded shadow-2xs shrink-0">
-                                  Kit
-                                </span>
-                              )}
                             </div>
-                            <p className="text-[10px] text-charcoal-500 font-medium truncate">
-                              {prod.size ? `${prod.size} • ${prod.packCount} Pack` : prod.tagline}
-                            </p>
+
+                            <div className="min-w-0 max-w-[230px]">
+                              <div className="flex items-center gap-1 flex-wrap">
+                                <h4 className="font-bold text-charcoal-900 text-xs truncate">
+                                  {prod.name}
+                                </h4>
+                                {prod.isStarterKit && (
+                                  <span className="bg-amber-400 text-slate-950 font-black text-[8px] uppercase px-1 py-0.2 rounded shadow-2xs shrink-0">
+                                    Kit
+                                  </span>
+                                )}
+                              </div>
+                              <p className="text-[10px] text-charcoal-500 font-medium truncate">
+                                {prod.size ? `${prod.size} • ${prod.packCount} Pack` : prod.tagline}
+                              </p>
+                            </div>
                           </div>
-                        </div>
-                      </td>
+                        </td>
 
-                      {/* Category */}
-                      <td className="py-2 px-1.5 whitespace-nowrap">
-                        <span className="text-[10px] font-bold text-charcoal-700 bg-charcoal-100 px-2 py-0.5 rounded-full border border-charcoal-200/50">
-                          {prod.category}
-                        </span>
-                      </td>
+                        {/* Category */}
+                        <td className="py-2 px-1.5 whitespace-nowrap">
+                          <span className="text-[10px] font-bold text-charcoal-700 bg-charcoal-100 px-2 py-0.5 rounded-full border border-charcoal-200/50">
+                            {prod.category}
+                          </span>
+                        </td>
 
-                      {/* DP Price */}
-                      <td className="py-2 px-1.5 text-right font-black text-charcoal-900 text-xs whitespace-nowrap">
-                        ₹{prod.price}
-                      </td>
+                        {/* DP Price */}
+                        <td className="py-2 px-1.5 text-right font-black text-charcoal-900 text-xs whitespace-nowrap">
+                          ₹{prod.price}
+                        </td>
 
-                      {/* MRP */}
-                      <td className="py-2 px-1.5 text-right text-charcoal-400 whitespace-nowrap line-through text-[11px]">
-                        ₹{prod.mrp}
-                      </td>
+                        {/* MRP */}
+                        <td className="py-2 px-1.5 text-right text-charcoal-400 whitespace-nowrap line-through text-[11px]">
+                          ₹{prod.mrp}
+                        </td>
 
-                      {/* Retail Margin */}
-                      <td className="py-2 px-1.5 text-right whitespace-nowrap">
-                        <span className="font-bold text-emerald-700 text-xs">₹{retailMargin}</span>
-                        <span className="text-[9px] text-emerald-600 ml-0.5 font-semibold">({marginPercent}%)</span>
-                      </td>
+                        {/* Retail Margin */}
+                        <td className="py-2 px-1.5 text-right whitespace-nowrap">
+                          <span className="font-bold text-emerald-700 text-xs">₹{retailMargin}</span>
+                          <span className="text-[9px] text-emerald-600 ml-0.5 font-semibold">({marginPercent}%)</span>
+                        </td>
 
-                      {/* Pack & Specs */}
-                      <td className="py-2 px-1.5 whitespace-nowrap">
-                        <p className="font-bold text-charcoal-800 text-[11px]">
-                          {prod.packCount} Pack <span className="text-charcoal-500 font-normal">({prod.padCount}p)</span>
-                        </p>
-                        <p className="text-[9px] text-charcoal-400">{prod.size}</p>
-                      </td>
+                        {/* Pack & Specs */}
+                        <td className="py-2 px-1.5 whitespace-nowrap">
+                          <p className="font-bold text-charcoal-800 text-[11px]">
+                            {prod.packCount} Pack <span className="text-charcoal-500 font-normal">({prod.padCount}p)</span>
+                          </p>
+                          <p className="text-[9px] text-charcoal-400">{prod.size}</p>
+                        </td>
 
-                      {/* Action Buttons */}
-                      <td className="py-2 px-1.5 text-center whitespace-nowrap">
-                        <div className="flex items-center justify-center gap-1">
-                          <button
-                            onClick={() => setEditingProduct({ ...prod })}
-                            className="px-2 py-1 rounded-xl text-[11px] font-bold text-[#04433d] hover:text-[#0d9488] bg-teal-50 hover:bg-teal-100 border border-teal-200 cursor-pointer flex items-center gap-1 shadow-xs transition-all"
-                            title="Edit Product Details via API"
-                          >
-                            <Edit2 className="w-3 h-3" />
-                            <span>Edit</span>
-                          </button>
-
-                          {!prod.isStarterKit && (
+                        {/* Action Buttons */}
+                        <td className="py-2 px-1.5 text-center whitespace-nowrap">
+                          <div className="flex items-center justify-center gap-1">
                             <button
-                              onClick={() => handleDelete(prod)}
-                              disabled={deletingId === prod.id}
-                              className="px-2.5 py-1.5 rounded-xl text-xs font-bold text-rose-700 hover:text-rose-900 bg-rose-50 hover:bg-rose-100 border border-rose-200 cursor-pointer flex items-center disabled:opacity-50 shadow-xs transition-all"
-                              title="Delete Product from Server"
+                              onClick={() => setEditingProduct({ ...prod })}
+                              className="px-2 py-1 rounded-xl text-[11px] font-bold text-[#04433d] hover:text-[#0d9488] bg-teal-50 hover:bg-teal-100 border border-teal-200 cursor-pointer flex items-center gap-1 shadow-xs transition-all"
+                              title="Edit Product Details via API"
                             >
-                              {deletingId === prod.id ? (
-                                <Loader2 className="w-3 h-3 animate-spin text-rose-700" />
-                              ) : (
-                                <Trash2 className="w-3 h-3" />
-                              )}
+                              <Edit2 className="w-3 h-3" />
+                              <span>Edit</span>
                             </button>
-                          )}
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                })
-              )}
-            </tbody>
-          </table>
-        </div>
 
-        {/* Table Pagination Component */}
-        <TablePagination
-          currentPage={currentPage}
-          setCurrentPage={setCurrentPage}
-          itemsPerPage={itemsPerPage}
-          setItemsPerPage={setItemsPerPage}
-          totalItems={filteredProducts.length}
-          itemLabel="Catalog Products"
-        />
-      </div>
+                            {!prod.isStarterKit && (
+                              <button
+                                onClick={() => handleDelete(prod)}
+                                disabled={deletingId === prod.id}
+                                className="px-2.5 py-1.5 rounded-xl text-xs font-bold text-rose-700 hover:text-rose-900 bg-rose-50 hover:bg-rose-100 border border-rose-200 cursor-pointer flex items-center disabled:opacity-50 shadow-xs transition-all"
+                                title="Delete Product from Server"
+                              >
+                                {deletingId === prod.id ? (
+                                  <Loader2 className="w-3 h-3 animate-spin text-rose-700" />
+                                ) : (
+                                  <Trash2 className="w-3 h-3" />
+                                )}
+                              </button>
+                            )}
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })
+                )}
+              </tbody>
+            </table>
+          </div>
+
+          {/* Table Pagination Component */}
+          <TablePagination
+            currentPage={currentPage}
+            setCurrentPage={setCurrentPage}
+            itemsPerPage={itemsPerPage}
+            setItemsPerPage={setItemsPerPage}
+            totalItems={filteredProducts.length}
+            itemLabel="Catalog Products"
+          />
+        </div>
       </div>
 
       {/* Edit Product Modal (Kept for quick inline edits) */}

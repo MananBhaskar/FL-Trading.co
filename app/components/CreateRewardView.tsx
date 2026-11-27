@@ -284,7 +284,6 @@ export const CreateRewardView: React.FC<CreateRewardViewProps> = ({ onBack }) =>
               className="px-3.5 py-1.5 text-xs font-bold text-slate-600 hover:bg-slate-100 rounded-xl border border-slate-200 cursor-pointer flex items-center gap-1.5"
             >
               <X className="w-3.5 h-3.5" />
-              <span>Cancel Edit</span>
             </button>
           )}
           <button
@@ -488,11 +487,10 @@ export const CreateRewardView: React.FC<CreateRewardViewProps> = ({ onBack }) =>
                   onDragOver={handleDragOver}
                   onDragLeave={handleDragLeave}
                   onDrop={handleDrop}
-                  className={`border-2 border-dashed rounded-2xl p-7 text-center transition-all cursor-pointer ${
-                    isDragging
+                  className={`border-2 border-dashed rounded-2xl p-7 text-center transition-all cursor-pointer ${isDragging
                       ? 'border-[#0d9488] bg-teal-50/60'
                       : 'border-slate-300 hover:border-teal-500 bg-slate-50/50 hover:bg-teal-50/20'
-                  }`}
+                    }`}
                   onClick={() => document.getElementById('reward-file-input')?.click()}
                 >
                   <input
