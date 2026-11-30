@@ -381,7 +381,7 @@ export const CreateProductView: React.FC<CreateProductViewProps> = ({ onBack }) 
                     type="number"
                     value={price}
                     onChange={(e) => setPrice(e.target.value === '' ? '' : Number(e.target.value))}
-                    placeholder="270"
+                    placeholder="250"
                     className="w-full pl-7 pr-3 py-2.5 text-sm bg-white border border-slate-300 rounded-xl focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none transition-all shadow-xs font-bold"
                     required
                   />
@@ -399,7 +399,7 @@ export const CreateProductView: React.FC<CreateProductViewProps> = ({ onBack }) 
                     type="number"
                     value={mrp}
                     onChange={(e) => setMrp(e.target.value === '' ? '' : Number(e.target.value))}
-                    placeholder="299"
+                    placeholder="250"
                     className="w-full pl-7 pr-3 py-2.5 text-sm bg-white border border-slate-300 rounded-xl focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none transition-all shadow-xs font-bold"
                     required
                   />

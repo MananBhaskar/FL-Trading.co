@@ -2533,7 +2533,7 @@ const DUMMY_REWARD_IDS = new Set(['REW-501', 'REW-502', 'REW-503', 'REW-504']);
       milestone: data.milestone || 'Month 1',
       reward: data.reward || 'Physical Milestone Gift',
       category: data.category || 'Product Stock',
-      value: data.value ? (data.value.startsWith('₹') ? data.value : `₹${data.value}`) : '₹299',
+      value: data.value ? (data.value.startsWith('₹') ? data.value : `₹${data.value}`) : '₹250',
       status: data.status || 'Claimed',
       dispatchDate: data.dispatchDate || new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }),
       courierDetails: data.courierDetails || 'Warehouse packaging in progress',
@@ -2611,7 +2611,7 @@ const DUMMY_REWARD_IDS = new Set(['REW-501', 'REW-502', 'REW-503', 'REW-504']);
       monthNumber: data.monthNumber || 1,
       reward: data.reward || 'Physical Milestone Reward',
       category: data.category || 'Product Stock',
-      value: data.value ? (data.value.startsWith('₹') ? data.value : `₹${data.value}`) : '₹299',
+      value: data.value ? (data.value.startsWith('₹') ? data.value : `₹${data.value}`) : '₹250',
       secondaryBonus: data.secondaryBonus || '',
       teamTarget: data.teamTarget || '5 Active',
       image: data.image || '/skyfee-product.jpg'

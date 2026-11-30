@@ -36,7 +36,7 @@ const normalizeCompanyConfig = (raw: Record<string, unknown>): CompanyConfig => 
   supportPhone: String(raw.supportPhone || ''),
   address: String(raw.address || ''),
   closingSchedule: String(raw.closingSchedule || 'Every Sunday 12:00 AM IST'),
-  withdrawalWindow: String(raw.withdrawalWindow || 'Monday to Wednesday'),
+  withdrawalWindow: String(raw.withdrawalWindow || 'Anytime Claims 24/7 (Admin Approval)'),
   minWithdrawal: Number(raw.minWithdrawal ?? 300),
   tdsPercent: Number(raw.tdsPercent ?? 5),
   adminChargePercent: Number(raw.adminChargePercent ?? 5)

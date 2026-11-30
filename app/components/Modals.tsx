@@ -221,7 +221,7 @@ export const RegisterAssociateModal: React.FC<{ isOpen: boolean; onClose: () => 
 
           <div className="p-3 bg-teal-50 rounded-xl border border-teal-200 flex items-center justify-between">
             <div>
-              <span className="text-xs font-bold text-teal-900 block">ID Activation (₹1,100 Starter Kit)</span>
+              <span className="text-xs font-bold text-teal-900 block">ID Activation (₹1,500 Starter Kit)</span>
               <p className="text-[11px] text-teal-700">Qualify immediately as Active Star Leader with 100 BV</p>
             </div>
             <input
@@ -321,8 +321,8 @@ export const AddProductModal: React.FC<{ isOpen: boolean; onClose: () => void }>
   const [name, setName] = useState('');
   const [tagline, setTagline] = useState('');
   const category = 'Monthly Repurchase';
-  const [price, setPrice] = useState(270);
-  const [mrp, setMrp] = useState(299);
+  const [price, setPrice] = useState(250);
+  const [mrp, setMrp] = useState(250);
   const [bv, setBv] = useState(25);
   const [packCount, setPackCount] = useState(1);
   const [padCount, setPadCount] = useState(20);
