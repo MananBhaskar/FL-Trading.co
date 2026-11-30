@@ -26,10 +26,10 @@ const DEFAULT_MILESTONES = [
   { level: 1, rank: 'Star', team: 5, generation: '₹1,500', pool: '—', reward: '1 Bonus Pack' },
   { level: 2, rank: 'Silver', team: 25, generation: '₹2,500', pool: '—', reward: '2 Bonus Packs' },
   { level: 3, rank: 'Gold', team: 125, generation: '₹6,000', pool: '—', reward: 'Dinner Set + Trophy' },
-  { level: 4, rank: 'Ruby', team: 625, generation: '₹30,000', pool: '₹25,000', reward: 'Microwave + Shimla Tour' },
-  { level: 5, rank: 'Platinum', team: 3125, generation: '₹1.50 Lakh', pool: '₹1.25 Lakh', reward: 'Smartphone + Manali' },
-  { level: 6, rank: 'Diamond', team: 15625, generation: '₹7.50 Lakh', pool: '₹6.25 Lakh', reward: 'Honda Activa + Goa' },
-  { level: 7, rank: 'Crown', team: 78125, generation: '₹37.50 Lakh', pool: '₹31.25 Lakh', reward: 'Swift Car + Singapore' },
+  { level: 4, rank: 'Ruby', team: 625, generation: '₹30,000', pool: '₹30,000', reward: 'Microwave + Shimla Tour' },
+  { level: 5, rank: 'Platinum', team: 3125, generation: '₹1.50 Lakh', pool: '₹1.50 Lakh', reward: 'Smartphone + Manali' },
+  { level: 6, rank: 'Diamond', team: 15625, generation: '₹7.50 Lakh', pool: '₹7.50 Lakh', reward: 'Honda Activa + Goa' },
+  { level: 7, rank: 'Crown', team: 78125, generation: '₹37.50 Lakh', pool: '₹37.50 Lakh', reward: 'Swift Car + Singapore' },
   { level: 8, rank: 'King', team: 390625, generation: '₹2.00 Crore', pool: '₹2.00 Crore', reward: 'BMW Car + Grand Europe' }
 ];
 

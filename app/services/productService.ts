@@ -153,7 +153,7 @@ export const productService = {
         packCount: Number(product.packCount) || 1,
         totalPack: Number(product.packCount) || 1,
         padCount: Number(product.padCount) || 20,
-        size: product.size || 'XL with Wings (280mm)',
+        size: product.size ? String(product.size).replace(/280\s*mm/gi, '290mm') : 'XL with Wings (290mm)',
         image: product.image || '/skyfee-product.jpg',
         isStarterKit: Boolean(product.isStarterKit),
         badge: product.badge || '',

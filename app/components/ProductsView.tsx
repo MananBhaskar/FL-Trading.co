@@ -584,6 +584,26 @@ export const ProductsView: React.FC<ProductsViewProps> = ({ onOpenProductModal }
                 </div>
               </div>
 
+              <div>
+                <label className="text-xs font-bold text-slate-700 block mb-1">Pad Size / Dimension:</label>
+                <select
+                  value={editingProduct.size || 'XL with Wings (290mm)'}
+                  onChange={(e) =>
+                    setEditingProduct({
+                      ...editingProduct,
+                      size: e.target.value
+                    })
+                  }
+                  className="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:border-[#0d9488]"
+                >
+                  <option value="XL with Wings (290mm)">XL with Wings (290mm)</option>
+                  <option value="XXL Overnight with Wings (320mm)">XXL Overnight with Wings (320mm)</option>
+                  <option value="Ultra Heavy Flow (350mm)">Ultra Heavy Flow (350mm)</option>
+                  <option value="Regular Day Flow (240mm)">Regular Day Flow (240mm)</option>
+                  <option value="Panty Liners (155mm)">Panty Liners (155mm)</option>
+                </select>
+              </div>
+
               <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-100">
                 <button
                   type="button"

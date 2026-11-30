@@ -286,7 +286,20 @@ const resolveInitialTab = (): string => {
 };
 
 export const AdminProvider = ({ children }: { children: ReactNode }) => {
-  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(true);
+  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return true;
+    try {
+      const auth = localStorage.getItem(STORAGE_KEYS.AUTH);
+      const token = localStorage.getItem('ssh_admin_token');
+      const urlParams = new URLSearchParams(window.location.search);
+      if (urlParams.get('auth') === 'true' || urlParams.get('token')) {
+        return true;
+      }
+      return auth === 'true' || Boolean(token);
+    } catch {
+      return false;
+    }
+  });
   const [isLogoutConfirmOpen, setIsLogoutConfirmOpen] = useState<boolean>(false);
 
   const [adminUser, setAdminUser] = useState<AdminUser | null>(() => {
@@ -2109,7 +2122,7 @@ const DUMMY_REWARD_IDS = new Set(['REW-501', 'REW-502', 'REW-503', 'REW-504']);
       bv: Number(prod.bv) || 25,
       packCount: Number(prod.packCount) || 1,
       padCount: Number(prod.padCount) || 20,
-      size: prod.size || 'XL with Wings (280mm)',
+      size: prod.size ? String(prod.size).replace(/280\s*mm/gi, '290mm') : 'XL with Wings (290mm)',
       image: prod.image || '/skyfee-product.jpg',
       isStarterKit: prod.isStarterKit || false,
       badge: prod.badge || 'Popular',

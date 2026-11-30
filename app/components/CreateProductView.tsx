@@ -479,7 +479,7 @@ export const CreateProductView: React.FC<CreateProductViewProps> = ({ onBack }) 
                   onChange={(e) => setSize(e.target.value)}
                   className="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-xl focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none transition-all shadow-xs"
                 >
-                  <option value="XL with Wings (280mm)">XL with Wings (280mm)</option>
+                  <option value="XL with Wings (290mm)">XL with Wings (290mm)</option>
                   <option value="XXL Overnight with Wings (320mm)">XXL Overnight with Wings (320mm)</option>
                   <option value="Ultra Heavy Flow (350mm)">Ultra Heavy Flow (350mm)</option>
                   <option value="Regular Day Flow (240mm)">Regular Day Flow (240mm)</option>

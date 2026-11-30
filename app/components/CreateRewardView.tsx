@@ -553,7 +553,7 @@ export const CreateRewardView: React.FC<CreateRewardViewProps> = ({ onBack }) =>
               Live Website Reward Card Preview
             </h3>
             <span className="text-[10px] font-mono text-slate-400">
-              localhost:3001/ranks-rewards
+              ranks-rewards
             </span>
           </div>
 
