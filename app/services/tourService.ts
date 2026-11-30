@@ -1,10 +1,9 @@
 import { TourQualification, TourPackage } from '../types';
 
 export const getApiBase = () => {
-  if (typeof window !== 'undefined') {
-    return process.env.NEXT_PUBLIC_API_URL || 'http://192.168.1.11:4000';
-  }
-  return process.env.NEXT_PUBLIC_API_URL || process.env.BACKEND_API_URL || 'http://192.168.1.11:4000';
+  const isLocal = typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
+  const defaultUrl = isLocal ? 'http://localhost:4000' : 'https://skyfee-backend-keshav.onrender.com';
+  return (process.env.NEXT_PUBLIC_API_URL || process.env.BACKEND_API_URL || defaultUrl).replace(/\/$/, '');
 };
 
 /**

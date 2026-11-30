@@ -253,6 +253,13 @@ export interface ProfileDataSnapshot {
   email: string;
   avatar?: string;
   address: ProfileAddressSnapshot;
+  bankDetails?: {
+    bankName?: string;
+    account?: string;
+    ifsc?: string;
+    holderName?: string;
+    upi?: string;
+  };
 }
 
 export type ProfileChangeRequestStatus = 'PENDING_APPROVAL' | 'APPROVED' | 'REJECTED';
@@ -264,6 +271,7 @@ export interface ProfileChangeRequest {
   memberId: string;
   memberCode?: string;
   memberName: string;
+  type?: 'PROFILE' | 'BANK' | 'ALL';
   currentData: ProfileDataSnapshot;
   requestedChanges: ProfileDataSnapshot;
   reason: string;

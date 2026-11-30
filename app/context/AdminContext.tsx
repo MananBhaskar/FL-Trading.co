@@ -17,6 +17,7 @@ import {
 import {
   Associate,
   BackendDashboardSummary,
+  BankDetails,
   KycRecord,
   MemberAccountStatus,
   Order,
@@ -358,6 +359,7 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
       const urlParams = new URLSearchParams(window.location.search);
       const urlToken = urlParams.get('token');
       const urlUser = urlParams.get('user');
+      const urlAuth = urlParams.get('auth');
       const createdUser = urlParams.get('userCreated');
       if (createdUser) {
         showToast('New user ' + createdUser + ' registered successfully!', 'success');
@@ -366,6 +368,10 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
           cleanUrl.searchParams.delete('userCreated');
           window.history.replaceState({}, '', cleanUrl.toString());
         } catch {}
+      }
+      if (urlAuth === 'true' || urlToken) {
+        setIsAuthenticated(true);
+        localStorage.setItem(STORAGE_KEYS.AUTH, 'true');
       }
       if (urlToken) {
         localStorage.setItem('ssh_admin_token', urlToken);
@@ -377,6 +383,15 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
             setAdminUser(parsed);
             localStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(parsed));
           }
+        } catch {}
+      }
+      if (urlAuth || urlToken || urlUser) {
+        try {
+          const cleanUrl = new URL(window.location.href);
+          cleanUrl.searchParams.delete('auth');
+          cleanUrl.searchParams.delete('token');
+          cleanUrl.searchParams.delete('user');
+          window.history.replaceState({}, '', cleanUrl.toString());
         } catch {}
       }
     } catch {}
@@ -2755,16 +2770,48 @@ const DUMMY_REWARD_IDS = new Set(['REW-501', 'REW-502', 'REW-503', 'REW-504']);
               a.referralCode === req.memberCode ||
               (req.userId !== undefined && a.dbId === req.userId);
             if (!isMatch) return a;
+            const updatedBank: BankDetails | undefined = req.requestedChanges.bankDetails
+              ? {
+                  bankName: req.requestedChanges.bankDetails.bankName || a.bankDetails?.bankName || '',
+                  account: req.requestedChanges.bankDetails.account || a.bankDetails?.account || '',
+                  ifsc: req.requestedChanges.bankDetails.ifsc || a.bankDetails?.ifsc || '',
+                  holderName: req.requestedChanges.bankDetails.holderName || a.bankDetails?.holderName || a.name,
+                  upi: req.requestedChanges.bankDetails.upi || a.bankDetails?.upi || '',
+                }
+              : a.bankDetails;
+
             return {
               ...a,
               name: req.requestedChanges.name || a.name,
               phone: req.requestedChanges.phone || a.phone,
               email: req.requestedChanges.email || a.email,
               city: req.requestedChanges.address?.city || a.city,
-              state: req.requestedChanges.address?.state || a.state
+              state: req.requestedChanges.address?.state || a.state,
+              ...(req.requestedChanges.bankDetails ? { bankDetails: updatedBank as any } : {})
             };
           })
         );
+
+        // Also sync to member's website session if running on same origin/browser
+        if (typeof window !== 'undefined' && req.requestedChanges.bankDetails) {
+          try {
+            const rawUser = localStorage.getItem('ssh_user');
+            if (rawUser) {
+              const u = JSON.parse(rawUser);
+              if (u.id === req.memberId) {
+                u.bankDetails = {
+                  bankName: req.requestedChanges.bankDetails.bankName || u.bankDetails?.bankName,
+                  account: req.requestedChanges.bankDetails.account || u.bankDetails?.account,
+                  ifsc: req.requestedChanges.bankDetails.ifsc || u.bankDetails?.ifsc,
+                  holderName: req.requestedChanges.bankDetails.holderName || u.bankDetails?.holderName,
+                  upi: req.requestedChanges.bankDetails.upi || u.bankDetails?.upi,
+                  status: 'VERIFIED'
+                };
+                localStorage.setItem('ssh_user', JSON.stringify(u));
+              }
+            }
+          } catch {}
+        }
       }
 
       showToast(

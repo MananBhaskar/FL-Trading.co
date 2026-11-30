@@ -1,13 +1,5 @@
 import { ProductItem } from '../types';
-import { tourService, resolveTourImageUrl, UploadTourImageResponse } from './tourService';
-
-// Supports relative path /api (via Next.js rewrites) or direct full backend URL
-const getApiBase = () => {
-  if (typeof window !== 'undefined') {
-    return process.env.NEXT_PUBLIC_API_URL || 'http://192.168.1.11:4000';
-  }
-  return process.env.NEXT_PUBLIC_API_URL || process.env.BACKEND_API_URL || 'http://192.168.1.11:4000';
-};
+import { tourService, resolveTourImageUrl, UploadTourImageResponse, getApiBase } from './tourService';
 
 export interface ProductsFilterParams {
   category?: string;

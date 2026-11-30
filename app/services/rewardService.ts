@@ -1,11 +1,5 @@
 import { FastTrackRewardClaim, PhysicalRewardMilestone } from '../types';
-
-const getApiBase = () => {
-  if (typeof window !== 'undefined') {
-    return process.env.NEXT_PUBLIC_API_URL || 'http://192.168.1.11:4000';
-  }
-  return process.env.NEXT_PUBLIC_API_URL || process.env.BACKEND_API_URL || 'http://192.168.1.11:4000';
-};
+import { getApiBase } from './tourService';
 
 export interface RewardsResponse {
   success: boolean;
