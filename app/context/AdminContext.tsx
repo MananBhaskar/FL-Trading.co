@@ -513,16 +513,12 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
   const logout = async (): Promise<void> => {
     await adminAuthService.logout().catch(() => {});
     if (typeof window !== 'undefined') {
-      const websiteOrigin = getWebsiteOrigin();
-
       localStorage.removeItem(STORAGE_KEYS.AUTH);
       localStorage.removeItem('ssh_admin_token');
       localStorage.removeItem('ssh_user');
       setIsAuthenticated(false);
       setAdminUser(null);
-
-      // ALWAYS redirect directly to the public website login page
-      window.location.replace(`${websiteOrigin}/login`);
+      setCurrentTabState('dashboard');
     }
   };
 
