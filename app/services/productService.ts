@@ -159,6 +159,7 @@ export const productService = {
         mrp: Number(product.mrp) || Number(product.price) || 0,
         bv: Number(product.bv) || 0,
         packCount: Number(product.packCount) || 1,
+        totalPack: Number(product.packCount) || 1,
         padCount: Number(product.padCount) || 20,
         size: product.size || 'XL with Wings (280mm)',
         image: product.image || '/skyfee-product.jpg',

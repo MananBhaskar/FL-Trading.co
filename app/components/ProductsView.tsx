@@ -538,7 +538,7 @@ export const ProductsView: React.FC<ProductsViewProps> = ({ onOpenProductModal }
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
                   <label className="text-xs font-bold text-slate-700 block mb-1">Stock Quantity:</label>
                   <input
@@ -548,6 +548,21 @@ export const ProductsView: React.FC<ProductsViewProps> = ({ onOpenProductModal }
                       setEditingProduct({
                         ...editingProduct,
                         stockQuantity: Number(e.target.value)
+                      })
+                    }
+                    className="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:border-[#0d9488]"
+                  />
+                </div>
+                <div>
+                  <label className="text-xs font-bold text-slate-700 block mb-1">Total Packs:</label>
+                  <input
+                    type="number"
+                    min={1}
+                    value={editingProduct.packCount}
+                    onChange={(e) =>
+                      setEditingProduct({
+                        ...editingProduct,
+                        packCount: Math.max(1, Number(e.target.value) || 1)
                       })
                     }
                     className="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:border-[#0d9488]"
