@@ -48,7 +48,13 @@ export const PayoutsView: React.FC = () => {
   }, []);
 
   // Primary Tab: 'user-payments' (Inflow from user orders/bills) vs 'associate-payouts' (Outflow withdrawals)
-  const [mainTab, setMainTab] = useState<'user-payments' | 'associate-payouts'>('user-payments');
+  const [mainTab, setMainTab] = useState<'user-payments' | 'associate-payouts'>(() => {
+    if (typeof window !== 'undefined') {
+      const tabParam = new URLSearchParams(window.location.search).get('tab');
+      if (tabParam === 'payouts') return 'associate-payouts';
+    }
+    return 'user-payments';
+  });
 
   // --- User Payments Ledger State ---
   const [userSearchTerm, setUserSearchTerm] = useState('');
@@ -235,6 +241,8 @@ export const PayoutsView: React.FC = () => {
   const [rejectId, setRejectId] = useState<string | null>(null);
   const [rejectReason, setRejectReason] = useState('');
   const [processingPayoutId, setProcessingPayoutId] = useState<string | null>(null);
+  const [selectedPayoutIds, setSelectedPayoutIds] = useState<string[]>([]);
+  const [isBulkProcessing, setIsBulkProcessing] = useState(false);
   const [isRunningClosing, setIsRunningClosing] = useState(false);
   const [payoutPage, setPayoutPage] = useState<number>(1);
   const [payoutItemsPerPage, setPayoutItemsPerPage] = useState<number>(6);
@@ -258,6 +266,68 @@ export const PayoutsView: React.FC = () => {
     const start = (payoutPage - 1) * payoutItemsPerPage;
     return filteredPayouts.slice(start, start + payoutItemsPerPage);
   }, [filteredPayouts, payoutPage, payoutItemsPerPage]);
+
+  const selectablePayoutIds = useMemo(() => {
+    return paginatedPayouts.map(p => p.id);
+  }, [paginatedPayouts]);
+
+  const allVisibleSelected =
+    selectablePayoutIds.length > 0 &&
+    selectablePayoutIds.every(id => selectedPayoutIds.includes(id));
+
+  const toggleSelectAllPayouts = () => {
+    if (allVisibleSelected) {
+      setSelectedPayoutIds(prev => prev.filter(id => !selectablePayoutIds.includes(id)));
+    } else {
+      setSelectedPayoutIds(prev => Array.from(new Set([...prev, ...selectablePayoutIds])));
+    }
+  };
+
+  const toggleSelectPayout = (id: string) => {
+    setSelectedPayoutIds(prev =>
+      prev.includes(id) ? prev.filter(item => item !== id) : [...prev, id]
+    );
+  };
+
+  const handleBulkApprove = async () => {
+    const pendingSelected = payouts.filter(
+      p => selectedPayoutIds.includes(p.id) && p.status === 'Pending'
+    );
+    if (pendingSelected.length === 0) {
+      showToast('Select at least one Pending payout to approve.', 'warning');
+      return;
+    }
+    setIsBulkProcessing(true);
+    try {
+      for (const item of pendingSelected) {
+        await approvePayout(item.id);
+      }
+      setSelectedPayoutIds([]);
+    } finally {
+      setIsBulkProcessing(false);
+    }
+  };
+
+  const handleBulkReject = async () => {
+    const rejectableSelected = payouts.filter(
+      p =>
+        selectedPayoutIds.includes(p.id) &&
+        (p.status === 'Pending' || p.status === 'Approved')
+    );
+    if (rejectableSelected.length === 0) {
+      showToast('Select at least one Pending/Approved payout to reject.', 'warning');
+      return;
+    }
+    setIsBulkProcessing(true);
+    try {
+      for (const item of rejectableSelected) {
+        await rejectPayout(item.id, 'Bulk rejected by administrator');
+      }
+      setSelectedPayoutIds([]);
+    } finally {
+      setIsBulkProcessing(false);
+    }
+  };
 
   const { claimableCount, carriedForwardCount } = useMemo(() => {
     if (!weeklyClosingPreview?.breakdown || !Array.isArray(weeklyClosingPreview.breakdown)) {
@@ -887,6 +957,39 @@ export const PayoutsView: React.FC = () => {
               </div>
             </div>
 
+            {selectedPayoutIds.length > 0 && (
+              <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 rounded-2xl bg-teal-50 border border-teal-200">
+                <span className="text-xs font-bold text-teal-900">
+                  {selectedPayoutIds.length} payout row(s) selected
+                </span>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    disabled={isBulkProcessing}
+                    onClick={handleBulkApprove}
+                    className="px-3 py-1.5 rounded-xl text-xs font-bold bg-[#04433d] hover:bg-[#065f56] text-white cursor-pointer disabled:opacity-50"
+                  >
+                    {isBulkProcessing ? 'Processing...' : 'Approve Selected'}
+                  </button>
+                  <button
+                    type="button"
+                    disabled={isBulkProcessing}
+                    onClick={handleBulkReject}
+                    className="px-3 py-1.5 rounded-xl text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white cursor-pointer disabled:opacity-50"
+                  >
+                    Reject Selected
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedPayoutIds([])}
+                    className="px-2.5 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:bg-white border border-slate-200 cursor-pointer"
+                  >
+                    Clear
+                  </button>
+                </div>
+              </div>
+            )}
+
             {/* Payouts Table Container (Optimized for Laptop Screens) */}
             <div className="rounded-[10px] border border-slate-200/80 shadow-sm bg-white overflow-hidden w-full min-w-0 max-w-full">
               <div
@@ -898,23 +1001,32 @@ export const PayoutsView: React.FC = () => {
                   display: 'block'
                 }}
               >
-                <table className="admin-table w-full min-w-[920px]">
+                <table className="admin-table w-full min-w-[980px]">
                   <thead className="bg-[#04433d] text-white uppercase text-[11px] font-bold tracking-wider">
                     <tr>
-                      <th className="whitespace-nowrap">Claim ID & Date</th>
-                      <th className="whitespace-nowrap">Associate</th>
-                      <th className="whitespace-nowrap">Bank / UPI</th>
-                      <th className="text-right whitespace-nowrap">Gross Claim</th>
-                      <th className="text-center whitespace-nowrap">Deductions</th>
-                      <th className="text-right whitespace-nowrap">Net Payable</th>
-                      <th className="text-center whitespace-nowrap">Status</th>
+                      <th className="w-10 text-center whitespace-nowrap">
+                        <input
+                          type="checkbox"
+                          checked={allVisibleSelected}
+                          onChange={toggleSelectAllPayouts}
+                          aria-label="Select all payouts on page"
+                          className="w-4 h-4 rounded border-slate-300 accent-teal-500 cursor-pointer"
+                        />
+                      </th>
+                      <th className="w-14 text-center whitespace-nowrap">S.No</th>
+                      <th className="whitespace-nowrap">Username</th>
+                      <th className="whitespace-nowrap">Payment Method</th>
+                      <th className="text-right whitespace-nowrap">Total Payout</th>
+                      <th className="text-right whitespace-nowrap">Withdrawal</th>
+                      <th className="text-right whitespace-nowrap">Balance Left</th>
+                      <th className="text-right whitespace-nowrap">TDS Cutout (5%)</th>
                       <th className="text-right whitespace-nowrap">Actions</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100 font-medium text-xs">
                     {paginatedPayouts.length === 0 ? (
                       <tr>
-                        <td colSpan={8} className="p-8 text-center text-slate-400">
+                        <td colSpan={9} className="p-8 text-center text-slate-400">
                           <CreditCard className="w-8 h-8 mx-auto mb-2 text-slate-300" />
                           <p className="font-semibold text-slate-600">
                             No payout records found in this view
@@ -922,106 +1034,114 @@ export const PayoutsView: React.FC = () => {
                         </td>
                       </tr>
                     ) : (
-                      paginatedPayouts.map(p => (
-                        <tr key={p.id} className="hover:bg-slate-50/70 transition-colors">
-                          <td className="py-3 px-2.5 whitespace-nowrap">
-                            <span className="font-mono text-[11px] font-bold text-slate-900 bg-slate-100 px-1.5 py-0.5 rounded border border-slate-200">
-                              {p.id}
-                            </span>
-                            <p className="text-[10px] text-slate-500 mt-0.5">{p.requestDate}</p>
+                      paginatedPayouts.map((p, idx) => {
+                        const serialNo = (payoutPage - 1) * payoutItemsPerPage + idx + 1;
+                        const totalPayout = p.totalPayout !== undefined ? p.totalPayout : p.amount;
+                        const balanceLeft =
+                          p.balanceLeft !== undefined
+                            ? p.balanceLeft
+                            : Math.max(0, totalPayout - p.amount);
+                        const tdsCutout =
+                          p.tdsCutout !== undefined
+                            ? p.tdsCutout
+                            : Number((totalPayout * 0.05).toFixed(2));
+                        const isChecked = selectedPayoutIds.includes(p.id);
+
+                        return (
+                        <tr key={p.id} className={`hover:bg-slate-50/70 transition-colors ${isChecked ? 'bg-teal-50/40' : ''}`}>
+                          {/* 1. Checkbox */}
+                          <td className="py-3 px-2.5 text-center whitespace-nowrap">
+                            <input
+                              type="checkbox"
+                              checked={isChecked}
+                              onChange={() => toggleSelectPayout(p.id)}
+                              aria-label={`Select payout ${p.id}`}
+                              className="w-4 h-4 rounded border-slate-300 accent-[#0d9488] cursor-pointer"
+                            />
                           </td>
 
+                          {/* 2. Serial No */}
+                          <td className="py-3 px-2.5 text-center font-mono text-xs font-bold text-slate-500 whitespace-nowrap">
+                            {serialNo}
+                          </td>
+
+                          {/* 3. Username */}
                           <td className="py-3 px-2.5">
                             <p className="font-bold text-slate-900 text-xs">{p.associateName}</p>
-                            <p className="text-[10px] text-slate-400 font-mono">{p.phone}</p>
+                            <p className="text-[10px] text-slate-500 font-mono">
+                              {p.associateId} {p.phone ? `• ${p.phone}` : ''}
+                            </p>
                           </td>
 
+                          {/* 4. Payment Method */}
                           <td className="py-3 px-2.5">
-                            <p className="text-[11px] font-bold text-slate-900">
-                              {p.bankDetails?.bankName || 'Direct Bank'}
-                            </p>
-                            <p className="text-[10px] font-mono text-slate-500">
+                            <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-slate-100 border border-slate-200 text-[10px] font-bold text-slate-800">
+                              {p.withdrawalMode}
+                            </span>
+                            <p className="text-[10px] font-mono text-slate-500 mt-0.5">
                               {p.withdrawalMode === 'UPI'
-                                ? p.bankDetails?.upi
-                                : p.bankDetails?.account}
+                                ? p.bankDetails?.upi || p.bankDetails?.account
+                                : `${p.bankDetails?.bankName || 'Bank'} • ${p.bankDetails?.account || ''}`}
                             </p>
                           </td>
 
-                          <td className="py-3 px-2.5 text-right font-black text-slate-900 text-xs whitespace-nowrap">
+                          {/* 5. Total Payout */}
+                          <td className="py-3 px-2.5 text-right font-bold text-slate-900 text-xs whitespace-nowrap">
+                            ₹{totalPayout.toLocaleString('en-IN')}
+                          </td>
+
+                          {/* 6. Withdrawal */}
+                          <td className="py-3 px-2.5 text-right font-black text-emerald-700 text-xs whitespace-nowrap">
                             ₹{p.amount.toLocaleString('en-IN')}
                           </td>
 
-                          <td className="py-3 px-2.5 text-center whitespace-nowrap">
-                            <span className="text-[11px] text-slate-700 font-semibold">
-                              {(p.tdsDeduction || 0) + (p.adminCharge || 0) > 0 ? (
-                                `-₹${((p.tdsDeduction || 0) + (p.adminCharge || 0)).toLocaleString('en-IN')}`
-                              ) : (
-                                <span className="text-slate-400 font-normal">₹0</span>
-                              )}
-                            </span>
+                          {/* 7. Balance Left After Withdrawal */}
+                          <td className="py-3 px-2.5 text-right font-bold text-slate-700 text-xs whitespace-nowrap">
+                            ₹{balanceLeft.toLocaleString('en-IN')}
                           </td>
 
+                          {/* 8. TDS Cutout (5% calculated from Total Payout) */}
+                          <td className="py-3 px-2.5 text-right font-bold text-amber-700 text-xs whitespace-nowrap">
+                            ₹{tdsCutout.toLocaleString('en-IN')}
+                          </td>
+
+                          {/* 9. Actions (Approve, Reject + Pay / Status) */}
                           <td className="py-3 px-2.5 text-right whitespace-nowrap">
-                            <span className="font-black text-emerald-700 text-xs">
-                              ₹{(p.netPayable !== undefined ? p.netPayable : p.amount).toLocaleString('en-IN')}
-                            </span>
-                          </td>
-
-                          <td className="py-3 px-2.5 text-center whitespace-nowrap">
-                            <span
-                              className={`inline-block text-[9px] font-extrabold px-2 py-0.5 rounded-full border ${p.status === 'Processed'
-                                ? 'bg-emerald-100 text-emerald-800 border-emerald-200'
-                                : p.status === 'Approved'
-                                  ? 'bg-blue-100 text-blue-800 border-blue-200'
-                                  : p.status === 'Pending'
-                                    ? 'bg-amber-100 text-amber-800 border-amber-200'
-                                    : 'bg-rose-100 text-rose-800 border-rose-200'
-                                }`}
-                            >
-                              {p.status}
-                            </span>
-                            {p.utrNumber && (
-                              <p className="font-mono text-[9px] text-slate-500 mt-0.5">
-                                UTR: {p.utrNumber}
-                              </p>
-                            )}
-                          </td>
-
-                          <td className="py-3 px-2.5 text-right whitespace-nowrap">
-                            <div className="flex items-center justify-end gap-1">
+                            <div className="flex items-center justify-end gap-1.5">
                               {p.status === 'Pending' && (
                                 <button
                                   type="button"
                                   disabled={processingPayoutId === p.id}
                                   onClick={() => handleApproveClaim(p.id)}
-                                  className="px-2 py-1 text-[11px] font-bold text-teal-800 bg-teal-50 hover:bg-teal-100 border border-teal-200 rounded-xl cursor-pointer shadow-xs transition-all disabled:opacity-50"
+                                  className="px-2.5 py-1 text-[11px] font-bold text-teal-800 bg-teal-50 hover:bg-teal-100 border border-teal-200 rounded-xl cursor-pointer shadow-xs transition-all disabled:opacity-50"
                                 >
                                   {processingPayoutId === p.id ? 'Approving...' : 'Approve'}
                                 </button>
                               )}
 
+                              {p.status === 'Approved' && (
+                                <button
+                                  type="button"
+                                  disabled={processingPayoutId === p.id}
+                                  onClick={() => {
+                                    setSelectedForUTR(p);
+                                    setUtrInput(`UTR${Date.now().toString().slice(-8)}`);
+                                  }}
+                                  className="px-2.5 py-1 text-[11px] font-bold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-xl flex items-center gap-1 cursor-pointer shadow-xs transition-all disabled:opacity-50"
+                                >
+                                  <Send className="w-3 h-3 text-emerald-600" /> Pay
+                                </button>
+                              )}
+
                               {(p.status === 'Pending' || p.status === 'Approved') && (
-                                <>
-                                  <button
-                                    type="button"
-                                    disabled={processingPayoutId === p.id}
-                                    onClick={() => {
-                                      setSelectedForUTR(p);
-                                      setUtrInput(`UTR${Date.now().toString().slice(-8)}`);
-                                    }}
-                                    className="px-2 py-1 text-[11px] font-bold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-xl flex items-center gap-1 cursor-pointer shadow-xs transition-all disabled:opacity-50"
-                                  >
-                                    <Send className="w-3 h-3 text-emerald-600" /> Pay
-                                  </button>
-                                  <button
-                                    type="button"
-                                    disabled={processingPayoutId === p.id}
-                                    onClick={() => setRejectId(p.id)}
-                                    className="px-2 py-1 text-[11px] font-bold text-rose-800 bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded-xl cursor-pointer shadow-xs transition-all disabled:opacity-50"
-                                  >
-                                    Reject
-                                  </button>
-                                </>
+                                <button
+                                  type="button"
+                                  disabled={processingPayoutId === p.id}
+                                  onClick={() => setRejectId(p.id)}
+                                  className="px-2.5 py-1 text-[11px] font-bold text-rose-800 bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded-xl cursor-pointer shadow-xs transition-all disabled:opacity-50"
+                                >
+                                  Reject
+                                </button>
                               )}
 
                               {p.status === 'Processed' && (
@@ -1029,10 +1149,17 @@ export const PayoutsView: React.FC = () => {
                                   <CheckCircle className="w-3 h-3" /> Settled
                                 </span>
                               )}
+
+                              {p.status === 'Rejected' && (
+                                <span className="text-[11px] font-bold text-rose-600">
+                                  Rejected
+                                </span>
+                              )}
                             </div>
                           </td>
                         </tr>
-                      ))
+                        );
+                      })
                     )}
                   </tbody>
                 </table>
