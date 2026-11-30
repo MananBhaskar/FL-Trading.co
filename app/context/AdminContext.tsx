@@ -58,6 +58,7 @@ import {
   WeeklyClosingPreviewData
 } from '../services/withdrawalService';
 import { adminAuthService } from '../services/adminAuthService';
+import { getWebsiteOrigin } from '../utils/websiteNavigation';
 
 export interface AdminUser {
   id?: string;
@@ -382,6 +383,12 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
           window.history.replaceState({}, '', cleanUrl.toString());
         } catch {}
       }
+      const urlWebsite = urlParams.get('websiteUrl');
+      if (urlWebsite) {
+        try {
+          localStorage.setItem('ssh_website_url', decodeURIComponent(urlWebsite));
+        } catch {}
+      }
       if (urlAuth === 'true' || urlToken) {
         setIsAuthenticated(true);
         localStorage.setItem(STORAGE_KEYS.AUTH, 'true');
@@ -398,21 +405,37 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
           }
         } catch {}
       }
-      if (urlAuth || urlToken || urlUser) {
+      if (urlAuth || urlToken || urlUser || urlWebsite) {
         try {
           const cleanUrl = new URL(window.location.href);
           cleanUrl.searchParams.delete('auth');
           cleanUrl.searchParams.delete('token');
           cleanUrl.searchParams.delete('user');
-          window.history.replaceState({}, '', cleanUrl.toString());
+          cleanUrl.searchParams.delete('websiteUrl');
+          window.history.replaceState({ adminSession: true, adminRoot: true }, '', cleanUrl.toString());
         } catch {}
       }
     } catch {}
     localStorage.setItem(STORAGE_KEYS.CURRENT_TAB, currentTab);
     syncUrlTab(currentTab, false);
 
-    const handlePopState = () => {
+    // Push anchor state so that pressing back from the root tab does not leave the admin portal
+    try {
+      window.history.pushState({ adminSession: true, adminRoot: true, tab: currentTab }, '', window.location.href);
+    } catch {}
+
+    const handlePopState = (e: PopStateEvent) => {
+      // Prevent browser back button from leaving the admin portal
       const urlTab = new URLSearchParams(window.location.search).get('tab');
+      if (!urlTab) {
+        // Trapped at root: stay on dashboard inside admin portal
+        try {
+          window.history.pushState({ adminSession: true, adminRoot: true, tab: 'dashboard' }, '', window.location.href);
+        } catch {}
+        setCurrentTabState('dashboard');
+        localStorage.setItem(STORAGE_KEYS.CURRENT_TAB, 'dashboard');
+        return;
+      }
       const nextTab = urlTab && VALID_ADMIN_TABS.has(urlTab) ? urlTab : 'dashboard';
       setCurrentTabState(nextTab);
       localStorage.setItem(STORAGE_KEYS.CURRENT_TAB, nextTab);
@@ -490,11 +513,16 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
   const logout = async (): Promise<void> => {
     await adminAuthService.logout().catch(() => {});
     if (typeof window !== 'undefined') {
+      const websiteOrigin = getWebsiteOrigin();
+
       localStorage.removeItem(STORAGE_KEYS.AUTH);
       localStorage.removeItem('ssh_admin_token');
       localStorage.removeItem('ssh_user');
-      const websiteUrl = process.env.NEXT_PUBLIC_WEBSITE_URL || 'http://localhost:3001/login';
-      window.location.href = websiteUrl;
+      setIsAuthenticated(false);
+      setAdminUser(null);
+
+      // ALWAYS redirect directly to the public website login page
+      window.location.replace(`${websiteOrigin}/login`);
     }
   };
 
