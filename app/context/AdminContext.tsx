@@ -86,6 +86,7 @@ interface Toast {
 interface AdminContextType {
   // Auth
   isAuthenticated: boolean;
+  isLoggingOut: boolean;
   adminUser: AdminUser | null;
   login: (email: string, pass: string) => Promise<boolean>;
   logout: () => Promise<void>;
@@ -302,6 +303,7 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
     }
   });
   const [isLogoutConfirmOpen, setIsLogoutConfirmOpen] = useState<boolean>(false);
+  const [isLoggingOut, setIsLoggingOut] = useState<boolean>(false);
 
   const [adminUser, setAdminUser] = useState<AdminUser | null>(() => {
     if (typeof window === 'undefined') {
@@ -511,6 +513,7 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
   };
 
   const logout = async (): Promise<void> => {
+    setIsLoggingOut(true);
     await adminAuthService.logout().catch(() => {});
     if (typeof window !== 'undefined') {
       const websiteOrigin = getWebsiteOrigin();
@@ -2980,6 +2983,7 @@ const DUMMY_REWARD_IDS = new Set(['REW-501', 'REW-502', 'REW-503', 'REW-504']);
     <AdminContext.Provider
       value={{
         isAuthenticated,
+        isLoggingOut,
         adminUser,
         login,
         logout,

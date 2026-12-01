@@ -23,12 +23,13 @@ import {
   AssociateDetailModal
 } from './components/Modals';
 import { AdminLoginView } from './components/AdminLoginView';
-import { redirectToWebsiteRegister, getWebsiteOrigin } from './utils/websiteNavigation';
+import { redirectToWebsiteRegister } from './utils/websiteNavigation';
 import { CheckCircle2, AlertTriangle, Info, LogOut } from 'lucide-react';
 
 const AdminContent: React.FC = () => {
   const {
     isAuthenticated,
+    isLoggingOut,
     currentTab,
     setCurrentTab,
     selectedOrder,
@@ -62,6 +63,19 @@ const AdminContent: React.FC = () => {
         <div className="flex flex-col items-center gap-3">
           <div className="w-10 h-10 border-3 border-teal-500/30 border-t-teal-400 rounded-full animate-spin" />
           <p className="text-xs font-bold text-teal-300 tracking-wider uppercase">Loading SS Healthcare Portal...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (isLoggingOut) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-[#021d1a] text-white">
+        <div className="flex flex-col items-center gap-3">
+          <div className="w-10 h-10 border-3 border-teal-500/30 border-t-teal-400 rounded-full animate-spin" />
+          <p className="text-xs font-bold text-teal-300 tracking-wider uppercase">
+            Signing out and redirecting to website...
+          </p>
         </div>
       </div>
     );
