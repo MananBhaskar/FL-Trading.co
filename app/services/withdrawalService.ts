@@ -65,6 +65,19 @@ export const normalizeWithdrawal = (input: Record<string, unknown>): PayoutReque
       })
     : 'Today';
 
+  const totalPayout =
+    input.totalPayout !== undefined
+      ? Number(input.totalPayout)
+      : gross;
+  const balanceLeft =
+    input.balanceLeft !== undefined
+      ? Number(input.balanceLeft)
+      : Math.max(0, totalPayout - gross);
+  const tdsCutout =
+    input.tdsCutout !== undefined
+      ? Number(input.tdsCutout)
+      : Number((totalPayout * 0.05).toFixed(2));
+
   return {
     ...(dbId !== undefined ? { dbId } : {}),
     id: String(input.withdrawalNo || input.referenceId || input.requestId || input.id || `WTH-${dbId || Date.now()}`),
@@ -81,6 +94,9 @@ export const normalizeWithdrawal = (input: Record<string, unknown>): PayoutReque
     pan: String(input.pan || input.panNumber || userObj.panNumber || ''),
     requestDate: formattedDate === 'Invalid Date' ? String(rawDate || 'Today') : formattedDate,
     amount: gross,
+    totalPayout,
+    balanceLeft,
+    tdsCutout,
     tdsDeduction: tds,
     adminCharge: adminFee,
     netPayable: net,

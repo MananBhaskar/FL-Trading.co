@@ -272,7 +272,7 @@ export const ProfileApprovalsView: React.FC = () => {
 
         {/* Requests List */}
         {paginatedRequests.length === 0 ? (
-          <div className="py-12 text-center text-slate-400 bg-slate-50/50 rounded-2xl border border-dashed border-slate-200">
+          <div className="h-[440px] flex flex-col items-center justify-center p-6 text-center text-slate-400 bg-slate-50/50 rounded-2xl border border-dashed border-slate-200">
             <UserCheck className="w-10 h-10 mx-auto mb-2 text-slate-400" />
             <p className="font-bold text-slate-700 text-sm">
               {searchTerm
@@ -301,7 +301,7 @@ export const ProfileApprovalsView: React.FC = () => {
             )}
           </div>
         ) : (
-          <div className="space-y-4">
+          <div className="space-y-4 h-[440px] overflow-y-auto pr-1.5">
             {paginatedRequests.map(req => {
               const nameChanged = req.currentData.name !== req.requestedChanges.name;
               const phoneChanged = req.currentData.phone !== req.requestedChanges.phone;

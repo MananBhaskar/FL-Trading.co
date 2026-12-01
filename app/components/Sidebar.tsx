@@ -61,8 +61,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
       id: 'products',
       label: 'Products',
       icon: Package,
-      badge: stats.lowStockCount > 0 ? `${stats.lowStockCount} Low` : null,
-      badgeColor: 'bg-rose-500'
+      badge: null
     },
     {
       id: 'payouts',

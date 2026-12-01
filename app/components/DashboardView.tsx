@@ -108,9 +108,7 @@ export const DashboardView: React.FC = () => {
   const totalRanked = rankDistribution.reduce((s, r) => s + r.count, 0);
 
   // Live Order Pipeline
-  const urgentOrders = orders
-    .filter(o => o.fulfillmentStatus === 'Confirmed')
-    .slice(0, 4);
+  const urgentOrders = orders.filter(o => o.fulfillmentStatus === 'Confirmed');
   const paidOrdersCount =
     dashboardSummary?.ordersPipelineCounts?.paid ??
     orders.filter(o => o.paymentStatus === 'Paid').length;
@@ -122,9 +120,9 @@ export const DashboardView: React.FC = () => {
     orders.filter(o => o.fulfillmentStatus === 'Delivered').length;
 
   // Pending Profile Edit Requests
-  const pendingProfileRequests = profileRequests
-    .filter(r => r.status === 'PENDING_APPROVAL')
-    .slice(0, 4);
+  const pendingProfileRequests = profileRequests.filter(
+    r => r.status === 'PENDING_APPROVAL'
+  );
 
   const handleQuickApprove = async (requestId: string) => {
     if (processingReqId) return;
@@ -361,10 +359,10 @@ export const DashboardView: React.FC = () => {
       </button>
 
       {/* Main Two-Column Action Queues */}
-      <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-stretch">
         {/* Left: Profile Edit Approval Queue */}
-        <div className="xl:col-span-6 neu-card p-5 flex flex-col">
-          <div className="flex items-start justify-between gap-3 pb-4 border-b border-slate-100">
+        <div className="xl:col-span-6 neu-card p-5 flex flex-col h-[480px] sm:h-[540px]">
+          <div className="flex items-start justify-between gap-3 pb-4 border-b border-slate-100 shrink-0">
             <div className="flex items-start gap-3">
               <div className="w-9 h-9 rounded-xl bg-teal-50 border border-teal-200/80 flex items-center justify-center text-[#0d9488] shrink-0 mt-0.5">
                 <UserCheck className="w-4 h-4" />
@@ -386,9 +384,9 @@ export const DashboardView: React.FC = () => {
             </button>
           </div>
 
-          <div className="mt-4 space-y-3">
+          <div className="mt-4 space-y-3 flex-1 min-h-0 overflow-y-auto pr-1.5">
             {pendingProfileRequests.length === 0 ? (
-              <div className="py-10 text-center text-slate-400 text-sm bg-slate-50/70 rounded-2xl border border-dashed border-slate-200">
+              <div className="h-full min-h-[200px] flex flex-col items-center justify-center p-6 text-center text-slate-400 text-sm bg-slate-50/70 rounded-2xl border border-dashed border-slate-200">
                 <CheckCircle className="w-8 h-8 text-emerald-500 mx-auto mb-2" />
                 <p className="font-semibold text-slate-600 text-xs">No pending profile edit requests</p>
               </div>
@@ -452,8 +450,8 @@ export const DashboardView: React.FC = () => {
         </div>
 
         {/* Right: Orders Pending Dispatch */}
-        <div className="xl:col-span-6 neu-card p-5 flex flex-col">
-          <div className="flex items-start justify-between gap-3 pb-4 border-b border-slate-100">
+        <div className="xl:col-span-6 neu-card p-5 flex flex-col h-[480px] sm:h-[540px]">
+          <div className="flex items-start justify-between gap-3 pb-4 border-b border-slate-100 shrink-0">
             <div className="flex items-start gap-3">
               <div className="w-9 h-9 rounded-xl bg-amber-50 border border-amber-200/80 flex items-center justify-center text-amber-600 shrink-0 mt-0.5">
                 <Truck className="w-4 h-4" />
@@ -469,7 +467,7 @@ export const DashboardView: React.FC = () => {
           </div>
 
           {/* Pipeline Counters */}
-          <div className="grid grid-cols-3 gap-2.5 mt-4">
+          <div className="grid grid-cols-3 gap-2.5 mt-4 shrink-0">
             <div className="px-3 py-2 rounded-xl bg-amber-50/80 border border-amber-200/80 text-center">
               <p className="text-sm font-black text-amber-800 tabular-nums">{stats.processingOrdersCount}</p>
               <p className="text-[10px] font-bold uppercase tracking-wider text-amber-700">Confirmed</p>
@@ -485,9 +483,9 @@ export const DashboardView: React.FC = () => {
           </div>
 
           {/* Urgent Order Cards */}
-          <div className="mt-4 space-y-3">
+          <div className="mt-4 space-y-3 flex-1 min-h-0 overflow-y-auto pr-1.5">
             {urgentOrders.length === 0 ? (
-              <div className="py-10 text-center text-slate-400 text-sm bg-slate-50/70 rounded-2xl border border-dashed border-slate-200">
+              <div className="h-full min-h-[200px] flex flex-col items-center justify-center p-6 text-center text-slate-400 text-sm bg-slate-50/70 rounded-2xl border border-dashed border-slate-200">
                 <CheckCircle className="w-8 h-8 text-emerald-500 mx-auto mb-2" />
                 <p className="font-semibold text-slate-600 text-xs">All current orders have been dispatched!</p>
               </div>

@@ -5,6 +5,7 @@ import {
   Users,
   Search,
   Eye,
+  Edit2,
   Trash2,
   AlertTriangle,
   X,
@@ -25,6 +26,7 @@ export const AssociatesView: React.FC = () => {
     isMembersLoading,
     refreshMembers,
     setSelectedAssociate,
+    setIsAssociateEditMode,
     deleteAssociate
   } = useAdmin();
 
@@ -298,20 +300,22 @@ export const AssociatesView: React.FC = () => {
         {/* Associates Table Container */}
         <div className="rounded-[10px] border border-slate-200/80 shadow-sm overflow-hidden bg-white w-full min-w-0 max-w-full">
           <div ref={tableContainerRef} className="table-responsive-clean w-full min-w-0">
-            <table className="admin-table w-full min-w-[750px]">
+            <table className="admin-table w-full min-w-[960px]">
               <thead className="bg-[#04433d] text-white uppercase text-[11px] font-bold tracking-wider">
                 <tr>
-                  <th className="w-[30%] whitespace-nowrap">Associate</th>
-                  <th className="w-[16%] whitespace-nowrap">Rank / Level</th>
-                  <th className="w-[26%] whitespace-nowrap">Sponsor Details</th>
-                  <th className="text-center w-[18%] whitespace-nowrap">Directs / Team</th>
-                  <th className="text-right w-[10%] whitespace-nowrap">Actions</th>
+                  <th className="w-[12%] whitespace-nowrap">User ID</th>
+                  <th className="w-[22%] whitespace-nowrap">Associate</th>
+                  <th className="w-[14%] whitespace-nowrap">Password</th>
+                  <th className="w-[13%] whitespace-nowrap">Rank / Level</th>
+                  <th className="w-[18%] whitespace-nowrap">Sponsor Details</th>
+                  <th className="text-center w-[11%] whitespace-nowrap">Directs / Team</th>
+                  <th className="text-center w-[10%] whitespace-nowrap">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-charcoal-300/20 font-medium text-xs">
                 {paginatedAssociates.length === 0 ? (
                   <tr>
-                    <td colSpan={5} className="p-8 text-center text-charcoal-400">
+                    <td colSpan={7} className="p-8 text-center text-charcoal-400">
                       <Users className="w-8 h-8 mx-auto mb-2 text-charcoal-300" />
                       <p className="font-semibold text-charcoal-600">No associates found matching criteria</p>
                       <p className="text-[11px] text-charcoal-400 mt-0.5">Try clearing your search or filter options</p>
@@ -319,74 +323,103 @@ export const AssociatesView: React.FC = () => {
                   </tr>
                 ) : (
                   paginatedAssociates.map((assoc) => (
-                    <tr key={assoc.id} className="hover:bg-white/60 transition-colors">
-                      {/* Associate Info */}
-                      <td className="py-2.5 px-2.5">
-                        <div className="flex items-center gap-2.5">
-                          <div className="w-7 h-7 rounded-full bg-gradient-to-tr from-teal-600 to-teal-400 text-white flex items-center justify-center font-black text-[11px] shadow-xs shrink-0">
-                            {(assoc.name || 'A').charAt(0).toUpperCase()}
-                          </div>
-                          <div className="min-w-0">
-                            <div className="flex items-center gap-1.5 flex-wrap">
-                              <span className="font-bold text-charcoal-900 truncate">{assoc.name}</span>
-                              <span className="font-mono text-[9px] font-semibold bg-charcoal-100 text-charcoal-600 px-1 py-0.2 rounded border border-charcoal-200/60">
-                                {assoc.id}
-                              </span>
+                      <tr key={assoc.id} className="hover:bg-white/60 transition-colors">
+                        {/* User ID */}
+                        <td className="py-2.5 px-2.5 text-center whitespace-nowrap">
+                          <span className="font-mono text-[11px] font-bold bg-teal-50 text-[#04433d] px-2 py-1 rounded-lg border border-teal-200/80 inline-block">
+                            {assoc.id}
+                          </span>
+                        </td>
+
+                        {/* Associate Info */}
+                        <td className="py-2.5 px-2.5">
+                          <div className="flex items-center gap-2.5">
+                            <div className="w-7 h-7 rounded-full bg-gradient-to-tr from-teal-600 to-teal-400 text-white flex items-center justify-center font-black text-[11px] shadow-xs shrink-0">
+                              {(assoc.name || 'A').charAt(0).toUpperCase()}
+                            </div>
+                            <div className="min-w-0">
+                              <span className="font-bold text-charcoal-900 truncate block">{assoc.name}</span>
+                              {assoc.phone && (
+                                <span className="text-[10px] text-slate-500 font-mono block">{assoc.phone}</span>
+                              )}
                             </div>
                           </div>
-                        </div>
-                      </td>
+                        </td>
 
-                      {/* Rank */}
-                      <td className="py-2.5 px-2.5 whitespace-nowrap">
-                        <span
-                          className={`inline-block text-[10px] font-extrabold px-2.5 py-0.5 rounded-full border shadow-2xs ${getRankBadgeClass(
-                            assoc.rank
-                          )}`}
-                        >
-                          {assoc.rank}
-                        </span>
-                      </td>
+                        {/* Password */}
+                        <td className="py-2.5 px-2.5 text-center whitespace-nowrap">
+                          <span className="font-mono text-[11px] font-bold text-slate-700 bg-slate-50 px-2.5 py-1 rounded-lg border border-slate-200/80 inline-block">
+                            {assoc.password && assoc.password.trim() !== '' ? assoc.password : '••••••••'}
+                          </span>
+                        </td>
 
-                      {/* Sponsor */}
-                      <td className="py-2.5 px-2.5 whitespace-nowrap">
-                        <p className="font-bold text-charcoal-800 text-xs">{assoc.sponsorName}</p>
-                        {assoc.sponsorId && (
-                          <p className="font-mono text-[9px] text-charcoal-400 mt-0.5">{assoc.sponsorId}</p>
-                        )}
-                      </td>
-
-                      {/* Directs / Team */}
-                      <td className="py-2.5 px-2.5 text-center whitespace-nowrap">
-                        <div className="inline-flex items-center gap-1 bg-charcoal-50/70 px-2 py-0.5 rounded-lg border border-charcoal-200/50 text-[11px] font-bold text-charcoal-700">
-                          <span className="text-royal-700">{assoc.directCount} Directs</span>
-                          <span className="text-charcoal-300">/</span>
-                          <span className="text-charcoal-600">{assoc.teamSize} Team</span>
-                        </div>
-                      </td>
-
-                      {/* Actions */}
-                      <td className="py-2.5 px-2.5 text-right whitespace-nowrap">
-                        <div className="flex items-center justify-end gap-1.5">
-                          <button
-                            onClick={() => setSelectedAssociate(assoc)}
-                            className="px-2.5 py-1 rounded-xl text-xs font-bold text-[#04433d] hover:text-[#0d9488] bg-teal-50 hover:bg-teal-100 border border-teal-200 cursor-pointer flex items-center gap-1 shadow-2xs transition-all"
-                            title={`Manage ${assoc.name}`}
+                        {/* Rank */}
+                        <td className="py-2.5 px-2.5 text-center whitespace-nowrap">
+                          <span
+                            className={`inline-block text-[10px] font-extrabold px-2.5 py-0.5 rounded-full border shadow-2xs ${getRankBadgeClass(
+                              assoc.rank
+                            )}`}
                           >
-                            <Eye className="w-3.5 h-3.5 text-[#0d9488]" />
-                            <span>Manage</span>
-                          </button>
-                          <button
-                            onClick={() => setAssociateToDelete(assoc)}
-                            className="p-1 rounded-xl text-rose-700 hover:text-rose-900 bg-rose-50 hover:bg-rose-100 border border-rose-200/80 cursor-pointer flex items-center shadow-2xs transition-all"
-                            title={`Delete ${assoc.name}`}
-                            aria-label={`Delete user ${assoc.name}`}
-                          >
-                            <Trash2 className="w-3.5 h-3.5 text-rose-600" />
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
+                            {assoc.rank}
+                          </span>
+                        </td>
+
+                        {/* Sponsor */}
+                        <td className="py-2.5 px-2.5 text-center whitespace-nowrap">
+                          <p className="font-bold text-charcoal-800 text-xs">{assoc.sponsorName}</p>
+                          {assoc.sponsorId && (
+                            <p className="font-mono text-[9px] text-charcoal-400 mt-0.5">{assoc.sponsorId}</p>
+                          )}
+                        </td>
+
+                        {/* Directs / Team */}
+                        <td className="py-2.5 px-2.5 text-center whitespace-nowrap">
+                          <div className="inline-flex items-center gap-1 bg-charcoal-50/70 px-2 py-0.5 rounded-lg border border-charcoal-200/50 text-[11px] font-bold text-charcoal-700">
+                            <span className="text-royal-700">{assoc.directCount} Directs</span>
+                            <span className="text-charcoal-300">/</span>
+                            <span className="text-charcoal-600">{assoc.teamSize} Team</span>
+                          </div>
+                        </td>
+
+                        {/* Actions */}
+                        <td className="py-2.5 px-2.5 text-center whitespace-nowrap">
+                          <div className="flex items-center justify-center gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setIsAssociateEditMode(true);
+                                setSelectedAssociate(assoc);
+                              }}
+                              className="px-2.5 py-1 rounded-xl text-xs font-bold text-amber-800 hover:text-amber-950 bg-amber-50 hover:bg-amber-100 border border-amber-200 cursor-pointer flex items-center gap-1 shadow-2xs transition-all"
+                              title={`Edit ${assoc.name} & Password`}
+                            >
+                              <Edit2 className="w-3 h-3 text-amber-700" />
+                              <span>Edit</span>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setIsAssociateEditMode(false);
+                                setSelectedAssociate(assoc);
+                              }}
+                              className="px-2.5 py-1 rounded-xl text-xs font-bold text-[#04433d] hover:text-[#0d9488] bg-teal-50 hover:bg-teal-100 border border-teal-200 cursor-pointer flex items-center gap-1 shadow-2xs transition-all"
+                              title={`Manage ${assoc.name}`}
+                            >
+                              <Eye className="w-3.5 h-3.5 text-[#0d9488]" />
+                              <span>Manage</span>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setAssociateToDelete(assoc)}
+                              className="p-1 rounded-xl text-rose-700 hover:text-rose-900 bg-rose-50 hover:bg-rose-100 border border-rose-200/80 cursor-pointer flex items-center shadow-2xs transition-all"
+                              title={`Delete ${assoc.name}`}
+                              aria-label={`Delete user ${assoc.name}`}
+                            >
+                              <Trash2 className="w-3.5 h-3.5 text-rose-600" />
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
                   ))
                 )}
               </tbody>

@@ -23,6 +23,7 @@ export interface Associate {
   dbId?: number;
   referralCode?: string;
   id: string;
+  password?: string;
   name: string;
   email: string;
   phone: string;
@@ -156,6 +157,9 @@ export interface PayoutRequest {
   pan: string;
   requestDate: string;
   amount: number;
+  totalPayout?: number;
+  balanceLeft?: number;
+  tdsCutout?: number;
   tdsDeduction: number;
   adminCharge: number;
   netPayable: number;

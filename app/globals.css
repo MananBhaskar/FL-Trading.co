@@ -41,7 +41,10 @@
     overflow-x: hidden;
   }
 
-  button, input, select, textarea {
+  button,
+  input,
+  select,
+  textarea {
     font-family: inherit;
   }
 }
@@ -79,6 +82,9 @@
   white-space: nowrap !important;
   text-align: center !important;
   vertical-align: middle;
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 10 !important;
 }
 
 .admin-table thead th:last-child {
@@ -108,9 +114,11 @@
   border-right: none !important;
 }
 
-/* Responsive table: fits naturally on desktop, slides smoothly if content overflows */
+/* Responsive table: fixed height with vertical & horizontal scrollbars */
 .table-responsive-clean {
   overflow-x: auto !important;
+  overflow-y: auto !important;
+  height: 440px !important;
   width: 100% !important;
   max-width: 100% !important;
   min-width: 0 !important;
@@ -119,21 +127,27 @@
   scrollbar-width: thin !important;
   scrollbar-color: #0d9488 #f1f5f9 !important;
 }
+
 .table-responsive-clean::-webkit-scrollbar {
+  width: 6px !important;
   height: 6px !important;
 }
+
 .table-responsive-clean::-webkit-scrollbar-track {
   background: #f1f5f9 !important;
   border-radius: 4px !important;
 }
+
 .table-responsive-clean::-webkit-scrollbar-thumb {
   background: #0d9488 !important;
   border-radius: 4px !important;
 }
 
-/* Responsive sliding table with prominent, smooth horizontal scrollbar */
+/* Responsive sliding table with fixed height and prominent smooth scrollbars */
 .table-responsive-sliding {
   overflow-x: auto !important;
+  overflow-y: auto !important;
+  height: 440px !important;
   width: 100% !important;
   max-width: 100% !important;
   min-width: 0 !important;
@@ -142,18 +156,23 @@
   scrollbar-width: thin !important;
   scrollbar-color: #04433d #f1f5f9 !important;
 }
+
 .table-responsive-sliding::-webkit-scrollbar {
+  width: 8px !important;
   height: 8px !important;
   display: block !important;
 }
+
 .table-responsive-sliding::-webkit-scrollbar-track {
   background: #f1f5f9 !important;
   border-radius: 4px !important;
 }
+
 .table-responsive-sliding::-webkit-scrollbar-thumb {
   background: #04433d !important;
   border-radius: 4px !important;
 }
+
 .table-responsive-sliding::-webkit-scrollbar-thumb:hover {
   background: #0d9488 !important;
 }
@@ -162,6 +181,7 @@
 .no-scrollbar::-webkit-scrollbar {
   display: none !important;
 }
+
 .no-scrollbar {
   -ms-overflow-style: none !important;
   scrollbar-width: none !important;

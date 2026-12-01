@@ -251,7 +251,7 @@ export const CreateRewardView: React.FC<CreateRewardViewProps> = ({ onBack }) =>
   const previewTeamTarget = teamTarget.trim() || 'Target Active';
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto pb-12">
+    <div className="space-y-6 w-full pb-12">
       {/* Top Header Bar */}
       <div className="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div className="flex items-center gap-3">
