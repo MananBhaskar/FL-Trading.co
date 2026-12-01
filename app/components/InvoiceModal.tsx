@@ -33,10 +33,6 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({ order, onClose }) =>
     window.print();
   };
 
-  const taxableAmount = order.taxBreakdown?.taxableAmount || Math.round(order.amount / 1.12);
-  const cgst = order.taxBreakdown?.cgst || Math.round(taxableAmount * 0.06);
-  const sgst = order.taxBreakdown?.sgst || Math.round(taxableAmount * 0.06);
-
   return (
     <div
       className="fixed inset-0 bg-slate-900/70 backdrop-blur-xs flex items-center justify-center z-50 p-3 sm:p-6 overflow-hidden print:p-0 print:bg-white print:static print:inset-auto print:block print:h-auto"
@@ -51,7 +47,7 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({ order, onClose }) =>
         {/* Modal Action Bar (Sticky at top, hidden in print) */}
         <div className="shrink-0 print:hidden p-3.5 sm:px-6 border-b border-slate-200 flex items-center justify-between bg-slate-50/95 backdrop-blur-xs rounded-t-3xl z-10">
           <div className="flex items-center gap-2">
-            <span className="font-bold text-slate-800 text-xs sm:text-sm">Official GST Tax Invoice Preview</span>
+            <span className="font-bold text-slate-800 text-xs sm:text-sm">Official Invoice Preview</span>
             <span className="text-[11px] bg-emerald-100 text-emerald-800 font-bold px-2 py-0.5 rounded border border-emerald-300">
               Original For Recipient
             </span>
@@ -175,16 +171,13 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({ order, onClose }) =>
                   <th className="py-2.5 px-3 border-r border-[#0d9488]/40">Item & Description</th>
                   <th className="py-2.5 px-2 text-center border-r border-[#0d9488]/40">HSN</th>
                   <th className="py-2.5 px-2 text-center border-r border-[#0d9488]/40">Qty</th>
-                  <th className="py-2.5 px-3 text-right border-r border-[#0d9488]/40">Taxable</th>
-                  <th className="py-2.5 px-3 text-right border-r border-[#0d9488]/40">GST 12%</th>
+                  <th className="py-2.5 px-3 text-right border-r border-[#0d9488]/40">Price (₹)</th>
                   <th className="py-2.5 px-3 text-right">Total (₹)</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-200">
                 {order.items.map((item, idx) => {
                   const itemPrice = item.price * item.quantity;
-                  const lineTaxable = Math.round(itemPrice / 1.12);
-                  const lineTax = itemPrice - lineTaxable;
                   return (
                     <tr key={idx} className="hover:bg-slate-50/70 border-b border-slate-200">
                       <td className="py-2.5 px-3 border-r border-slate-200">
@@ -195,8 +188,7 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({ order, onClose }) =>
                       </td>
                       <td className="py-2.5 px-2 text-center font-mono border-r border-slate-200">96190010</td>
                       <td className="py-2.5 px-2 text-center font-bold border-r border-slate-200">{item.quantity}</td>
-                      <td className="py-2.5 px-3 text-right font-mono border-r border-slate-200">₹{lineTaxable.toLocaleString('en-IN')}</td>
-                      <td className="py-2.5 px-3 text-right font-mono border-r border-slate-200">₹{lineTax.toLocaleString('en-IN')}</td>
+                      <td className="py-2.5 px-3 text-right font-mono border-r border-slate-200">₹{item.price.toLocaleString('en-IN')}</td>
                       <td className="py-2.5 px-3 text-right font-black text-slate-900">
                         ₹{itemPrice.toLocaleString('en-IN')}
                       </td>
@@ -220,16 +212,12 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({ order, onClose }) =>
 
             <div className="w-full sm:w-72 space-y-1.5">
               <div className="flex justify-between text-slate-600">
-                <span>Taxable Value:</span>
-                <span className="font-mono">₹{taxableAmount.toLocaleString('en-IN')}</span>
+                <span>Subtotal:</span>
+                <span className="font-mono">₹{order.amount.toLocaleString('en-IN')}</span>
               </div>
               <div className="flex justify-between text-slate-600">
-                <span>CGST (6.0%):</span>
-                <span className="font-mono">₹{cgst.toLocaleString('en-IN')}</span>
-              </div>
-              <div className="flex justify-between text-slate-600">
-                <span>SGST (6.0%):</span>
-                <span className="font-mono">₹{sgst.toLocaleString('en-IN')}</span>
+                <span>GST (0%):</span>
+                <span className="font-mono">₹0</span>
               </div>
               <div className="flex justify-between text-slate-600">
                 <span>Shipping Charges:</span>

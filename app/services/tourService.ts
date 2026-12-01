@@ -283,30 +283,30 @@ export const tourService = {
   },
 
   /**
-   * 7. POST Upload Admin Image (multipart/form-data)
-   * Endpoint: POST /api/admin/upload?type=tours|products
+   * 7. POST Upload Admin Image directly to Cloudinary (unsigned upload)
    */
-  async uploadAdminImage(file: File, type: 'tours' | 'products' = 'tours'): Promise<UploadTourImageResponse> {
+  async uploadAdminImage(file: File, type: 'tours' | 'products' | 'rewards' = 'tours'): Promise<UploadTourImageResponse> {
     try {
-      const base = getApiBase();
+      const cloudName = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME || 'dmg9lwx9a';
+      const uploadPreset = process.env.NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET || 'ss-healthcare';
       const formData = new FormData();
       formData.append('file', file);
+      formData.append('upload_preset', uploadPreset);
+      formData.append('folder', `ss-healthcare/${type}`);
 
-      const res = await fetch(`${base}/api/admin/upload?type=${encodeURIComponent(type)}`, {
+      const res = await fetch(`https://api.cloudinary.com/v1_1/${cloudName}/image/upload`, {
         method: 'POST',
-        headers: getAuthHeaders(false),
         body: formData
       });
 
       const data = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        throw new Error(data.error || data.message || `Upload failed with status ${res.status}`);
+      if (!res.ok || !data?.secure_url) {
+        throw new Error(data?.error?.message || `Upload failed with status ${res.status}`);
       }
-      const rawUrl = data.url || data.data?.url || data.data?.path || '';
       return {
         success: true,
-        url: resolveTourImageUrl(rawUrl),
-        data: data.data
+        url: data.secure_url,
+        data
       };
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : String(err);

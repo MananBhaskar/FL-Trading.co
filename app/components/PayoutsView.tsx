@@ -13,7 +13,6 @@ import {
   ArrowUpRight,
   ShieldCheck,
   Receipt,
-  Layers,
   Eye,
   X,
   RefreshCw,
@@ -38,7 +37,8 @@ export const PayoutsView: React.FC = () => {
     weeklyClosingPreview,
     refreshWeeklyClosingPreview,
     runSundayClosing,
-    showToast
+    showToast,
+    t
   } = useAdmin();
 
   useEffect(() => {
@@ -48,19 +48,13 @@ export const PayoutsView: React.FC = () => {
   }, []);
 
   // Primary Tab: 'user-payments' (Inflow from user orders/bills) vs 'associate-payouts' (Outflow withdrawals)
-  const [mainTab, setMainTab] = useState<'user-payments' | 'associate-payouts'>(() => {
-    if (typeof window !== 'undefined') {
-      const tabParam = new URLSearchParams(window.location.search).get('tab');
-      if (tabParam === 'payouts') return 'associate-payouts';
-    }
-    return 'user-payments';
-  });
+  const [mainTab, setMainTab] = useState<'user-payments' | 'associate-payouts'>('user-payments');
 
   // --- User Payments Ledger State ---
   const [userSearchTerm, setUserSearchTerm] = useState('');
   const [userUnifiedFilter, setUserUnifiedFilter] = useState<string>('all');
   const [userCurrentPage, setUserCurrentPage] = useState<number>(1);
-  const [userItemsPerPage, setUserItemsPerPage] = useState<number>(6);
+  const [userItemsPerPage, setUserItemsPerPage] = useState<number>(10);
   const userTableRef = useRef<HTMLDivElement>(null);
 
   // State for Customer & Order Detail Modal (Eye Button)
@@ -84,19 +78,14 @@ export const PayoutsView: React.FC = () => {
     }
   }, [userCurrentPage]);
 
-  // Tax and Billing Calculation Helper (aligned with GST Tax Invoice Slip)
+  // Billing Calculation Helper (0% GST)
   const getBillingDetails = (order: Order) => {
     const grossAmount = order.amount || 0;
-    const taxableAmount =
-      order.taxBreakdown?.taxableAmount || Math.round(grossAmount / 1.12);
-    const totalGst = grossAmount - taxableAmount;
-    const cgst = order.taxBreakdown?.cgst || Math.round(totalGst / 2);
-    const sgst = order.taxBreakdown?.sgst || totalGst - cgst;
     return {
-      taxableAmount,
-      totalGst,
-      cgst,
-      sgst,
+      taxableAmount: grossAmount,
+      totalGst: 0,
+      cgst: 0,
+      sgst: 0,
       grandTotal: grossAmount
     };
   };
@@ -143,21 +132,6 @@ export const PayoutsView: React.FC = () => {
       .reduce((sum, o) => sum + (o.amount || 0), 0);
   }, [orders]);
 
-  const totalUserGst = useMemo(() => {
-    return (orders || [])
-      .filter(o => o.paymentStatus === 'Paid')
-      .reduce((sum, o) => {
-        const { totalGst } = getBillingDetails(o);
-        return sum + totalGst;
-      }, 0);
-  }, [orders]);
-
-  const totalUserBV = useMemo(() => {
-    return (orders || [])
-      .filter(o => o.paymentStatus === 'Paid')
-      .reduce((sum, o) => sum + (o.bv || 0), 0);
-  }, [orders]);
-
   const successfulPaymentsCount = useMemo(() => {
     return (orders || []).filter(o => o.paymentStatus === 'Paid').length;
   }, [orders]);
@@ -179,16 +153,13 @@ export const PayoutsView: React.FC = () => {
       'Quantity',
       'Credited BV',
       'Price (INR)',
-      'CGST 6% (INR)',
-      'SGST 6% (INR)',
-      'Total GST 12% (INR)',
       'Grand Total Paid (INR)',
       'Payment Status',
       'Payment Method'
     ];
 
     const rows = filteredUserPayments.map(o => {
-      const { taxableAmount, cgst, sgst, totalGst, grandTotal } = getBillingDetails(o);
+      const { grandTotal } = getBillingDetails(o);
       const itemsDesc = (o.items || [])
         .map(i => `${i.name} (x${i.quantity})`)
         .join('; ');
@@ -208,10 +179,7 @@ export const PayoutsView: React.FC = () => {
         `"${itemsDesc.replace(/"/g, '""')}"`,
         totalQty,
         o.bv || 0,
-        taxableAmount,
-        cgst,
-        sgst,
-        totalGst,
+        grandTotal,
         grandTotal,
         o.paymentStatus || 'Paid',
         `"${o.paymentMethod || 'Razorpay'}"`
@@ -475,11 +443,11 @@ export const PayoutsView: React.FC = () => {
     <div className="space-y-4 sm:space-y-6 min-w-0 max-w-full">
       {/* Overview Cards */}
       {mainTab === 'user-payments' ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
           <div className="bg-white p-4 sm:p-5 rounded-2xl sm:rounded-3xl border border-slate-200/80 shadow-sm">
             <div className="flex items-center justify-between">
               <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
-                Total Inflow Collected
+                {t('payments.totalInflow')}
               </span>
               <div className="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center">
                 <ArrowDownLeft className="w-4 h-4" />
@@ -496,41 +464,7 @@ export const PayoutsView: React.FC = () => {
           <div className="bg-white p-5 rounded-3xl border border-slate-200/80 shadow-sm">
             <div className="flex items-center justify-between">
               <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
-                GST Collected (12%)
-              </span>
-              <div className="w-8 h-8 rounded-xl bg-teal-50 text-teal-700 flex items-center justify-center">
-                <Receipt className="w-4 h-4" />
-              </div>
-            </div>
-            <p className="text-2xl font-black text-teal-800 mt-2">
-              ₹{totalUserGst.toLocaleString('en-IN')}
-            </p>
-            <p className="text-xs text-slate-500 mt-1">
-              Central GST (6%) + State GST (6%) split
-            </p>
-          </div>
-
-          <div className="bg-white p-5 rounded-3xl border border-slate-200/80 shadow-sm">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
-                BV Credited to Users
-              </span>
-              <div className="w-8 h-8 rounded-xl bg-indigo-50 text-indigo-700 flex items-center justify-center">
-                <Layers className="w-4 h-4" />
-              </div>
-            </div>
-            <p className="text-2xl font-black text-indigo-800 mt-2">
-              {totalUserBV.toLocaleString('en-IN')} BV
-            </p>
-            <p className="text-xs text-slate-500 mt-1">
-              Business volume points allocated to wallets
-            </p>
-          </div>
-
-          <div className="bg-white p-5 rounded-3xl border border-slate-200/80 shadow-sm">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
-                Successful Payments
+                {t('payments.successful')}
               </span>
               <div className="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center">
                 <ShieldCheck className="w-4 h-4" />
@@ -581,14 +515,14 @@ export const PayoutsView: React.FC = () => {
               <CreditCard className="w-5 h-5 text-[#04433d] shrink-0" />
               <span>
                 {mainTab === 'user-payments'
-                  ? 'User Payments & Billing Ledger'
-                  : 'Associate Commission Payouts'}
+                  ? t('payments.userTitle')
+                  : t('payments.withdrawalsTitle')}
               </span>
             </h3>
             <p className="text-[11px] text-charcoal-500 font-medium mt-0.5">
               {mainTab === 'user-payments'
-                ? 'Live record of customer & associate checkout payments, tax breakdowns, and official GST tax invoices.'
-                : 'Direct NEFT / IMPS / UPI disbursement ledger with automated 5% TDS and 5% admin charges.'}
+                ? t('payments.userSubtitle')
+                : t('payments.withdrawalsSubtitle')}
             </p>
           </div>
 
@@ -607,7 +541,7 @@ export const PayoutsView: React.FC = () => {
                   }`}
               >
                 <ArrowDownLeft className="w-3.5 h-3.5 shrink-0" />
-                <span>User Payments ({orders.length})</span>
+                <span>{t('payments.userTab')} ({orders.length})</span>
               </button>
 
               <button
@@ -622,7 +556,7 @@ export const PayoutsView: React.FC = () => {
                   }`}
               >
                 <ArrowUpRight className="w-3.5 h-3.5 shrink-0" />
-                <span>Associate Withdrawals ({payouts.length})</span>
+                <span>{t('payments.withdrawalsTab')} ({payouts.length})</span>
               </button>
             </div>
 
@@ -672,7 +606,7 @@ export const PayoutsView: React.FC = () => {
                     setUserSearchTerm(e.target.value);
                     setUserCurrentPage(1);
                   }}
-                  placeholder="Search customer, phone, invoice, order ID..."
+                  placeholder={t('payments.searchPlaceholder')}
                   className="w-full pl-9 pr-8 py-2 text-xs bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 outline-none transition-all shadow-xs"
                 />
                 {userSearchTerm && (
@@ -701,10 +635,10 @@ export const PayoutsView: React.FC = () => {
                   className="px-3.5 py-2 text-xs bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:border-[#0d9488] outline-none font-bold text-slate-700 cursor-pointer shadow-xs w-full sm:w-auto min-w-0 sm:min-w-[200px]"
                   title="Filter by Status"
                 >
-                  <option value="all">All Payments ({orders.length})</option>
-                  <option value="STATUS_Paid">Paid (Success)</option>
-                  <option value="STATUS_Pending">Pending</option>
-                  <option value="STATUS_Refunded">Refunded</option>
+                  <option value="all">{t('payments.allPayments')} ({orders.length})</option>
+                  <option value="STATUS_Paid">{t('payments.paidSuccess')}</option>
+                  <option value="STATUS_Pending">{t('common.pending')}</option>
+                  <option value="STATUS_Refunded">{t('payments.refunded')}</option>
                 </select>
 
                 {(userUnifiedFilter !== 'all' || userSearchTerm) && (
@@ -738,20 +672,19 @@ export const PayoutsView: React.FC = () => {
                   <thead className="bg-[#04433d] text-white uppercase text-[11px] font-bold tracking-wider">
                     <tr>
                       <th className="w-8 text-center whitespace-nowrap">#</th>
-                      <th className="whitespace-nowrap">Date</th>
-                      <th className="whitespace-nowrap">Customer</th>
-                      <th className="whitespace-nowrap">Items Purchased</th>
-                      <th className="text-right whitespace-nowrap">Price</th>
-                      <th className="text-center whitespace-nowrap">GST (12%)</th>
-                      <th className="text-right whitespace-nowrap">Grand Total</th>
-                      <th className="text-center whitespace-nowrap">Payment Status</th>
-                      <th className="text-right whitespace-nowrap">Actions</th>
+                      <th className="whitespace-nowrap">{t('payments.colDate')}</th>
+                      <th className="whitespace-nowrap">{t('payments.colCustomer')}</th>
+                      <th className="whitespace-nowrap">{t('payments.colItems')}</th>
+                      <th className="text-right whitespace-nowrap">{t('payments.colPrice')}</th>
+                      <th className="text-right whitespace-nowrap">{t('payments.colGrandTotal')}</th>
+                      <th className="text-center whitespace-nowrap">{t('payments.colPaymentStatus')}</th>
+                      <th className="text-right whitespace-nowrap">{t('common.actions')}</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100 font-medium text-xs">
                     {paginatedUserPayments.length === 0 ? (
                       <tr>
-                        <td colSpan={9} className="p-8 text-center text-slate-400">
+                        <td colSpan={8} className="p-8 text-center text-slate-400">
                           <Receipt className="w-8 h-8 mx-auto mb-2 text-slate-300" />
                           <p className="font-semibold text-slate-600">
                             No user payment records found matching your filters
@@ -760,8 +693,7 @@ export const PayoutsView: React.FC = () => {
                       </tr>
                     ) : (
                       paginatedUserPayments.map((order, idx) => {
-                        const { taxableAmount, totalGst, grandTotal } =
-                          getBillingDetails(order);
+                        const { grandTotal } = getBillingDetails(order);
                         const firstItem = order.items?.[0];
                         const totalQty = (order.items || []).reduce(
                           (acc, it) => acc + (it.quantity || 1),
@@ -804,14 +736,7 @@ export const PayoutsView: React.FC = () => {
 
                             {/* Price */}
                             <td className="py-3 px-3 text-right font-bold text-slate-800 text-xs whitespace-nowrap">
-                              ₹{taxableAmount.toLocaleString('en-IN')}
-                            </td>
-
-                            {/* GST 12% */}
-                            <td className="py-3 px-3 text-center whitespace-nowrap">
-                              <span className="font-bold text-slate-900 text-xs">
-                                ₹{totalGst.toLocaleString('en-IN')}
-                              </span>
+                              ₹{grandTotal.toLocaleString('en-IN')}
                             </td>
 
                             {/* Grand Total */}
@@ -1402,16 +1327,12 @@ export const PayoutsView: React.FC = () => {
 
               {/* Billing Summary */}
               {(() => {
-                const { taxableAmount, totalGst, grandTotal } = getBillingDetails(viewingOrderInfo);
+                const { grandTotal } = getBillingDetails(viewingOrderInfo);
                 return (
                   <div className="p-4 bg-teal-50/60 rounded-2xl border border-teal-200/80 text-xs space-y-1.5">
                     <div className="flex justify-between text-slate-600">
                       <span>Price:</span>
-                      <strong className="font-mono text-slate-800">₹{taxableAmount.toLocaleString('en-IN')}</strong>
-                    </div>
-                    <div className="flex justify-between text-slate-600">
-                      <span>GST (12%):</span>
-                      <strong className="font-mono text-slate-800">₹{totalGst.toLocaleString('en-IN')}</strong>
+                      <strong className="font-mono text-slate-800">₹{grandTotal.toLocaleString('en-IN')}</strong>
                     </div>
                     <div className="flex justify-between text-slate-900 font-black text-sm pt-2 border-t border-teal-200">
                       <span>Grand Total:</span>

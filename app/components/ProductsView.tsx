@@ -9,7 +9,6 @@ import {
   Search,
   CheckCircle2,
   Boxes,
-  Zap,
   Loader2,
   AlertTriangle,
   X
@@ -18,6 +17,7 @@ import { useAdmin } from '../context/AdminContext';
 import { ProductItem } from '../types';
 import { productService } from '../services/productService';
 import { TablePagination } from './TablePagination';
+import { validateProductFields } from '../utils/validation';
 
 interface ProductsViewProps {
   onOpenProductModal?: () => void;
@@ -32,10 +32,13 @@ export const ProductsView: React.FC<ProductsViewProps> = ({ onOpenProductModal }
     setCurrentTab,
     isProductsLoading,
     refreshProducts,
-    isApiConnected
+    isApiConnected,
+    t
   } = useAdmin();
 
   const [editingProduct, setEditingProduct] = useState<ProductItem | null>(null);
+  const [editError, setEditError] = useState<string | null>(null);
+  const [editFieldErrors, setEditFieldErrors] = useState<Record<string, string>>({});
   const [searchTerm, setSearchTerm] = useState('');
   const [currentPage, setCurrentPage] = useState<number>(1);
   const [itemsPerPage, setItemsPerPage] = useState<number>(6);
@@ -49,6 +52,7 @@ export const ProductsView: React.FC<ProductsViewProps> = ({ onOpenProductModal }
 
   // Async action loading indicators
   const [isSavingEdit, setIsSavingEdit] = useState<boolean>(false);
+  const [isUploadingEditImage, setIsUploadingEditImage] = useState<boolean>(false);
   const [togglingId, setTogglingId] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [productToDelete, setProductToDelete] = useState<ProductItem | null>(null);
@@ -92,10 +96,6 @@ export const ProductsView: React.FC<ProductsViewProps> = ({ onOpenProductModal }
     () => products.reduce((acc, p) => acc + (p.stockQuantity || 0), 0),
     [products]
   );
-  const totalCatalogBV = useMemo(
-    () => products.reduce((acc, p) => acc + (p.bv || 0), 0),
-    [products]
-  );
   const inStockCount = useMemo(
     () => products.filter((p) => p.inStock).length,
     [products]
@@ -104,9 +104,35 @@ export const ProductsView: React.FC<ProductsViewProps> = ({ onOpenProductModal }
   const handleEditSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!editingProduct) return;
+    const errors = validateProductFields(
+      {
+        name: editingProduct.name,
+        price: Number(editingProduct.price),
+        mrp: Number(editingProduct.mrp),
+        bv: Number(editingProduct.bv),
+        packCount: Number(editingProduct.packCount),
+        padCount: Number(editingProduct.padCount),
+        stockQuantity: Number(editingProduct.stockQuantity),
+      },
+      t
+    );
+    if (!editingProduct.image?.trim()) {
+      errors.image = t('val.productImageReq');
+    }
+    if (Object.keys(errors).length > 0) {
+      setEditFieldErrors(errors);
+      return;
+    }
+    setEditFieldErrors({});
+    setEditError(null);
     setIsSavingEdit(true);
     try {
-      await updateProduct(editingProduct.id, editingProduct);
+      await updateProduct(editingProduct.id, {
+        ...editingProduct,
+        name: editingProduct.name.trim(),
+        tagline: (editingProduct.tagline || '').trim(),
+        retailMargin: Math.max(0, Number(editingProduct.mrp) - Number(editingProduct.price)),
+      });
       setEditingProduct(null);
     } finally {
       setIsSavingEdit(false);
@@ -134,7 +160,7 @@ export const ProductsView: React.FC<ProductsViewProps> = ({ onOpenProductModal }
           <div className="flex items-center gap-2 flex-wrap">
             <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2">
               <Package className="w-5 h-5 text-[#0d9488]" />
-              Product Catalog & Inventory
+              {t('products.title')}
             </h2>
             {isApiConnected && (
               <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
@@ -154,16 +180,16 @@ export const ProductsView: React.FC<ProductsViewProps> = ({ onOpenProductModal }
             className="flex items-center gap-2 bg-gradient-to-r from-[#04433d] to-[#0d9488] hover:from-[#032e29] hover:to-[#0f766e] text-white px-5 py-2.5 rounded-xl text-xs font-bold shadow-md transition-all cursor-pointer shrink-0"
           >
             <Plus className="w-4 h-4" />
-            <span>Add New Product</span>
+            <span>{t('products.addNew')}</span>
           </button>
         </div>
       </div>
 
       {/* KPI Stats Strip */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
         <div className="bg-white p-4 sm:p-5 rounded-2xl sm:rounded-3xl border border-slate-200/80 shadow-sm flex items-center justify-between">
           <div>
-            <span className="text-[11px] font-bold text-slate-500 uppercase">Total SKUs</span>
+            <span className="text-[11px] font-bold text-slate-500 uppercase">{t('products.totalSkus')}</span>
             <p className="text-xl font-black text-slate-900 mt-0.5">{products.length} Products</p>
           </div>
           <div className="w-10 h-10 rounded-xl bg-teal-50 border border-teal-200 text-teal-700 flex items-center justify-center font-bold">
@@ -173,7 +199,7 @@ export const ProductsView: React.FC<ProductsViewProps> = ({ onOpenProductModal }
 
         <div className="bg-white p-4 sm:p-5 rounded-2xl sm:rounded-3xl border border-slate-200/80 shadow-sm flex items-center justify-between">
           <div>
-            <span className="text-[11px] font-bold text-slate-500 uppercase">In Stock</span>
+            <span className="text-[11px] font-bold text-slate-500 uppercase">{t('products.inStock')}</span>
             <p className="text-xl font-black text-emerald-700 mt-0.5">{inStockCount} Active</p>
           </div>
           <div className="w-10 h-10 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 flex items-center justify-center font-bold">
@@ -183,21 +209,11 @@ export const ProductsView: React.FC<ProductsViewProps> = ({ onOpenProductModal }
 
         <div className="bg-white p-4 sm:p-5 rounded-2xl sm:rounded-3xl border border-slate-200/80 shadow-sm flex items-center justify-between">
           <div>
-            <span className="text-[11px] font-bold text-slate-500 uppercase">Inventory Units</span>
+            <span className="text-[11px] font-bold text-slate-500 uppercase">{t('products.inventoryUnits')}</span>
             <p className="text-xl font-black text-slate-900 mt-0.5">{totalUnits.toLocaleString('en-IN')}</p>
           </div>
           <div className="w-10 h-10 rounded-xl bg-slate-100 border border-slate-200 text-slate-700 flex items-center justify-center font-bold">
             <Package className="w-5 h-5" />
-          </div>
-        </div>
-
-        <div className="bg-white p-4 sm:p-5 rounded-2xl sm:rounded-3xl border border-slate-200/80 shadow-sm flex items-center justify-between">
-          <div>
-            <span className="text-[11px] font-bold text-purple-600 uppercase">Catalog BV Pool</span>
-            <p className="text-xl font-black text-purple-700 mt-0.5">+{totalCatalogBV} BV</p>
-          </div>
-          <div className="w-10 h-10 rounded-xl bg-purple-50 border border-purple-200 text-purple-700 flex items-center justify-center font-bold">
-            <Zap className="w-5 h-5" />
           </div>
         </div>
       </div>
@@ -413,18 +429,34 @@ export const ProductsView: React.FC<ProductsViewProps> = ({ onOpenProductModal }
               Edit {editingProduct.name}
             </h3>
 
-            <form onSubmit={handleEditSubmit} className="mt-4 space-y-4">
+            <form onSubmit={handleEditSubmit} noValidate className="mt-4 space-y-4">
+              {editError && (
+                <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold flex items-center gap-2">
+                  <AlertTriangle className="w-4 h-4 shrink-0" />
+                  <span>{editError}</span>
+                </div>
+              )}
               <div>
-                <label className="text-xs font-bold text-slate-700 block mb-1">Product Title:</label>
+                <label className="text-xs font-bold text-slate-700 block mb-1">
+                  Product Title <span className="text-rose-500">*</span>
+                </label>
                 <input
                   type="text"
                   value={editingProduct.name}
-                  onChange={(e) =>
-                    setEditingProduct({ ...editingProduct, name: e.target.value })
-                  }
-                  className="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:border-[#0d9488]"
+                  onChange={(e) => {
+                    setEditError(null);
+                    setEditFieldErrors((prev) => ({ ...prev, name: '' }));
+                    setEditingProduct({ ...editingProduct, name: e.target.value });
+                  }}
+                  placeholder="e.g. Skyfee™ Fresher Activation Starter Kit"
+                  className={`w-full px-3 py-2 text-sm bg-slate-50 border rounded-xl focus:border-[#0d9488] ${
+                    editFieldErrors.name ? 'border-rose-500 bg-rose-50/40' : 'border-slate-200'
+                  }`}
                   required
                 />
+                {editFieldErrors.name && (
+                  <p className="text-[11px] font-semibold text-rose-600 mt-1">{editFieldErrors.name}</p>
+                )}
               </div>
 
               <div>
@@ -441,46 +473,52 @@ export const ProductsView: React.FC<ProductsViewProps> = ({ onOpenProductModal }
 
               {/* Product Image in Edit Modal */}
               <div>
-                <label className="text-xs font-bold text-slate-700 block mb-1">Product Image</label>
+                <label className="text-xs font-bold text-slate-700 block mb-1">
+                  Product Image <span className="text-rose-500">*</span>
+                </label>
                 <div className="flex items-center gap-4 p-3 bg-slate-50 border border-slate-200 rounded-xl">
                   <div className="w-16 h-16 bg-white rounded-lg border border-slate-200 flex items-center justify-center p-1 overflow-hidden shrink-0">
                     <img
                       src={editingProduct.image || '/skyfee-product.jpg'}
                       alt={editingProduct.name}
+                      onError={(e) => {
+                        e.currentTarget.src = '/skyfee-product.jpg';
+                      }}
                       className="w-full h-full object-contain rounded"
                     />
                   </div>
                   <div className="flex-1 min-w-0">
                     <p className="text-xs font-semibold text-slate-700">Change product photo</p>
                     <p className="text-[10px] text-slate-400">PNG, JPG, WEBP up to 5MB</p>
-                    <label className="inline-block mt-1.5 text-[11px] font-bold text-teal-700 bg-white px-2.5 py-1 rounded-lg border border-teal-300 hover:bg-teal-50 cursor-pointer shadow-2xs transition-colors">
-                      Upload New Photo
+                    <label className={`inline-flex items-center gap-1.5 mt-1.5 text-[11px] font-bold text-teal-700 bg-white px-2.5 py-1 rounded-lg border border-teal-300 hover:bg-teal-50 shadow-2xs transition-colors ${isUploadingEditImage ? 'opacity-60 cursor-wait' : 'cursor-pointer'}`}>
+                      {isUploadingEditImage && <Loader2 className="w-3 h-3 animate-spin" />}
+                      <span>{isUploadingEditImage ? 'Uploading Photo...' : 'Upload New Photo'}</span>
                       <input
                         type="file"
                         accept="image/*"
+                        disabled={isUploadingEditImage}
                         onChange={async (e) => {
                           const file = e.target.files?.[0];
                           if (file) {
                             if (file.size > 5 * 1024 * 1024) {
-                              alert('Image size should be less than 5MB');
+                              setEditError('Image size must be less than 5MB.');
                               return;
                             }
-                            const uploadRes = await productService.uploadProductImage(file);
-                            if (uploadRes.success && uploadRes.url) {
-                              setEditingProduct({
-                                ...editingProduct,
-                                image: uploadRes.url
-                              });
-                              return;
+                            setEditError(null);
+                            setIsUploadingEditImage(true);
+                            try {
+                              const uploadRes = await productService.uploadProductImage(file);
+                              if (uploadRes.success && uploadRes.url) {
+                                setEditingProduct({
+                                  ...editingProduct,
+                                  image: uploadRes.url
+                                });
+                              } else {
+                                setEditError(uploadRes.error || 'Failed to upload product image.');
+                              }
+                            } finally {
+                              setIsUploadingEditImage(false);
                             }
-                            const reader = new FileReader();
-                            reader.onloadend = () => {
-                              setEditingProduct({
-                                ...editingProduct,
-                                image: reader.result as string
-                              });
-                            };
-                            reader.readAsDataURL(file);
                           }
                         }}
                         className="hidden"
@@ -488,53 +526,71 @@ export const ProductsView: React.FC<ProductsViewProps> = ({ onOpenProductModal }
                     </label>
                   </div>
                 </div>
+                {editFieldErrors.image && (
+                  <p className="text-[11px] font-semibold text-rose-600 mt-1">{editFieldErrors.image}</p>
+                )}
               </div>
 
-              <div className="grid grid-cols-3 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="text-xs font-bold text-slate-700 block mb-1">Distributor Price (₹):</label>
+                  <label className="text-xs font-bold text-slate-700 block mb-1">
+                    Distributor Price (₹) <span className="text-rose-500">*</span>
+                  </label>
                   <input
                     type="number"
+                    min={1}
                     value={editingProduct.price}
-                    onChange={(e) =>
+                    onChange={(e) => {
+                      setEditError(null);
+                      setEditFieldErrors((prev) => ({ ...prev, price: '', mrp: '' }));
                       setEditingProduct({
                         ...editingProduct,
                         price: Number(e.target.value)
-                      })
-                    }
-                    className="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:border-[#0d9488]"
+                      });
+                    }}
+                    className={`w-full px-3 py-2 text-sm bg-slate-50 border rounded-xl focus:border-[#0d9488] ${
+                      editFieldErrors.price ? 'border-rose-500 bg-rose-50/40' : 'border-slate-200'
+                    }`}
                     required
                   />
+                  {editFieldErrors.price && (
+                    <p className="text-[11px] font-semibold text-rose-600 mt-1">{editFieldErrors.price}</p>
+                  )}
                 </div>
                 <div>
-                  <label className="text-xs font-bold text-slate-700 block mb-1">Customer MRP (₹):</label>
+                  <label className="text-xs font-bold text-slate-700 block mb-1">
+                    Customer MRP (₹) <span className="text-rose-500">*</span>
+                  </label>
                   <input
                     type="number"
+                    min={1}
                     value={editingProduct.mrp}
-                    onChange={(e) =>
+                    onChange={(e) => {
+                      setEditError(null);
+                      setEditFieldErrors((prev) => ({ ...prev, mrp: '' }));
                       setEditingProduct({
                         ...editingProduct,
                         mrp: Number(e.target.value)
-                      })
-                    }
-                    className="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:border-[#0d9488]"
+                      });
+                    }}
+                    className={`w-full px-3 py-2 text-sm bg-slate-50 border rounded-xl focus:border-[#0d9488] ${
+                      editFieldErrors.mrp || Number(editingProduct.mrp) < Number(editingProduct.price)
+                        ? 'border-rose-400 bg-rose-50/40'
+                        : 'border-slate-200'
+                    }`}
                     required
                   />
-                </div>
-                <div>
-                  <label className="text-xs font-bold text-purple-700 block mb-1">BV Points:</label>
-                  <input
-                    type="number"
-                    value={editingProduct.bv}
-                    onChange={(e) =>
-                      setEditingProduct({
-                        ...editingProduct,
-                        bv: Number(e.target.value)
-                      })
-                    }
-                    className="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:border-[#0d9488]"
-                    required
-                  />
+                  {editFieldErrors.mrp ? (
+                    <p className="text-[11px] font-semibold text-rose-600 mt-1">{editFieldErrors.mrp}</p>
+                  ) : (
+                    <p className="text-[10px] text-slate-400 mt-1">
+                      {Number(editingProduct.mrp) < Number(editingProduct.price) ? (
+                        <span className="text-rose-600 font-semibold">{t('val.mrpGtePrice')}</span>
+                      ) : (
+                        `Margin: ₹${Math.max(0, Number(editingProduct.mrp) - Number(editingProduct.price))}`
+                      )}
+                    </p>
+                  )}
                 </div>
               </div>
 
@@ -614,11 +670,17 @@ export const ProductsView: React.FC<ProductsViewProps> = ({ onOpenProductModal }
                 </button>
                 <button
                   type="submit"
-                  disabled={isSavingEdit}
+                  disabled={isSavingEdit || isUploadingEditImage}
                   className="flex items-center gap-2 px-5 py-2 text-xs font-bold bg-[#0d9488] hover:bg-[#0f766e] text-white rounded-xl shadow-md cursor-pointer disabled:opacity-50"
                 >
-                  {isSavingEdit && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
-                  <span>{isSavingEdit ? 'Saving to Server...' : 'Save Changes'}</span>
+                  {(isSavingEdit || isUploadingEditImage) && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+                  <span>
+                    {isUploadingEditImage
+                      ? 'Uploading Photo...'
+                      : isSavingEdit
+                        ? 'Saving to Server...'
+                        : 'Save Changes'}
+                  </span>
                 </button>
               </div>
             </form>

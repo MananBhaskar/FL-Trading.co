@@ -6,6 +6,7 @@ import { Sidebar } from './components/Sidebar';
 import { Header } from './components/Header';
 import { DashboardView } from './components/DashboardView';
 import { AssociatesView } from './components/AssociatesView';
+import { GenealogyView } from './components/GenealogyView';
 import { ProfileApprovalsView } from './components/ProfileApprovalsView';
 import { OrdersView } from './components/OrdersView';
 import { ProductsView } from './components/ProductsView';
@@ -42,7 +43,11 @@ const AdminContent: React.FC = () => {
     toast,
     isLogoutConfirmOpen,
     setIsLogoutConfirmOpen,
-    logout
+    logout,
+    pendingTab,
+    confirmDiscardChanges,
+    confirmSaveAndLeave,
+    cancelDiscardChanges
   } = useAdmin();
 
   // Mobile sidebar drawer state
@@ -92,6 +97,9 @@ const AdminContent: React.FC = () => {
         return <DashboardView />;
       case 'associates':
         return <AssociatesView />;
+      case 'network-tree':
+      case 'genealogy':
+        return <GenealogyView />;
       case 'profile-approvals':
         return <ProfileApprovalsView />;
       case 'orders':
@@ -203,6 +211,40 @@ const AdminContent: React.FC = () => {
                 className="flex-1 py-2.5 px-4 rounded-xl text-xs font-bold text-white bg-rose-600 hover:bg-rose-700 border border-rose-700 shadow-md transition-all cursor-pointer"
               >
                 Exit Portal
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Unsaved Changes Confirmation Modal (Discard / Save) */}
+      {pendingTab && (
+        <div
+          className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center z-50 p-4 animate-in fade-in-50"
+          onClick={cancelDiscardChanges}
+        >
+          <div
+            className="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-slate-200/90 animate-in zoom-in-95 text-center"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <h4 className="text-base font-black text-slate-900">Unsaved Changes</h4>
+            <p className="text-xs text-slate-500 mt-1.5 leading-relaxed">
+              You have unsaved changes. Do you want to discard or save them?
+            </p>
+            <div className="flex items-center gap-3 pt-5">
+              <button
+                type="button"
+                onClick={confirmDiscardChanges}
+                className="flex-1 py-2.5 px-4 rounded-xl text-xs font-bold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 transition-all cursor-pointer"
+              >
+                Discard
+              </button>
+              <button
+                type="button"
+                onClick={() => void confirmSaveAndLeave()}
+                className="flex-1 py-2.5 px-4 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-[#04433d] to-[#0d9488] hover:from-[#032e29] hover:to-[#0f766e] shadow-md transition-all cursor-pointer"
+              >
+                Save
               </button>
             </div>
           </div>

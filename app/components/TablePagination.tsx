@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import { useAdmin } from '../context/AdminContext';
 
 interface TablePaginationProps {
   currentPage: number;
@@ -19,6 +20,7 @@ export const TablePagination: React.FC<TablePaginationProps> = ({
   totalItems,
   itemLabel
 }) => {
+  const { t } = useAdmin();
   const totalPages = Math.ceil(totalItems / itemsPerPage) || 1;
   const startIndex = totalItems === 0 ? 0 : (currentPage - 1) * itemsPerPage;
   const endIndex = Math.min(currentPage * itemsPerPage, totalItems);
@@ -26,17 +28,17 @@ export const TablePagination: React.FC<TablePaginationProps> = ({
   return (
     <div className="p-3 sm:p-4 border-t border-slate-200/90 flex flex-col sm:flex-row items-center justify-between gap-3 bg-slate-50/80 rounded-b-[10px] select-none w-full min-w-0">
       <div className="text-xs text-slate-600 font-medium text-center sm:text-left">
-        Showing{' '}
+        {t('common.showing')}{' '}
         <strong className="text-slate-900 font-mono font-bold">
           {totalItems === 0 ? 0 : startIndex + 1}-{endIndex}
         </strong>{' '}
-        of <strong className="text-slate-900 font-mono font-bold">{totalItems}</strong> {itemLabel}
+        {t('common.of')} <strong className="text-slate-900 font-mono font-bold">{totalItems}</strong> {itemLabel}
       </div>
 
       <div className="flex items-center gap-2 sm:gap-3 flex-wrap justify-center sm:justify-end">
         {/* Items Per Page Selector */}
         <div className="flex items-center gap-1.5 text-xs text-slate-500 font-semibold">
-          <span>Per page:</span>
+          <span>{t('common.perPage')}</span>
           <select
             value={itemsPerPage}
             onChange={(e) => {
@@ -61,7 +63,7 @@ export const TablePagination: React.FC<TablePaginationProps> = ({
             onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
             className="px-3 py-1.5 text-xs font-bold rounded-xl border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 disabled:opacity-40 cursor-pointer shadow-xs transition-all"
           >
-            Previous
+            {t('common.previous')}
           </button>
 
           {Array.from({ length: totalPages }, (_, i) => i + 1)
@@ -91,7 +93,7 @@ export const TablePagination: React.FC<TablePaginationProps> = ({
             onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
             className="px-3 py-1.5 text-xs font-bold rounded-xl border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 disabled:opacity-40 cursor-pointer shadow-xs transition-all"
           >
-            Next
+            {t('common.next')}
           </button>
         </div>
       </div>

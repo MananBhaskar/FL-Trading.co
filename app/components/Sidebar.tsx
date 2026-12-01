@@ -7,11 +7,12 @@ import {
   ShoppingBag,
   Package,
   CreditCard,
-  Settings,
+  User,
   UserCheck,
   LogOut,
   Palmtree,
-  Gift
+  Gift,
+  Network
 } from 'lucide-react';
 import { useAdmin } from '../context/AdminContext';
 
@@ -28,64 +29,70 @@ export const Sidebar: React.FC<SidebarProps> = ({
   isCollapsed,
   setIsCollapsed
 }) => {
-  const { currentTab, setCurrentTab, stats, setIsLogoutConfirmOpen } = useAdmin();
+  const { currentTab, setCurrentTab, stats, setIsLogoutConfirmOpen, t } = useAdmin();
 
   const navItems = [
     {
       id: 'dashboard',
-      label: 'Dashboard',
+      label: t('nav.dashboard'),
       icon: LayoutDashboard,
       badge: null
     },
     {
       id: 'associates',
-      label: 'Users',
+      label: t('nav.users'),
       icon: Users,
       badge: `${stats.activeAssociates}/${stats.totalAssociates}`
     },
     {
+      id: 'network-tree',
+      label: t('nav.networkTree'),
+      icon: Network,
+      badge: null
+    },
+    {
       id: 'profile-approvals',
-      label: 'Approvals',
+      label: t('nav.approvals'),
       icon: UserCheck,
-      badge: stats.pendingProfileRequestsCount > 0 ? `${stats.pendingProfileRequestsCount} Pending` : null,
+      badge: stats.pendingProfileRequestsCount > 0 ? `${stats.pendingProfileRequestsCount}` : null,
       badgeColor: 'bg-amber-500'
     },
     {
       id: 'orders',
-      label: 'Orders',
+      label: t('nav.orders'),
       icon: ShoppingBag,
-      badge: stats.processingOrdersCount > 0 ? `${stats.processingOrdersCount} New` : null,
+      badge: stats.processingOrdersCount > 0 ? `${stats.processingOrdersCount}` : null,
       badgeColor: 'bg-amber-500'
     },
     {
       id: 'products',
-      label: 'Products',
+      label: t('nav.products'),
       icon: Package,
       badge: null
     },
     {
       id: 'payouts',
-      label: 'Payments',
+      label: t('nav.payments'),
       icon: CreditCard,
-      badge: stats.pendingPayoutCount > 0 ? `${stats.pendingPayoutCount} Pending` : null,
+      badge: stats.pendingPayoutCount > 0 ? `${stats.pendingPayoutCount}` : null,
       badgeColor: 'bg-emerald-500'
     },
     {
       id: 'tours',
-      label: 'Tours',
+      label: t('nav.tours'),
       icon: Palmtree,
       badge: null
     },
     {
       id: 'rewards',
-      label: 'Rewards',
+      label: t('nav.rewards'),
       icon: Gift,
       badge: null
     },
     {
-      id: 'settings',
-      label: 'Settings',
-      icon: Settings,
+      id: 'profile',
+      label: t('header.myProfile'),
+      icon: User,
       badge: null
     }
   ];
@@ -149,7 +156,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         >
           {!isCollapsed && (
             <div className="px-3 pb-1.5 text-[10px] font-bold tracking-wider text-teal-400 uppercase">
-              Operations & Control
+              {t('nav.section')}
             </div>
           )}
 
@@ -157,6 +164,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             const Icon = item.icon;
             const isActive =
               currentTab === item.id ||
+              (item.id === 'network-tree' && currentTab === 'genealogy') ||
               (item.id === 'products' && currentTab === 'create-product') ||
               (item.id === 'tours' && currentTab === 'create-tour') ||
               (item.id === 'rewards' && currentTab === 'create-reward');
@@ -276,7 +284,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               className="w-full flex items-center justify-center gap-2 py-2 px-3 rounded-xl bg-[#032e29]/70 hover:bg-rose-950/40 text-teal-300 hover:text-rose-300 border border-teal-500/20 hover:border-rose-500/30 text-xs font-semibold transition-colors cursor-pointer"
             >
               <LogOut className="w-3.5 h-3.5" />
-              <span>Exit Portal</span>
+              <span>{t('nav.exitPortal')}</span>
             </button>
           )}
         </div>

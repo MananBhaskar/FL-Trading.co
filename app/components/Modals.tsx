@@ -10,18 +10,21 @@ import {
   Trash2,
   Eye,
   EyeOff,
-  KeyRound
+  KeyRound,
+  AlertTriangle,
+  Loader2
 } from 'lucide-react';
 import { useAdmin } from '../context/AdminContext';
 import { Associate } from '../types';
 import { productService } from '../services/productService';
+import { validateAssociateFields, validateProductForm } from '../utils/validation';
 
 // ==================== REGISTER ASSOCIATE MODAL ====================
 export const RegisterAssociateModal: React.FC<{ isOpen: boolean; onClose: () => void }> = ({
   isOpen,
   onClose
 }) => {
-  const { addAssociate } = useAdmin();
+  const { addAssociate, t } = useAdmin();
   const [formData, setFormData] = useState({
     name: '',
     phone: '',
@@ -39,6 +42,8 @@ export const RegisterAssociateModal: React.FC<{ isOpen: boolean; onClose: () => 
     upi: ''
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [formError, setFormError] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
 
   const resetForm = () => {
     setFormData({
@@ -76,6 +81,27 @@ export const RegisterAssociateModal: React.FC<{ isOpen: boolean; onClose: () => 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (isSubmitting) return;
+
+    const errors = validateAssociateFields(
+      {
+        name: formData.name,
+        phone: formData.phone,
+        email: formData.email,
+        password: formData.password,
+        pan: formData.pan,
+        ifsc: formData.ifsc,
+        requireEmail: false,
+        requirePassword: false,
+      },
+      t
+    );
+    if (Object.keys(errors).length > 0) {
+      setFieldErrors(errors);
+      setFormError(null);
+      return;
+    }
+    setFieldErrors({});
+    setFormError(null);
 
     setIsSubmitting(true);
     try {
@@ -138,29 +164,51 @@ export const RegisterAssociateModal: React.FC<{ isOpen: boolean; onClose: () => 
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} autoComplete="off" className="mt-4 space-y-4 overflow-y-auto flex-1 pr-1">
+        <form onSubmit={handleSubmit} noValidate autoComplete="off" className="mt-4 space-y-4 overflow-y-auto flex-1 pr-1">
+          {formError && (
+            <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold flex items-center gap-2">
+              <AlertTriangle className="w-4 h-4 shrink-0" />
+              <span>{formError}</span>
+            </div>
+          )}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="text-xs font-bold text-slate-700 block mb-1">Full Name *</label>
               <input
                 type="text"
                 value={formData.name}
-                onChange={e => setFormData({ ...formData, name: e.target.value })}
+                onChange={e => {
+                  setFieldErrors(prev => ({ ...prev, name: '' }));
+                  setFormData({ ...formData, name: e.target.value });
+                }}
                 placeholder="Enter full name"
-                className="w-full px-3.5 py-2 text-xs bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none transition-all shadow-xs"
+                className={`w-full px-3.5 py-2 text-xs bg-slate-50 border rounded-xl focus:bg-white focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none transition-all shadow-xs ${
+                  fieldErrors.name ? 'border-rose-500 bg-rose-50/40' : 'border-slate-300'
+                }`}
                 required
               />
+              {fieldErrors.name && (
+                <p className="text-[11px] font-semibold text-rose-600 mt-1">{fieldErrors.name}</p>
+              )}
             </div>
             <div>
               <label className="text-xs font-bold text-slate-700 block mb-1">Mobile / Phone Number *</label>
               <input
                 type="text"
                 value={formData.phone}
-                onChange={e => setFormData({ ...formData, phone: e.target.value })}
+                onChange={e => {
+                  setFieldErrors(prev => ({ ...prev, phone: '' }));
+                  setFormData({ ...formData, phone: e.target.value });
+                }}
                 placeholder="+91 98765 00000"
-                className="w-full px-3.5 py-2 text-xs bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none transition-all shadow-xs"
+                className={`w-full px-3.5 py-2 text-xs bg-slate-50 border rounded-xl focus:bg-white focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none transition-all shadow-xs ${
+                  fieldErrors.phone ? 'border-rose-500 bg-rose-50/40' : 'border-slate-300'
+                }`}
                 required
               />
+              {fieldErrors.phone && (
+                <p className="text-[11px] font-semibold text-rose-600 mt-1">{fieldErrors.phone}</p>
+              )}
             </div>
           </div>
 
@@ -170,20 +218,36 @@ export const RegisterAssociateModal: React.FC<{ isOpen: boolean; onClose: () => 
               <input
                 type="email"
                 value={formData.email}
-                onChange={e => setFormData({ ...formData, email: e.target.value })}
+                onChange={e => {
+                  setFieldErrors(prev => ({ ...prev, email: '' }));
+                  setFormData({ ...formData, email: e.target.value });
+                }}
                 placeholder="user@example.com"
-                className="w-full px-3.5 py-2 text-xs bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none transition-all shadow-xs"
+                className={`w-full px-3.5 py-2 text-xs bg-slate-50 border rounded-xl focus:bg-white focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none transition-all shadow-xs ${
+                  fieldErrors.email ? 'border-rose-500 bg-rose-50/40' : 'border-slate-300'
+                }`}
               />
+              {fieldErrors.email && (
+                <p className="text-[11px] font-semibold text-rose-600 mt-1">{fieldErrors.email}</p>
+              )}
             </div>
             <div>
               <label className="text-xs font-bold text-slate-700 block mb-1">Password (Optional)</label>
               <input
                 type="password"
                 value={formData.password}
-                onChange={e => setFormData({ ...formData, password: e.target.value })}
+                onChange={e => {
+                  setFieldErrors(prev => ({ ...prev, password: '' }));
+                  setFormData({ ...formData, password: e.target.value });
+                }}
                 placeholder="Leave blank for auto"
-                className="w-full px-3.5 py-2 text-xs bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none transition-all shadow-xs"
+                className={`w-full px-3.5 py-2 text-xs bg-slate-50 border rounded-xl focus:bg-white focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none transition-all shadow-xs ${
+                  fieldErrors.password ? 'border-rose-500 bg-rose-50/40' : 'border-slate-300'
+                }`}
               />
+              {fieldErrors.password && (
+                <p className="text-[11px] font-semibold text-rose-600 mt-1">{fieldErrors.password}</p>
+              )}
             </div>
             <div>
               <label className="text-xs font-bold text-slate-700 block mb-1">Gender</label>
@@ -215,10 +279,18 @@ export const RegisterAssociateModal: React.FC<{ isOpen: boolean; onClose: () => 
               <input
                 type="text"
                 value={formData.pan}
-                onChange={e => setFormData({ ...formData, pan: e.target.value.toUpperCase() })}
+                onChange={e => {
+                  setFieldErrors(prev => ({ ...prev, pan: '' }));
+                  setFormData({ ...formData, pan: e.target.value.toUpperCase() });
+                }}
                 placeholder="ABCPS1234F"
-                className="w-full px-3.5 py-2 text-xs font-mono bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none transition-all shadow-xs uppercase"
+                className={`w-full px-3.5 py-2 text-xs font-mono bg-slate-50 border rounded-xl focus:bg-white focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none transition-all shadow-xs uppercase ${
+                  fieldErrors.pan ? 'border-rose-500 bg-rose-50/40' : 'border-slate-300'
+                }`}
               />
+              {fieldErrors.pan && (
+                <p className="text-[11px] font-semibold text-rose-600 mt-1">{fieldErrors.pan}</p>
+              )}
             </div>
           </div>
 
@@ -326,13 +398,13 @@ export const AddProductModal: React.FC<{ isOpen: boolean; onClose: () => void }>
   const category = 'Monthly Repurchase';
   const [price, setPrice] = useState(250);
   const [mrp, setMrp] = useState(250);
-  const [bv, setBv] = useState(25);
   const [packCount, setPackCount] = useState(1);
   const [padCount, setPadCount] = useState(20);
   const stockQuantity = 1000;
   const [image, setImage] = useState<string>('');
   const [imageError, setImageError] = useState<string | null>(null);
   const [isUploadingImage, setIsUploadingImage] = useState<boolean>(false);
+  const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -380,26 +452,45 @@ export const AddProductModal: React.FC<{ isOpen: boolean; onClose: () => void }>
     if (file) handleImageFile(file);
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    addProduct({
+    if (isSubmitting || isUploadingImage) return;
+    const validationError = validateProductForm({
       name,
-      tagline,
-      category,
-      price,
-      mrp,
-      bv,
-      packCount,
-      padCount,
+      price: Number(price),
+      mrp: Number(mrp),
+      bv: 0,
+      packCount: Number(packCount),
+      padCount: Number(padCount),
       stockQuantity,
-      image: image || '/skyfee-product.jpg',
-      inStock: true
     });
-    setName('');
-    setTagline('');
-    setImage('');
-    setImageError(null);
-    onClose();
+    if (validationError) {
+      setImageError(validationError);
+      return;
+    }
+    setIsSubmitting(true);
+    try {
+      await addProduct({
+        name,
+        tagline,
+        category,
+        price,
+        mrp,
+        bv: 0,
+        packCount,
+        padCount,
+        stockQuantity,
+        image: image || '/skyfee-product.jpg',
+        inStock: true
+      });
+      setName('');
+      setTagline('');
+      setImage('');
+      setImageError(null);
+      onClose();
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -442,7 +533,7 @@ export const AddProductModal: React.FC<{ isOpen: boolean; onClose: () => void }>
               type="text"
               value={tagline}
               onChange={e => setTagline(e.target.value)}
-              placeholder="e.g. 200 Total XL Pads • 250 BV"
+              placeholder="e.g. 200 Total XL Pads"
               className="w-full px-3.5 py-2 text-xs bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none transition-all shadow-xs"
             />
           </div>
@@ -521,11 +612,12 @@ export const AddProductModal: React.FC<{ isOpen: boolean; onClose: () => void }>
             )}
           </div>
 
-          <div className="grid grid-cols-3 gap-3">
+          <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="text-xs font-bold text-slate-700 block mb-1">DP Price (₹) *</label>
               <input
                 type="number"
+                min={1}
                 value={price}
                 onChange={e => setPrice(Number(e.target.value))}
                 className="w-full px-3.5 py-2 text-xs bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none transition-all shadow-xs"
@@ -536,18 +628,9 @@ export const AddProductModal: React.FC<{ isOpen: boolean; onClose: () => void }>
               <label className="text-xs font-bold text-slate-700 block mb-1">MRP (₹) *</label>
               <input
                 type="number"
+                min={1}
                 value={mrp}
                 onChange={e => setMrp(Number(e.target.value))}
-                className="w-full px-3.5 py-2 text-xs bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none transition-all shadow-xs"
-                required
-              />
-            </div>
-            <div>
-              <label className="text-xs font-bold text-purple-700 block mb-1">BV Points *</label>
-              <input
-                type="number"
-                value={bv}
-                onChange={e => setBv(Number(e.target.value))}
                 className="w-full px-3.5 py-2 text-xs bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none transition-all shadow-xs"
                 required
               />
@@ -585,10 +668,17 @@ export const AddProductModal: React.FC<{ isOpen: boolean; onClose: () => void }>
             </button>
             <button
               type="submit"
-              disabled={isUploadingImage}
-              className="px-5 py-2.5 text-xs font-bold bg-gradient-to-r from-[#04433d] to-[#0d9488] hover:from-[#032e29] hover:to-[#0f766e] text-white rounded-xl shadow-md transition-all cursor-pointer disabled:opacity-60"
+              disabled={isUploadingImage || isSubmitting}
+              className="inline-flex items-center gap-2 px-5 py-2.5 text-xs font-bold bg-gradient-to-r from-[#04433d] to-[#0d9488] hover:from-[#032e29] hover:to-[#0f766e] text-white rounded-xl shadow-md transition-all cursor-pointer disabled:opacity-60"
             >
-              {isUploadingImage ? 'Uploading Image...' : 'Save Product to Catalog'}
+              {(isUploadingImage || isSubmitting) && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+              <span>
+                {isUploadingImage
+                  ? 'Uploading Image...'
+                  : isSubmitting
+                    ? 'Saving Product...'
+                    : 'Save Product to Catalog'}
+              </span>
             </button>
           </div>
         </form>
@@ -608,7 +698,8 @@ export const AssociateDetailModal: React.FC<{
     updateAssociateStatus,
     toggleAssociateActivation,
     isAssociateEditMode,
-    setIsAssociateEditMode
+    setIsAssociateEditMode,
+    t
   } = useAdmin();
 
   const [isEditing, setIsEditing] = useState(false);
@@ -692,9 +783,30 @@ export const AssociateDetailModal: React.FC<{
 
   if (!associate) return null;
 
+  const [editError, setEditError] = useState<string | null>(null);
+
   const handleSaveProfile = async (e: React.FormEvent) => {
     e.preventDefault();
     if (isSaving) return;
+    const validationError = validateAssociateFields(
+      {
+        name: editForm.name,
+        phone: editForm.phone,
+        email: editForm.email,
+        password: editForm.password,
+        pan: editForm.pan,
+        ifsc: editForm.ifsc,
+        requireEmail: false,
+        requirePassword: false,
+      },
+      t
+    );
+    const firstErr = Object.values(validationError)[0];
+    if (firstErr) {
+      setEditError(firstErr);
+      return;
+    }
+    setEditError(null);
     setIsSaving(true);
     try {
       const ok = await updateAssociate(associate.id, {
@@ -746,7 +858,10 @@ export const AssociateDetailModal: React.FC<{
               <div className="flex items-center gap-2">
                 <h3 className="font-bold text-slate-900 text-base">{associate.name}</h3>
                 {isFetchingProfile && (
-                  <span className="text-[10px] font-semibold text-teal-600">Syncing...</span>
+                  <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-teal-600">
+                    <Loader2 className="w-3 h-3 animate-spin" />
+                    Syncing...
+                  </span>
                 )}
               </div>
               <p className="font-mono text-xs text-teal-600">{associate.id}</p>
@@ -772,7 +887,13 @@ export const AssociateDetailModal: React.FC<{
 
         <div className="mt-4 space-y-4 text-xs overflow-y-auto flex-1 pr-1">
           {isEditing ? (
-            <form onSubmit={handleSaveProfile} className="space-y-3">
+            <form onSubmit={handleSaveProfile} noValidate className="space-y-3">
+              {editError && (
+                <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold flex items-center gap-2">
+                  <AlertTriangle className="w-4 h-4 shrink-0" />
+                  <span>{editError}</span>
+                </div>
+              )}
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="text-[11px] font-bold text-slate-600 block mb-1">Full Name</label>

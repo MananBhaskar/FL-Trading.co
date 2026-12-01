@@ -16,13 +16,14 @@ import {
 } from 'lucide-react';
 import { useAdmin } from '../context/AdminContext';
 import { productService } from '../services/productService';
+import { validateProductFields } from '../utils/validation';
 
 interface CreateProductViewProps {
   onBack: () => void;
 }
 
 export const CreateProductView: React.FC<CreateProductViewProps> = ({ onBack }) => {
-  const { addProduct, showToast } = useAdmin();
+  const { addProduct, showToast, t } = useAdmin();
 
   // Form State
   const [name, setName] = useState('');
@@ -31,7 +32,6 @@ export const CreateProductView: React.FC<CreateProductViewProps> = ({ onBack }) 
   const [category, setCategory] = useState('Monthly Repurchase');
   const [price, setPrice] = useState<number | ''>('');
   const [mrp, setMrp] = useState<number | ''>('');
-  const [bv, setBv] = useState<number | ''>('');
   const [packCount, setPackCount] = useState<number | ''>('');
   const [padCount, setPadCount] = useState<number | ''>('');
   const [size, setSize] = useState('');
@@ -43,6 +43,16 @@ export const CreateProductView: React.FC<CreateProductViewProps> = ({ onBack }) 
   const [imageError, setImageError] = useState<string | null>(null);
   const [isUploadingImage, setIsUploadingImage] = useState<boolean>(false);
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+
+  const clearFieldError = (key: string) => {
+    setFieldErrors((prev) => {
+      if (!prev[key]) return prev;
+      const next = { ...prev };
+      delete next[key];
+      return next;
+    });
+  };
 
   // Feature bullets
   const [features, setFeatures] = useState<string[]>([]);
@@ -106,10 +116,34 @@ export const CreateProductView: React.FC<CreateProductViewProps> = ({ onBack }) 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (!name.trim()) {
-      showToast('Product name is required.', 'error');
+    const parsedPrice = price === '' ? 0 : Number(price);
+    const parsedMrp = mrp === '' ? 0 : Number(mrp);
+    const parsedPackCount = packCount === '' ? 1 : Number(packCount);
+    const parsedPadCount = padCount === '' ? 20 : Number(padCount);
+    const parsedStock = stockQuantity === '' ? 0 : Number(stockQuantity);
+
+    const errors = validateProductFields(
+      {
+        name,
+        price: parsedPrice,
+        mrp: parsedMrp,
+        bv: 0,
+        packCount: parsedPackCount,
+        padCount: parsedPadCount,
+        stockQuantity: parsedStock,
+      },
+      t
+    );
+    if (!image.trim()) {
+      setImageError(t('val.productImageReq'));
+    } else {
+      setImageError(null);
+    }
+    if (Object.keys(errors).length > 0 || !image.trim()) {
+      setFieldErrors(errors);
       return;
     }
+    setFieldErrors({});
 
     setIsSubmitting(true);
     try {
@@ -117,14 +151,14 @@ export const CreateProductView: React.FC<CreateProductViewProps> = ({ onBack }) 
         name: name.trim(),
         tagline: tagline.trim() || 'Premium Hygiene Care',
         category,
-        price: Number(price) || 270,
-        mrp: Number(mrp) || 299,
+        price: parsedPrice,
+        mrp: parsedMrp,
         retailMargin: calculatedRetailMargin,
-        bv: Number(bv) || 25,
-        packCount: Number(packCount) || 1,
-        padCount: Number(padCount) || 20,
+        bv: 0,
+        packCount: parsedPackCount,
+        padCount: parsedPadCount,
         size,
-        stockQuantity: Number(stockQuantity) || 1000,
+        stockQuantity: parsedStock,
         inStock,
         isStarterKit,
         badge: badge.trim() || 'Popular',
@@ -159,7 +193,7 @@ export const CreateProductView: React.FC<CreateProductViewProps> = ({ onBack }) 
             Create New Product
           </h1>
           <p className="text-xs text-slate-500 mt-0.5">
-            Configure product catalog details, distributor DP pricing, MRP, BV points allocation, and pack specifications.
+            Configure product catalog details, distributor DP pricing, MRP, and pack specifications.
           </p>
         </div>
 
@@ -188,7 +222,7 @@ export const CreateProductView: React.FC<CreateProductViewProps> = ({ onBack }) 
       </div>
 
       {/* Main Two-Column Layout: Form on Left, Live Preview on Right */}
-      <form onSubmit={handleSubmit} className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <form onSubmit={handleSubmit} noValidate className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Left 2 Columns: Input Cards */}
         <div className="lg:col-span-2 space-y-6">
           {/* Card 1: Basic Information */}
@@ -209,11 +243,19 @@ export const CreateProductView: React.FC<CreateProductViewProps> = ({ onBack }) 
                 <input
                   type="text"
                   value={name}
-                  onChange={(e) => setName(e.target.value)}
+                  onChange={(e) => {
+                    clearFieldError('name');
+                    setName(e.target.value);
+                  }}
                   placeholder="e.g. Skyfee™ Overnight Heavy Flow Sanitary Pads (10 Packs)"
-                  className="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-xl focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none transition-all shadow-xs"
+                  className={`w-full px-3.5 py-2.5 text-sm bg-white border rounded-xl focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none transition-all shadow-xs ${
+                    fieldErrors.name ? 'border-rose-500 bg-rose-50/40' : 'border-slate-300'
+                  }`}
                   required
                 />
+                {fieldErrors.name && (
+                  <p className="text-[11px] font-semibold text-rose-600 mt-1">{fieldErrors.name}</p>
+                )}
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -256,7 +298,7 @@ export const CreateProductView: React.FC<CreateProductViewProps> = ({ onBack }) 
                   type="text"
                   value={tagline}
                   onChange={(e) => setTagline(e.target.value)}
-                  placeholder="e.g. 200 Total XL Pads • 250 BV • Anion Sub-layer"
+                  placeholder="e.g. 200 Total XL Pads • Anion Sub-layer"
                   className="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-xl focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none transition-all shadow-xs"
                 />
               </div>
@@ -281,9 +323,9 @@ export const CreateProductView: React.FC<CreateProductViewProps> = ({ onBack }) 
             <div className="border-b border-slate-200 pb-3">
               <h2 className="text-sm font-bold text-slate-900 flex items-center gap-2">
                 <UploadCloud className="w-4 h-4 text-teal-600" />
-                2. Product Image & Media
+                2. Product Image & Media <span className="text-rose-500">*</span>
               </h2>
-              <p className="text-xs text-slate-500">Upload product photography for catalog, web store & GST invoices</p>
+              <p className="text-xs text-slate-500">Upload product photography for catalog, web store & invoices</p>
             </div>
 
             {image ? (
@@ -360,17 +402,17 @@ export const CreateProductView: React.FC<CreateProductViewProps> = ({ onBack }) 
             )}
           </div>
 
-          {/* Card 3: Pricing & Compensation Engine */}
+          {/* Card 3: Pricing & Margin */}
           <div className="bg-white p-6 sm:p-7 rounded-3xl border border-slate-200/80 shadow-sm space-y-4">
             <div className="border-b border-slate-100 pb-3">
               <h2 className="text-sm font-bold text-slate-900 flex items-center gap-2">
                 <Zap className="w-4 h-4 text-purple-600" />
-                3. Pricing & Business Volume (BV Engine)
+                3. Pricing & Margin
               </h2>
-              <p className="text-xs text-slate-500">Distributor DP, Customer MRP, retail margin & BV generation allocation</p>
+              <p className="text-xs text-slate-500">Distributor DP, Customer MRP, and retail margin</p>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label className="text-xs font-bold text-slate-700 block mb-1">
                   Distributor Price (DP ₹) *
@@ -380,13 +422,23 @@ export const CreateProductView: React.FC<CreateProductViewProps> = ({ onBack }) 
                   <input
                     type="number"
                     value={price}
-                    onChange={(e) => setPrice(e.target.value === '' ? '' : Number(e.target.value))}
+                    onChange={(e) => {
+                      clearFieldError('price');
+                      clearFieldError('mrp');
+                      setPrice(e.target.value === '' ? '' : Number(e.target.value));
+                    }}
                     placeholder="250"
-                    className="w-full pl-7 pr-3 py-2.5 text-sm bg-white border border-slate-300 rounded-xl focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none transition-all shadow-xs font-bold"
+                    className={`w-full pl-7 pr-3 py-2.5 text-sm bg-white border rounded-xl focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none transition-all shadow-xs font-bold ${
+                      fieldErrors.price ? 'border-rose-500 bg-rose-50/40' : 'border-slate-300'
+                    }`}
                     required
                   />
                 </div>
-                <span className="text-[10px] text-slate-500 mt-0.5 block">Price paid by associates</span>
+                {fieldErrors.price ? (
+                  <p className="text-[11px] font-semibold text-rose-600 mt-1">{fieldErrors.price}</p>
+                ) : (
+                  <span className="text-[10px] text-slate-500 mt-0.5 block">Price paid by associates</span>
+                )}
               </div>
 
               <div>
@@ -398,31 +450,22 @@ export const CreateProductView: React.FC<CreateProductViewProps> = ({ onBack }) 
                   <input
                     type="number"
                     value={mrp}
-                    onChange={(e) => setMrp(e.target.value === '' ? '' : Number(e.target.value))}
+                    onChange={(e) => {
+                      clearFieldError('mrp');
+                      setMrp(e.target.value === '' ? '' : Number(e.target.value));
+                    }}
                     placeholder="250"
-                    className="w-full pl-7 pr-3 py-2.5 text-sm bg-white border border-slate-300 rounded-xl focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none transition-all shadow-xs font-bold"
+                    className={`w-full pl-7 pr-3 py-2.5 text-sm bg-white border rounded-xl focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none transition-all shadow-xs font-bold ${
+                      fieldErrors.mrp ? 'border-rose-500 bg-rose-50/40' : 'border-slate-300'
+                    }`}
                     required
                   />
                 </div>
-                <span className="text-[10px] text-slate-500 mt-0.5 block">Printed box maximum retail price</span>
-              </div>
-
-              <div>
-                <label className="text-xs font-bold text-purple-700 block mb-1">
-                  BV Points Generated *
-                </label>
-                <div className="relative">
-                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-purple-600 font-bold text-sm">BV</span>
-                  <input
-                    type="number"
-                    value={bv}
-                    onChange={(e) => setBv(e.target.value === '' ? '' : Number(e.target.value))}
-                    placeholder="25"
-                    className="w-full pl-9 pr-3 py-2.5 text-sm bg-purple-50/50 border border-purple-300 rounded-xl focus:border-purple-600 font-black text-purple-800"
-                    required
-                  />
-                </div>
-                <span className="text-[10px] text-purple-700 font-medium mt-0.5 block">Credited for weekly payouts</span>
+                {fieldErrors.mrp ? (
+                  <p className="text-[11px] font-semibold text-rose-600 mt-1">{fieldErrors.mrp}</p>
+                ) : (
+                  <span className="text-[10px] text-slate-500 mt-0.5 block">Printed box maximum retail price</span>
+                )}
               </div>
             </div>
 
@@ -455,10 +498,18 @@ export const CreateProductView: React.FC<CreateProductViewProps> = ({ onBack }) 
                 <input
                   type="number"
                   value={packCount}
-                  onChange={(e) => setPackCount(e.target.value === '' ? '' : Number(e.target.value))}
+                  onChange={(e) => {
+                    clearFieldError('packCount');
+                    setPackCount(e.target.value === '' ? '' : Number(e.target.value));
+                  }}
                   placeholder="e.g. 1 or 8"
-                  className="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-xl focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none transition-all shadow-xs"
+                  className={`w-full px-3.5 py-2.5 text-sm bg-white border rounded-xl focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none transition-all shadow-xs ${
+                    fieldErrors.packCount ? 'border-rose-500 bg-rose-50/40' : 'border-slate-300'
+                  }`}
                 />
+                {fieldErrors.packCount && (
+                  <p className="text-[11px] font-semibold text-rose-600 mt-1">{fieldErrors.packCount}</p>
+                )}
               </div>
 
               <div>
@@ -466,10 +517,18 @@ export const CreateProductView: React.FC<CreateProductViewProps> = ({ onBack }) 
                 <input
                   type="number"
                   value={padCount}
-                  onChange={(e) => setPadCount(e.target.value === '' ? '' : Number(e.target.value))}
+                  onChange={(e) => {
+                    clearFieldError('padCount');
+                    setPadCount(e.target.value === '' ? '' : Number(e.target.value));
+                  }}
                   placeholder="e.g. 20 or 160"
-                  className="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-xl focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none transition-all shadow-xs"
+                  className={`w-full px-3.5 py-2.5 text-sm bg-white border rounded-xl focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none transition-all shadow-xs ${
+                    fieldErrors.padCount ? 'border-rose-500 bg-rose-50/40' : 'border-slate-300'
+                  }`}
                 />
+                {fieldErrors.padCount && (
+                  <p className="text-[11px] font-semibold text-rose-600 mt-1">{fieldErrors.padCount}</p>
+                )}
               </div>
 
               <div>
@@ -492,10 +551,18 @@ export const CreateProductView: React.FC<CreateProductViewProps> = ({ onBack }) 
                 <input
                   type="number"
                   value={stockQuantity}
-                  onChange={(e) => setStockQuantity(e.target.value === '' ? '' : Number(e.target.value))}
+                  onChange={(e) => {
+                    clearFieldError('stockQuantity');
+                    setStockQuantity(e.target.value === '' ? '' : Number(e.target.value));
+                  }}
                   placeholder="e.g. 500"
-                  className="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-xl focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none transition-all shadow-xs"
+                  className={`w-full px-3.5 py-2.5 text-sm bg-white border rounded-xl focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none transition-all shadow-xs ${
+                    fieldErrors.stockQuantity ? 'border-rose-500 bg-rose-50/40' : 'border-slate-300'
+                  }`}
                 />
+                {fieldErrors.stockQuantity && (
+                  <p className="text-[11px] font-semibold text-rose-600 mt-1">{fieldErrors.stockQuantity}</p>
+                )}
               </div>
             </div>
 
@@ -626,18 +693,14 @@ export const CreateProductView: React.FC<CreateProductViewProps> = ({ onBack }) 
                 </div>
 
                 {/* Pricing Box */}
-                <div className="grid grid-cols-3 gap-2 bg-slate-50 p-3 rounded-xl border border-slate-200 mt-4 text-center">
+                <div className="grid grid-cols-2 gap-2 bg-slate-50 p-3 rounded-xl border border-slate-200 mt-4 text-center">
                   <div>
                     <span className="text-[9px] text-slate-500 uppercase font-bold">Distributor DP</span>
-                    <p className="text-sm font-black text-slate-900">₹{price}</p>
+                    <p className="text-sm font-black text-slate-900">₹{price || 0}</p>
                   </div>
                   <div>
                     <span className="text-[9px] text-slate-500 uppercase font-bold">MRP</span>
-                    <p className="text-sm font-bold text-slate-400 line-through">₹{mrp}</p>
-                  </div>
-                  <div>
-                    <span className="text-[9px] text-purple-700 uppercase font-bold">BV Points</span>
-                    <p className="text-sm font-black text-purple-700">+{bv} BV</p>
+                    <p className="text-sm font-bold text-slate-400 line-through">₹{mrp || 0}</p>
                   </div>
                 </div>
 
