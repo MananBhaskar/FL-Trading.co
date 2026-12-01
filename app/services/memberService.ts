@@ -168,6 +168,7 @@ export const normalizeApiMember = (input: Partial<Associate> & Record<string, un
     name,
     email: String(raw.email || ''),
     phone: String(raw.phone || raw.mobile || ''),
+    password: String(raw.password || ''),
     gender: String(raw.gender || 'Female'),
     rank: normalizeRank(raw.rank, isActivated),
     status,
