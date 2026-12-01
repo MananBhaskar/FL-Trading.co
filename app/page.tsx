@@ -34,6 +34,7 @@ const AdminContent: React.FC = () => {
     setSelectedOrder,
     selectedAssociate,
     setSelectedAssociate,
+    setIsAssociateEditMode,
     invoiceOrder,
     setInvoiceOrder,
     toast,
@@ -122,7 +123,7 @@ const AdminContent: React.FC = () => {
           onOpenProductModal={() => setCurrentTab('create-product')}
         />
 
-        <main className="flex-1 p-3.5 sm:p-6 lg:p-8 max-w-7xl w-full min-w-0 mx-auto">
+        <main className="flex-1 p-3.5 sm:p-5 lg:p-6 w-full min-w-0">
           {renderActiveView()}
         </main>
       </div>
@@ -135,7 +136,10 @@ const AdminContent: React.FC = () => {
 
       <AssociateDetailModal
         associate={selectedAssociate}
-        onClose={() => setSelectedAssociate(null)}
+        onClose={() => {
+          setSelectedAssociate(null);
+          setIsAssociateEditMode(false);
+        }}
       />
 
       <InvoiceModal

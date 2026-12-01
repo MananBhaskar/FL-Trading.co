@@ -7,7 +7,10 @@ import {
   PackagePlus,
   CheckCircle2,
   UploadCloud,
-  Trash2
+  Trash2,
+  Eye,
+  EyeOff,
+  KeyRound
 } from 'lucide-react';
 import { useAdmin } from '../context/AdminContext';
 import { Associate } from '../types';
@@ -603,17 +606,21 @@ export const AssociateDetailModal: React.FC<{
     getAssociateById,
     updateAssociate,
     updateAssociateStatus,
-    toggleAssociateActivation
+    toggleAssociateActivation,
+    isAssociateEditMode,
+    setIsAssociateEditMode
   } = useAdmin();
 
   const [isEditing, setIsEditing] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [isFetchingProfile, setIsFetchingProfile] = useState(false);
+  const [showEditPassword, setShowEditPassword] = useState(true);
 
   const [editForm, setEditForm] = useState({
     name: '',
     phone: '',
     email: '',
+    password: '',
     city: '',
     state: '',
     gender: 'Female',
@@ -625,13 +632,15 @@ export const AssociateDetailModal: React.FC<{
   });
 
   useEffect(() => {
-    setIsEditing(false);
+    setIsEditing(isAssociateEditMode);
+    setShowEditPassword(true);
     if (!associate) return;
 
     setEditForm({
       name: associate.name || '',
       phone: associate.phone || '',
       email: associate.email || '',
+      password: associate.password || '',
       city: associate.city || '',
       state: associate.state || '',
       gender: associate.gender || 'Female',
@@ -652,6 +661,7 @@ export const AssociateDetailModal: React.FC<{
             name: fresh.name || '',
             phone: fresh.phone || '',
             email: fresh.email || '',
+            password: fresh.password || associate.password || '',
             city: fresh.city || '',
             state: fresh.state || '',
             gender: fresh.gender || 'Female',
@@ -670,7 +680,7 @@ export const AssociateDetailModal: React.FC<{
     return () => {
       cancelled = true;
     };
-  }, [associate?.id]);
+  }, [associate?.id, isAssociateEditMode]);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -691,6 +701,7 @@ export const AssociateDetailModal: React.FC<{
         name: editForm.name.trim(),
         phone: editForm.phone.trim(),
         email: editForm.email.trim(),
+        ...(editForm.password.trim() ? { password: editForm.password.trim() } : {}),
         city: editForm.city.trim(),
         state: editForm.state.trim(),
         gender: editForm.gender,
@@ -703,7 +714,10 @@ export const AssociateDetailModal: React.FC<{
           ...(editForm.upi.trim() ? { upi: editForm.upi.trim() } : {})
         }
       });
-      if (ok) setIsEditing(false);
+      if (ok) {
+        setIsEditing(false);
+        setIsAssociateEditMode(false);
+      }
     } finally {
       setIsSaving(false);
     }
@@ -875,6 +889,36 @@ export const AssociateDetailModal: React.FC<{
                 </div>
               </div>
 
+              <div className="p-3 bg-teal-50/70 rounded-xl border border-teal-200/80 space-y-2">
+                <div className="flex items-center justify-between">
+                  <span className="text-[11px] font-bold text-[#04433d] flex items-center gap-1.5">
+                    <KeyRound className="w-3.5 h-3.5 text-[#0d9488]" />
+                    User Credentials &amp; Manual Password Update
+                  </span>
+                  <span className="font-mono text-[10px] font-bold text-[#04433d] bg-white px-2 py-0.5 rounded border border-teal-200">
+                    ID: {associate.id}
+                  </span>
+                </div>
+                <div className="relative">
+                  <input
+                    type={showEditPassword ? 'text' : 'password'}
+                    value={editForm.password}
+                    onChange={e => setEditForm({ ...editForm, password: e.target.value })}
+                    placeholder="Enter new password to change (leave blank to keep current)"
+                    minLength={editForm.password ? 6 : undefined}
+                    className="w-full px-3 py-2 pr-9 text-xs bg-white border border-teal-200 rounded-xl focus:outline-none focus:border-[#0d9488]"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowEditPassword(prev => !prev)}
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer"
+                    title={showEditPassword ? 'Hide password' : 'Show password'}
+                  >
+                    {showEditPassword ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+                  </button>
+                </div>
+              </div>
+
               <div className="flex justify-end gap-2 pt-2">
                 <button
                   type="button"
@@ -912,6 +956,14 @@ export const AssociateDetailModal: React.FC<{
 
               {/* Contact Details */}
               <div className="p-3 bg-slate-50 rounded-xl space-y-1.5">
+                <div className="flex justify-between">
+                  <span className="text-slate-500">User ID:</span>
+                  <strong className="font-mono text-[#04433d]">{associate.id}</strong>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-slate-500">Password:</span>
+                  <strong className="font-mono text-slate-800">{associate.password || '••••••••'}</strong>
+                </div>
                 <div className="flex justify-between">
                   <span className="text-slate-500">Phone:</span>
                   <strong className="text-slate-800">{associate.phone}</strong>

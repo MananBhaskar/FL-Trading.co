@@ -318,12 +318,11 @@ export const PhysicalRewardsView: React.FC<PhysicalRewardsViewProps> = ({ onOpen
                   <thead className="bg-[#04433d] text-white uppercase text-[11px] font-bold tracking-wider">
                     <tr>
                       <th className="w-8 text-center whitespace-nowrap">#</th>
-                      <th className="w-[12%] whitespace-nowrap">Milestone</th>
-                      <th className="w-[26%] whitespace-nowrap">Reward Title & Category</th>
-                      <th className="w-[12%] whitespace-nowrap">Value (₹)</th>
-                      <th className="w-[24%] whitespace-nowrap">Bonus / Perk</th>
-                      <th className="w-[14%] whitespace-nowrap">Team Target</th>
-                      <th className="text-right w-[12%] whitespace-nowrap">Actions</th>
+                      <th className="w-[14%] text-center whitespace-nowrap">Milestone</th>
+                      <th className="w-[30%] text-center whitespace-nowrap">Reward Title & Category</th>
+                      <th className="w-[14%] text-center whitespace-nowrap">Value (₹)</th>
+                      <th className="w-[28%] text-center whitespace-nowrap">Bonus / Perk</th>
+                      <th className="text-center w-[14%] whitespace-nowrap">Actions</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-charcoal-300/20 font-medium text-xs">
@@ -332,26 +331,23 @@ export const PhysicalRewardsView: React.FC<PhysicalRewardsViewProps> = ({ onOpen
                         <td className="py-2.5 px-2 text-center font-mono text-slate-400 text-[11px]">
                           {(rewardPage - 1) * rewardPerPage + idx + 1}
                         </td>
-                        <td className="py-2.5 px-2 whitespace-nowrap">
+                        <td className="py-2.5 px-2 text-center whitespace-nowrap">
                           <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-teal-50 text-[#0d9488] border border-teal-200">
                             {m.month}
                           </span>
                         </td>
-                        <td className="py-2.5 px-2.5">
+                        <td className="py-2.5 px-2.5 text-center">
                           <p className="font-bold text-slate-900 text-xs">{m.reward}</p>
                           <p className="text-[10px] text-slate-500">{m.category}</p>
                         </td>
-                        <td className="py-2.5 px-2 whitespace-nowrap font-black text-emerald-700 text-xs">
+                        <td className="py-2.5 px-2 text-center whitespace-nowrap font-black text-emerald-700 text-xs">
                           {m.value}
                         </td>
-                        <td className="py-2.5 px-2 text-slate-600 max-w-xs truncate text-[11px]">
+                        <td className="py-2.5 px-2 text-center text-slate-600 max-w-xs truncate text-[11px]">
                           {m.secondaryBonus || '—'}
                         </td>
-                        <td className="py-2.5 px-2 whitespace-nowrap text-slate-700 font-bold text-xs">
-                          {m.teamTarget}
-                        </td>
-                        <td className="py-2.5 px-2 text-right whitespace-nowrap">
-                          <div className="flex items-center justify-end gap-1">
+                        <td className="py-2.5 px-2 text-center whitespace-nowrap">
+                          <div className="flex items-center justify-center gap-1">
                             <button
                               onClick={() => handleEditMilestone(m)}
                               className="px-2 py-1 rounded-xl text-[11px] font-bold text-teal-700 hover:text-teal-900 bg-teal-50 border border-teal-200/80 cursor-pointer flex items-center gap-1 shadow-2xs transition-all"
@@ -458,13 +454,13 @@ export const PhysicalRewardsView: React.FC<PhysicalRewardsViewProps> = ({ onOpen
                 <table className="admin-table w-full min-w-[750px]">
                   <thead className="bg-[#04433d] text-white uppercase text-[11px] font-bold tracking-wider">
                     <tr>
-                      <th className="w-[12%] whitespace-nowrap">Claim ID</th>
-                      <th className="w-[22%] whitespace-nowrap">Winner Associate</th>
-                      <th className="w-[14%] whitespace-nowrap">Milestone Won</th>
-                      <th className="w-[22%] whitespace-nowrap">Reward Item</th>
-                      <th className="w-[12%] whitespace-nowrap">Category / Value</th>
+                      <th className="w-[12%] text-center whitespace-nowrap">Claim ID</th>
+                      <th className="w-[22%] text-center whitespace-nowrap">Winner Associate</th>
+                      <th className="w-[14%] text-center whitespace-nowrap">Milestone Won</th>
+                      <th className="w-[22%] text-center whitespace-nowrap">Reward Item</th>
+                      <th className="w-[12%] text-center whitespace-nowrap">Category / Value</th>
                       <th className="text-center w-[10%] whitespace-nowrap">Dispatch Status</th>
-                      <th className="text-right w-[8%] whitespace-nowrap">Actions</th>
+                      <th className="text-center w-[8%] whitespace-nowrap">Actions</th>
                     </tr>
                   </thead>
                 <tbody className="divide-y divide-charcoal-300/20 font-medium text-xs">
@@ -481,33 +477,33 @@ export const PhysicalRewardsView: React.FC<PhysicalRewardsViewProps> = ({ onOpen
                   ) : (
                     paginatedWinners.map(rew => (
                       <tr key={rew.id} className="hover:bg-white/60 transition-colors">
-                        <td className="py-2.5 px-2 font-mono font-bold text-charcoal-700 text-xs">
+                        <td className="py-2.5 px-2 text-center font-mono font-bold text-charcoal-700 text-xs">
                           {rew.id}
                         </td>
 
-                        <td className="py-2.5 px-2.5">
-                          <div className="flex items-center gap-2">
+                        <td className="py-2.5 px-2.5 text-center">
+                          <div className="flex items-center justify-center gap-2">
                             <div className="w-7 h-7 rounded-full bg-gradient-to-tr from-teal-600 to-teal-400 text-white flex items-center justify-center font-bold text-[11px] shadow-xs shrink-0">
                               {(rew.associateName || 'A').charAt(0).toUpperCase()}
                             </div>
-                            <div>
+                            <div className="text-left">
                               <p className="font-bold text-charcoal-900 text-xs">{rew.associateName || 'Associate'}</p>
                               <p className="font-mono text-[9px] text-royal-700">{rew.associateId || 'SSH-LEAD'}</p>
                             </div>
                           </div>
                         </td>
 
-                        <td className="py-2.5 px-2 whitespace-nowrap">
+                        <td className="py-2.5 px-2 text-center whitespace-nowrap">
                           <span className="text-[10px] font-bold text-charcoal-700 bg-charcoal-100 px-2 py-0.5 rounded-full border border-charcoal-200/50">
                             {rew.milestone}
                           </span>
                         </td>
 
-                        <td className="py-2.5 px-2 font-bold text-charcoal-900 text-xs">
+                        <td className="py-2.5 px-2 text-center font-bold text-charcoal-900 text-xs">
                           {rew.reward}
                         </td>
 
-                        <td className="py-2.5 px-2 whitespace-nowrap">
+                        <td className="py-2.5 px-2 text-center whitespace-nowrap">
                           <p className="text-[11px] text-charcoal-600">{rew.category}</p>
                           <p className="text-xs font-black text-emerald-700">{rew.value}</p>
                         </td>
@@ -529,8 +525,8 @@ export const PhysicalRewardsView: React.FC<PhysicalRewardsViewProps> = ({ onOpen
                           )}
                         </td>
 
-                        <td className="py-2.5 px-2 text-right whitespace-nowrap">
-                          <div className="flex items-center justify-end gap-1">
+                        <td className="py-2.5 px-2 text-center whitespace-nowrap">
+                          <div className="flex items-center justify-center gap-1">
                             <button
                               onClick={() => handleEditWinner(rew)}
                               className="px-2 py-1 rounded-xl text-[11px] font-bold text-teal-700 hover:text-teal-900 bg-teal-50 border border-teal-200/80 cursor-pointer flex items-center gap-1 shadow-2xs transition-all"

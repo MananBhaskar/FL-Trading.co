@@ -23,6 +23,7 @@ export interface Associate {
   dbId?: number;
   referralCode?: string;
   id: string;
+  password?: string;
   name: string;
   email: string;
   phone: string;

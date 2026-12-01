@@ -151,10 +151,19 @@ export const normalizeApiMember = (input: Partial<Associate> & Record<string, un
   const rawAddress = (raw.address || {}) as Record<string, unknown>;
   const resolvedCity = String(raw.city || rawAddress.city || '').trim();
   const resolvedState = String(raw.state || rawAddress.state || '').trim();
+  const rawPasswordCandidate =
+    raw.password ?? raw.plainPassword ?? raw.visiblePassword ?? raw.userPassword ?? raw.rawPassword;
+  const rawPassword =
+    typeof rawPasswordCandidate === 'string' &&
+    rawPasswordCandidate.trim() !== '' &&
+    !/^\$2[aby]\$\d{2}\$/.test(rawPasswordCandidate)
+      ? rawPasswordCandidate
+      : undefined;
 
   return {
     ...(numericDbId !== undefined ? { dbId: numericDbId } : {}),
     ...(referralCode ? { referralCode } : {}),
+    ...(rawPassword ? { password: rawPassword } : {}),
     id: displayId,
     name,
     email: String(raw.email || ''),
@@ -264,6 +273,7 @@ export interface UpdateMemberPayload {
   name?: string;
   phone?: string;
   email?: string;
+  password?: string;
   city?: string;
   state?: string;
   gender?: string;
@@ -456,6 +466,7 @@ export const memberService = {
       if (payload.name !== undefined) requestBody.name = payload.name;
       if (payload.phone !== undefined) requestBody.phone = payload.phone;
       if (payload.email !== undefined) requestBody.email = payload.email;
+      if (payload.password !== undefined && payload.password !== '') requestBody.password = payload.password;
       if (payload.city !== undefined) requestBody.city = payload.city;
       if (payload.state !== undefined) requestBody.state = payload.state;
       if (payload.gender !== undefined) requestBody.gender = payload.gender;

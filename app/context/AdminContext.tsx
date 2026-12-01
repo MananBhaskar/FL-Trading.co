@@ -113,6 +113,8 @@ interface AdminContextType {
   setSelectedOrder: (order: Order | null) => void;
   selectedAssociate: Associate | null;
   setSelectedAssociate: (assoc: Associate | null) => void;
+  isAssociateEditMode: boolean;
+  setIsAssociateEditMode: (val: boolean) => void;
   invoiceOrder: Order | null;
   setInvoiceOrder: (order: Order | null) => void;
   selectedTour: TourQualification | null;
@@ -135,7 +137,7 @@ interface AdminContextType {
   refreshKyc: (status?: 'PENDING' | 'VERIFIED' | 'REJECTED' | 'ALL') => Promise<void>;
   getAssociateById: (idOrCode: string | number) => Promise<Associate | null>;
   addAssociate: (data: Partial<Associate> & { password?: string; sponsorCode?: string }) => Promise<boolean>;
-  updateAssociate: (id: string, data: Partial<Associate> & { status?: MemberAccountStatus }) => Promise<boolean>;
+  updateAssociate: (id: string, data: Partial<Associate> & { status?: MemberAccountStatus; password?: string }) => Promise<boolean>;
   updateAssociateStatus: (id: string, payload: { status?: MemberAccountStatus; isActivated?: boolean }) => Promise<boolean>;
   toggleAssociateActivation: (id: string) => Promise<boolean>;
   verifyKYC: (id: string, status: 'Verified' | 'Rejected', reason?: string) => Promise<boolean>;
@@ -398,6 +400,7 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
 
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
   const [selectedAssociate, setSelectedAssociate] = useState<Associate | null>(null);
+  const [isAssociateEditMode, setIsAssociateEditMode] = useState<boolean>(false);
   const [invoiceOrder, setInvoiceOrder] = useState<Order | null>(null);
   const [selectedTour, setSelectedTour] = useState<TourQualification | null>(null);
   const [selectedTourPackage, setSelectedTourPackage] = useState<TourPackage | null>(null);
@@ -1428,7 +1431,7 @@ const DUMMY_REWARD_IDS = new Set(['REW-501', 'REW-502', 'REW-503', 'REW-504']);
 
   const updateAssociate = async (
     id: string,
-    data: Partial<Associate> & { status?: MemberAccountStatus }
+    data: Partial<Associate> & { status?: MemberAccountStatus; password?: string }
   ): Promise<boolean> => {
     const target = findLocalAssociate(id);
     const apiId = target?.dbId ?? target?.referralCode ?? id;
@@ -1437,6 +1440,7 @@ const DUMMY_REWARD_IDS = new Set(['REW-501', 'REW-502', 'REW-503', 'REW-504']);
       ...(data.name !== undefined ? { name: data.name } : {}),
       ...(data.phone !== undefined ? { phone: data.phone } : {}),
       ...(data.email !== undefined ? { email: data.email } : {}),
+      ...(data.password ? { password: data.password } : {}),
       ...(data.city !== undefined ? { city: data.city } : {}),
       ...(data.state !== undefined ? { state: data.state } : {}),
       ...(data.gender !== undefined ? { gender: data.gender } : {}),
@@ -1450,9 +1454,10 @@ const DUMMY_REWARD_IDS = new Set(['REW-501', 'REW-502', 'REW-503', 'REW-504']);
     if (res.success) {
       setIsApiConnected(true);
       const fresh = await memberService.getMemberById(apiId);
-      const updated = (fresh.success && fresh.data ? fresh.data : res.data) || (target ? { ...target, ...data } : null);
-      if (updated) {
-        upsertAssociateInState(updated);
+      const baseUpdated = (fresh.success && fresh.data ? fresh.data : res.data) || (target ? { ...target, ...data } : null);
+      if (baseUpdated) {
+        const merged = data.password ? { ...baseUpdated, password: data.password } : baseUpdated;
+        upsertAssociateInState(merged);
       }
       showToast(res.message || `User ${target?.name || id} updated!`, 'success');
       return true;
@@ -2917,6 +2922,8 @@ const DUMMY_REWARD_IDS = new Set(['REW-501', 'REW-502', 'REW-503', 'REW-504']);
         setSelectedOrder,
         selectedAssociate,
         setSelectedAssociate,
+        isAssociateEditMode,
+        setIsAssociateEditMode,
         invoiceOrder,
         setInvoiceOrder,
         selectedTour,

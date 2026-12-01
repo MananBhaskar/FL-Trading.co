@@ -250,11 +250,11 @@ export const ProductsView: React.FC<ProductsViewProps> = ({ onOpenProductModal }
               <thead className="bg-[#04433d] text-white uppercase text-[11px] font-bold tracking-wider">
                 <tr>
                   <th className="w-8 text-center whitespace-nowrap">#</th>
-                  <th className="w-[35%] whitespace-nowrap">Product Details</th>
-                  <th className="w-[14%] whitespace-nowrap">Category</th>
-                  <th className="text-right w-[12%] whitespace-nowrap">DP Price</th>
-                  <th className="text-right w-[12%] whitespace-nowrap">MRP</th>
-                  <th className="w-[15%] whitespace-nowrap">Pack & Specs</th>
+                  <th className="w-[35%] text-center whitespace-nowrap">Product Details</th>
+                  <th className="w-[14%] text-center whitespace-nowrap">Category</th>
+                  <th className="text-center w-[12%] whitespace-nowrap">DP Price</th>
+                  <th className="text-center w-[12%] whitespace-nowrap">MRP</th>
+                  <th className="w-[15%] text-center whitespace-nowrap">Pack & Specs</th>
                   <th className="text-center w-[12%] whitespace-nowrap">Actions</th>
                 </tr>
               </thead>
@@ -291,8 +291,8 @@ export const ProductsView: React.FC<ProductsViewProps> = ({ onOpenProductModal }
                         </td>
 
                         {/* Product Details */}
-                        <td className="py-2 px-2">
-                          <div className="flex items-center gap-2">
+                        <td className="py-2 px-2 text-center">
+                          <div className="flex items-center justify-center gap-2">
                             <div className="w-8 h-8 rounded-lg bg-charcoal-100/70 border border-charcoal-200/50 flex items-center justify-center p-0.5 shrink-0 overflow-hidden shadow-2xs">
                               {prod.image ? (
                                 <img
@@ -313,7 +313,7 @@ export const ProductsView: React.FC<ProductsViewProps> = ({ onOpenProductModal }
                               />
                             </div>
 
-                            <div className="min-w-0 max-w-[230px]">
+                            <div className="min-w-0 max-w-[230px] text-left">
                               <div className="flex items-center gap-1 flex-wrap">
                                 <h4 className="font-bold text-charcoal-900 text-xs truncate">
                                   {prod.name}
@@ -332,24 +332,24 @@ export const ProductsView: React.FC<ProductsViewProps> = ({ onOpenProductModal }
                         </td>
 
                         {/* Category */}
-                        <td className="py-2 px-1.5 whitespace-nowrap">
+                        <td className="py-2 px-1.5 text-center whitespace-nowrap">
                           <span className="text-[10px] font-bold text-charcoal-700 bg-charcoal-100 px-2 py-0.5 rounded-full border border-charcoal-200/50">
                             {prod.category}
                           </span>
                         </td>
 
                         {/* DP Price */}
-                        <td className="py-2 px-1.5 text-right font-black text-charcoal-900 text-xs whitespace-nowrap">
+                        <td className="py-2 px-1.5 text-center font-black text-charcoal-900 text-xs whitespace-nowrap">
                           ₹{prod.price}
                         </td>
 
                         {/* MRP */}
-                        <td className="py-2 px-1.5 text-right text-charcoal-400 whitespace-nowrap line-through text-[11px]">
+                        <td className="py-2 px-1.5 text-center text-charcoal-400 whitespace-nowrap line-through text-[11px]">
                           ₹{prod.mrp}
                         </td>
 
                         {/* Pack & Specs */}
-                        <td className="py-2 px-1.5 whitespace-nowrap">
+                        <td className="py-2 px-1.5 text-center whitespace-nowrap">
                           <p className="font-bold text-charcoal-800 text-[11px]">
                             {prod.packCount} Pack <span className="text-charcoal-500 font-normal">({prod.padCount}p)</span>
                           </p>
