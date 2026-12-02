@@ -319,9 +319,8 @@ export const PhysicalRewardsView: React.FC<PhysicalRewardsViewProps> = ({ onOpen
                     <tr>
                       <th className="w-8 text-center whitespace-nowrap">#</th>
                       <th className="w-[14%] text-center whitespace-nowrap">Milestone</th>
-                      <th className="w-[30%] text-center whitespace-nowrap">Reward Title & Category</th>
-                      <th className="w-[14%] text-center whitespace-nowrap">Value (₹)</th>
-                      <th className="w-[28%] text-center whitespace-nowrap">Bonus / Perk</th>
+                      <th className="w-[38%] text-center whitespace-nowrap">Reward Title & Category</th>
+                      <th className="w-[34%] text-center whitespace-nowrap">Bonus / Perk</th>
                       <th className="text-center w-[14%] whitespace-nowrap">Actions</th>
                     </tr>
                   </thead>
@@ -339,9 +338,6 @@ export const PhysicalRewardsView: React.FC<PhysicalRewardsViewProps> = ({ onOpen
                         <td className="py-2.5 px-2.5 text-center">
                           <p className="font-bold text-slate-900 text-xs">{m.reward}</p>
                           <p className="text-[10px] text-slate-500">{m.category}</p>
-                        </td>
-                        <td className="py-2.5 px-2 text-center whitespace-nowrap font-black text-emerald-700 text-xs">
-                          {m.value}
                         </td>
                         <td className="py-2.5 px-2 text-center text-slate-600 max-w-xs truncate text-[11px]">
                           {m.secondaryBonus || '—'}
@@ -458,7 +454,7 @@ export const PhysicalRewardsView: React.FC<PhysicalRewardsViewProps> = ({ onOpen
                       <th className="w-[22%] text-center whitespace-nowrap">Winner Associate</th>
                       <th className="w-[14%] text-center whitespace-nowrap">Milestone Won</th>
                       <th className="w-[22%] text-center whitespace-nowrap">Reward Item</th>
-                      <th className="w-[12%] text-center whitespace-nowrap">Category / Value</th>
+                      <th className="w-[12%] text-center whitespace-nowrap">Category</th>
                       <th className="text-center w-[10%] whitespace-nowrap">Dispatch Status</th>
                       <th className="text-center w-[8%] whitespace-nowrap">Actions</th>
                     </tr>
@@ -504,8 +500,7 @@ export const PhysicalRewardsView: React.FC<PhysicalRewardsViewProps> = ({ onOpen
                         </td>
 
                         <td className="py-2.5 px-2 text-center whitespace-nowrap">
-                          <p className="text-[11px] text-charcoal-600">{rew.category}</p>
-                          <p className="text-xs font-black text-emerald-700">{rew.value}</p>
+                          <p className="text-[11px] font-semibold text-charcoal-700">{rew.category}</p>
                         </td>
 
                         <td className="py-2.5 px-2 text-center whitespace-nowrap">

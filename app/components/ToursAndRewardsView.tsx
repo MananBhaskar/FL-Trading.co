@@ -325,7 +325,7 @@ export const ToursAndRewardsView: React.FC<ToursAndRewardsViewProps> = ({
                   <th className="py-2.5 px-2.5 w-[22%]">Associate</th>
                   <th className="py-2.5 px-2 w-[14%]">Milestone</th>
                   <th className="py-2.5 px-2.5 w-[22%]">Reward Item</th>
-                  <th className="py-2.5 px-2 w-[12%]">Category / Value</th>
+                  <th className="py-2.5 px-2 w-[12%]">Category</th>
                   <th className="py-2.5 px-2 text-center w-[10%]">Status</th>
                   <th className="py-2.5 px-2 text-right w-[8%]">Dispatch Actions</th>
                 </tr>
@@ -353,8 +353,7 @@ export const ToursAndRewardsView: React.FC<ToursAndRewardsViewProps> = ({
                     </td>
 
                     <td className="p-4 whitespace-nowrap">
-                      <p className="text-xs text-charcoal-600">{rew.category}</p>
-                      <p className="text-xs font-black text-emerald-700">{rew.value}</p>
+                      <p className="text-xs font-semibold text-charcoal-700">{rew.category}</p>
                     </td>
 
                     <td className="p-4 text-center whitespace-nowrap">

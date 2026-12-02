@@ -177,10 +177,6 @@ export const CreateRewardView: React.FC<CreateRewardViewProps> = ({ onBack }) =>
       showToast('Milestone Month is required (e.g. Month 1).', 'error');
       return;
     }
-    if (!value.trim()) {
-      showToast('Reward value is required (e.g. 24,999).', 'error');
-      return;
-    }
     if (!category.trim()) {
       showToast('Category is required (e.g. Electronics).', 'error');
       return;
@@ -194,7 +190,11 @@ export const CreateRewardView: React.FC<CreateRewardViewProps> = ({ onBack }) =>
       return;
     }
 
-    const formattedValue = value.trim().startsWith('₹') ? value.trim() : `₹${value.trim()}`;
+    const formattedValue = value.trim()
+      ? value.trim().startsWith('₹')
+        ? value.trim()
+        : `₹${value.trim()}`
+      : '';
     const formattedMilestone = `${month.trim()} (${teamTarget.trim()})`;
     const monthNum = parseInt(month.replace(/[^0-9]/g, '')) || 1;
 
@@ -260,7 +260,6 @@ export const CreateRewardView: React.FC<CreateRewardViewProps> = ({ onBack }) =>
 
   // Live Card Preview values (fallbacks for live preview display only)
   const previewMonth = month.trim() || 'Milestone Month';
-  const previewValue = value.trim() ? (value.trim().startsWith('₹') ? value.trim() : `₹${value.trim()}`) : '₹0';
   const previewCategory = category.trim() ? category.trim().toUpperCase() : 'CATEGORY';
   const previewTitle = rewardTitle.trim() || 'Reward Item Title';
   const previewSecondary = secondaryBonus.trim();
@@ -363,46 +362,22 @@ export const CreateRewardView: React.FC<CreateRewardViewProps> = ({ onBack }) =>
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-4">
-            {/* Field 1: Milestone Month & Field 2: Reward Value */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">
-                  Milestone Month: *
-                </label>
-                <input
-                  type="text"
-                  value={month}
-                  onChange={e => setMonth(e.target.value)}
-                  placeholder="e.g. Month 1, Month 2, Month 3..."
-                  className="w-full px-3.5 py-2.5 text-xs font-bold text-slate-800 bg-white border border-slate-300 rounded-xl focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none transition-all shadow-xs"
-                  required
-                />
-                <span className="text-[10px] text-slate-400 mt-0.5 block">
-                  Shown on top-left pill on the card
-                </span>
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">
-                  Reward Value (₹): *
-                </label>
-                <div className="relative">
-                  <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-black text-emerald-600">
-                    ₹
-                  </span>
-                  <input
-                    type="text"
-                    value={value}
-                    onChange={e => setValue(e.target.value)}
-                    placeholder="e.g. 24,999"
-                    className="w-full pl-8 pr-3.5 py-2.5 text-xs font-bold text-slate-800 bg-white border border-slate-300 rounded-xl focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none transition-all shadow-xs"
-                    required
-                  />
-                </div>
-                <span className="text-[10px] text-slate-400 mt-0.5 block">
-                  Top-right green price badge
-                </span>
-              </div>
+            {/* Field 1: Milestone Month */}
+            <div>
+              <label className="block text-xs font-bold text-slate-700 mb-1">
+                Milestone Month: *
+              </label>
+              <input
+                type="text"
+                value={month}
+                onChange={e => setMonth(e.target.value)}
+                placeholder="e.g. Month 1, Month 2, Month 3..."
+                className="w-full px-3.5 py-2.5 text-xs font-bold text-slate-800 bg-white border border-slate-300 rounded-xl focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none transition-all shadow-xs"
+                required
+              />
+              <span className="text-[10px] text-slate-400 mt-0.5 block">
+                Shown on top-left pill on the card
+              </span>
             </div>
 
             {/* Field 3: Category */}
@@ -623,9 +598,6 @@ export const CreateRewardView: React.FC<CreateRewardViewProps> = ({ onBack }) =>
               <div className="absolute top-3 left-3 right-3 flex items-center justify-between">
                 <span className="px-2.5 py-1 rounded-full bg-black/60 backdrop-blur-md text-white font-extrabold text-[10px] tracking-wider uppercase border border-white/20">
                   {previewMonth}
-                </span>
-                <span className="px-2.5 py-1 rounded-full bg-emerald-500 text-white font-black text-[11px] shadow">
-                  {previewValue}
                 </span>
               </div>
 
