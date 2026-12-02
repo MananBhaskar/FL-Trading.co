@@ -194,10 +194,9 @@ export const normalizeApiOrder = (input: Partial<Order> & Record<string, unknown
         ? String(raw.dispatchNotes)
         : undefined;
 
-  const rawTax = raw.taxBreakdown as Record<string, unknown> | undefined;
-  const taxableAmount = rawTax?.taxableAmount !== undefined ? Number(rawTax.taxableAmount) : Math.round(amount / 1.12);
-  const cgst = rawTax?.cgst !== undefined ? Number(rawTax.cgst) : Math.round(taxableAmount * 0.06);
-  const sgst = rawTax?.sgst !== undefined ? Number(rawTax.sgst) : Math.round(taxableAmount * 0.06);
+  const taxableAmount = amount;
+  const cgst = 0;
+  const sgst = 0;
 
   return {
     ...(numericId !== undefined ? { id: numericId } : {}),

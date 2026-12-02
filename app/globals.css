@@ -114,11 +114,12 @@
   border-right: none !important;
 }
 
-/* Responsive table: fixed height with vertical & horizontal scrollbars */
+/* Responsive table: auto height to fit all paginated rows with horizontal scroll on small screens */
 .table-responsive-clean {
   overflow-x: auto !important;
-  overflow-y: auto !important;
-  height: 440px !important;
+  overflow-y: visible !important;
+  height: auto !important;
+  max-height: none !important;
   width: 100% !important;
   max-width: 100% !important;
   min-width: 0 !important;
@@ -143,11 +144,12 @@
   border-radius: 4px !important;
 }
 
-/* Responsive sliding table with fixed height and prominent smooth scrollbars */
+/* Responsive sliding table: auto height to fit all paginated rows with smooth horizontal scrollbar */
 .table-responsive-sliding {
   overflow-x: auto !important;
-  overflow-y: auto !important;
-  height: 440px !important;
+  overflow-y: visible !important;
+  height: auto !important;
+  max-height: none !important;
   width: 100% !important;
   max-width: 100% !important;
   min-width: 0 !important;

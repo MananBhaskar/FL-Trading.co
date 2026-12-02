@@ -62,7 +62,8 @@ export const CreateTourView: React.FC<CreateTourViewProps> = ({ onBack }) => {
     selectedTour,
     setSelectedTour,
     selectedTourPackage,
-    setSelectedTourPackage
+    setSelectedTourPackage,
+    t
   } = useAdmin();
   const formRef = useRef<HTMLDivElement>(null);
 
@@ -246,7 +247,11 @@ export const CreateTourView: React.FC<CreateTourViewProps> = ({ onBack }) => {
       return;
     }
     if (!teamNeeded.trim()) {
-      showToast('Qualification criteria is required.', 'error');
+      showToast(t('val.teamNeededReq'), 'error');
+      return;
+    }
+    if (!image.trim()) {
+      setImageError(t('val.tourImageReq'));
       return;
     }
 
@@ -448,7 +453,7 @@ export const CreateTourView: React.FC<CreateTourViewProps> = ({ onBack }) => {
             {/* Row 3: Drag & Drop Image Upload */}
             <div>
               <label className="text-xs font-bold text-slate-700 block mb-1.5">
-                Destination Image (Drag & Drop or Browse):
+                Destination Image (Drag & Drop or Browse) <span className="text-rose-500">*</span>
               </label>
 
               {image ? (

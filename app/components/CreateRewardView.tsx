@@ -12,9 +12,11 @@ import {
   Trash2,
   X,
   AlertCircle,
-  Truck
+  Truck,
+  Loader2
 } from 'lucide-react';
 import { useAdmin } from '../context/AdminContext';
+import { tourService } from '../services/tourService';
 
 interface CreateRewardViewProps {
   onBack: () => void;
@@ -59,6 +61,8 @@ export const CreateRewardView: React.FC<CreateRewardViewProps> = ({ onBack }) =>
   const [teamTarget, setTeamTarget] = useState<string>(
     selectedMilestone?.teamTarget || selectedReward?.teamTarget || ''
   );
+  const [isUploadingImage, setIsUploadingImage] = useState<boolean>(false);
+  const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
 
   // Drag and Drop Image Upload State (Blank by default)
   const [image, setImage] = useState<string>(
@@ -91,8 +95,8 @@ export const CreateRewardView: React.FC<CreateRewardViewProps> = ({ onBack }) =>
     }
   }, [selectedMilestone, selectedReward]);
 
-  // Handle Drag & Drop File Upload
-  const handleImageFile = (file: File) => {
+  // Handle Drag & Drop File Upload via Cloudinary
+  const handleImageFile = async (file: File) => {
     if (!file.type.startsWith('image/')) {
       setImageError('Please drop or select a valid image file (PNG, JPG, JPEG, WEBP).');
       return;
@@ -102,11 +106,17 @@ export const CreateRewardView: React.FC<CreateRewardViewProps> = ({ onBack }) =>
       return;
     }
     setImageError(null);
-    const reader = new FileReader();
-    reader.onloadend = () => {
-      setImage(reader.result as string);
-    };
-    reader.readAsDataURL(file);
+    setIsUploadingImage(true);
+    try {
+      const uploadRes = await tourService.uploadAdminImage(file, 'rewards');
+      if (uploadRes.success && uploadRes.url) {
+        setImage(uploadRes.url);
+        return;
+      }
+      setImageError(uploadRes.error || 'Failed to upload reward image.');
+    } finally {
+      setIsUploadingImage(false);
+    }
   };
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -159,8 +169,9 @@ export const CreateRewardView: React.FC<CreateRewardViewProps> = ({ onBack }) =>
   };
 
   // Submit Handler
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSubmitting || isUploadingImage) return;
 
     if (!month.trim()) {
       showToast('Milestone Month is required (e.g. Month 1).', 'error');
@@ -187,58 +198,63 @@ export const CreateRewardView: React.FC<CreateRewardViewProps> = ({ onBack }) =>
     const formattedMilestone = `${month.trim()} (${teamTarget.trim()})`;
     const monthNum = parseInt(month.replace(/[^0-9]/g, '')) || 1;
 
-    if (editingRewardId) {
-      updateRewardMilestone(editingRewardId, {
-        month: month.trim(),
-        monthNumber: monthNum,
-        reward: rewardTitle.trim(),
-        category: category.trim(),
-        value: formattedValue,
-        secondaryBonus: secondaryBonus.trim(),
-        teamTarget: teamTarget.trim(),
-        image: image.trim()
-      });
-      updateReward(editingRewardId, {
-        milestone: formattedMilestone,
-        reward: rewardTitle.trim(),
-        category: category.trim(),
-        value: formattedValue,
-        secondaryBonus: secondaryBonus.trim(),
-        teamTarget: teamTarget.trim(),
-        image: image.trim()
-      });
-      showToast(`Reward "${rewardTitle.trim()}" updated successfully!`, 'success');
-      setSelectedMilestone(null);
-      setSelectedReward(null);
-      resetForm();
-      onBack();
-    } else {
-      addRewardMilestone({
-        month: month.trim(),
-        monthNumber: monthNum,
-        reward: rewardTitle.trim(),
-        category: category.trim(),
-        value: formattedValue,
-        secondaryBonus: secondaryBonus.trim(),
-        teamTarget: teamTarget.trim(),
-        image: image.trim()
-      });
-      addReward({
-        associateId: 'ALL-MEMBERS',
-        associateName: 'All Qualified Associates',
-        milestone: formattedMilestone,
-        reward: rewardTitle.trim(),
-        category: category.trim(),
-        value: formattedValue,
-        status: 'Claimed',
-        secondaryBonus: secondaryBonus.trim(),
-        teamTarget: teamTarget.trim(),
-        image: image.trim(),
-        courierDetails: 'Ready for warehouse dispatch'
-      });
-      showToast(`Physical reward "${rewardTitle.trim()}" published successfully!`, 'success');
-      resetForm();
-      onBack();
+    setIsSubmitting(true);
+    try {
+      if (editingRewardId) {
+        await updateRewardMilestone(editingRewardId, {
+          month: month.trim(),
+          monthNumber: monthNum,
+          reward: rewardTitle.trim(),
+          category: category.trim(),
+          value: formattedValue,
+          secondaryBonus: secondaryBonus.trim(),
+          teamTarget: teamTarget.trim(),
+          image: image.trim()
+        });
+        await updateReward(editingRewardId, {
+          milestone: formattedMilestone,
+          reward: rewardTitle.trim(),
+          category: category.trim(),
+          value: formattedValue,
+          secondaryBonus: secondaryBonus.trim(),
+          teamTarget: teamTarget.trim(),
+          image: image.trim()
+        });
+        showToast(`Reward "${rewardTitle.trim()}" updated successfully!`, 'success');
+        setSelectedMilestone(null);
+        setSelectedReward(null);
+        resetForm();
+        onBack();
+      } else {
+        await addRewardMilestone({
+          month: month.trim(),
+          monthNumber: monthNum,
+          reward: rewardTitle.trim(),
+          category: category.trim(),
+          value: formattedValue,
+          secondaryBonus: secondaryBonus.trim(),
+          teamTarget: teamTarget.trim(),
+          image: image.trim()
+        });
+        await addReward({
+          associateId: 'ALL-MEMBERS',
+          associateName: 'All Qualified Associates',
+          milestone: formattedMilestone,
+          reward: rewardTitle.trim(),
+          category: category.trim(),
+          value: formattedValue,
+          status: 'Claimed',
+          secondaryBonus: secondaryBonus.trim(),
+          teamTarget: teamTarget.trim(),
+          image: image.trim(),
+          courierDetails: 'Ready for warehouse dispatch'
+        });
+        showToast(`Physical reward "${rewardTitle.trim()}" published successfully!`, 'success');
+        resetForm();
+        onBack();
+      }
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -296,10 +312,27 @@ export const CreateRewardView: React.FC<CreateRewardViewProps> = ({ onBack }) =>
           <button
             type="button"
             onClick={handleSubmit}
-            className="flex items-center gap-1.5 bg-gradient-to-r from-[#04433d] to-[#0d9488] hover:from-[#032e29] hover:to-[#0f766e] text-white px-5 py-2.5 rounded-xl text-xs font-bold shadow-md transition-all cursor-pointer"
+            disabled={isSubmitting || isUploadingImage}
+            className="flex items-center gap-1.5 bg-gradient-to-r from-[#04433d] to-[#0d9488] hover:from-[#032e29] hover:to-[#0f766e] text-white px-5 py-2.5 rounded-xl text-xs font-bold shadow-md transition-all cursor-pointer disabled:opacity-50"
           >
-            {editingRewardId ? <CheckCircle2 className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
-            <span>{editingRewardId ? 'Save Changes' : 'Publish Physical Reward'}</span>
+            {isSubmitting ? (
+              <Loader2 className="w-4 h-4 animate-spin" />
+            ) : editingRewardId ? (
+              <CheckCircle2 className="w-4 h-4" />
+            ) : (
+              <Plus className="w-4 h-4" />
+            )}
+            <span>
+              {isUploadingImage
+                ? 'Uploading Image...'
+                : isSubmitting
+                  ? editingRewardId
+                    ? 'Saving Changes...'
+                    : 'Publishing...'
+                  : editingRewardId
+                    ? 'Save Changes'
+                    : 'Publish Physical Reward'}
+            </span>
           </button>
         </div>
       </div>
@@ -502,12 +535,22 @@ export const CreateRewardView: React.FC<CreateRewardViewProps> = ({ onBack }) =>
                   />
                   <div className="flex flex-col items-center justify-center gap-2">
                     <div className="w-12 h-12 rounded-2xl bg-teal-50 text-[#0d9488] flex items-center justify-center shadow-xs border border-teal-200">
-                      <UploadCloud className="w-6 h-6" />
+                      {isUploadingImage ? (
+                        <Loader2 className="w-6 h-6 animate-spin" />
+                      ) : (
+                        <UploadCloud className="w-6 h-6" />
+                      )}
                     </div>
                     <div>
                       <p className="text-xs font-bold text-slate-700">
-                        Drag & Drop reward image here, or{' '}
-                        <span className="text-[#0d9488] underline">browse files</span>
+                        {isUploadingImage ? (
+                          'Uploading image to Cloudinary...'
+                        ) : (
+                          <>
+                            Drag & Drop reward image here, or{' '}
+                            <span className="text-[#0d9488] underline">browse files</span>
+                          </>
+                        )}
                       </p>
                       <p className="text-[10px] text-slate-400 mt-0.5">
                         PNG, JPG, JPEG, WEBP up to 5MB

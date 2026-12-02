@@ -1,24 +1,21 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import {
   User,
   Phone,
   Mail,
   MapPin,
   Lock,
-  KeyRound,
-  Edit3,
   Save,
-  X,
   Calendar,
   RefreshCw,
   Building2,
   ArrowLeft,
-  CheckCircle2,
-  ShieldCheck
+  Globe
 } from 'lucide-react';
 import { useAdmin } from '../context/AdminContext';
+import { isValidEmail, isValidPhone } from '../utils/validation';
 
 interface AdminProfileViewProps {
   onBack?: () => void;
@@ -29,15 +26,18 @@ export const AdminProfileView: React.FC<AdminProfileViewProps> = ({ onBack }) =>
     adminUser,
     refreshAdminProfile,
     updateAdminProfile,
+    refreshSettings,
     updateCompanyConfig,
-    changeAdminPassword,
     companyConfig,
-    showToast,
-    setCurrentTab
+    setCurrentTab,
+    setHasUnsavedChanges,
+    registerUnsavedSaveHandler,
+    t
   } = useAdmin();
 
   useEffect(() => {
     void refreshAdminProfile();
+    void refreshSettings();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -48,141 +48,178 @@ export const AdminProfileView: React.FC<AdminProfileViewProps> = ({ onBack }) =>
     role: 'Super Admin • Founder Desk',
     phone: '+91 98111 22334',
     joinedDate: '01 Jan 2024',
-    address: {
-      street: 'SS Healthcare Towers, Plot 42, Cyber Park, Sector 62',
-      city: 'Noida',
-      state: 'Uttar Pradesh',
-      pincode: '201309'
-    },
     loginTime: '10:00 AM'
   };
 
-  // Edit Profile State
-  const [isEditing, setIsEditing] = useState(false);
-  const [isSaving, setIsSaving] = useState(false);
-  const [editForm, setEditForm] = useState({
+  const [isSavingLeft, setIsSavingLeft] = useState(false);
+  const [isSavingRight, setIsSavingRight] = useState(false);
+  const [leftErrors, setLeftErrors] = useState<Record<string, string>>({});
+  const [rightErrors, setRightErrors] = useState<Record<string, string>>({});
+
+  // Left Card: Profile Information + single Password field
+  const [leftForm, setLeftForm] = useState({
     name: profile.name || '',
     phone: profile.phone || '',
     email: profile.email || '',
+    password: profile.password || ''
+  });
+
+  // Right Card: Website & Company Details
+  const [rightForm, setRightForm] = useState({
+    organization: companyConfig?.name || '',
     role: profile.role || 'Super Admin • Founder Desk',
-    organization: companyConfig?.name || 'SS Healthcare Pvt. Ltd.',
-    street: profile.address?.street || '',
-    city: profile.address?.city || '',
-    state: profile.address?.state || '',
-    pincode: profile.address?.pincode || ''
+    supportPhone: companyConfig?.supportPhone || '',
+    supportEmail: companyConfig?.supportEmail || '',
+    address: companyConfig?.address || '',
+    tagline: companyConfig?.tagline || ''
   });
 
   useEffect(() => {
     if (adminUser) {
-      setEditForm({
+      setLeftForm({
         name: adminUser.name || '',
         phone: adminUser.phone || '',
         email: adminUser.email || '',
-        role: adminUser.role || 'Super Admin • Founder Desk',
-        organization: companyConfig?.name || 'SS Healthcare Pvt. Ltd.',
-        street: adminUser.address?.street || '',
-        city: adminUser.address?.city || '',
-        state: adminUser.address?.state || '',
-        pincode: adminUser.address?.pincode || ''
+        password: adminUser.password || ''
       });
     }
-  }, [adminUser, companyConfig]);
-
-  // Change Password Modal State
-  const [showPasswordModal, setShowPasswordModal] = useState(false);
-  const [passwordForm, setPasswordForm] = useState({
-    currentPassword: '',
-    newPassword: '',
-    confirmPassword: ''
-  });
-  const [isChangingPassword, setIsChangingPassword] = useState(false);
+  }, [adminUser]);
 
   useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        setShowPasswordModal(false);
+    setRightForm({
+      organization: companyConfig?.name || '',
+      role: adminUser?.role || 'Super Admin • Founder Desk',
+      supportPhone: companyConfig?.supportPhone || '',
+      supportEmail: companyConfig?.supportEmail || '',
+      address: companyConfig?.address || '',
+      tagline: companyConfig?.tagline || ''
+    });
+  }, [companyConfig, adminUser]);
+
+  const isLeftDirty = useMemo(() => {
+    const basePwd = adminUser?.password || '';
+    return (
+      leftForm.name !== (adminUser?.name || '') ||
+      leftForm.phone !== (adminUser?.phone || '') ||
+      leftForm.email !== (adminUser?.email || '') ||
+      leftForm.password !== basePwd
+    );
+  }, [leftForm, adminUser]);
+
+  const isRightDirty = useMemo(() => {
+    return (
+      rightForm.organization !== (companyConfig?.name || '') ||
+      rightForm.role !== (adminUser?.role || 'Super Admin • Founder Desk') ||
+      rightForm.supportPhone !== (companyConfig?.supportPhone || '') ||
+      rightForm.supportEmail !== (companyConfig?.supportEmail || '') ||
+      rightForm.address !== (companyConfig?.address || '') ||
+      rightForm.tagline !== (companyConfig?.tagline || '')
+    );
+  }, [rightForm, companyConfig, adminUser]);
+
+  useEffect(() => {
+    setHasUnsavedChanges(isLeftDirty || isRightDirty);
+    return () => setHasUnsavedChanges(false);
+  }, [isLeftDirty, isRightDirty, setHasUnsavedChanges]);
+
+  const saveLeftCard = useCallback(async (): Promise<boolean> => {
+    const errors: Record<string, string> = {};
+    if (!leftForm.name.trim() || leftForm.name.trim().length < 2) {
+      errors.name = t('val.fullNameMin');
+    }
+    if (!leftForm.phone.trim() || !isValidPhone(leftForm.phone)) {
+      errors.phone = t('val.phone10');
+    }
+    if (!leftForm.email.trim()) {
+      errors.email = t('val.emailReq');
+    } else if (!isValidEmail(leftForm.email)) {
+      errors.email = t('val.emailValid');
+    }
+    const basePwd = adminUser?.password || '';
+    if (leftForm.password !== basePwd) {
+      if (leftForm.password.trim().length < 6) {
+        errors.password = t('val.passwordMin');
       }
-    };
-    if (showPasswordModal) {
-      window.addEventListener('keydown', handleKeyDown);
-    }
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [showPasswordModal]);
-
-  const handleSaveProfile = async (e?: React.FormEvent) => {
-    if (e) e.preventDefault();
-    if (!editForm.name.trim() || !editForm.email.trim()) {
-      showToast('Full name and email address are required.', 'error');
-      return;
     }
 
-    setIsSaving(true);
+    if (Object.keys(errors).length > 0) {
+      setLeftErrors(errors);
+      return false;
+    }
+
+    setLeftErrors({});
+    setIsSavingLeft(true);
     try {
       const ok = await updateAdminProfile({
-        name: editForm.name.trim(),
-        phone: editForm.phone.trim(),
-        email: editForm.email.trim(),
-        role: editForm.role.trim(),
-        address: {
-          street: editForm.street.trim(),
-          city: editForm.city.trim(),
-          state: editForm.state.trim(),
-          pincode: editForm.pincode.trim()
-        }
+        name: leftForm.name.trim(),
+        phone: leftForm.phone.trim(),
+        email: leftForm.email.trim(),
+        ...(leftForm.password.trim() && leftForm.password !== basePwd
+          ? { password: leftForm.password.trim() }
+          : {})
       });
-
-      if (editForm.organization.trim() && editForm.organization.trim() !== companyConfig?.name) {
-        await updateCompanyConfig({ name: editForm.organization.trim() });
-      }
-
-      if (ok) {
-        setIsEditing(false);
-      }
+      return ok;
     } finally {
-      setIsSaving(false);
+      setIsSavingLeft(false);
     }
-  };
+  }, [leftForm, adminUser?.password, t, updateAdminProfile]);
 
-  const handleCancelEdit = () => {
-    setIsEditing(false);
-    setEditForm({
-      name: profile.name || '',
-      phone: profile.phone || '',
-      email: profile.email || '',
-      role: profile.role || 'Super Admin • Founder Desk',
-      organization: companyConfig?.name || 'SS Healthcare Pvt. Ltd.',
-      street: profile.address?.street || '',
-      city: profile.address?.city || '',
-      state: profile.address?.state || '',
-      pincode: profile.address?.pincode || ''
-    });
-  };
-
-  const handleChangePassword = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!passwordForm.currentPassword) {
-      showToast('Please enter your current password.', 'error');
-      return;
+  const saveRightCard = useCallback(async (): Promise<boolean> => {
+    const errors: Record<string, string> = {};
+    if (!rightForm.organization.trim()) {
+      errors.organization = t('val.companyNameReq');
     }
-    if (passwordForm.newPassword.length < 6) {
-      showToast('New password must be at least 6 characters.', 'error');
-      return;
+    if (rightForm.supportPhone.trim() && !isValidPhone(rightForm.supportPhone)) {
+      errors.supportPhone = t('val.phone10');
     }
-    if (passwordForm.newPassword !== passwordForm.confirmPassword) {
-      showToast('New password and confirm password do not match.', 'error');
-      return;
+    if (rightForm.supportEmail.trim() && !isValidEmail(rightForm.supportEmail)) {
+      errors.supportEmail = t('val.emailValid');
     }
 
-    setIsChangingPassword(true);
+    if (Object.keys(errors).length > 0) {
+      setRightErrors(errors);
+      return false;
+    }
+
+    setRightErrors({});
+    setIsSavingRight(true);
     try {
-      const ok = await changeAdminPassword(passwordForm.currentPassword, passwordForm.newPassword);
-      if (ok) {
-        setShowPasswordModal(false);
-        setPasswordForm({ currentPassword: '', newPassword: '', confirmPassword: '' });
+      const cfgOk = await updateCompanyConfig({
+        name: rightForm.organization.trim(),
+        supportPhone: rightForm.supportPhone.trim(),
+        supportEmail: rightForm.supportEmail.trim(),
+        address: rightForm.address.trim(),
+        tagline: rightForm.tagline.trim()
+      });
+      if (rightForm.role.trim() !== (adminUser?.role || '')) {
+        await updateAdminProfile({ role: rightForm.role.trim() });
       }
+      return cfgOk;
     } finally {
-      setIsChangingPassword(false);
+      setIsSavingRight(false);
     }
+  }, [rightForm, adminUser?.role, t, updateCompanyConfig, updateAdminProfile]);
+
+  useEffect(() => {
+    registerUnsavedSaveHandler(async () => {
+      let ok = true;
+      if (isLeftDirty) ok = (await saveLeftCard()) && ok;
+      if (isRightDirty) ok = (await saveRightCard()) && ok;
+      return ok;
+    });
+    return () => registerUnsavedSaveHandler(null);
+  }, [isLeftDirty, isRightDirty, saveLeftCard, saveRightCard, registerUnsavedSaveHandler]);
+
+  const handleLeftSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (isSavingLeft) return;
+    await saveLeftCard();
+  };
+
+  const handleRightSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (isSavingRight) return;
+    await saveRightCard();
   };
 
   const getInitials = (name: string) => {
@@ -205,32 +242,19 @@ export const AdminProfileView: React.FC<AdminProfileViewProps> = ({ onBack }) =>
           <ArrowLeft className="w-4 h-4 text-[#0d9488]" />
           <span>Go Back</span>
         </button>
-
-        {isEditing && (
-          <span className="text-xs font-bold text-amber-700 bg-amber-50 border border-amber-200 px-3 py-1.5 rounded-xl flex items-center gap-1.5">
-            <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse" />
-            Inline Editing Mode Active
-          </span>
-        )}
       </div>
 
-      {/* ========================================================================= */}
-      {/* 1. TOP PROFILE HERO BANNER                                                */}
-      {/* ========================================================================= */}
+      {/* Top Profile Hero Banner */}
       <section className="bg-gradient-to-r from-[#022421] via-[#04433d] to-[#022e28] rounded-2xl sm:rounded-3xl p-4 sm:p-8 border border-[#14b8a6]/40 text-white shadow-xl flex flex-col md:flex-row items-start md:items-center justify-between gap-5 sm:gap-6 min-w-0 max-w-full">
         <div className="flex items-start sm:items-center gap-4 sm:gap-5">
-          {/* Admin Initials Avatar */}
           <div className="w-18 h-18 sm:w-22 sm:h-22 rounded-2xl bg-gradient-to-tr from-[#14b8a6] via-[#0d9488] to-[#044841] border-2 border-[#2dd4bf]/70 flex items-center justify-center text-white font-black text-2xl sm:text-3xl shadow-xl shrink-0">
-            <span>{getInitials(profile.name)}</span>
+            <span>{getInitials(leftForm.name || profile.name)}</span>
           </div>
 
           <div className="space-y-1">
-            <div className="flex flex-wrap items-center gap-2 sm:gap-3">
-              <h2 className="text-2xl sm:text-3xl font-black text-white tracking-tight">
-                {profile.name}
-              </h2>
-            </div>
-
+            <h2 className="text-2xl sm:text-3xl font-black text-white tracking-tight">
+              {leftForm.name || profile.name}
+            </h2>
             <div className="flex flex-wrap items-center gap-3 text-xs text-teal-200/90 font-medium pt-1">
               <span className="flex items-center gap-1">
                 <Calendar className="w-3.5 h-3.5 text-teal-300" />
@@ -239,71 +263,17 @@ export const AdminProfileView: React.FC<AdminProfileViewProps> = ({ onBack }) =>
             </div>
           </div>
         </div>
-
-        {/* Quick Actions Header */}
-        <div className="flex items-center gap-2.5 self-stretch sm:self-auto justify-end">
-          {isEditing ? (
-            <>
-              <button
-                type="button"
-                onClick={handleCancelEdit}
-                disabled={isSaving}
-                className="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold text-xs flex items-center gap-1.5 border border-white/20 transition-all cursor-pointer"
-              >
-                <X className="w-3.5 h-3.5 text-rose-300" />
-                <span>Cancel</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => handleSaveProfile()}
-                disabled={isSaving}
-                className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-white font-extrabold text-xs flex items-center gap-1.5 shadow-lg shadow-teal-950/40 transition-all cursor-pointer disabled:opacity-60"
-              >
-                {isSaving ? (
-                  <>
-                    <RefreshCw className="w-3.5 h-3.5 animate-spin" />
-                    <span>Saving...</span>
-                  </>
-                ) : (
-                  <>
-                    <Save className="w-3.5 h-3.5" />
-                    <span>Save Changes</span>
-                  </>
-                )}
-              </button>
-            </>
-          ) : (
-            <>
-              <button
-                type="button"
-                onClick={() => setIsEditing(true)}
-                className="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold text-xs flex items-center gap-1.5 border border-white/20 transition-all cursor-pointer"
-              >
-                <Edit3 className="w-3.5 h-3.5 text-[#2dd4bf]" />
-                <span>Edit Profile</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setShowPasswordModal(true)}
-                className="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold text-xs flex items-center gap-1.5 border border-white/20 transition-all cursor-pointer"
-              >
-                <KeyRound className="w-3.5 h-3.5 text-amber-300" />
-                <span>Change Password</span>
-              </button>
-            </>
-          )}
-        </div>
       </section>
 
-      {/* ========================================================================= */}
-      {/* 2. INLINE EDITABLE PROFILE INFORMATION & ADMIN CREDENTIALS                */}
-      {/* ========================================================================= */}
-      <form onSubmit={handleSaveProfile} className="space-y-4 sm:space-y-6 min-w-0 max-w-full">
-        <section className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6 min-w-0 max-w-full">
-          {/* Column A: Profile Information */}
-          <div className="bg-white rounded-2xl sm:rounded-3xl border border-slate-200/90 shadow-sm p-4 sm:p-7 space-y-4 min-w-0 max-w-full">
+      {/* Two-Column Editable Cards: Left = Profile Information + Save | Right = Website & Company Details + Save */}
+      <section className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6 min-w-0 max-w-full">
+        {/* LEFT CARD: Profile Information */}
+        <form
+          onSubmit={handleLeftSubmit}
+          noValidate
+          className="bg-white rounded-2xl sm:rounded-3xl border border-slate-200/90 shadow-sm p-4 sm:p-7 flex flex-col justify-between space-y-4 min-w-0 max-w-full"
+        >
+          <div className="space-y-4">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <div className="flex items-center gap-2.5">
                 <div className="p-2 rounded-xl bg-teal-50 text-[#0d9488]">
@@ -318,368 +288,284 @@ export const AdminProfileView: React.FC<AdminProfileViewProps> = ({ onBack }) =>
             <div className="space-y-3.5 text-xs">
               {/* Full Name */}
               <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
-                <label className="text-slate-500 font-semibold block mb-1">
+                <label className="text-slate-600 font-semibold block mb-1">
                   Full Name <span className="text-rose-500">*</span>
                 </label>
-                {isEditing ? (
-                  <input
-                    type="text"
-                    required
-                    value={editForm.name}
-                    onChange={e => setEditForm({ ...editForm, name: e.target.value })}
-                    placeholder="Enter full name"
-                    className="w-full px-3 py-2 text-sm font-bold text-slate-900 bg-white border border-teal-500/40 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-600 transition-all"
-                  />
-                ) : (
-                  <strong className="text-slate-900 font-bold text-sm block">
-                    {profile.name}
-                  </strong>
+                <input
+                  type="text"
+                  value={leftForm.name}
+                  onChange={(e) => {
+                    setLeftErrors((p) => ({ ...p, name: '' }));
+                    setLeftForm({ ...leftForm, name: e.target.value });
+                  }}
+                  placeholder="Enter full name"
+                  className={`w-full px-3 py-2 text-sm font-bold text-slate-900 bg-white border rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-600 transition-all ${
+                    leftErrors.name ? 'border-rose-500 bg-rose-50/40' : 'border-slate-300'
+                  }`}
+                />
+                {leftErrors.name && (
+                  <p className="text-[11px] font-semibold text-rose-600 mt-1">{leftErrors.name}</p>
                 )}
               </div>
 
               {/* Mobile Number */}
               <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
-                <label className="text-slate-500 font-semibold flex items-center gap-1.5 mb-1">
+                <label className="text-slate-600 font-semibold flex items-center gap-1.5 mb-1">
                   <Phone className="w-3.5 h-3.5 text-slate-400" />
-                  <span>Mobile Number <span className="text-rose-500">*</span></span>
-                </label>
-                {isEditing ? (
-                  <input
-                    type="tel"
-                    required
-                    value={editForm.phone}
-                    onChange={e => setEditForm({ ...editForm, phone: e.target.value })}
-                    placeholder="Enter mobile number"
-                    className="w-full px-3 py-2 text-sm font-mono font-bold text-slate-900 bg-white border border-teal-500/40 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-600 transition-all"
-                  />
-                ) : (
-                  <span className="text-slate-900 font-mono font-bold block text-sm">
-                    {profile.phone || '+91 98111 22334'}
+                  <span>
+                    Mobile Number <span className="text-rose-500">*</span>
                   </span>
+                </label>
+                <input
+                  type="tel"
+                  value={leftForm.phone}
+                  onChange={(e) => {
+                    setLeftErrors((p) => ({ ...p, phone: '' }));
+                    setLeftForm({ ...leftForm, phone: e.target.value });
+                  }}
+                  placeholder="Enter 10-digit mobile number"
+                  className={`w-full px-3 py-2 text-sm font-mono font-bold text-slate-900 bg-white border rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-600 transition-all ${
+                    leftErrors.phone ? 'border-rose-500 bg-rose-50/40' : 'border-slate-300'
+                  }`}
+                />
+                {leftErrors.phone && (
+                  <p className="text-[11px] font-semibold text-rose-600 mt-1">{leftErrors.phone}</p>
                 )}
               </div>
 
               {/* Email Address */}
               <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
-                <label className="text-slate-500 font-semibold flex items-center gap-1.5 mb-1">
+                <label className="text-slate-600 font-semibold flex items-center gap-1.5 mb-1">
                   <Mail className="w-3.5 h-3.5 text-slate-400" />
-                  <span>Email Address <span className="text-rose-500">*</span></span>
-                </label>
-                {isEditing ? (
-                  <input
-                    type="email"
-                    required
-                    value={editForm.email}
-                    onChange={e => setEditForm({ ...editForm, email: e.target.value })}
-                    placeholder="Enter official email"
-                    className="w-full px-3 py-2 text-sm font-medium text-slate-900 bg-white border border-teal-500/40 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-600 transition-all"
-                  />
-                ) : (
-                  <span className="text-slate-900 font-medium block text-sm">
-                    {profile.email}
+                  <span>
+                    Email Address <span className="text-rose-500">*</span>
                   </span>
+                </label>
+                <input
+                  type="email"
+                  value={leftForm.email}
+                  onChange={(e) => {
+                    setLeftErrors((p) => ({ ...p, email: '' }));
+                    setLeftForm({ ...leftForm, email: e.target.value });
+                  }}
+                  placeholder="Enter official email"
+                  className={`w-full px-3 py-2 text-sm font-medium text-slate-900 bg-white border rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-600 transition-all ${
+                    leftErrors.email ? 'border-rose-500 bg-rose-50/40' : 'border-slate-300'
+                  }`}
+                />
+                {leftErrors.email && (
+                  <p className="text-[11px] font-semibold text-rose-600 mt-1">{leftErrors.email}</p>
                 )}
               </div>
 
-              {/* Corporate Office Address */}
-              <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
-                <label className="text-slate-500 font-semibold flex items-center gap-1.5">
-                  <MapPin className="w-3.5 h-3.5 text-slate-400" />
-                  <span>Corporate Office Address</span>
+              {/* Single Password Field (Always Masked) */}
+              <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
+                <label className="text-slate-600 font-semibold flex items-center gap-1.5 mb-1">
+                  <Lock className="w-3.5 h-3.5 text-slate-400" />
+                  <span>Password</span>
                 </label>
-                {isEditing ? (
-                  <div className="space-y-2 pt-1">
-                    <div>
-                      <span className="text-[10px] text-slate-400 font-medium block mb-0.5">Street / Building Address:</span>
-                      <input
-                        type="text"
-                        value={editForm.street}
-                        onChange={e => setEditForm({ ...editForm, street: e.target.value })}
-                        placeholder="Plot / Street / Area"
-                        className="w-full px-3 py-2 text-xs font-medium text-slate-900 bg-white border border-teal-500/40 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-600 transition-all"
-                      />
-                    </div>
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                      <div>
-                        <span className="text-[10px] text-slate-400 font-medium block mb-0.5">City / District:</span>
-                        <input
-                          type="text"
-                          value={editForm.city}
-                          onChange={e => setEditForm({ ...editForm, city: e.target.value })}
-                          placeholder="City"
-                          className="w-full px-3 py-2 text-xs font-medium text-slate-900 bg-white border border-teal-500/40 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-600 transition-all"
-                        />
-                      </div>
-                      <div>
-                        <span className="text-[10px] text-slate-400 font-medium block mb-0.5">State:</span>
-                        <input
-                          type="text"
-                          value={editForm.state}
-                          onChange={e => setEditForm({ ...editForm, state: e.target.value })}
-                          placeholder="State"
-                          className="w-full px-3 py-2 text-xs font-medium text-slate-900 bg-white border border-teal-500/40 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-600 transition-all"
-                        />
-                      </div>
-                      <div>
-                        <span className="text-[10px] text-slate-400 font-medium block mb-0.5">Pincode:</span>
-                        <input
-                          type="text"
-                          value={editForm.pincode}
-                          onChange={e => setEditForm({ ...editForm, pincode: e.target.value })}
-                          placeholder="Pincode"
-                          className="w-full px-3 py-2 text-xs font-mono font-medium text-slate-900 bg-white border border-teal-500/40 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-600 transition-all"
-                        />
-                      </div>
-                    </div>
-                  </div>
-                ) : (
-                  <>
-                    <strong className="text-slate-800 font-medium block pt-1">
-                      {profile.address?.street || 'SS Healthcare Towers, Plot 42, Cyber Park, Sector 62'}
-                    </strong>
-                    <span className="text-slate-600 block">
-                      {profile.address?.city || 'Noida'}, {profile.address?.state || 'Uttar Pradesh'} -{' '}
-                      {profile.address?.pincode || '201309'}
-                    </span>
-                  </>
+                <input
+                  type="password"
+                  value={leftForm.password}
+                  onChange={(e) => {
+                    setLeftErrors((p) => ({ ...p, password: '' }));
+                    setLeftForm({ ...leftForm, password: e.target.value });
+                  }}
+                  placeholder="Enter password (min 6 characters to update)"
+                  className={`w-full px-3 py-2 text-sm font-mono font-medium text-slate-900 bg-white border rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-600 transition-all ${
+                    leftErrors.password ? 'border-rose-500 bg-rose-50/40' : 'border-slate-300'
+                  }`}
+                />
+                {leftErrors.password && (
+                  <p className="text-[11px] font-semibold text-rose-600 mt-1">{leftErrors.password}</p>
                 )}
               </div>
             </div>
           </div>
 
-          {/* Column B: Administrative Credentials & Role */}
-          <div className="bg-white rounded-2xl sm:rounded-3xl border border-slate-200/90 shadow-sm p-4 sm:p-7 space-y-4 flex flex-col justify-between min-w-0 max-w-full">
-            <div>
-              <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-                <div className="flex items-center gap-2.5">
-                  <div className="p-2 rounded-xl bg-teal-50 text-[#0d9488]">
-                    <ShieldCheck className="w-4 h-4" />
-                  </div>
-                  <h3 className="text-sm font-black text-slate-900 uppercase tracking-wide">
-                    Administrative Credentials
-                  </h3>
-                </div>
-              </div>
+          <div className="pt-4 border-t border-slate-100 flex items-center justify-end">
+            <button
+              type="submit"
+              disabled={isSavingLeft}
+              className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-[#04433d] to-[#0d9488] hover:from-[#032e29] hover:to-[#0f766e] text-white font-black text-xs uppercase tracking-wider shadow-md hover:shadow-lg transition-all flex items-center gap-2 cursor-pointer disabled:opacity-60"
+            >
+              {isSavingLeft ? (
+                <>
+                  <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+                  <span>Saving...</span>
+                </>
+              ) : (
+                <>
+                  <Save className="w-3.5 h-3.5 text-[#2dd4bf]" />
+                  <span>{t('common.saveChanges')}</span>
+                </>
+              )}
+            </button>
+          </div>
+        </form>
 
-              <div className="space-y-3.5 text-xs pt-2">
+        {/* RIGHT CARD: Website & Company Details */}
+        <form
+          onSubmit={handleRightSubmit}
+          noValidate
+          className="bg-white rounded-2xl sm:rounded-3xl border border-slate-200/90 shadow-sm p-4 sm:p-7 flex flex-col justify-between space-y-4 min-w-0 max-w-full"
+        >
+          <div className="space-y-4">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+              <div className="flex items-center gap-2.5">
+                <div className="p-2 rounded-xl bg-teal-50 text-[#0d9488]">
+                  <Globe className="w-4 h-4" />
+                </div>
+                <h3 className="text-sm font-black text-slate-900 uppercase tracking-wide">
+                  Website & Company Details
+                </h3>
+              </div>
+            </div>
+
+            <div className="space-y-3.5 text-xs">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {/* Organization */}
                 <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
-                  <label className="text-slate-500 font-semibold flex items-center gap-1.5 mb-1">
+                  <label className="text-slate-600 font-semibold flex items-center gap-1.5 mb-1">
                     <Building2 className="w-3.5 h-3.5 text-slate-400" />
-                    <span>Organization</span>
+                    <span>
+                      Organization <span className="text-rose-500">*</span>
+                    </span>
                   </label>
-                  {isEditing ? (
-                    <input
-                      type="text"
-                      value={editForm.organization}
-                      onChange={e => setEditForm({ ...editForm, organization: e.target.value })}
-                      placeholder="Company Name"
-                      className="w-full px-3 py-2 text-sm font-bold text-slate-900 bg-white border border-teal-500/40 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-600 transition-all"
-                    />
-                  ) : (
-                    <strong className="text-slate-800 font-bold text-sm block">
-                      {companyConfig?.name || 'SS Healthcare Pvt. Ltd.'}
-                    </strong>
+                  <input
+                    type="text"
+                    value={rightForm.organization}
+                    onChange={(e) => {
+                      setRightErrors((p) => ({ ...p, organization: '' }));
+                      setRightForm({ ...rightForm, organization: e.target.value });
+                    }}
+                    placeholder="Company Name"
+                    className={`w-full px-3 py-2 text-xs font-bold text-slate-900 bg-white border rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-600 transition-all ${
+                      rightErrors.organization ? 'border-rose-500 bg-rose-50/40' : 'border-slate-300'
+                    }`}
+                  />
+                  {rightErrors.organization && (
+                    <p className="text-[11px] font-semibold text-rose-600 mt-1">
+                      {rightErrors.organization}
+                    </p>
                   )}
                 </div>
 
                 {/* Access Level / Role */}
                 <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
-                  <label className="text-slate-500 font-semibold block mb-1">
-                    Access Level / Role Designation
+                  <label className="text-slate-600 font-semibold block mb-1">
+                    Access Level / Role
                   </label>
-                  {isEditing ? (
-                    <input
-                      type="text"
-                      value={editForm.role}
-                      onChange={e => setEditForm({ ...editForm, role: e.target.value })}
-                      placeholder="e.g. Super Admin • Founder Desk"
-                      className="w-full px-3 py-2 text-sm font-bold text-[#04433d] bg-white border border-teal-500/40 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-600 transition-all"
-                    />
-                  ) : (
-                    <strong className="text-[#04433d] font-bold text-sm block">
-                      {profile.role || 'Super Admin • Founder Desk'}
-                    </strong>
-                  )}
+                  <input
+                    type="text"
+                    value={rightForm.role}
+                    onChange={(e) => setRightForm({ ...rightForm, role: e.target.value })}
+                    placeholder="e.g. Super Admin • Founder Desk"
+                    className="w-full px-3 py-2 text-xs font-bold text-[#04433d] bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-600 transition-all"
+                  />
                 </div>
               </div>
-            </div>
 
-            {/* Bottom Actions when Editing */}
-            {isEditing && (
-              <div className="pt-4 border-t border-slate-100 flex items-center justify-end gap-3 mt-4">
-                <button
-                  type="button"
-                  onClick={handleCancelEdit}
-                  disabled={isSaving}
-                  className="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs cursor-pointer transition-all"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={isSaving}
-                  className="px-6 py-2.5 rounded-xl bg-[#04433d] hover:bg-[#065b53] text-white font-black text-xs uppercase tracking-wider shadow-md hover:shadow-lg transition-all flex items-center gap-2 cursor-pointer disabled:opacity-60"
-                >
-                  {isSaving ? (
-                    <>
-                      <RefreshCw className="w-3.5 h-3.5 animate-spin" />
-                      <span>Saving Profile...</span>
-                    </>
-                  ) : (
-                    <>
-                      <Save className="w-3.5 h-3.5 text-[#2dd4bf]" />
-                      <span>Save Profile Changes</span>
-                    </>
-                  )}
-                </button>
+              {/* Website Support Phone */}
+              <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
+                <label className="text-slate-600 font-semibold flex items-center gap-1.5 mb-1">
+                  <Phone className="w-3.5 h-3.5 text-slate-400" />
+                  <span>Website Support Phone</span>
+                </label>
+                <input
+                  type="tel"
+                  value={rightForm.supportPhone}
+                  onChange={(e) => {
+                    setRightErrors((p) => ({ ...p, supportPhone: '' }));
+                    setRightForm({ ...rightForm, supportPhone: e.target.value });
+                  }}
+                  placeholder="+91 98765 43210"
+                  className={`w-full px-3 py-2 text-sm font-mono font-bold text-slate-900 bg-white border rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-600 transition-all ${
+                    rightErrors.supportPhone ? 'border-rose-500 bg-rose-50/40' : 'border-slate-300'
+                  }`}
+                />
+                {rightErrors.supportPhone && (
+                  <p className="text-[11px] font-semibold text-rose-600 mt-1">
+                    {rightErrors.supportPhone}
+                  </p>
+                )}
               </div>
-            )}
-          </div>
-        </section>
-      </form>
 
-      {/* ========================================================================= */}
-      {/* 3. ACCOUNT SECURITY & CHANGE PASSWORD                                     */}
-      {/* ========================================================================= */}
-      <section className="bg-white rounded-3xl border border-slate-200/90 shadow-sm p-6 sm:p-7 space-y-4">
-        <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-          <div className="flex items-center gap-2.5">
-            <div className="p-2 rounded-xl bg-rose-50 text-rose-700">
-              <Lock className="w-4 h-4" />
+              {/* Website Support Email */}
+              <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
+                <label className="text-slate-600 font-semibold flex items-center gap-1.5 mb-1">
+                  <Mail className="w-3.5 h-3.5 text-slate-400" />
+                  <span>Website Support Email</span>
+                </label>
+                <input
+                  type="email"
+                  value={rightForm.supportEmail}
+                  onChange={(e) => {
+                    setRightErrors((p) => ({ ...p, supportEmail: '' }));
+                    setRightForm({ ...rightForm, supportEmail: e.target.value });
+                  }}
+                  placeholder="support@sshealthcare.in"
+                  className={`w-full px-3 py-2 text-sm font-medium text-slate-900 bg-white border rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-600 transition-all ${
+                    rightErrors.supportEmail ? 'border-rose-500 bg-rose-50/40' : 'border-slate-300'
+                  }`}
+                />
+                {rightErrors.supportEmail && (
+                  <p className="text-[11px] font-semibold text-rose-600 mt-1">
+                    {rightErrors.supportEmail}
+                  </p>
+                )}
+              </div>
+
+              {/* Website Corporate Address */}
+              <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
+                <label className="text-slate-600 font-semibold flex items-center gap-1.5 mb-1">
+                  <MapPin className="w-3.5 h-3.5 text-slate-400" />
+                  <span>Corporate Office Address (Website)</span>
+                </label>
+                <input
+                  type="text"
+                  value={rightForm.address}
+                  onChange={(e) => setRightForm({ ...rightForm, address: e.target.value })}
+                  placeholder="Enter corporate office address"
+                  className="w-full px-3 py-2 text-xs font-medium text-slate-900 bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-600 transition-all"
+                />
+              </div>
+
+              {/* Website Tagline */}
+              <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
+                <label className="text-slate-600 font-semibold block mb-1">Brand Tagline</label>
+                <input
+                  type="text"
+                  value={rightForm.tagline}
+                  onChange={(e) => setRightForm({ ...rightForm, tagline: e.target.value })}
+                  placeholder="Enter brand tagline"
+                  className="w-full px-3 py-2 text-xs font-medium text-slate-900 bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-600 transition-all"
+                />
+              </div>
             </div>
-            <div>
-              <h3 className="text-sm font-black text-slate-900 uppercase tracking-wide">
-                Account Security
-              </h3>
-              <span className="text-[10px] text-slate-400">
-                Manage admin login credentials and secure portal access
-              </span>
-            </div>
-          </div>
-        </div>
-
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pt-1">
-          <div className="space-y-0.5">
-            <strong className="text-xs font-bold text-slate-900 block">Password Protection:</strong>
-            <p className="text-[11px] text-slate-500">
-              Keep your Super Admin login password confidential. Update your credentials periodically to protect portal operations.
-            </p>
           </div>
 
-          <button
-            type="button"
-            onClick={() => setShowPasswordModal(true)}
-            className="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs flex items-center gap-1.5 transition-all cursor-pointer shrink-0"
-          >
-            <KeyRound className="w-3.5 h-3.5 text-amber-300" />
-            <span>Update Password</span>
-          </button>
-        </div>
+          <div className="pt-4 border-t border-slate-100 flex items-center justify-end">
+            <button
+              type="submit"
+              disabled={isSavingRight}
+              className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-[#04433d] to-[#0d9488] hover:from-[#032e29] hover:to-[#0f766e] text-white font-black text-xs uppercase tracking-wider shadow-md hover:shadow-lg transition-all flex items-center gap-2 cursor-pointer disabled:opacity-60"
+            >
+              {isSavingRight ? (
+                <>
+                  <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+                  <span>Saving...</span>
+                </>
+              ) : (
+                <>
+                  <Save className="w-3.5 h-3.5 text-[#2dd4bf]" />
+                  <span>{t('common.saveChanges')}</span>
+                </>
+              )}
+            </button>
+          </div>
+        </form>
       </section>
-
-      {/* ========================================================================= */}
-      {/* CHANGE PASSWORD MODAL                                                     */}
-      {/* ========================================================================= */}
-      {showPasswordModal && (
-        <div
-          className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4 animate-fadeIn"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="password-modal-title"
-        >
-          <div className="bg-white rounded-3xl max-w-md w-full p-6 sm:p-7 space-y-5 border border-slate-200 shadow-2xl animate-scaleUp">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-              <div className="flex items-center gap-2.5">
-                <div className="p-2 rounded-xl bg-amber-50 text-amber-600">
-                  <KeyRound className="w-4 h-4" />
-                </div>
-                <h3 id="password-modal-title" className="text-sm font-black text-slate-900 uppercase tracking-wide">
-                  Change Master Password
-                </h3>
-              </div>
-              <button
-                type="button"
-                onClick={() => setShowPasswordModal(false)}
-                className="p-1 rounded-full text-slate-400 hover:bg-slate-100 cursor-pointer"
-                aria-label="Close modal"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            <form onSubmit={handleChangePassword} className="space-y-4 text-xs">
-              <div className="space-y-1">
-                <label className="font-bold text-slate-700">Current Password</label>
-                <input
-                  type="password"
-                  required
-                  value={passwordForm.currentPassword}
-                  onChange={e =>
-                    setPasswordForm({ ...passwordForm, currentPassword: e.target.value })
-                  }
-                  placeholder="••••••••••••"
-                  className="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-mono focus:ring-1 focus:ring-[#0d9488] outline-none"
-                />
-              </div>
-
-              <div className="space-y-1">
-                <label className="font-bold text-slate-700">New Password</label>
-                <input
-                  type="password"
-                  required
-                  minLength={6}
-                  value={passwordForm.newPassword}
-                  onChange={e =>
-                    setPasswordForm({ ...passwordForm, newPassword: e.target.value })
-                  }
-                  placeholder="Min 6 characters"
-                  className="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-mono focus:ring-1 focus:ring-[#0d9488] outline-none"
-                />
-              </div>
-
-              <div className="space-y-1">
-                <label className="font-bold text-slate-700">Confirm New Password</label>
-                <input
-                  type="password"
-                  required
-                  minLength={6}
-                  value={passwordForm.confirmPassword}
-                  onChange={e =>
-                    setPasswordForm({ ...passwordForm, confirmPassword: e.target.value })
-                  }
-                  placeholder="Re-type new password"
-                  className="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-mono focus:ring-1 focus:ring-[#0d9488] outline-none"
-                />
-              </div>
-
-              <div className="flex items-center justify-end gap-3 pt-3 border-t border-slate-100">
-                <button
-                  type="button"
-                  onClick={() => setShowPasswordModal(false)}
-                  className="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold cursor-pointer"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={isChangingPassword}
-                  className="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-black uppercase tracking-wider shadow-md cursor-pointer flex items-center gap-1.5 transition-all"
-                >
-                  {isChangingPassword ? (
-                    <>
-                      <RefreshCw className="w-3.5 h-3.5 animate-spin" />
-                      <span>Updating...</span>
-                    </>
-                  ) : (
-                    <span>Update Password</span>
-                  )}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
     </div>
   );
 };

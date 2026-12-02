@@ -5,17 +5,15 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
   Menu,
-  Plus,
   ChevronDown,
-  UserPlus,
-  PackagePlus,
   ShieldCheck,
   LogOut,
-  RefreshCw,
   Settings,
-  User
+  User,
+  Globe
 } from 'lucide-react';
 import { useAdmin } from '../context/AdminContext';
+import { LANGUAGE_OPTIONS } from '../i18n/translations';
 
 interface HeaderProps {
   isSidebarCollapsed: boolean;
@@ -35,8 +33,10 @@ export const Header: React.FC<HeaderProps> = ({
   const {
     adminUser,
     setCurrentTab,
-    resetToDefaults,
-    setIsLogoutConfirmOpen
+    setIsLogoutConfirmOpen,
+    language,
+    setLanguage,
+    t
   } = useAdmin();
 
   const displayName = adminUser?.name || 'Founder Desk';
@@ -47,19 +47,14 @@ export const Header: React.FC<HeaderProps> = ({
       : displayName.slice(0, 2).toUpperCase();
   })();
 
-  const [quickMenuOpen, setQuickMenuOpen] = useState(false);
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
 
-  const quickMenuRef = useRef<HTMLDivElement>(null);
   const profileMenuRef = useRef<HTMLDivElement>(null);
 
   // Close dropdowns when clicking outside or pressing Escape
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       const target = event.target as Node;
-      if (quickMenuRef.current && !quickMenuRef.current.contains(target)) {
-        setQuickMenuOpen(false);
-      }
       if (profileMenuRef.current && !profileMenuRef.current.contains(target)) {
         setProfileMenuOpen(false);
       }
@@ -67,7 +62,6 @@ export const Header: React.FC<HeaderProps> = ({
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
-        setQuickMenuOpen(false);
         setProfileMenuOpen(false);
       }
     };
@@ -110,57 +104,40 @@ export const Header: React.FC<HeaderProps> = ({
 
       </div>
 
-      {/* Right Section: Actions & Profile */}
-      <div className="flex items-center gap-2.5">
-
-        <div className="relative" ref={quickMenuRef}>
-          <button
-            onClick={() => {
-              setQuickMenuOpen(prev => !prev);
-              setProfileMenuOpen(false);
-            }}
-            className="flex items-center gap-1.5 bg-gradient-to-r from-[#0d9488] to-[#14b8a6] hover:from-[#0f766e] hover:to-[#0d9488] text-white px-3 py-2 rounded-xl text-xs font-bold shadow-sm shadow-teal-700/20 transition-all cursor-pointer"
-          >
-            <Plus className="w-4 h-4" />
-            <span className="hidden sm:inline">Quick Action</span>
-            <ChevronDown className="w-3.5 h-3.5 ml-0.5" />
-          </button>
-
-          {quickMenuOpen && (
-            <div className="absolute right-0 mt-2 w-56 bg-white rounded-2xl shadow-xl border border-slate-200/90 py-2 z-50 animate-in fade-in-50 zoom-in-95">
-              <div className="px-3 py-1.5 text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
-                Create Operations
-              </div>
+      {/* Right Section: Language Switcher, Actions & Profile */}
+      <div className="flex items-center gap-2 sm:gap-2.5 flex-wrap justify-end">
+        {/* Top Language Switcher: English | हिंदी | ਪੰਜਾਬੀ */}
+        <div
+          className="flex items-center gap-0.5 bg-slate-100 p-1 rounded-xl border border-slate-200/90 shadow-2xs"
+          role="group"
+          aria-label="Language switcher"
+        >
+          <Globe className="w-3.5 h-3.5 text-[#0d9488] ml-1.5 mr-1 hidden sm:block shrink-0" />
+          {LANGUAGE_OPTIONS.map((opt) => {
+            const active = language === opt.code;
+            return (
               <button
-                onClick={() => {
-                  setQuickMenuOpen(false);
-                  onOpenRegisterModal();
-                }}
-                className="w-full flex items-center gap-2.5 px-4 py-2.5 text-xs text-slate-700 hover:bg-slate-50 font-medium text-left cursor-pointer"
+                key={opt.code}
+                type="button"
+                onClick={() => setLanguage(opt.code)}
+                className={`px-2 sm:px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all cursor-pointer whitespace-nowrap ${
+                  active
+                    ? 'bg-[#04433d] text-white shadow-xs'
+                    : 'text-slate-600 hover:text-slate-900 hover:bg-white/70'
+                }`}
               >
-                <UserPlus className="w-4 h-4 text-teal-600" />
-                <span>Register User</span>
+                <span className="hidden md:inline">{opt.label}</span>
+                <span className="md:hidden">{opt.shortLabel}</span>
               </button>
-              <button
-                onClick={() => {
-                  setQuickMenuOpen(false);
-                  onOpenProductModal();
-                }}
-                className="w-full flex items-center gap-2.5 px-4 py-2.5 text-xs text-slate-700 hover:bg-slate-50 font-medium text-left cursor-pointer"
-              >
-                <PackagePlus className="w-4 h-4 text-amber-600" />
-                <span>Add Product</span>
-              </button>
-            </div>
-          )}
+            );
+          })}
         </div>
 
-        {/* Admin Profile Button matching reference screenshots & request 7 */}
+        {/* Admin Profile Button */}
         <div className="relative" ref={profileMenuRef}>
           <button
             onClick={() => {
               setProfileMenuOpen(prev => !prev);
-              setQuickMenuOpen(false);
             }}
             className="flex items-center gap-2.5 pl-1.5 pr-3 py-1 rounded-2xl border border-slate-200 hover:border-teal-500/50 hover:bg-slate-50 transition-all cursor-pointer shadow-xs"
             aria-label="Admin Profile Menu"
@@ -212,7 +189,7 @@ export const Header: React.FC<HeaderProps> = ({
                   className="w-full flex items-center gap-2.5 px-4 py-2 text-xs text-slate-700 hover:bg-slate-50 font-medium text-left cursor-pointer"
                 >
                   <User className="w-4 h-4 text-teal-600" />
-                  <span>Profile</span>
+                  <span>{t('header.myProfile')}</span>
                 </button>
 
                 <button
@@ -223,7 +200,7 @@ export const Header: React.FC<HeaderProps> = ({
                   className="w-full flex items-center gap-2.5 px-4 py-2 text-xs text-slate-700 hover:bg-slate-50 font-medium text-left cursor-pointer"
                 >
                   <Settings className="w-4 h-4 text-slate-400" />
-                  <span>System Setting</span>
+                  <span>{t('header.systemSettings')}</span>
                 </button>
 
                 <div className="my-1 border-t border-slate-100" />
@@ -236,7 +213,7 @@ export const Header: React.FC<HeaderProps> = ({
                   className="w-full flex items-center gap-2.5 px-4 py-2 text-xs text-rose-600 hover:bg-rose-50 font-semibold text-left cursor-pointer"
                 >
                   <LogOut className="w-4 h-4 text-rose-500" />
-                  <span>Sign Out Session</span>
+                  <span>{t('header.signOut')}</span>
                 </button>
               </div>
             </div>

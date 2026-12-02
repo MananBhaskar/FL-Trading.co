@@ -328,7 +328,7 @@ export const OrdersView: React.FC = () => {
               {isBusy && <Loader2 className="w-4 h-4 animate-spin text-[#0d9488]" />}
             </h3>
             <p className="text-[11px] text-charcoal-500 font-medium mt-0.5">
-              Real-time order fulfillment, tracking numbers, and GST tax invoice generation.
+              Real-time order fulfillment, tracking numbers, and invoice generation.
             </p>
           </div>
 
@@ -520,7 +520,7 @@ export const OrdersView: React.FC = () => {
                             type="button"
                             onClick={() => handleOpenInvoice(order)}
                             className="px-2.5 py-1.5 rounded-xl text-xs font-bold text-[#04433d] hover:text-[#0d9488] bg-teal-50 hover:bg-teal-100 border border-teal-200 cursor-pointer inline-flex items-center gap-1 shadow-xs transition-all"
-                            title="Generate GST Tax Invoice"
+                            title="Generate Invoice"
                           >
                             <FileText className="w-3.5 h-3.5 text-[#0d9488]" />
                             <span>Invoice</span>
@@ -631,7 +631,7 @@ export const OrdersView: React.FC = () => {
 
                 <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-1.5">
                   <p className="font-bold text-slate-800 flex items-center gap-1.5">
-                    <CreditCard className="w-3.5 h-3.5 text-[#0d9488]" /> Payment, Logistics & GST
+                    <CreditCard className="w-3.5 h-3.5 text-[#0d9488]" /> Payment & Logistics
                   </p>
                   <p className="text-slate-600">
                     Method: <strong className="text-slate-900">{viewingOrder.paymentMethod}</strong> ({viewingOrder.paymentStatus})
@@ -641,9 +641,6 @@ export const OrdersView: React.FC = () => {
                   </p>
                   <p className="text-slate-600">
                     Tracking No: <span className="font-mono font-semibold text-slate-900">{viewingOrder.trackingNo || viewingOrder.trackingNumber || 'Pending'}</span>
-                  </p>
-                  <p className="text-slate-600">
-                    GSTIN: <span className="font-mono font-semibold text-slate-800">{viewingOrder.gstin || '07AABCS1429B1Z5'}</span>
                   </p>
                 </div>
               </div>
@@ -664,16 +661,12 @@ export const OrdersView: React.FC = () => {
                     </div>
                   ))}
                 </div>
-                {viewingOrder.taxBreakdown && (
-                  <div className="px-4 py-3 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 text-[11px]">
-                    <span className="text-slate-600">
-                      Taxable: <strong>₹{viewingOrder.taxBreakdown.taxableAmount.toLocaleString('en-IN')}</strong> • CGST: <strong>₹{viewingOrder.taxBreakdown.cgst}</strong> • SGST: <strong>₹{viewingOrder.taxBreakdown.sgst}</strong>
-                    </span>
-                    <span className="text-sm font-black text-slate-900">
-                      Total: ₹{viewingOrder.amount.toLocaleString('en-IN')} ({viewingOrder.bv} BV)
-                    </span>
-                  </div>
-                )}
+                <div className="px-4 py-3 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                  <span className="text-slate-600">GST: <strong>0%</strong></span>
+                  <span className="text-sm font-black text-slate-900">
+                    Total: ₹{viewingOrder.amount.toLocaleString('en-IN')}
+                  </span>
+                </div>
               </div>
             </div>
 
@@ -699,7 +692,7 @@ export const OrdersView: React.FC = () => {
                 className="px-4 py-2 text-xs font-bold bg-[#04433d] hover:bg-[#065f56] text-white rounded-xl cursor-pointer flex items-center gap-1.5"
               >
                 <FileText className="w-3.5 h-3.5" />
-                View GST Invoice
+                View Invoice
               </button>
             </div>
           </div>

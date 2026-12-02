@@ -10,13 +10,16 @@ import {
 } from 'lucide-react';
 import { useAdmin } from '../context/AdminContext';
 import { CompanyConfig } from '../types';
+import { isValidEmail } from '../utils/validation';
 
 export const SettingsView: React.FC = () => {
   const {
     companyConfig,
     isSettingsLoading,
     refreshSettings,
-    updateCompanyConfig
+    updateCompanyConfig,
+    showToast,
+    t
   } = useAdmin();
 
   const [formData, setFormData] = useState<CompanyConfig>({ ...companyConfig });
@@ -34,6 +37,26 @@ export const SettingsView: React.FC = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (isSaving) return;
+    if (!formData.name.trim()) {
+      showToast('Company Name is required.', 'error');
+      return;
+    }
+    if (formData.supportEmail.trim() && !isValidEmail(formData.supportEmail)) {
+      showToast('Please enter a valid Support Email address.', 'error');
+      return;
+    }
+    if (formData.minWithdrawal < 0) {
+      showToast('Minimum withdrawal cannot be negative.', 'error');
+      return;
+    }
+    if (formData.tdsPercent < 0 || formData.tdsPercent > 100) {
+      showToast('TDS percentage must be between 0 and 100.', 'error');
+      return;
+    }
+    if (formData.adminChargePercent < 0 || formData.adminChargePercent > 100) {
+      showToast('Admin charge percentage must be between 0 and 100.', 'error');
+      return;
+    }
     setIsSaving(true);
     try {
       await updateCompanyConfig(formData);
@@ -49,11 +72,11 @@ export const SettingsView: React.FC = () => {
         <div>
           <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2">
             <Building className="w-5 h-5 text-[#0d9488]" />
-            Settings & System Configurations
+            {t('settings.title')}
             {isSettingsLoading && <Loader2 className="w-4 h-4 animate-spin text-[#0d9488]" />}
           </h2>
           <p className="text-xs text-slate-500 mt-0.5">
-            Manage legal credentials, GST tax profile, and corporate headquarters address.
+            {t('settings.subtitle')}
           </p>
         </div>
 

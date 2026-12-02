@@ -30,11 +30,17 @@ const extractErr = (body: Record<string, unknown> | null, status: number): strin
 
 const normalizeAdminProfile = (raw: Record<string, unknown>): AdminUser => {
   const addr = (raw.address && typeof raw.address === 'object' ? raw.address : {}) as Record<string, unknown>;
+  const rawPwd = raw.password ?? raw.plainPassword;
+  const visiblePwd =
+    typeof rawPwd === 'string' && rawPwd.trim() !== '' && !/^\$2[aby]\$\d{2}\$/.test(rawPwd)
+      ? rawPwd
+      : undefined;
   return {
     ...(raw.id !== undefined ? { id: String(raw.id) } : {}),
     email: String(raw.email || 'admin@sshealthcare.in'),
     name: String(raw.name || raw.fullName || 'Founder Desk'),
     role: String(raw.role || 'Super Admin • Founder Desk'),
+    ...(visiblePwd ? { password: visiblePwd } : {}),
     ...(raw.phone || raw.mobile ? { phone: String(raw.phone || raw.mobile) } : {}),
     ...(raw.avatar ? { avatar: String(raw.avatar) } : {}),
     ...(raw.joinedDate || raw.createdAt
@@ -194,6 +200,7 @@ export const adminAuthService = {
           ...(updates.phone !== undefined ? { phone: updates.phone } : {}),
           ...(updates.email !== undefined ? { email: updates.email } : {}),
           ...(updates.role !== undefined ? { role: updates.role } : {}),
+          ...(updates.password !== undefined ? { password: updates.password } : {}),
           ...(updates.address !== undefined ? { address: updates.address } : {})
         })
       });

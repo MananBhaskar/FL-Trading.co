@@ -3,6 +3,11 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import confetti from 'canvas-confetti';
 import {
+  AdminLanguage,
+  ADMIN_TRANSLATIONS,
+  TranslationKey
+} from '../i18n/translations';
+import {
   INITIAL_COMPANY_CONFIG,
   INITIAL_PRODUCTS,
   INITIAL_ASSOCIATES,
@@ -66,6 +71,7 @@ export interface AdminUser {
   name: string;
   role: string;
   phone?: string;
+  password?: string;
   avatar?: string;
   joinedDate?: string;
   address?: {
@@ -98,6 +104,16 @@ interface AdminContextType {
 
   currentTab: string;
   setCurrentTab: (tab: string) => void;
+  language: AdminLanguage;
+  setLanguage: (lang: AdminLanguage) => void;
+  t: (key: TranslationKey) => string;
+  hasUnsavedChanges: boolean;
+  setHasUnsavedChanges: (val: boolean) => void;
+  pendingTab: string | null;
+  confirmDiscardChanges: () => void;
+  confirmSaveAndLeave: () => Promise<void>;
+  cancelDiscardChanges: () => void;
+  registerUnsavedSaveHandler: (fn: (() => Promise<boolean>) | null) => void;
   associates: Associate[];
   orders: Order[];
   products: ProductItem[];
@@ -245,6 +261,8 @@ const AdminContext = createContext<AdminContextType | null>(null);
 const VALID_ADMIN_TABS = new Set([
   'dashboard',
   'associates',
+  'network-tree',
+  'genealogy',
   'profile-approvals',
   'orders',
   'products',
@@ -341,6 +359,24 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
   });
 
   const [currentTab, setCurrentTabState] = useState<string>(resolveInitialTab);
+  const [language, setLanguageState] = useState<AdminLanguage>(() => {
+    if (typeof window === 'undefined') return 'en';
+    const saved = localStorage.getItem('ssh_admin_language');
+    if (saved === 'en' || saved === 'hi' || saved === 'pa') return saved;
+    return 'en';
+  });
+
+  const setLanguage = (lang: AdminLanguage) => {
+    setLanguageState(lang);
+    if (typeof window !== 'undefined') {
+      localStorage.setItem('ssh_admin_language', lang);
+      document.documentElement.lang = lang;
+    }
+  };
+
+  const t = (key: TranslationKey): string => {
+    return ADMIN_TRANSLATIONS[language]?.[key] || ADMIN_TRANSLATIONS.en[key] || key;
+  };
 
   const syncUrlTab = (tab: string, push: boolean) => {
     if (typeof window === 'undefined') return;
@@ -362,13 +398,55 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
     }
   };
 
-  const setCurrentTab = (tab: string) => {
+  const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
+  const [pendingTab, setPendingTab] = useState<string | null>(null);
+  const unsavedSaveHandlerRef = React.useRef<(() => Promise<boolean>) | null>(null);
+
+  const registerUnsavedSaveHandler = React.useCallback((fn: (() => Promise<boolean>) | null) => {
+    unsavedSaveHandlerRef.current = fn;
+  }, []);
+
+  const navigateToTab = (tab: string) => {
     const nextTab = VALID_ADMIN_TABS.has(tab) ? tab : 'dashboard';
     setCurrentTabState(nextTab);
     if (typeof window !== 'undefined') {
       localStorage.setItem(STORAGE_KEYS.CURRENT_TAB, nextTab);
       syncUrlTab(nextTab, true);
     }
+  };
+
+  const setCurrentTab = (tab: string) => {
+    const nextTab = VALID_ADMIN_TABS.has(tab) ? tab : 'dashboard';
+    if (hasUnsavedChanges && nextTab !== currentTab) {
+      setPendingTab(nextTab);
+      return;
+    }
+    navigateToTab(nextTab);
+  };
+
+  const confirmDiscardChanges = () => {
+    const target = pendingTab;
+    setHasUnsavedChanges(false);
+    setPendingTab(null);
+    if (target) navigateToTab(target);
+  };
+
+  const confirmSaveAndLeave = async () => {
+    const target = pendingTab;
+    if (unsavedSaveHandlerRef.current) {
+      const ok = await unsavedSaveHandlerRef.current();
+      if (!ok) {
+        setPendingTab(null);
+        return;
+      }
+    }
+    setHasUnsavedChanges(false);
+    setPendingTab(null);
+    if (target) navigateToTab(target);
+  };
+
+  const cancelDiscardChanges = () => {
+    setPendingTab(null);
   };
 
   useEffect(() => {
@@ -638,6 +716,9 @@ const DUMMY_ORDER_IDS = new Set(['order_U4NydtFROUzOPR', 'SSH-ORD-2024-9120', 'S
 const DUMMY_PAYOUT_IDS = new Set(['TXN-WTH-8821', 'TXN-WTH-8740', 'TXN-WTH-8612', 'TXN-WTH-8501', 'TXN-WTH-8422', 'TXN-WTH-8319', 'TXN-WTH-8201']);
 const DUMMY_TOUR_IDS = new Set(['TQ-101', 'TQ-102']);
 const DUMMY_REWARD_IDS = new Set(['REW-501', 'REW-502', 'REW-503', 'REW-504']);
+const DUMMY_PRODUCT_IDS = new Set(['skyfee-starter-kit', 'skyfee-single-pack', 'skyfee-family-pack', 'skyfee-retailer-crate']);
+const DUMMY_TOUR_PACKAGE_IDS = new Set(['pkg-ruby', 'pkg-platinum', 'pkg-diamond', 'pkg-crown', 'pkg-king']);
+const DUMMY_REWARD_MILESTONE_IDS = new Set(['prm-1', 'prm-2', 'prm-3', 'prm-4', 'prm-5', 'prm-6', 'prm-7', 'prm-8']);
 
   const normalizeAssociate = (a: Associate): Associate =>
     normalizeApiMember(a as Associate & Record<string, unknown>);
@@ -694,14 +775,21 @@ const DUMMY_REWARD_IDS = new Set(['REW-501', 'REW-502', 'REW-503', 'REW-504']);
   const [ordersError, setOrdersError] = useState<string | null>(null);
 
   const [products, setProducts] = useState<ProductItem[]>(() => {
-    if (typeof window === 'undefined') return INITIAL_PRODUCTS;
+    if (typeof window === 'undefined') return [];
     try {
       const saved = localStorage.getItem(STORAGE_KEYS.PRODUCTS);
-      if (saved) return JSON.parse(saved);
+      if (saved) {
+        const parsed: ProductItem[] = JSON.parse(saved);
+        const filtered = parsed.filter(p => !DUMMY_PRODUCT_IDS.has(String(p.id)));
+        if (filtered.length !== parsed.length) {
+          localStorage.setItem(STORAGE_KEYS.PRODUCTS, JSON.stringify(filtered));
+        }
+        return filtered;
+      }
     } catch (e) {
       console.error(e);
     }
-    return INITIAL_PRODUCTS;
+    return [];
   });
 
   const [isProductsLoading, setIsProductsLoading] = useState<boolean>(false);
@@ -737,7 +825,7 @@ const DUMMY_REWARD_IDS = new Set(['REW-501', 'REW-502', 'REW-503', 'REW-504']);
     setProductsError(null);
     try {
       const res = await productService.getProducts();
-      if (res.success && res.data?.products && res.data.products.length > 0) {
+      if (res.success && Array.isArray(res.data?.products)) {
         setProducts(res.data.products);
         setIsApiConnected(true);
         if (typeof window !== 'undefined') {
@@ -780,26 +868,21 @@ const DUMMY_REWARD_IDS = new Set(['REW-501', 'REW-502', 'REW-503', 'REW-504']);
   });
 
   const [tourPackages, setTourPackages] = useState<TourPackage[]>(() => {
-    if (typeof window === 'undefined') return INITIAL_TOUR_PACKAGES;
+    if (typeof window === 'undefined') return [];
     try {
       const saved = localStorage.getItem(STORAGE_KEYS.TOUR_PACKAGES);
       if (saved) {
         const parsed: TourPackage[] = JSON.parse(saved);
-        // If saved data is corrupt or carries legacy 'Product Stock' / skyfee pad images, reset to INITIAL_TOUR_PACKAGES
-        const sanitized = parsed.map(pkg => {
-          const isBadImage = !pkg.image || pkg.image.includes('skyfee') || pkg.image.includes('product.jpg');
-          if (isBadImage) {
-            const fallback = INITIAL_TOUR_PACKAGES.find(i => i.id === pkg.id);
-            return { ...pkg, image: fallback ? fallback.image : '' };
-          }
-          return pkg;
-        });
-        return sanitized;
+        const filtered = parsed.filter(pkg => !DUMMY_TOUR_PACKAGE_IDS.has(String(pkg.id)));
+        if (filtered.length !== parsed.length) {
+          localStorage.setItem(STORAGE_KEYS.TOUR_PACKAGES, JSON.stringify(filtered));
+        }
+        return filtered;
       }
     } catch (e) {
       console.error(e);
     }
-    return INITIAL_TOUR_PACKAGES;
+    return [];
   });
 
   const [rewards, setRewards] = useState<FastTrackRewardClaim[]>(() => {
@@ -821,14 +904,21 @@ const DUMMY_REWARD_IDS = new Set(['REW-501', 'REW-502', 'REW-503', 'REW-504']);
   });
 
   const [rewardMilestones, setRewardMilestones] = useState<PhysicalRewardMilestone[]>(() => {
-    if (typeof window === 'undefined') return INITIAL_REWARD_MILESTONES;
+    if (typeof window === 'undefined') return [];
     try {
       const saved = localStorage.getItem(STORAGE_KEYS.REWARD_MILESTONES);
-      if (saved) return JSON.parse(saved);
+      if (saved) {
+        const parsed: PhysicalRewardMilestone[] = JSON.parse(saved);
+        const filtered = parsed.filter(m => !DUMMY_REWARD_MILESTONE_IDS.has(String(m.id)));
+        if (filtered.length !== parsed.length) {
+          localStorage.setItem(STORAGE_KEYS.REWARD_MILESTONES, JSON.stringify(filtered));
+        }
+        return filtered;
+      }
     } catch (e) {
       console.error(e);
     }
-    return INITIAL_REWARD_MILESTONES;
+    return [];
   });
 
   const refreshTours = async () => {
@@ -838,13 +928,13 @@ const DUMMY_REWARD_IDS = new Set(['REW-501', 'REW-502', 'REW-503', 'REW-504']);
       const res = await tourService.getTours();
       if (res.success && res.data) {
         setIsApiConnected(true);
-        if (res.data.packages && res.data.packages.length > 0) {
+        if (Array.isArray(res.data.packages)) {
           setTourPackages(res.data.packages);
           if (typeof window !== 'undefined') {
             localStorage.setItem(STORAGE_KEYS.TOUR_PACKAGES, JSON.stringify(res.data.packages));
           }
         }
-        if (res.data.tours && res.data.tours.length > 0) {
+        if (Array.isArray(res.data.tours)) {
           setTours(res.data.tours);
           if (typeof window !== 'undefined') {
             localStorage.setItem(STORAGE_KEYS.TOURS, JSON.stringify(res.data.tours));
@@ -866,13 +956,13 @@ const DUMMY_REWARD_IDS = new Set(['REW-501', 'REW-502', 'REW-503', 'REW-504']);
     try {
       const res = await rewardService.getRewards();
       if (res.success && res.data) {
-        if (res.data.milestones && res.data.milestones.length > 0) {
+        if (Array.isArray(res.data.milestones)) {
           setRewardMilestones(res.data.milestones);
           if (typeof window !== 'undefined') {
             localStorage.setItem(STORAGE_KEYS.REWARD_MILESTONES, JSON.stringify(res.data.milestones));
           }
         }
-        if (res.data.rewards && res.data.rewards.length > 0) {
+        if (Array.isArray(res.data.rewards)) {
           setRewards(res.data.rewards);
           if (typeof window !== 'undefined') {
             localStorage.setItem(STORAGE_KEYS.REWARDS, JSON.stringify(res.data.rewards));
@@ -949,7 +1039,7 @@ const DUMMY_REWARD_IDS = new Set(['REW-501', 'REW-502', 'REW-503', 'REW-504']);
   };
 
   const [profileRequests, setProfileRequests] = useState<ProfileChangeRequest[]>(() => {
-    if (typeof window === 'undefined') return INITIAL_PROFILE_REQUESTS;
+    if (typeof window === 'undefined') return [];
     try {
       const saved = localStorage.getItem(STORAGE_KEYS.PROFILE_REQUESTS);
       if (saved) {
@@ -958,7 +1048,7 @@ const DUMMY_REWARD_IDS = new Set(['REW-501', 'REW-502', 'REW-503', 'REW-504']);
     } catch (e) {
       console.error(e);
     }
-    return INITIAL_PROFILE_REQUESTS;
+    return [];
   });
   const [isProfileRequestsLoading, setIsProfileRequestsLoading] = useState<boolean>(false);
   const [profileRequestsApiConnected, setProfileRequestsApiConnected] = useState<boolean>(false);
@@ -2099,9 +2189,9 @@ const DUMMY_REWARD_IDS = new Set(['REW-501', 'REW-502', 'REW-503', 'REW-504']);
         },
         gstin: companyConfig.gstNumber,
         taxBreakdown: {
-          cgst: Math.round((data.amount || 0) * 0.06),
-          sgst: Math.round((data.amount || 0) * 0.06),
-          taxableAmount: Math.round((data.amount || 0) / 1.12)
+          cgst: 0,
+          sgst: 0,
+          taxableAmount: data.amount || 0
         }
       };
 
@@ -2999,6 +3089,16 @@ const DUMMY_REWARD_IDS = new Set(['REW-501', 'REW-502', 'REW-503', 'REW-504']);
         changeAdminPassword,
         currentTab,
         setCurrentTab,
+        language,
+        setLanguage,
+        t,
+        hasUnsavedChanges,
+        setHasUnsavedChanges,
+        pendingTab,
+        confirmDiscardChanges,
+        confirmSaveAndLeave,
+        cancelDiscardChanges,
+        registerUnsavedSaveHandler,
         associates,
         orders,
         products,
