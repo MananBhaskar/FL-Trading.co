@@ -265,8 +265,10 @@ export const ToursView: React.FC<ToursViewProps> = ({ onOpenCreateTour }) => {
     setEditingTour(null);
   };
 
-  const confirmedCount = (tours || []).filter(t => t?.status === 'Confirmed').length;
-  const pendingCount = (tours || []).filter(t => t?.status === 'Qualified').length;
+  const isApprovedOrIssued = (status?: string) =>
+    ['Confirmed', 'Approved', 'Dispatched', 'Delivered'].includes(String(status || '').trim());
+  const confirmedCount = (tours || []).filter(t => isApprovedOrIssued(t?.status)).length;
+  const pendingCount = (tours || []).filter(t => !isApprovedOrIssued(t?.status)).length;
 
   return (
     <div className="space-y-4 sm:space-y-6 min-w-0 max-w-full">
@@ -690,11 +692,13 @@ export const ToursView: React.FC<ToursViewProps> = ({ onOpenCreateTour }) => {
                           </td>
                           <td className="py-2.5 px-2 text-center whitespace-nowrap">
                             <span
-                              className={`inline-block text-[9px] font-extrabold px-2 py-0.5 rounded-full border ${tour.status === 'Confirmed'
+                              className={`inline-block text-[9px] font-extrabold px-2 py-0.5 rounded-full border ${isApprovedOrIssued(tour.status)
                                 ? 'bg-emerald-100 text-emerald-800 border-emerald-200'
-                                : tour.status === 'Qualified'
-                                  ? 'bg-blue-100 text-blue-800 border-blue-200'
-                                  : 'bg-charcoal-100 text-charcoal-700 border-charcoal-200'
+                                : ['Claimed', 'CLAIMED', 'Pending', 'PENDING', 'Requested'].includes(String(tour.status || '').trim())
+                                  ? 'bg-amber-100 text-amber-800 border-amber-200'
+                                  : tour.status === 'Qualified'
+                                    ? 'bg-blue-100 text-blue-800 border-blue-200'
+                                    : 'bg-charcoal-100 text-charcoal-700 border-charcoal-200'
                                 }`}
                             >
                               {tour.status || 'Qualified'}
@@ -714,7 +718,7 @@ export const ToursView: React.FC<ToursViewProps> = ({ onOpenCreateTour }) => {
                                 <span>Edit</span>
                               </button>
 
-                              {tour.status === 'Qualified' ? (
+                              {!isApprovedOrIssued(tour.status) ? (
                                 <button
                                   onClick={() => {
                                     setEditingTour(tour);
@@ -723,7 +727,7 @@ export const ToursView: React.FC<ToursViewProps> = ({ onOpenCreateTour }) => {
                                   className="px-2 py-1 rounded-xl text-[11px] font-bold text-[#04433d] hover:text-teal-950 bg-teal-50 border border-teal-200/80 cursor-pointer flex items-center gap-1 shadow-2xs transition-all"
                                 >
                                   <Plane className="w-3 h-3 text-teal-700" />
-                                  <span>Voucher</span>
+                                  <span>Approve / Voucher</span>
                                 </button>
                               ) : (
                                 <span className="text-[11px] font-bold text-emerald-600 flex items-center gap-1">
