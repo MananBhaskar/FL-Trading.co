@@ -40,7 +40,7 @@ import {
 } from '../types';
 import { productService } from '../services/productService';
 import { tourService } from '../services/tourService';
-import { rewardService } from '../services/rewardService';
+import { rewardService, isTourRewardClaim, mapRewardClaimToTourClaim } from '../services/rewardService';
 import {
   orderService,
   normalizeApiOrder,
@@ -1011,8 +1011,16 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
     setIsTourClaimsLoading(true);
     try {
       const res = await tourService.getTourClaims();
-      if (res.success && Array.isArray(res.claims)) {
+      if (res.success && Array.isArray(res.claims) && res.claims.length > 0) {
         setTourClaims(res.claims);
+        return;
+      }
+
+      // Fallback: if /api/admin/tours/claims is 404 or empty, extract tour claims from /api/admin/rewards/claims
+      const claimsRes = await rewardService.getRewardClaims();
+      if (claimsRes.success && Array.isArray(claimsRes.claims)) {
+        const mappedTours = claimsRes.claims.filter(isTourRewardClaim).map(mapRewardClaimToTourClaim);
+        setTourClaims(mappedTours);
       }
     } finally {
       setIsTourClaimsLoading(false);
@@ -1023,24 +1031,44 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
     claimId: string,
     payload: { voucherCode?: string; notes?: string }
   ): Promise<boolean> => {
-    const res = await tourService.approveTourClaim(claimId, payload);
+    let res: { success: boolean; message?: string; error?: string } = await tourService.approveTourClaim(
+      claimId,
+      payload
+    );
+    if (!res.success) {
+      // Fallback to /api/admin/rewards/claims/:id/approve when /api/admin/tours/claims is unavailable
+      res = await rewardService.approveRewardClaim(claimId, {
+        status: 'APPROVED',
+        ...(payload.voucherCode ? { courierDetails: payload.voucherCode } : {}),
+        ...(payload.notes ? { notes: payload.notes } : {}),
+      });
+    }
     if (!res.success) {
       showToast(res.error || 'Failed to approve tour claim', 'error');
       return false;
     }
-    await refreshTourClaims();
+    await Promise.all([refreshTourClaims(), refreshRewards()]);
     showToast(res.message || 'Tour claim approved and access granted!', 'success');
     triggerConfetti();
     return true;
   };
 
   const rejectTourClaim = async (claimId: string, notes: string): Promise<boolean> => {
-    const res = await tourService.rejectTourClaim(claimId, notes);
+    let res: { success: boolean; message?: string; error?: string } = await tourService.rejectTourClaim(
+      claimId,
+      notes
+    );
+    if (!res.success) {
+      res = await rewardService.approveRewardClaim(claimId, {
+        status: 'REJECTED',
+        notes,
+      });
+    }
     if (!res.success) {
       showToast(res.error || 'Failed to reject tour claim', 'error');
       return false;
     }
-    await refreshTourClaims();
+    await Promise.all([refreshTourClaims(), refreshRewards()]);
     showToast(res.message || 'Tour claim rejected.', 'info');
     return true;
   };
@@ -1104,9 +1132,10 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
       }
 
       if (claimsRes.success && Array.isArray(claimsRes.claims)) {
-        setRewards(claimsRes.claims);
+        const physicalOnly = claimsRes.claims.filter(c => !isTourRewardClaim(c));
+        setRewards(physicalOnly);
         if (typeof window !== 'undefined') {
-          localStorage.setItem(STORAGE_KEYS.REWARDS, JSON.stringify(claimsRes.claims));
+          localStorage.setItem(STORAGE_KEYS.REWARDS, JSON.stringify(physicalOnly));
         }
       } else if (!claimsRes.success && claimsRes.error && !res.success) {
         setRewardsError(claimsRes.error);

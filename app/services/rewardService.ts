@@ -40,6 +40,47 @@ const formatDateLabel = (val?: unknown): string | undefined => {
   return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
 };
 
+export const isTourRewardClaim = (claim: Partial<FastTrackRewardClaim>): boolean => {
+  const cat = String(claim.category || '').toLowerCase();
+  const ms = String(claim.milestone || '').toLowerCase();
+  const rew = String(claim.reward || '').toLowerCase();
+  if (cat.includes('tour') || ms.includes('tour')) return true;
+  return /kasauli|shimla|manali|\bgoa\b|singapore|malaysia|europe/i.test(rew);
+};
+
+const inferTourRankFromDestination = (destination: string): string => {
+  const d = destination.toLowerCase();
+  if (d.includes('kasauli') || d.includes('shimla')) return 'Ruby';
+  if (d.includes('manali')) return 'Platinum';
+  if (d.includes('goa')) return 'Diamond';
+  if (d.includes('singapore') || d.includes('malaysia')) return 'Crown';
+  if (d.includes('europe')) return 'King';
+  return 'Ruby';
+};
+
+export const mapRewardClaimToTourClaim = (c: FastTrackRewardClaim): import('../types').TourClaim => {
+  const statusMap: Record<FastTrackRewardClaim['status'], import('../types').TourClaim['status']> = {
+    Claimed: 'CLAIMED',
+    Approved: 'APPROVED',
+    Dispatched: 'DISPATCHED',
+    Delivered: 'APPROVED',
+  };
+  return {
+    id: c.id,
+    claimNo: c.claimId,
+    memberCode: c.associateId,
+    memberName: c.associateName,
+    mobile: c.associatePhone,
+    destination: c.reward,
+    duration: c.value && c.value !== '—' ? c.value : 'Lifetime Validity',
+    requiredRank: inferTourRankFromDestination(c.reward),
+    dispatchNotes: c.notes,
+    voucherCode: c.courierDetails,
+    status: statusMap[c.status] || 'CLAIMED',
+    claimedAt: c.dispatchDate,
+  };
+};
+
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const normalizeRewardClaim = (raw: any): FastTrackRewardClaim => {
   const userObj = raw?.user || raw?.member || raw?.associate || {};
