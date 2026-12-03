@@ -115,7 +115,10 @@ export const PhysicalRewardsView: React.FC<PhysicalRewardsViewProps> = ({ onOpen
       const rReward = (rew.reward || '').toLowerCase();
       const matchesSearch = !q || aName.includes(q) || aId.includes(q) || rId.includes(q) || rReward.includes(q);
       const matchesStatus =
-        winnerStatusFilter === 'ALL' || rew.status === winnerStatusFilter;
+        winnerStatusFilter === 'ALL' ||
+        (winnerStatusFilter === 'Approved'
+          ? rew.status === 'Approved' || rew.status === 'Dispatched'
+          : rew.status === winnerStatusFilter);
       return matchesSearch && matchesStatus;
     });
   }, [rewards, winnerSearch, winnerStatusFilter]);
@@ -290,11 +293,10 @@ export const PhysicalRewardsView: React.FC<PhysicalRewardsViewProps> = ({ onOpen
               <button
                 type="button"
                 onClick={() => { setActiveTab('rewards'); setRewardPage(1); }}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
-                  activeTab === 'rewards'
-                    ? 'bg-[#04433d] text-white shadow-2xs'
-                    : 'text-slate-600 hover:text-slate-900'
-                }`}
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap shrink-0 ${activeTab === 'rewards'
+                  ? 'bg-[#04433d] text-white shadow-2xs'
+                  : 'text-slate-600 hover:text-slate-900'
+                  }`}
               >
                 <Gift className="w-3.5 h-3.5 shrink-0" />
                 <span>{tr('Reward List')} ({rewardMilestones.length})</span>
@@ -303,11 +305,10 @@ export const PhysicalRewardsView: React.FC<PhysicalRewardsViewProps> = ({ onOpen
               <button
                 type="button"
                 onClick={() => { setActiveTab('winners'); setWinnerPage(1); }}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
-                  activeTab === 'winners'
-                    ? 'bg-[#04433d] text-white shadow-2xs'
-                    : 'text-slate-600 hover:text-slate-900'
-                }`}
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap shrink-0 ${activeTab === 'winners'
+                  ? 'bg-[#04433d] text-white shadow-2xs'
+                  : 'text-slate-600 hover:text-slate-900'
+                  }`}
               >
                 <Trophy className="w-3.5 h-3.5 shrink-0" />
                 <span>{tr('Winners List')} ({rewards.length})</span>
@@ -456,11 +457,10 @@ export const PhysicalRewardsView: React.FC<PhysicalRewardsViewProps> = ({ onOpen
                   title="All-in-One Filter"
                 >
                   <option value="ALL">All Winners ({rewards.length})</option>
-                  <optgroup label="── Dispatch Status ──">
-                    <option value="Claimed">Claimed (Pending Approval)</option>
+                  <optgroup label="── Status ──">
+                    <option value="Claimed">Pending</option>
                     <option value="Approved">Approved</option>
-                    <option value="Dispatched">Dispatched in Transit</option>
-                    <option value="Delivered">Delivered / Given</option>
+                    <option value="Delivered">Delivered</option>
                   </optgroup>
                 </select>
 
@@ -491,145 +491,118 @@ export const PhysicalRewardsView: React.FC<PhysicalRewardsViewProps> = ({ onOpen
                       <th className="w-[14%] text-center whitespace-nowrap">Milestone Won</th>
                       <th className="w-[22%] text-center whitespace-nowrap">Reward Item</th>
                       <th className="w-[12%] text-center whitespace-nowrap">Category</th>
-                      <th className="text-center w-[10%] whitespace-nowrap">Dispatch Status</th>
+                      <th className="text-center w-[10%] whitespace-nowrap">Status</th>
                       <th className="text-center w-[8%] whitespace-nowrap">Actions</th>
                     </tr>
                   </thead>
-                <tbody className="divide-y divide-charcoal-300/20 font-medium text-xs">
-                  {paginatedWinners.length === 0 ? (
-                    <tr>
-                      <td colSpan={7} className="p-8 text-center text-charcoal-400">
-                        <Trophy className="w-8 h-8 mx-auto mb-2 text-charcoal-300" />
-                        <p className="font-semibold text-charcoal-600">No winners found</p>
-                        <p className="text-[11px] text-charcoal-400 mt-0.5">
-                          Associates achieving milestone requirements will appear in this ledger.
-                        </p>
-                      </td>
-                    </tr>
-                  ) : (
-                    paginatedWinners.map(rew => (
-                      <tr key={rew.id} className="hover:bg-white/60 transition-colors">
-                        <td className="py-2.5 px-2 text-center font-mono font-bold text-charcoal-700 text-xs">
-                          {rew.claimId || rew.id}
+                  <tbody className="divide-y divide-charcoal-300/20 font-medium text-xs">
+                    {paginatedWinners.length === 0 ? (
+                      <tr>
+                        <td colSpan={7} className="p-8 text-center text-charcoal-400">
+                          <Trophy className="w-8 h-8 mx-auto mb-2 text-charcoal-300" />
+                          <p className="font-semibold text-charcoal-600">No winners found</p>
+                          <p className="text-[11px] text-charcoal-400 mt-0.5">
+                            Associates achieving milestone requirements will appear in this ledger.
+                          </p>
                         </td>
+                      </tr>
+                    ) : (
+                      paginatedWinners.map(rew => (
+                        <tr key={rew.id} className="hover:bg-white/60 transition-colors">
+                          <td className="py-2.5 px-2 text-center font-mono font-bold text-charcoal-700 text-xs">
+                            {rew.claimId || rew.id}
+                          </td>
 
-                        <td className="py-2.5 px-2.5 text-left">
-                          <div className="flex items-center justify-start gap-2">
-                            <div className="w-7 h-7 rounded-full bg-gradient-to-tr from-teal-600 to-teal-400 text-white flex items-center justify-center font-bold text-[11px] shadow-xs shrink-0">
-                              {(rew.associateName || 'A').charAt(0).toUpperCase()}
+                          <td className="py-2.5 px-2.5 text-left">
+                            <div className="flex items-center justify-start gap-2">
+                              <div className="w-7 h-7 rounded-full bg-gradient-to-tr from-teal-600 to-teal-400 text-white flex items-center justify-center font-bold text-[11px] shadow-xs shrink-0">
+                                {(rew.associateName || 'A').charAt(0).toUpperCase()}
+                              </div>
+                              <div className="text-left">
+                                <p className="font-bold text-charcoal-900 text-xs">{rew.associateName || 'Associate'}</p>
+                                <p className="font-mono text-[9px] text-royal-700">{rew.associateId || 'SSH-LEAD'}</p>
+                              </div>
                             </div>
-                            <div className="text-left">
-                              <p className="font-bold text-charcoal-900 text-xs">{rew.associateName || 'Associate'}</p>
-                              <p className="font-mono text-[9px] text-royal-700">{rew.associateId || 'SSH-LEAD'}</p>
-                            </div>
-                          </div>
-                        </td>
+                          </td>
 
-                        <td className="py-2.5 px-2 text-center whitespace-nowrap">
-                          <span className="text-[10px] font-bold text-charcoal-700 bg-charcoal-100 px-2 py-0.5 rounded-full border border-charcoal-200/50">
-                            {rew.milestone}
-                          </span>
-                        </td>
+                          <td className="py-2.5 px-2 text-center whitespace-nowrap">
+                            <span className="text-[10px] font-bold text-charcoal-700 bg-charcoal-100 px-2 py-0.5 rounded-full border border-charcoal-200/50">
+                              {rew.milestone}
+                            </span>
+                          </td>
 
-                        <td className="py-2.5 px-2 text-center font-bold text-charcoal-900 text-xs">
-                          <p>{rew.reward}</p>
-                          {rew.notes && (
-                            <p className="text-[10px] font-normal text-charcoal-500 mt-0.5 max-w-[200px] mx-auto truncate" title={rew.notes}>
-                              {rew.notes}
-                            </p>
-                          )}
-                        </td>
+                          <td className="py-2.5 px-2 text-center font-bold text-charcoal-900 text-xs">
+                            <p>{rew.reward}</p>
+                            {rew.notes && (
+                              <p className="text-[10px] font-normal text-charcoal-500 mt-0.5 max-w-[200px] mx-auto truncate" title={rew.notes}>
+                                {rew.notes}
+                              </p>
+                            )}
+                          </td>
 
-                        <td className="py-2.5 px-2 text-center whitespace-nowrap">
-                          <p className="text-[11px] font-semibold text-charcoal-700">{rew.category}</p>
-                        </td>
+                          <td className="py-2.5 px-2 text-center whitespace-nowrap">
+                            <p className="text-[11px] font-semibold text-charcoal-700">{rew.category}</p>
+                          </td>
 
-                        <td className="py-2.5 px-2 text-center whitespace-nowrap">
-                          <span
-                            className={`inline-block text-[9px] font-extrabold px-2 py-0.5 rounded-full border ${
-                              rew.status === 'Delivered' || rew.status === 'Approved'
+                          <td className="py-2.5 px-2 text-center whitespace-nowrap">
+                            <span
+                              className={`inline-block text-[9px] font-extrabold px-2 py-0.5 rounded-full border ${rew.status === 'Delivered' || rew.status === 'Approved' || rew.status === 'Dispatched'
                                 ? 'bg-emerald-100 text-emerald-800 border-emerald-200'
-                                : rew.status === 'Dispatched'
-                                ? 'bg-blue-100 text-blue-800 border-blue-200'
                                 : 'bg-amber-100 text-amber-800 border-amber-200'
-                            }`}
-                          >
-                            {rew.status}
-                          </span>
-                          {rew.courierDetails && (
-                            <p className="text-[9px] text-charcoal-500 mt-0.5">{rew.courierDetails}</p>
-                          )}
-                        </td>
+                                }`}
+                            >
+                              {rew.status === 'Claimed'
+                                ? 'Pending'
+                                : rew.status === 'Dispatched'
+                                  ? 'Approved'
+                                  : rew.status}
+                            </span>
+                            {rew.courierDetails && (
+                              <p className="text-[9px] text-charcoal-500 mt-0.5">{rew.courierDetails}</p>
+                            )}
+                          </td>
 
-                        <td className="py-2.5 px-2 text-center whitespace-nowrap">
-                          <div className="flex items-center justify-center gap-1">
-                            {rew.status === 'Claimed' && (
-                              <>
+                          <td className="py-2.5 px-2 text-center whitespace-nowrap">
+                            <div className="flex items-center justify-center gap-1">
+                              {rew.status === 'Claimed' && (
                                 <button
                                   type="button"
                                   disabled={approvingClaimId === rew.id}
                                   onClick={() => openApproveModal(rew)}
-                                  className="px-2 py-1 text-[11px] font-bold text-emerald-800 hover:text-emerald-950 bg-emerald-50 border border-emerald-200/80 rounded-xl cursor-pointer shadow-2xs transition-all disabled:opacity-60 disabled:cursor-not-allowed"
+                                  className="px-2.5 py-1 text-[11px] font-bold text-emerald-800 hover:text-emerald-950 bg-emerald-50 border border-emerald-200/80 rounded-xl cursor-pointer shadow-2xs transition-all disabled:opacity-60 disabled:cursor-not-allowed"
                                   title="Approve and mark reward as given"
                                 >
-                                  {approvingClaimId === rew.id ? 'Approving...' : 'Approve / Mark Given'}
+                                  {approvingClaimId === rew.id ? 'Approving...' : 'Approve'}
                                 </button>
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    setEditingReward(rew);
-                                    setCourierInput('Delhivery Safe Express (DEL9021920IN)');
-                                  }}
-                                  className="px-2 py-1 text-[11px] font-bold text-amber-800 hover:text-amber-950 bg-amber-50 border border-amber-200/80 rounded-xl cursor-pointer shadow-2xs transition-all"
-                                >
-                                  Dispatch
-                                </button>
-                              </>
-                            )}
+                              )}
 
-                            {(rew.status === 'Dispatched' || rew.status === 'Approved') && (
                               <button
                                 type="button"
-                                onClick={() => updateRewardStatus(rew.id, 'Delivered')}
-                                className="px-2 py-1 text-[11px] font-bold text-emerald-800 hover:text-emerald-950 bg-emerald-50 border border-emerald-200/80 rounded-xl cursor-pointer shadow-2xs transition-all"
+                                onClick={() => setWinnerToDelete(rew)}
+                                className="px-2 py-1 rounded-xl text-[11px] font-bold text-rose-700 hover:text-rose-900 bg-rose-50 border border-rose-200/80 cursor-pointer flex items-center shadow-2xs transition-all"
+                                title="Delete Winner Claim"
                               >
-                                Delivered
+                                <Trash2 className="w-3.5 h-3.5" />
                               </button>
-                            )}
+                            </div>
+                          </td>
+                        </tr>
+                      ))
+                    )}
+                  </tbody>
+                </table>
+              </div>
 
-                            {rew.status === 'Delivered' && (
-                              <span className="text-[11px] font-bold text-emerald-600 flex items-center gap-1">
-                                <CheckCircle className="w-3.5 h-3.5" /> Given
-                              </span>
-                            )}
-
-                            <button
-                              type="button"
-                              onClick={() => setWinnerToDelete(rew)}
-                              className="px-2 py-1 rounded-xl text-[11px] font-bold text-rose-700 hover:text-rose-900 bg-rose-50 border border-rose-200/80 cursor-pointer flex items-center shadow-2xs transition-all"
-                              title="Delete Winner Claim"
-                            >
-                              <Trash2 className="w-3.5 h-3.5" />
-                            </button>
-                          </div>
-                        </td>
-                      </tr>
-                    ))
-                  )}
-                </tbody>
-              </table>
+              {/* Pagination for Winners List */}
+              <TablePagination
+                currentPage={winnerPage}
+                setCurrentPage={setWinnerPage}
+                itemsPerPage={winnerPerPage}
+                setItemsPerPage={setWinnerPerPage}
+                totalItems={filteredWinners.length}
+                itemLabel="Winners"
+              />
             </div>
-
-            {/* Pagination for Winners List */}
-            <TablePagination
-              currentPage={winnerPage}
-              setCurrentPage={setWinnerPage}
-              itemsPerPage={winnerPerPage}
-              setItemsPerPage={setWinnerPerPage}
-              totalItems={filteredWinners.length}
-              itemLabel="Winners"
-            />
-          </div>
           </div>
         )}
       </div>
