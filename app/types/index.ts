@@ -213,15 +213,22 @@ export interface PhysicalRewardMilestone {
 
 export interface FastTrackRewardClaim {
   id: string;
+  claimId?: string;
   associateId: string;
   associateName: string;
+  associatePhone?: string;
   milestone: string;
   reward: string;
+  rewardType?: string;
   category: string;
   value: string;
-  status: 'Claimed' | 'Dispatched' | 'Delivered';
+  status: 'Claimed' | 'Approved' | 'Dispatched' | 'Delivered';
+  rawStatus?: string;
   dispatchDate?: string;
+  claimedAt?: string;
+  approvedAt?: string;
   courierDetails?: string;
+  notes?: string;
   image?: string;
   secondaryBonus?: string;
   teamTarget?: string;
