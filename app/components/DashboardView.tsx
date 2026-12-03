@@ -214,101 +214,78 @@ export const DashboardView: React.FC = () => {
       {/* KPI Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4">
         {/* 1. Sales Revenue */}
-        <div className="neu-card p-5 flex flex-col justify-between">
-          <div>
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Total Revenue</span>
-              <div className="w-9 h-9 rounded-xl bg-teal-50 text-[#0d9488] flex items-center justify-center font-black text-sm border border-teal-200/80 shrink-0">₹</div>
+        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-white via-white to-teal-50/70 border border-teal-200/80 p-5 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-200">
+          <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-[#04433d] to-[#0d9488]" />
+          <div className="absolute -right-6 -bottom-6 w-24 h-24 rounded-full bg-teal-400/15 blur-xl pointer-events-none" />
+          <div className="relative flex items-center justify-between gap-3">
+            <div className="min-w-0">
+              <span className="text-[11px] font-extrabold text-teal-800/80 uppercase tracking-wider block">
+                Total Revenue
+              </span>
+              <p className="text-2xl sm:text-[28px] font-black text-slate-900 mt-1.5 tracking-tight tabular-nums leading-none">
+                ₹{stats.totalRevenue.toLocaleString('en-IN')}
+              </p>
             </div>
-            <p className="text-2xl font-black text-slate-900 mt-3 tabular-nums">
-              ₹{stats.totalRevenue.toLocaleString('en-IN')}
-            </p>
-            <p className="text-xs font-semibold text-emerald-700 mt-1.5 flex items-center gap-1.5 truncate">
-              <TrendingUp className="w-3.5 h-3.5 shrink-0" />
-              <span>{paidOrdersCount} Paid • {shippedOrdersCount + deliveredOrdersCount} Dispatched</span>
-            </p>
-          </div>
-          <div className="mt-4 pt-3 border-t border-slate-100 text-[11px] text-slate-500 flex items-center justify-between">
-            <span>Orders: <strong className="text-slate-800">{stats.totalOrders}</strong></span>
-            <span>Avg: <strong className="text-slate-800">₹{stats.totalOrders > 0 ? Math.round(stats.totalRevenue / stats.totalOrders).toLocaleString('en-IN') : 0}</strong></span>
+            <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#04433d] to-[#0d9488] text-white flex items-center justify-center font-black text-lg shadow-md shadow-teal-900/15 shrink-0">
+              ₹
+            </div>
           </div>
         </div>
 
         {/* 2. Network Users */}
-        <div className="neu-card p-5 flex flex-col justify-between">
-          <div>
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Network Users</span>
-              <div className="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center border border-emerald-200/80 shrink-0">
-                <Users className="w-4 h-4" />
-              </div>
+        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-white via-white to-emerald-50/70 border border-emerald-200/80 p-5 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-200">
+          <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-emerald-600 to-teal-500" />
+          <div className="absolute -right-6 -bottom-6 w-24 h-24 rounded-full bg-emerald-400/15 blur-xl pointer-events-none" />
+          <div className="relative flex items-center justify-between gap-3">
+            <div className="min-w-0">
+              <span className="text-[11px] font-extrabold text-emerald-800/80 uppercase tracking-wider block">
+                Network Users
+              </span>
+              <p className="text-2xl sm:text-[28px] font-black text-slate-900 mt-1.5 tracking-tight tabular-nums leading-none">
+                {stats.totalAssociates} <span className="text-xs font-bold text-emerald-700/70">Members</span>
+              </p>
             </div>
-            <p className="text-2xl font-black text-slate-900 mt-3 tabular-nums">
-              {stats.totalAssociates} <span className="text-xs font-semibold text-slate-400">Members</span>
-            </p>
-            <p className="text-xs font-semibold text-teal-700 mt-1.5 flex items-center gap-1.5 truncate">
-              <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" />
-              <span>{stats.activeAssociates} Active ({activationPct}%)</span>
-            </p>
-          </div>
-          <div className="mt-4 pt-3 border-t border-slate-100 text-[11px] text-slate-500 flex items-center justify-between">
-            <span>Inactive: <strong className="text-slate-800">{Math.max(0, stats.totalAssociates - stats.activeAssociates)}</strong></span>
-            <button type="button" onClick={() => setCurrentTab('associates')} className="text-[#0d9488] hover:text-[#04433d] font-bold inline-flex items-center gap-0.5 cursor-pointer">
-              <span>Directory</span><ChevronRight className="w-3.5 h-3.5" />
-            </button>
+            <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-600 to-teal-500 text-white flex items-center justify-center shadow-md shadow-emerald-900/15 shrink-0">
+              <Users className="w-5 h-5" />
+            </div>
           </div>
         </div>
 
-        {/* 3. Business Volume — with Rank Modal trigger */}
-        <div className="neu-card p-5 flex flex-col justify-between">
-          <div>
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Business Volume</span>
-              <div className="w-9 h-9 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center border border-purple-200/80 shrink-0">
-                <Layers className="w-4 h-4" />
-              </div>
+        {/* 3. Business Volume */}
+        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-white via-white to-purple-50/70 border border-purple-200/80 p-5 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-200">
+          <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-purple-600 to-indigo-500" />
+          <div className="absolute -right-6 -bottom-6 w-24 h-24 rounded-full bg-purple-400/15 blur-xl pointer-events-none" />
+          <div className="relative flex items-center justify-between gap-3">
+            <div className="min-w-0">
+              <span className="text-[11px] font-extrabold text-purple-800/80 uppercase tracking-wider block">
+                Business Volume
+              </span>
+              <p className="text-2xl sm:text-[28px] font-black text-slate-900 mt-1.5 tracking-tight tabular-nums leading-none">
+                {stats.totalBV.toLocaleString('en-IN')} <span className="text-xs font-extrabold text-purple-600">BV</span>
+              </p>
             </div>
-            <p className="text-2xl font-black text-slate-900 mt-3 tabular-nums">
-              {stats.totalBV.toLocaleString('en-IN')} <span className="text-xs font-bold text-purple-600">BV</span>
-            </p>
-            <p className="text-xs font-semibold text-purple-700 mt-1.5 truncate">
-              {qualifiedLeadersCount} Qualified Rank Leaders
-            </p>
-          </div>
-          <div className="mt-4 pt-3 border-t border-slate-100 text-[11px] text-slate-500 flex items-center justify-between gap-2">
-            <span>Gen Liability: <strong className="text-slate-800">₹{Number(dashboardSummary?.generationPayoutLiability ?? 0).toLocaleString('en-IN')}</strong></span>
-            <button
-              type="button"
-              onClick={() => setShowRankModal(true)}
-              className="text-purple-600 hover:text-purple-800 font-bold inline-flex items-center gap-0.5 cursor-pointer"
-            >
-              <span>Ranks</span><Crown className="w-3.5 h-3.5" />
-            </button>
+            <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-purple-600 to-indigo-500 text-white flex items-center justify-center shadow-md shadow-purple-900/15 shrink-0">
+              <Layers className="w-5 h-5" />
+            </div>
           </div>
         </div>
 
         {/* 4. Payout Claims */}
-        <div className="neu-card p-5 flex flex-col justify-between">
-          <div>
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Pending Payouts</span>
-              <div className="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center border border-amber-200/80 shrink-0">
-                <CreditCard className="w-4 h-4" />
-              </div>
+        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-white via-white to-amber-50/70 border border-amber-200/80 p-5 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-200">
+          <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-amber-500 to-orange-500" />
+          <div className="absolute -right-6 -bottom-6 w-24 h-24 rounded-full bg-amber-400/15 blur-xl pointer-events-none" />
+          <div className="relative flex items-center justify-between gap-3">
+            <div className="min-w-0">
+              <span className="text-[11px] font-extrabold text-amber-800/80 uppercase tracking-wider block">
+                Pending Payouts
+              </span>
+              <p className="text-2xl sm:text-[28px] font-black text-slate-900 mt-1.5 tracking-tight tabular-nums leading-none">
+                ₹{stats.pendingPayoutTotal.toLocaleString('en-IN')}
+              </p>
             </div>
-            <p className="text-2xl font-black text-slate-900 mt-3 tabular-nums">
-              ₹{stats.pendingPayoutTotal.toLocaleString('en-IN')}
-            </p>
-            <p className="text-xs font-semibold text-amber-700 mt-1.5 flex items-center gap-1.5 truncate">
-              <Clock className="w-3.5 h-3.5 shrink-0" />
-              <span>{stats.pendingPayoutCount} Withdrawal Requests</span>
-            </p>
-          </div>
-          <div className="mt-4 pt-3 border-t border-slate-100 text-[11px] text-slate-500 flex items-center justify-between">
-            <span>Approvals: <strong className="text-slate-800">{stats.pendingProfileRequestsCount}</strong></span>
-            <button type="button" onClick={() => setCurrentTab('payouts')} className="text-[#0d9488] hover:text-[#04433d] font-bold inline-flex items-center gap-0.5 cursor-pointer">
-              <span>Payments</span><ChevronRight className="w-3.5 h-3.5" />
-            </button>
+            <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-500 to-orange-500 text-white flex items-center justify-center shadow-md shadow-amber-900/15 shrink-0">
+              <CreditCard className="w-5 h-5" />
+            </div>
           </div>
         </div>
       </div>

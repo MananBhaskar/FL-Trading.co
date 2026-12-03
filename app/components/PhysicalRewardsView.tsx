@@ -72,9 +72,9 @@ export const PhysicalRewardsView: React.FC<PhysicalRewardsViewProps> = ({ onOpen
 
   // Pagination
   const [rewardPage, setRewardPage] = useState<number>(1);
-  const [rewardPerPage, setRewardPerPage] = useState<number>(8);
+  const [rewardPerPage, setRewardPerPage] = useState<number>(10);
   const [winnerPage, setWinnerPage] = useState<number>(1);
-  const [winnerPerPage, setWinnerPerPage] = useState<number>(6);
+  const [winnerPerPage, setWinnerPerPage] = useState<number>(10);
 
   // Filtered Reward List
   const filteredMilestones = useMemo(() => {

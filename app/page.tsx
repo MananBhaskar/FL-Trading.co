@@ -23,13 +23,11 @@ import {
   RegisterAssociateModal,
   AssociateDetailModal
 } from './components/Modals';
-import { AdminLoginView } from './components/AdminLoginView';
 import { redirectToWebsiteRegister } from './utils/websiteNavigation';
 import { CheckCircle2, AlertTriangle, Info, LogOut } from 'lucide-react';
 
 const AdminContent: React.FC = () => {
   const {
-    isAuthenticated,
     isLoggingOut,
     currentTab,
     setCurrentTab,
@@ -85,10 +83,6 @@ const AdminContent: React.FC = () => {
         </div>
       </div>
     );
-  }
-
-  if (!isAuthenticated) {
-    return <AdminLoginView />;
   }
 
   const renderActiveView = () => {

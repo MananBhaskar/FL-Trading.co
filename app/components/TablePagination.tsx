@@ -48,7 +48,6 @@ export const TablePagination: React.FC<TablePaginationProps> = ({
             className="bg-white border border-slate-300 rounded-xl px-2.5 py-1 text-xs font-bold text-slate-800 focus:outline-none focus:border-[#0d9488] shadow-xs cursor-pointer"
           >
             <option value={5}>5</option>
-            <option value={6}>6</option>
             <option value={10}>10</option>
             <option value={15}>15</option>
             <option value={20}>20</option>

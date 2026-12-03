@@ -18,7 +18,6 @@ import { RankType, Associate } from '../types';
 import { memberService } from '../services/memberService';
 import { TablePagination } from './TablePagination';
 import { RegisterAssociateModal } from './Modals';
-import { redirectToWebsiteRegister } from '../utils/websiteNavigation';
 
 export const AssociatesView: React.FC = () => {
   const {
@@ -45,7 +44,7 @@ export const AssociatesView: React.FC = () => {
 
   // Pagination
   const [currentPage, setCurrentPage] = useState<number>(1);
-  const [itemsPerPage, setItemsPerPage] = useState<number>(6);
+  const [itemsPerPage, setItemsPerPage] = useState<number>(10);
   const tableContainerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -294,7 +293,7 @@ export const AssociatesView: React.FC = () => {
 
             <button
               type="button"
-              onClick={() => redirectToWebsiteRegister('dashboard')}
+              onClick={() => setIsRegisterOpen(true)}
               className="px-3.5 py-2 text-xs font-bold bg-[#04433d] hover:bg-[#065f56] text-white rounded-xl shadow-xs flex items-center justify-center gap-1.5 transition-all cursor-pointer w-full sm:w-auto"
             >
               <UserPlus className="w-3.5 h-3.5" />
@@ -314,7 +313,7 @@ export const AssociatesView: React.FC = () => {
                   <th className="w-[14%] whitespace-nowrap">Password</th>
                   <th className="w-[13%] whitespace-nowrap">Rank / Level</th>
                   <th className="w-[18%] whitespace-nowrap">Sponsor Details</th>
-                  <th className="text-center w-[11%] whitespace-nowrap">Directs / Team</th>
+                  <th className="text-center w-[11%] whitespace-nowrap">Directs / Indirects</th>
                   <th className="text-center w-[10%] whitespace-nowrap">Actions</th>
                 </tr>
               </thead>

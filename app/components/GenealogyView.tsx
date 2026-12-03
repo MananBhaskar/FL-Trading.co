@@ -458,7 +458,7 @@ export const GenealogyView: React.FC = () => {
                   </p>
                 </div>
                 <div className="text-right shrink-0">
-                  <span className="text-[10px] text-teal-200/80 block">Directs / Team</span>
+                  <span className="text-[10px] text-teal-200/80 block">Directs / Indirect</span>
                   <strong className="text-xs font-black text-white font-mono">
                     {selectedRootMetrics.directsCount} / {selectedRootMetrics.totalDownlineCount}
                   </strong>
@@ -626,7 +626,7 @@ export const GenealogyView: React.FC = () => {
                                 <div className="flex items-center justify-between gap-2 text-[10px]">
                                   <span className="text-slate-400 font-medium">Branch Total</span>
                                   <span className="font-mono font-bold text-teal-700">
-                                    ₹{formatCurrency(node.branchGeneratedAmount)}
+                                    ₹{formatCurrency(node.branchGeneratedAmount - node.directGeneratedAmount)}
                                   </span>
                                 </div>
                               )}

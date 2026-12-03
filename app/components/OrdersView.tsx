@@ -63,7 +63,7 @@ export const OrdersView: React.FC = () => {
   const [isDeleting, setIsDeleting] = useState(false);
 
   const [currentPage, setCurrentPage] = useState<number>(1);
-  const [itemsPerPage, setItemsPerPage] = useState<number>(6);
+  const [itemsPerPage, setItemsPerPage] = useState<number>(10);
   const tableContainerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -217,7 +217,7 @@ export const OrdersView: React.FC = () => {
     setEditingOrder(order);
     setEditStatus(validStatus);
     setEditDispatchStatus(
-      ['PENDING', 'PACKED', 'SHIPPED', 'DELIVERED', 'CANCELLED'].includes(derivedDispatch)
+      ['PENDING', 'SHIPPED', 'DELIVERED', 'CANCELLED'].includes(derivedDispatch)
         ? derivedDispatch
         : 'PENDING'
     );
@@ -749,8 +749,7 @@ export const OrdersView: React.FC = () => {
                     onChange={(e) => setEditDispatchStatus(e.target.value as BackendDispatchStatus)}
                     className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl font-semibold focus:outline-hidden focus:border-[#0d9488]"
                   >
-                    <option value="PENDING">PENDING</option>
-                    <option value="PACKED">PACKED</option>
+                    <option value="PENDING">CONFIRMED</option>
                     <option value="SHIPPED">SHIPPED</option>
                     <option value="DELIVERED">DELIVERED</option>
                     <option value="CANCELLED">CANCELLED</option>

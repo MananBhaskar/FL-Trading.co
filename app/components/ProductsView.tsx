@@ -41,7 +41,7 @@ export const ProductsView: React.FC<ProductsViewProps> = ({ onOpenProductModal }
   const [editFieldErrors, setEditFieldErrors] = useState<Record<string, string>>({});
   const [searchTerm, setSearchTerm] = useState('');
   const [currentPage, setCurrentPage] = useState<number>(1);
-  const [itemsPerPage, setItemsPerPage] = useState<number>(6);
+  const [itemsPerPage, setItemsPerPage] = useState<number>(10);
   const tableContainerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -266,7 +266,7 @@ export const ProductsView: React.FC<ProductsViewProps> = ({ onOpenProductModal }
               <thead className="bg-[#04433d] text-white uppercase text-[11px] font-bold tracking-wider">
                 <tr>
                   <th className="w-8 text-center whitespace-nowrap">#</th>
-                  <th className="w-[35%] text-center whitespace-nowrap">Product Details</th>
+                  <th className="w-[35%] text-left whitespace-nowrap">Product Details</th>
                   <th className="w-[14%] text-center whitespace-nowrap">Category</th>
                   <th className="text-center w-[12%] whitespace-nowrap">DP Price</th>
                   <th className="text-center w-[12%] whitespace-nowrap">MRP</th>
@@ -307,8 +307,8 @@ export const ProductsView: React.FC<ProductsViewProps> = ({ onOpenProductModal }
                         </td>
 
                         {/* Product Details */}
-                        <td className="py-2 px-2 text-center">
-                          <div className="flex items-center justify-center gap-2">
+                        <td className="py-2 px-2 text-left">
+                          <div className="flex items-center justify-start gap-2">
                             <div className="w-8 h-8 rounded-lg bg-charcoal-100/70 border border-charcoal-200/50 flex items-center justify-center p-0.5 shrink-0 overflow-hidden shadow-2xs">
                               {prod.image ? (
                                 <img
@@ -384,20 +384,18 @@ export const ProductsView: React.FC<ProductsViewProps> = ({ onOpenProductModal }
                               <span>Edit</span>
                             </button>
 
-                            {!prod.isStarterKit && (
-                              <button
-                                onClick={() => handleDelete(prod)}
-                                disabled={deletingId === prod.id}
-                                className="px-2.5 py-1.5 rounded-xl text-xs font-bold text-rose-700 hover:text-rose-900 bg-rose-50 hover:bg-rose-100 border border-rose-200 cursor-pointer flex items-center disabled:opacity-50 shadow-xs transition-all"
-                                title="Delete Product from Server"
-                              >
-                                {deletingId === prod.id ? (
-                                  <Loader2 className="w-3 h-3 animate-spin text-rose-700" />
-                                ) : (
-                                  <Trash2 className="w-3 h-3" />
-                                )}
-                              </button>
-                            )}
+                            <button
+                              onClick={() => handleDelete(prod)}
+                              disabled={deletingId === prod.id}
+                              className="px-2.5 py-1.5 rounded-xl text-xs font-bold text-rose-700 hover:text-rose-900 bg-rose-50 hover:bg-rose-100 border border-rose-200 cursor-pointer flex items-center disabled:opacity-50 shadow-xs transition-all"
+                              title="Delete Product from Server"
+                            >
+                              {deletingId === prod.id ? (
+                                <Loader2 className="w-3 h-3 animate-spin text-rose-700" />
+                              ) : (
+                                <Trash2 className="w-3 h-3" />
+                              )}
+                            </button>
                           </div>
                         </td>
                       </tr>

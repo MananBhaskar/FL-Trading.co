@@ -12,7 +12,12 @@ import {
   EyeOff,
   KeyRound,
   AlertTriangle,
-  Loader2
+  Loader2,
+  Check,
+  QrCode,
+  Banknote,
+  ShoppingBag,
+  Smartphone
 } from 'lucide-react';
 import { useAdmin } from '../context/AdminContext';
 import { Associate } from '../types';
@@ -24,49 +29,242 @@ export const RegisterAssociateModal: React.FC<{ isOpen: boolean; onClose: () => 
   isOpen,
   onClose
 }) => {
-  const { addAssociate, t } = useAdmin();
+  const { addAssociate, addOrder, associates, products, t } = useAdmin();
   const [formData, setFormData] = useState({
+    sponsorId: '',
+    sponsorName: 'SS Healthcare Company Desk (Direct Onboarding)',
     name: '',
     phone: '',
     email: '',
     password: '',
+    confirmPassword: '',
     gender: 'Female',
-    sponsorId: '',
-    isActivated: true,
     city: '',
-    state: '',
-    pan: '',
-    account: '',
-    ifsc: '',
-    bankName: '',
-    upi: ''
+    state: 'Delhi NCR',
+    pan: ''
   });
+  const [offlinePaymentMode, setOfflinePaymentMode] = useState<'NONE' | 'CASH' | 'UPI'>('NONE');
+  const [selectedProductId, setSelectedProductId] = useState<string>('');
+  const [orderQty, setOrderQty] = useState<number>(1);
+  const [customAmount, setCustomAmount] = useState<string>('');
+  const [upiRef, setUpiRef] = useState<string>('');
+  const [qrImgFailed, setQrImgFailed] = useState<boolean>(false);
+  const [isGeneratingScanner, setIsGeneratingScanner] = useState<boolean>(false);
+  const [isVerifyingPayment, setIsVerifyingPayment] = useState<boolean>(false);
+  const [scannerError, setScannerError] = useState<string | null>(null);
+  const [razorpayOrder, setRazorpayOrder] = useState<{
+    orderId: string;
+    amount: number;
+    keyId: string;
+    qrId: string | null;
+    qrImageUrl: string | null;
+    paid: boolean;
+    paymentId?: string | null;
+  } | null>(null);
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
 
   const resetForm = () => {
     setFormData({
+      sponsorId: '',
+      sponsorName: 'SS Healthcare Company Desk (Direct Onboarding)',
       name: '',
       phone: '',
       email: '',
       password: '',
+      confirmPassword: '',
       gender: 'Female',
-      sponsorId: '',
-      isActivated: true,
       city: '',
-      state: '',
-      pan: '',
-      account: '',
-      ifsc: '',
-      bankName: '',
-      upi: ''
+      state: 'Delhi NCR',
+      pan: ''
     });
+    setOfflinePaymentMode('NONE');
+    setSelectedProductId(products[0]?.id || '');
+    setOrderQty(1);
+    setCustomAmount(products[0] ? String(Number(products[0].price || 0)) : '');
+    setUpiRef('');
+    setQrImgFailed(false);
+    setRazorpayOrder(null);
+    setScannerError(null);
+    setShowPassword(false);
+    setShowConfirmPassword(false);
+    setFormError(null);
+    setFieldErrors({});
+  };
+
+  const selectedProduct = products.find(p => p.id === selectedProductId) || products[0] || null;
+  const calculatedProductAmount = selectedProduct ? Number(selectedProduct.price || 0) * Math.max(1, orderQty) : 0;
+  const parsedCustomAmount = Number(customAmount);
+  const offlineOrderAmount =
+    customAmount.trim() !== '' && Number.isFinite(parsedCustomAmount) && parsedCustomAmount > 0
+      ? parsedCustomAmount
+      : calculatedProductAmount;
+  const offlineOrderBv = selectedProduct ? Number(selectedProduct.bv || 0) * Math.max(1, orderQty) : 0;
+
+  const openRazorpayCheckout = async (orderData: {
+    orderId: string;
+    amount: number;
+    keyId: string;
+  }) => {
+    if (typeof window !== 'undefined' && !(window as unknown as { Razorpay?: unknown }).Razorpay) {
+      await new Promise<void>((resolve, reject) => {
+        const script = document.createElement('script');
+        script.src = 'https://checkout.razorpay.com/v1/checkout.js';
+        script.async = true;
+        script.onload = () => resolve();
+        script.onerror = () => reject(new Error('Failed to load Razorpay Checkout script'));
+        document.body.appendChild(script);
+      });
+    }
+    const RazorpayCtor = (window as unknown as { Razorpay: new (opts: Record<string, unknown>) => { open: () => void } }).Razorpay;
+    const rzp = new RazorpayCtor({
+      key: orderData.keyId,
+      amount: Math.round(orderData.amount * 100),
+      currency: 'INR',
+      name: 'SS Healthcare',
+      description: selectedProduct?.name || 'Offline Order Payment',
+      order_id: orderData.orderId,
+      prefill: {
+        name: formData.name.trim(),
+        email: formData.email.trim(),
+        contact: formData.phone.replace(/\D/g, '').slice(-10)
+      },
+      handler: async (response: { razorpay_order_id: string; razorpay_payment_id: string; razorpay_signature: string }) => {
+        const vRes = await fetch('/api/razorpay/verify-payment', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(response)
+        });
+        const vJson = await vRes.json().catch(() => null);
+        if (vRes.ok && vJson?.paid) {
+          setRazorpayOrder(prev => prev ? { ...prev, paid: true, paymentId: response.razorpay_payment_id } : prev);
+          setUpiRef(response.razorpay_payment_id);
+        } else {
+          setScannerError(vJson?.error || 'Payment verification failed');
+        }
+      }
+    });
+    rzp.open();
+  };
+
+  const handleGenerateRazorpayScanner = async () => {
+    const amountToCharge = Number(customAmount);
+    if (!Number.isFinite(amountToCharge) || amountToCharge <= 0) {
+      setScannerError('Please enter a valid amount greater than ₹0.');
+      return;
+    }
+    setScannerError(null);
+    setQrImgFailed(false);
+    setIsGeneratingScanner(true);
+    try {
+      const res = await fetch('/api/razorpay/create-order', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          amount: amountToCharge,
+          productName: selectedProduct?.name || 'Offline Order',
+          customerName: formData.name.trim(),
+          customerPhone: formData.phone.trim()
+        })
+      });
+      const json = await res.json().catch(() => null);
+      if (!res.ok || !json?.success || !json?.data) {
+        throw new Error(json?.error || 'Failed to create Razorpay order');
+      }
+      const orderData = {
+        orderId: json.data.orderId,
+        amount: json.data.amount,
+        keyId: json.data.keyId,
+        qrId: json.data.qrId || null,
+        qrImageUrl: json.data.qrImageUrl || null,
+        paid: false
+      };
+      setRazorpayOrder(orderData);
+      await openRazorpayCheckout(orderData);
+    } catch (err: unknown) {
+      setScannerError(err instanceof Error ? err.message : 'Failed to open Razorpay');
+    } finally {
+      setIsGeneratingScanner(false);
+    }
+  };
+
+  const handleOpenRazorpayCheckout = async () => {
+    if (!razorpayOrder) return;
+    setScannerError(null);
+    try {
+      await openRazorpayCheckout(razorpayOrder);
+    } catch (err: unknown) {
+      setScannerError(err instanceof Error ? err.message : 'Unable to open Razorpay Checkout');
+    }
+  };
+
+  const handleVerifyQrPayment = async () => {
+    if (!razorpayOrder) return;
+    setScannerError(null);
+    setIsVerifyingPayment(true);
+    try {
+      const res = await fetch('/api/razorpay/verify-payment', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          orderId: razorpayOrder.orderId,
+          ...(razorpayOrder.qrId ? { qrId: razorpayOrder.qrId } : {})
+        })
+      });
+      const json = await res.json().catch(() => null);
+      if (res.ok && json?.paid) {
+        setRazorpayOrder(prev => prev ? { ...prev, paid: true, paymentId: json.paymentId || prev.paymentId } : prev);
+        if (json.paymentId) setUpiRef(json.paymentId);
+      } else {
+        setScannerError(json?.error || 'Payment not received yet. Please ask customer to scan & pay.');
+      }
+    } catch (err: unknown) {
+      setScannerError(err instanceof Error ? err.message : 'Failed to verify payment status');
+    } finally {
+      setIsVerifyingPayment(false);
+    }
   };
 
   useEffect(() => {
     if (isOpen) resetForm();
   }, [isOpen]);
+
+  useEffect(() => {
+    const rawCode = formData.sponsorId.trim().toUpperCase();
+    if (!rawCode || rawCode === 'SSH-10001') {
+      setFormData(prev => ({
+        ...prev,
+        sponsorName: 'SS Healthcare Company Desk (Direct Onboarding)'
+      }));
+      setFieldErrors(prev => {
+        if (!prev.sponsorId) return prev;
+        const next = { ...prev };
+        delete next.sponsorId;
+        return next;
+      });
+      return;
+    }
+
+    const matched = associates.find(
+      a =>
+        a.id.toUpperCase() === rawCode ||
+        (a.referralCode && a.referralCode.toUpperCase() === rawCode)
+    );
+    if (matched) {
+      setFormData(prev => ({ ...prev, sponsorName: matched.name }));
+      setFieldErrors(prev => {
+        if (!prev.sponsorId) return prev;
+        const next = { ...prev };
+        delete next.sponsorId;
+        return next;
+      });
+    } else {
+      setFormData(prev => ({ ...prev, sponsorName: '' }));
+    }
+  }, [formData.sponsorId, associates]);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -82,22 +280,60 @@ export const RegisterAssociateModal: React.FC<{ isOpen: boolean; onClose: () => 
     e.preventDefault();
     if (isSubmitting) return;
 
+    const cleanPhoneRaw = formData.phone.replace(/\D/g, '');
+    const phoneDigits =
+      cleanPhoneRaw.length > 10 && cleanPhoneRaw.startsWith('91')
+        ? cleanPhoneRaw.slice(-10)
+        : cleanPhoneRaw;
+
     const errors = validateAssociateFields(
       {
         name: formData.name,
-        phone: formData.phone,
+        phone: phoneDigits,
         email: formData.email,
         password: formData.password,
         pan: formData.pan,
-        ifsc: formData.ifsc,
-        requireEmail: false,
-        requirePassword: false,
+        requireEmail: true,
+        requirePassword: true,
       },
       t
     );
+
+    if (formData.password && formData.confirmPassword !== formData.password) {
+      errors.confirmPassword = 'Passwords do not match.';
+    } else if (!formData.confirmPassword) {
+      errors.confirmPassword = 'Please re-enter your password to confirm.';
+    }
+
+    if (!formData.pan.trim()) {
+      errors.pan = 'PAN Card number is required.';
+    }
+
+    const rawSponsor = formData.sponsorId.trim().toUpperCase();
+    if (rawSponsor && rawSponsor !== 'SSH-10001') {
+      const matchedSponsor = associates.find(
+        a =>
+          a.id.toUpperCase() === rawSponsor ||
+          (a.referralCode && a.referralCode.toUpperCase() === rawSponsor)
+      );
+      if (!matchedSponsor) {
+        errors.sponsorId = 'Sponsor ID not found in active records.';
+      }
+    }
+
+    if (offlinePaymentMode !== 'NONE' && !selectedProduct) {
+      errors.offlineOrder = 'Please select a product for the offline order.';
+    }
+    if (offlinePaymentMode !== 'NONE' && (!Number.isFinite(offlineOrderAmount) || offlineOrderAmount <= 0)) {
+      errors.offlineOrder = 'Please enter a valid order amount greater than ₹0.';
+    }
+    if (offlinePaymentMode === 'UPI' && !razorpayOrder) {
+      errors.offlineOrder = 'Please enter the amount and click "Generate Razorpay Scanner" first.';
+    }
+
     if (Object.keys(errors).length > 0) {
       setFieldErrors(errors);
-      setFormError(null);
+      setFormError(Object.values(errors)[0]);
       return;
     }
     setFieldErrors({});
@@ -105,32 +341,63 @@ export const RegisterAssociateModal: React.FC<{ isOpen: boolean; onClose: () => 
 
     setIsSubmitting(true);
     try {
-      const ok = await addAssociate({
+      const createdUser = await addAssociate({
         name: formData.name.trim(),
-        phone: formData.phone.trim(),
-        email: formData.email.trim(),
-        ...(formData.password ? { password: formData.password } : {}),
+        phone: phoneDigits,
+        email: formData.email.trim().toLowerCase(),
+        password: formData.password,
         gender: formData.gender,
-        sponsorCode: formData.sponsorId.trim() || undefined,
-        sponsorId: formData.sponsorId.trim() || 'SSH-10001',
-        sponsorName: 'Founder Desk',
-        isActivated: formData.isActivated,
-        status: formData.isActivated ? 'ACTIVE' : 'INACTIVE',
-        rank: formData.isActivated ? 'Star' : 'Registered Associate',
-        bvPoints: formData.isActivated ? 100 : 0,
-        city: formData.city.trim(),
-        state: formData.state.trim(),
+        sponsorCode: rawSponsor && rawSponsor !== 'SSH-10001' ? rawSponsor : undefined,
+        sponsorId: rawSponsor || 'SSH-10001',
+        sponsorName: formData.sponsorName || 'SS Healthcare Company Desk',
+        isActivated: false,
+        status: 'INACTIVE',
+        rank: 'Registered Associate',
+        bvPoints: 0,
+        city: formData.city.trim() || 'Delhi',
+        state: formData.state.trim() || 'Delhi NCR',
         pan: formData.pan.trim().toUpperCase(),
-        kycStatus: formData.pan.trim() ? 'Verified' : 'Pending',
-        bankDetails: {
-          account: formData.account.trim(),
-          ifsc: formData.ifsc.trim().toUpperCase(),
-          bankName: formData.bankName.trim(),
-          holderName: formData.name.trim(),
-          ...(formData.upi.trim() ? { upi: formData.upi.trim() } : {})
-        }
+        kycStatus: 'Pending'
       });
-      if (ok) {
+      if (createdUser) {
+        if (offlinePaymentMode !== 'NONE' && selectedProduct) {
+          const qty = Math.max(1, orderQty);
+          const refLabel =
+            offlinePaymentMode === 'UPI'
+              ? [
+                  razorpayOrder?.orderId ? `RZP Order: ${razorpayOrder.orderId}` : '',
+                  razorpayOrder?.paymentId || upiRef.trim() ? `Pay ID: ${razorpayOrder?.paymentId || upiRef.trim()}` : ''
+                ]
+                  .filter(Boolean)
+                  .join(' • ') || 'Razorpay UPI Counter'
+              : 'Offline Counter Pickup';
+          await addOrder({
+            userId: createdUser.dbId,
+            orderType: selectedProduct.isStarterKit ? 'ACTIVATION' : 'REPURCHASE',
+            amount: offlineOrderAmount,
+            bv: offlineOrderBv,
+            paymentMethod: offlinePaymentMode === 'CASH' ? 'Cash (Offline)' : 'Razorpay UPI',
+            courierName: refLabel,
+            items: [
+              {
+                id: selectedProduct.id,
+                name: selectedProduct.name,
+                price: Number(selectedProduct.price || 0),
+                quantity: qty,
+                bv: Number(selectedProduct.bv || 0),
+                packCount: selectedProduct.packCount
+              }
+            ],
+            shippingAddress: {
+              name: createdUser.name,
+              phone: createdUser.phone || phoneDigits,
+              address: 'Offline Counter Registration',
+              city: createdUser.city || formData.city.trim() || 'Delhi',
+              state: createdUser.state || formData.state.trim() || 'Delhi NCR',
+              pincode: '110001'
+            }
+          });
+        }
         resetForm();
         onClose();
       }
@@ -171,122 +438,225 @@ export const RegisterAssociateModal: React.FC<{ isOpen: boolean; onClose: () => 
               <span>{formError}</span>
             </div>
           )}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label className="text-xs font-bold text-slate-700 block mb-1">Full Name *</label>
-              <input
-                type="text"
-                value={formData.name}
-                onChange={e => {
-                  setFieldErrors(prev => ({ ...prev, name: '' }));
-                  setFormData({ ...formData, name: e.target.value });
-                }}
-                placeholder="Enter full name"
-                className={`w-full px-3.5 py-2 text-xs bg-slate-50 border rounded-xl focus:bg-white focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none transition-all shadow-xs ${
-                  fieldErrors.name ? 'border-rose-500 bg-rose-50/40' : 'border-slate-300'
-                }`}
-                required
-              />
-              {fieldErrors.name && (
-                <p className="text-[11px] font-semibold text-rose-600 mt-1">{fieldErrors.name}</p>
-              )}
+          {/* 1. SPONSOR DETAILS */}
+          <div className="p-3.5 bg-slate-50 rounded-2xl border border-slate-200 space-y-2.5">
+            <div className="flex items-center justify-between">
+              <span className="text-[11px] font-extrabold text-[#04433d] uppercase tracking-wider">1. Sponsor Details</span>
+              <span className="text-[10px] font-semibold text-slate-500">Leave blank for Direct Company</span>
             </div>
-            <div>
-              <label className="text-xs font-bold text-slate-700 block mb-1">Mobile / Phone Number *</label>
-              <input
-                type="text"
-                value={formData.phone}
-                onChange={e => {
-                  setFieldErrors(prev => ({ ...prev, phone: '' }));
-                  setFormData({ ...formData, phone: e.target.value });
-                }}
-                placeholder="+91 98765 00000"
-                className={`w-full px-3.5 py-2 text-xs bg-slate-50 border rounded-xl focus:bg-white focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none transition-all shadow-xs ${
-                  fieldErrors.phone ? 'border-rose-500 bg-rose-50/40' : 'border-slate-300'
-                }`}
-                required
-              />
-              {fieldErrors.phone && (
-                <p className="text-[11px] font-semibold text-rose-600 mt-1">{fieldErrors.phone}</p>
-              )}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label className="text-xs font-bold text-slate-700 block mb-1">Sponsor Associate ID</label>
+                <input
+                  type="text"
+                  value={formData.sponsorId}
+                  onChange={e => {
+                    setFieldErrors(prev => ({ ...prev, sponsorId: '' }));
+                    setFormData({ ...formData, sponsorId: e.target.value.toUpperCase() });
+                  }}
+                  placeholder="e.g. SSH-10001"
+                  className={`w-full px-3.5 py-2 text-xs font-mono bg-white border rounded-xl focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none uppercase ${
+                    fieldErrors.sponsorId ? 'border-rose-500 bg-rose-50/40' : 'border-slate-300'
+                  }`}
+                />
+                {fieldErrors.sponsorId && (
+                  <p className="text-[11px] font-semibold text-rose-600 mt-1">{fieldErrors.sponsorId}</p>
+                )}
+              </div>
+              <div>
+                <label className="text-xs font-bold text-slate-700 block mb-1">Sponsor Name (Auto-verified)</label>
+                <input
+                  type="text"
+                  readOnly
+                  value={formData.sponsorName || (formData.sponsorId.trim() ? 'Sponsor ID not found' : '')}
+                  className="w-full px-3.5 py-2 text-xs bg-slate-100 text-slate-700 border border-slate-200 rounded-xl focus:outline-none cursor-default"
+                />
+              </div>
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div>
-              <label className="text-xs font-bold text-slate-700 block mb-1">Email Address</label>
-              <input
-                type="email"
-                value={formData.email}
-                onChange={e => {
-                  setFieldErrors(prev => ({ ...prev, email: '' }));
-                  setFormData({ ...formData, email: e.target.value });
-                }}
-                placeholder="user@example.com"
-                className={`w-full px-3.5 py-2 text-xs bg-slate-50 border rounded-xl focus:bg-white focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none transition-all shadow-xs ${
-                  fieldErrors.email ? 'border-rose-500 bg-rose-50/40' : 'border-slate-300'
-                }`}
-              />
-              {fieldErrors.email && (
-                <p className="text-[11px] font-semibold text-rose-600 mt-1">{fieldErrors.email}</p>
-              )}
-            </div>
-            <div>
-              <label className="text-xs font-bold text-slate-700 block mb-1">Password (Optional)</label>
-              <input
-                type="password"
-                value={formData.password}
-                onChange={e => {
-                  setFieldErrors(prev => ({ ...prev, password: '' }));
-                  setFormData({ ...formData, password: e.target.value });
-                }}
-                placeholder="Leave blank for auto"
-                className={`w-full px-3.5 py-2 text-xs bg-slate-50 border rounded-xl focus:bg-white focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none transition-all shadow-xs ${
-                  fieldErrors.password ? 'border-rose-500 bg-rose-50/40' : 'border-slate-300'
-                }`}
-              />
-              {fieldErrors.password && (
-                <p className="text-[11px] font-semibold text-rose-600 mt-1">{fieldErrors.password}</p>
-              )}
-            </div>
-            <div>
-              <label className="text-xs font-bold text-slate-700 block mb-1">Gender</label>
-              <select
-                value={formData.gender}
-                onChange={e => setFormData({ ...formData, gender: e.target.value })}
-                className="w-full px-3.5 py-2 text-xs font-semibold bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none transition-all shadow-xs cursor-pointer"
-              >
-                <option value="Female">Female</option>
-                <option value="Male">Male</option>
-                <option value="Other">Other</option>
-              </select>
+          {/* 2. FRESHER PERSONAL DETAILS */}
+          <div className="p-3.5 bg-slate-50 rounded-2xl border border-slate-200 space-y-3">
+            <span className="text-[11px] font-extrabold text-[#04433d] uppercase tracking-wider block">2. Fresher Personal Details</span>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label className="text-xs font-bold text-slate-700 block mb-1">Full Legal Name *</label>
+                <input
+                  type="text"
+                  value={formData.name}
+                  onChange={e => {
+                    setFieldErrors(prev => ({ ...prev, name: '' }));
+                    setFormData({ ...formData, name: e.target.value });
+                  }}
+                  placeholder="e.g. Ananya Sen"
+                  className={`w-full px-3.5 py-2 text-xs bg-white border rounded-xl focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none ${
+                    fieldErrors.name ? 'border-rose-500 bg-rose-50/40' : 'border-slate-300'
+                  }`}
+                  required
+                />
+                {fieldErrors.name && (
+                  <p className="text-[11px] font-semibold text-rose-600 mt-1">{fieldErrors.name}</p>
+                )}
+              </div>
+              <div>
+                <label className="text-xs font-bold text-slate-700 block mb-1">Mobile Phone Number *</label>
+                <input
+                  type="text"
+                  inputMode="numeric"
+                  value={formData.phone}
+                  onChange={e => {
+                    setFieldErrors(prev => ({ ...prev, phone: '' }));
+                    setFormData({ ...formData, phone: e.target.value });
+                  }}
+                  placeholder="e.g. 9876543210"
+                  className={`w-full px-3.5 py-2 text-xs bg-white border rounded-xl focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none ${
+                    fieldErrors.phone ? 'border-rose-500 bg-rose-50/40' : 'border-slate-300'
+                  }`}
+                  required
+                />
+                {fieldErrors.phone && (
+                  <p className="text-[11px] font-semibold text-rose-600 mt-1">{fieldErrors.phone}</p>
+                )}
+              </div>
+              <div>
+                <label className="text-xs font-bold text-slate-700 block mb-1">Email Address *</label>
+                <input
+                  type="email"
+                  value={formData.email}
+                  onChange={e => {
+                    setFieldErrors(prev => ({ ...prev, email: '' }));
+                    setFormData({ ...formData, email: e.target.value });
+                  }}
+                  placeholder="associate@example.com"
+                  className={`w-full px-3.5 py-2 text-xs bg-white border rounded-xl focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none ${
+                    fieldErrors.email ? 'border-rose-500 bg-rose-50/40' : 'border-slate-300'
+                  }`}
+                  required
+                />
+                {fieldErrors.email && (
+                  <p className="text-[11px] font-semibold text-rose-600 mt-1">{fieldErrors.email}</p>
+                )}
+              </div>
+              <div>
+                <label className="text-xs font-bold text-slate-700 block mb-1">Gender</label>
+                <select
+                  value={formData.gender}
+                  onChange={e => setFormData({ ...formData, gender: e.target.value })}
+                  className="w-full px-3.5 py-2 text-xs font-semibold bg-white border border-slate-300 rounded-xl focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none cursor-pointer"
+                >
+                  <option value="Female">Female</option>
+                  <option value="Male">Male</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+              <div>
+                <label className="text-xs font-bold text-slate-700 block mb-1">City / Town</label>
+                <input
+                  type="text"
+                  value={formData.city}
+                  onChange={e => setFormData({ ...formData, city: e.target.value })}
+                  placeholder="e.g. Pune, Jaipur, Lucknow"
+                  className="w-full px-3.5 py-2 text-xs bg-white border border-slate-300 rounded-xl focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none"
+                />
+              </div>
+              <div>
+                <label className="text-xs font-bold text-slate-700 block mb-1">State / Province</label>
+                <input
+                  type="text"
+                  value={formData.state}
+                  onChange={e => setFormData({ ...formData, state: e.target.value })}
+                  placeholder="Delhi NCR"
+                  className="w-full px-3.5 py-2 text-xs bg-white border border-slate-300 rounded-xl focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none"
+                />
+              </div>
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label className="text-xs font-bold text-slate-700 block mb-1">Sponsor Code (Optional)</label>
-              <input
-                type="text"
-                value={formData.sponsorId}
-                onChange={e => setFormData({ ...formData, sponsorId: e.target.value })}
-                placeholder="e.g. SSH1001"
-                className="w-full px-3.5 py-2 text-xs font-mono bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none transition-all shadow-xs"
-              />
+          {/* 3. ACCOUNT SECURITY (CREATE PASSWORD) */}
+          <div className="p-3.5 bg-slate-50 rounded-2xl border border-slate-200 space-y-2.5">
+            <span className="text-[11px] font-extrabold text-[#04433d] uppercase tracking-wider block">3. Account Security (Create Password)</span>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label className="text-xs font-bold text-slate-700 block mb-1">Enter Password *</label>
+                <div className="relative">
+                  <input
+                    type={showPassword ? 'text' : 'password'}
+                    value={formData.password}
+                    onChange={e => {
+                      setFieldErrors(prev => ({ ...prev, password: '' }));
+                      setFormData({ ...formData, password: e.target.value });
+                    }}
+                    placeholder="Minimum 6 characters"
+                    className={`w-full pl-3.5 pr-9 py-2 text-xs bg-white border rounded-xl focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none ${
+                      fieldErrors.password ? 'border-rose-500 bg-rose-50/40' : 'border-slate-300'
+                    }`}
+                    required
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword(p => !p)}
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer"
+                  >
+                    {showPassword ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+                  </button>
+                </div>
+                {fieldErrors.password && (
+                  <p className="text-[11px] font-semibold text-rose-600 mt-1">{fieldErrors.password}</p>
+                )}
+              </div>
+              <div>
+                <label className="text-xs font-bold text-slate-700 block mb-1">Confirm Password *</label>
+                <div className="relative">
+                  <input
+                    type={showConfirmPassword ? 'text' : 'password'}
+                    value={formData.confirmPassword}
+                    onChange={e => {
+                      setFieldErrors(prev => ({ ...prev, confirmPassword: '' }));
+                      setFormData({ ...formData, confirmPassword: e.target.value });
+                    }}
+                    placeholder="Re-enter your password"
+                    className={`w-full pl-3.5 pr-9 py-2 text-xs bg-white border rounded-xl focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none ${
+                      fieldErrors.confirmPassword ? 'border-rose-500 bg-rose-50/40' : 'border-slate-300'
+                    }`}
+                    required
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowConfirmPassword(p => !p)}
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer"
+                  >
+                    {showConfirmPassword ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+                  </button>
+                </div>
+                {fieldErrors.confirmPassword ? (
+                  <p className="text-[11px] font-semibold text-rose-600 mt-1">{fieldErrors.confirmPassword}</p>
+                ) : formData.confirmPassword && formData.confirmPassword === formData.password ? (
+                  <p className="text-[11px] font-semibold text-emerald-600 mt-1 flex items-center gap-1">
+                    <Check className="w-3 h-3" /> Passwords match
+                  </p>
+                ) : null}
+              </div>
             </div>
+          </div>
+
+          {/* 4. PAN CARD DETAILS */}
+          <div className="p-3.5 bg-slate-50 rounded-2xl border border-slate-200 space-y-2.5">
+            <span className="text-[11px] font-extrabold text-[#04433d] uppercase tracking-wider block">4. PAN Card Details *</span>
             <div>
-              <label className="text-xs font-bold text-slate-700 block mb-1">PAN Card (Optional)</label>
+              <label className="text-xs font-bold text-slate-700 block mb-1">PAN Card Number *</label>
               <input
                 type="text"
+                maxLength={10}
                 value={formData.pan}
                 onChange={e => {
                   setFieldErrors(prev => ({ ...prev, pan: '' }));
                   setFormData({ ...formData, pan: e.target.value.toUpperCase() });
                 }}
-                placeholder="ABCPS1234F"
-                className={`w-full px-3.5 py-2 text-xs font-mono bg-slate-50 border rounded-xl focus:bg-white focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none transition-all shadow-xs uppercase ${
+                placeholder="E.G. ABCDE1234F"
+                className={`w-full px-3.5 py-2 text-xs font-mono bg-white border rounded-xl focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none uppercase ${
                   fieldErrors.pan ? 'border-rose-500 bg-rose-50/40' : 'border-slate-300'
                 }`}
+                required
               />
               {fieldErrors.pan && (
                 <p className="text-[11px] font-semibold text-rose-600 mt-1">{fieldErrors.pan}</p>
@@ -294,74 +664,193 @@ export const RegisterAssociateModal: React.FC<{ isOpen: boolean; onClose: () => 
             </div>
           </div>
 
-          <div className="p-3 bg-teal-50 rounded-xl border border-teal-200 flex items-center justify-between">
-            <div>
-              <span className="text-xs font-bold text-teal-900 block">ID Activation (₹1,500 Starter Kit)</span>
-              <p className="text-[11px] text-teal-700">Qualify immediately as Active Star Leader with 100 BV</p>
+          {/* 5. OFFLINE ORDER (CASH / UPI) */}
+          <div className="p-3.5 bg-slate-50 rounded-2xl border border-slate-200 space-y-3">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[11px] font-extrabold text-[#04433d] uppercase tracking-wider flex items-center gap-1.5">
+                <ShoppingBag className="w-3.5 h-3.5 text-[#0d9488]" />
+                5. Offline Order
+              </span>
+              <span className="text-[10px] font-semibold text-slate-500">Cash or UPI Scan &amp; Pay</span>
             </div>
-            <input
-              type="checkbox"
-              checked={formData.isActivated}
-              onChange={e => setFormData({ ...formData, isActivated: e.target.checked })}
-              className="w-5 h-5 accent-[#0d9488] rounded cursor-pointer"
-            />
-          </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label className="text-xs font-bold text-slate-700 block mb-1">City</label>
-              <input
-                type="text"
-                value={formData.city}
-                onChange={e => setFormData({ ...formData, city: e.target.value })}
-                placeholder="Enter city"
-                className="w-full px-3.5 py-2 text-xs bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none transition-all shadow-xs"
-              />
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={() => setOfflinePaymentMode(prev => (prev === 'CASH' ? 'NONE' : 'CASH'))}
+                className={`py-2 px-2.5 rounded-xl text-xs font-bold border transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
+                  offlinePaymentMode === 'CASH'
+                    ? 'bg-emerald-700 text-white border-emerald-700 shadow-xs'
+                    : 'bg-white text-slate-700 border-slate-300 hover:bg-emerald-50'
+                }`}
+              >
+                <Banknote className="w-3.5 h-3.5" />
+                <span>Cash</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setOfflinePaymentMode(prev => (prev === 'UPI' ? 'NONE' : 'UPI'));
+                  setQrImgFailed(false);
+                  setRazorpayOrder(null);
+                  setScannerError(null);
+                }}
+                className={`py-2 px-2.5 rounded-xl text-xs font-bold border transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
+                  offlinePaymentMode === 'UPI'
+                    ? 'bg-[#0d9488] text-white border-[#0d9488] shadow-xs'
+                    : 'bg-white text-slate-700 border-slate-300 hover:bg-teal-50'
+                }`}
+              >
+                <QrCode className="w-3.5 h-3.5" />
+                <span>UPI Scanner</span>
+              </button>
             </div>
-            <div>
-              <label className="text-xs font-bold text-slate-700 block mb-1">State</label>
-              <input
-                type="text"
-                value={formData.state}
-                onChange={e => setFormData({ ...formData, state: e.target.value })}
-                placeholder="Enter state"
-                className="w-full px-3.5 py-2 text-xs bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none transition-all shadow-xs"
-              />
-            </div>
-          </div>
 
-          <div className="p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-2.5">
-            <p className="text-[11px] font-bold text-slate-600 uppercase tracking-wider">Bank Details (Optional)</p>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              <input
-                type="text"
-                value={formData.bankName}
-                onChange={e => setFormData({ ...formData, bankName: e.target.value })}
-                placeholder="Bank Name (e.g. HDFC Bank)"
-                className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-xl focus:border-[#0d9488] focus:outline-none"
-              />
-              <input
-                type="text"
-                value={formData.account}
-                onChange={e => setFormData({ ...formData, account: e.target.value })}
-                placeholder="Account Number"
-                className="w-full px-3 py-2 text-xs font-mono bg-white border border-slate-300 rounded-xl focus:border-[#0d9488] focus:outline-none"
-              />
-              <input
-                type="text"
-                value={formData.ifsc}
-                onChange={e => setFormData({ ...formData, ifsc: e.target.value.toUpperCase() })}
-                placeholder="IFSC Code"
-                className="w-full px-3 py-2 text-xs font-mono bg-white border border-slate-300 rounded-xl focus:border-[#0d9488] focus:outline-none uppercase"
-              />
-              <input
-                type="text"
-                value={formData.upi}
-                onChange={e => setFormData({ ...formData, upi: e.target.value })}
-                placeholder="UPI ID (optional)"
-                className="w-full px-3 py-2 text-xs font-mono bg-white border border-slate-300 rounded-xl focus:border-[#0d9488] focus:outline-none"
-              />
-            </div>
+            {offlinePaymentMode !== 'NONE' && (
+              <div className="space-y-3 pt-1">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                  <div className="sm:col-span-2">
+                    <label className="text-xs font-bold text-slate-700 block mb-1">Select Product / Kit *</label>
+                    <select
+                      value={selectedProduct?.id || ''}
+                      onChange={e => {
+                        const nextId = e.target.value;
+                        setSelectedProductId(nextId);
+                        const nextProd = products.find(p => p.id === nextId);
+                        if (nextProd) {
+                          setCustomAmount(String(Number(nextProd.price || 0) * Math.max(1, orderQty)));
+                        }
+                        setRazorpayOrder(null);
+                      }}
+                      className="w-full px-3 py-2 text-xs font-semibold bg-white border border-slate-300 rounded-xl focus:border-[#0d9488] focus:outline-none cursor-pointer"
+                    >
+                      {products.length === 0 ? (
+                        <option value="">No products available</option>
+                      ) : (
+                        products.map(p => (
+                          <option key={p.id} value={p.id}>
+                            {p.name} — ₹{p.price} ({p.bv} BV){p.isStarterKit ? ' [Kit]' : ''}
+                          </option>
+                        ))
+                      )}
+                    </select>
+                  </div>
+                  <div>
+                    <label className="text-xs font-bold text-slate-700 block mb-1">Quantity</label>
+                    <input
+                      type="number"
+                      min={1}
+                      max={50}
+                      value={orderQty}
+                      onChange={e => {
+                        const q = Math.max(1, Number(e.target.value) || 1);
+                        setOrderQty(q);
+                        if (selectedProduct) {
+                          setCustomAmount(String(Number(selectedProduct.price || 0) * q));
+                        }
+                        setRazorpayOrder(null);
+                      }}
+                      className="w-full px-3 py-2 text-xs font-mono font-bold bg-white border border-slate-300 rounded-xl focus:border-[#0d9488] focus:outline-none"
+                    />
+                  </div>
+                </div>
+
+                {/* Amount Input (Admin enters/confirms amount; for UPI, generates Razorpay scanner of this exact amount) */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 items-end">
+                  <div>
+                    <label className="text-xs font-bold text-slate-700 block mb-1">Payable Amount (₹) *</label>
+                    <input
+                      type="number"
+                      min={1}
+                      step="1"
+                      value={customAmount}
+                      onChange={e => {
+                        setCustomAmount(e.target.value);
+                        setRazorpayOrder(null);
+                        setScannerError(null);
+                      }}
+                      placeholder="Enter amount (₹)"
+                      className="w-full px-3 py-2 text-xs font-mono font-bold bg-white border border-slate-300 rounded-xl focus:border-[#0d9488] focus:outline-none"
+                    />
+                  </div>
+                  {offlinePaymentMode === 'UPI' && (
+                    <button
+                      type="button"
+                      onClick={handleGenerateRazorpayScanner}
+                      disabled={isGeneratingScanner}
+                      className="py-2 px-3.5 rounded-xl text-xs font-bold bg-[#04433d] hover:bg-[#065f56] text-white shadow-xs transition-all cursor-pointer flex items-center justify-center gap-1.5 disabled:opacity-60"
+                    >
+                      {isGeneratingScanner ? (
+                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                      ) : (
+                        <QrCode className="w-3.5 h-3.5" />
+                      )}
+                      <span>{isGeneratingScanner ? 'Opening Razorpay...' : 'Pay via Razorpay'}</span>
+                    </button>
+                  )}
+                </div>
+
+                {selectedProduct && (
+                  <div className="p-3 bg-white rounded-xl border border-teal-200/80 flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <div>
+                      <span className="text-slate-500">Order Total: </span>
+                      <strong className="text-slate-900 text-sm">₹{offlineOrderAmount.toLocaleString('en-IN')}</strong>
+                    </div>
+                    <div>
+                      <span className="text-slate-500">BV Credited: </span>
+                      <strong className="text-[#0d9488]">{offlineOrderBv} BV</strong>
+                    </div>
+                    <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-teal-50 text-[#04433d] border border-teal-200">
+                      {selectedProduct.isStarterKit ? 'ACTIVATION' : 'REPURCHASE'}
+                    </span>
+                  </div>
+                )}
+
+                {scannerError && (
+                  <div className="p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-[11px] font-semibold flex items-center gap-1.5">
+                    <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
+                    <span>{scannerError}</span>
+                  </div>
+                )}
+
+                {offlinePaymentMode === 'UPI' && razorpayOrder && (
+                  <div className="p-3 bg-white rounded-xl border border-teal-200 flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <div className="space-y-0.5">
+                      <div className="font-bold text-slate-800 flex items-center gap-2">
+                        <span>Razorpay Order: <span className="font-mono">{razorpayOrder.orderId}</span></span>
+                        <span
+                          className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                            razorpayOrder.paid
+                              ? 'bg-emerald-100 text-emerald-700'
+                              : 'bg-amber-100 text-amber-800'
+                          }`}
+                        >
+                          {razorpayOrder.paid ? 'Paid & Verified' : 'Awaiting Payment'}
+                        </span>
+                      </div>
+                      {razorpayOrder.paymentId && (
+                        <div className="text-[11px] font-mono text-emerald-700">
+                          Payment ID: {razorpayOrder.paymentId}
+                        </div>
+                      )}
+                    </div>
+                    {!razorpayOrder.paid && (
+                      <button
+                        type="button"
+                        onClick={handleOpenRazorpayCheckout}
+                        className="px-3 py-1.5 rounded-lg bg-[#04433d] hover:bg-[#065f56] text-white text-[11px] font-bold cursor-pointer"
+                      >
+                        Re-open Razorpay
+                      </button>
+                    )}
+                  </div>
+                )}
+
+                {fieldErrors.offlineOrder && (
+                  <p className="text-[11px] font-semibold text-rose-600">{fieldErrors.offlineOrder}</p>
+                )}
+              </div>
+            )}
           </div>
 
           <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-200">
@@ -706,6 +1195,7 @@ export const AssociateDetailModal: React.FC<{
   const [isSaving, setIsSaving] = useState(false);
   const [isFetchingProfile, setIsFetchingProfile] = useState(false);
   const [showEditPassword, setShowEditPassword] = useState(true);
+  const [editError, setEditError] = useState<string | null>(null);
 
   const [editForm, setEditForm] = useState({
     name: '',
@@ -782,8 +1272,6 @@ export const AssociateDetailModal: React.FC<{
   }, [associate, onClose, isSaving]);
 
   if (!associate) return null;
-
-  const [editError, setEditError] = useState<string | null>(null);
 
   const handleSaveProfile = async (e: React.FormEvent) => {
     e.preventDefault();

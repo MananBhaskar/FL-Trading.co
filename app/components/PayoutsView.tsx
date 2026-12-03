@@ -213,7 +213,7 @@ export const PayoutsView: React.FC = () => {
   const [isBulkProcessing, setIsBulkProcessing] = useState(false);
   const [isRunningClosing, setIsRunningClosing] = useState(false);
   const [payoutPage, setPayoutPage] = useState<number>(1);
-  const [payoutItemsPerPage, setPayoutItemsPerPage] = useState<number>(6);
+  const [payoutItemsPerPage, setPayoutItemsPerPage] = useState<number>(10);
   const payoutTableRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {

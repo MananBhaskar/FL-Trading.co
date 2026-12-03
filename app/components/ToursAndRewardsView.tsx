@@ -49,10 +49,10 @@ export const ToursAndRewardsView: React.FC<ToursAndRewardsViewProps> = ({
   const [courierInput, setCourierInput] = useState('');
 
   const [tourPage, setTourPage] = useState<number>(1);
-  const [tourPerPage, setTourPerPage] = useState<number>(6);
+  const [tourPerPage, setTourPerPage] = useState<number>(10);
 
   const [rewardPage, setRewardPage] = useState<number>(1);
-  const [rewardPerPage, setRewardPerPage] = useState<number>(6);
+  const [rewardPerPage, setRewardPerPage] = useState<number>(10);
 
   useEffect(() => {
     if (initialTab && initialTab !== activeTab) {
