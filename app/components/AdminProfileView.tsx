@@ -32,7 +32,8 @@ export const AdminProfileView: React.FC<AdminProfileViewProps> = ({ onBack }) =>
     setCurrentTab,
     setHasUnsavedChanges,
     registerUnsavedSaveHandler,
-    t
+    t,
+    tr
   } = useAdmin();
 
   useEffect(() => {
@@ -240,7 +241,7 @@ export const AdminProfileView: React.FC<AdminProfileViewProps> = ({ onBack }) =>
           className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-700 hover:text-[#04433d] border border-slate-200/90 text-xs font-bold shadow-xs transition-all cursor-pointer"
         >
           <ArrowLeft className="w-4 h-4 text-[#0d9488]" />
-          <span>Go Back</span>
+          <span>{tr('Go Back')}</span>
         </button>
       </div>
 
@@ -258,7 +259,7 @@ export const AdminProfileView: React.FC<AdminProfileViewProps> = ({ onBack }) =>
             <div className="flex flex-wrap items-center gap-3 text-xs text-teal-200/90 font-medium pt-1">
               <span className="flex items-center gap-1">
                 <Calendar className="w-3.5 h-3.5 text-teal-300" />
-                <span>Active Since: {profile.joinedDate || '01 Jan 2024'}</span>
+                <span>{tr('Active Since:')} {profile.joinedDate || '01 Jan 2024'}</span>
               </span>
             </div>
           </div>
@@ -280,7 +281,7 @@ export const AdminProfileView: React.FC<AdminProfileViewProps> = ({ onBack }) =>
                   <User className="w-4 h-4" />
                 </div>
                 <h3 className="text-sm font-black text-slate-900 uppercase tracking-wide">
-                  Profile Information
+                  {tr('Profile Information')}
                 </h3>
               </div>
             </div>
@@ -289,7 +290,7 @@ export const AdminProfileView: React.FC<AdminProfileViewProps> = ({ onBack }) =>
               {/* Full Name */}
               <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
                 <label className="text-slate-600 font-semibold block mb-1">
-                  Full Name <span className="text-rose-500">*</span>
+                  {tr('Full Name')} <span className="text-rose-500">*</span>
                 </label>
                 <input
                   type="text"
@@ -298,7 +299,7 @@ export const AdminProfileView: React.FC<AdminProfileViewProps> = ({ onBack }) =>
                     setLeftErrors((p) => ({ ...p, name: '' }));
                     setLeftForm({ ...leftForm, name: e.target.value });
                   }}
-                  placeholder="Enter full name"
+                  placeholder={tr('Enter full name')}
                   className={`w-full px-3 py-2 text-sm font-bold text-slate-900 bg-white border rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-600 transition-all ${
                     leftErrors.name ? 'border-rose-500 bg-rose-50/40' : 'border-slate-300'
                   }`}
@@ -313,7 +314,7 @@ export const AdminProfileView: React.FC<AdminProfileViewProps> = ({ onBack }) =>
                 <label className="text-slate-600 font-semibold flex items-center gap-1.5 mb-1">
                   <Phone className="w-3.5 h-3.5 text-slate-400" />
                   <span>
-                    Mobile Number <span className="text-rose-500">*</span>
+                    {tr('Mobile Number')} <span className="text-rose-500">*</span>
                   </span>
                 </label>
                 <input
@@ -323,7 +324,7 @@ export const AdminProfileView: React.FC<AdminProfileViewProps> = ({ onBack }) =>
                     setLeftErrors((p) => ({ ...p, phone: '' }));
                     setLeftForm({ ...leftForm, phone: e.target.value });
                   }}
-                  placeholder="Enter 10-digit mobile number"
+                  placeholder={tr('Enter 10-digit mobile number')}
                   className={`w-full px-3 py-2 text-sm font-mono font-bold text-slate-900 bg-white border rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-600 transition-all ${
                     leftErrors.phone ? 'border-rose-500 bg-rose-50/40' : 'border-slate-300'
                   }`}
@@ -338,7 +339,7 @@ export const AdminProfileView: React.FC<AdminProfileViewProps> = ({ onBack }) =>
                 <label className="text-slate-600 font-semibold flex items-center gap-1.5 mb-1">
                   <Mail className="w-3.5 h-3.5 text-slate-400" />
                   <span>
-                    Email Address <span className="text-rose-500">*</span>
+                    {tr('Email Address')} <span className="text-rose-500">*</span>
                   </span>
                 </label>
                 <input
@@ -348,7 +349,7 @@ export const AdminProfileView: React.FC<AdminProfileViewProps> = ({ onBack }) =>
                     setLeftErrors((p) => ({ ...p, email: '' }));
                     setLeftForm({ ...leftForm, email: e.target.value });
                   }}
-                  placeholder="Enter official email"
+                  placeholder={tr('Enter official email')}
                   className={`w-full px-3 py-2 text-sm font-medium text-slate-900 bg-white border rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-600 transition-all ${
                     leftErrors.email ? 'border-rose-500 bg-rose-50/40' : 'border-slate-300'
                   }`}
@@ -362,7 +363,7 @@ export const AdminProfileView: React.FC<AdminProfileViewProps> = ({ onBack }) =>
               <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
                 <label className="text-slate-600 font-semibold flex items-center gap-1.5 mb-1">
                   <Lock className="w-3.5 h-3.5 text-slate-400" />
-                  <span>Password</span>
+                  <span>{tr('Password')}</span>
                 </label>
                 <input
                   type="password"
@@ -371,7 +372,7 @@ export const AdminProfileView: React.FC<AdminProfileViewProps> = ({ onBack }) =>
                     setLeftErrors((p) => ({ ...p, password: '' }));
                     setLeftForm({ ...leftForm, password: e.target.value });
                   }}
-                  placeholder="Enter password (min 6 characters to update)"
+                  placeholder={tr('Enter password (min 6 characters to update)')}
                   className={`w-full px-3 py-2 text-sm font-mono font-medium text-slate-900 bg-white border rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-600 transition-all ${
                     leftErrors.password ? 'border-rose-500 bg-rose-50/40' : 'border-slate-300'
                   }`}
@@ -392,7 +393,7 @@ export const AdminProfileView: React.FC<AdminProfileViewProps> = ({ onBack }) =>
               {isSavingLeft ? (
                 <>
                   <RefreshCw className="w-3.5 h-3.5 animate-spin" />
-                  <span>Saving...</span>
+                  <span>{tr('Saving...')}</span>
                 </>
               ) : (
                 <>
@@ -417,7 +418,7 @@ export const AdminProfileView: React.FC<AdminProfileViewProps> = ({ onBack }) =>
                   <Globe className="w-4 h-4" />
                 </div>
                 <h3 className="text-sm font-black text-slate-900 uppercase tracking-wide">
-                  Website & Company Details
+                  {tr('Website & Company Details')}
                 </h3>
               </div>
             </div>
@@ -429,7 +430,7 @@ export const AdminProfileView: React.FC<AdminProfileViewProps> = ({ onBack }) =>
                   <label className="text-slate-600 font-semibold flex items-center gap-1.5 mb-1">
                     <Building2 className="w-3.5 h-3.5 text-slate-400" />
                     <span>
-                      Organization <span className="text-rose-500">*</span>
+                      {tr('Organization')} <span className="text-rose-500">*</span>
                     </span>
                   </label>
                   <input
@@ -439,7 +440,7 @@ export const AdminProfileView: React.FC<AdminProfileViewProps> = ({ onBack }) =>
                       setRightErrors((p) => ({ ...p, organization: '' }));
                       setRightForm({ ...rightForm, organization: e.target.value });
                     }}
-                    placeholder="Company Name"
+                    placeholder={tr('Company Name')}
                     className={`w-full px-3 py-2 text-xs font-bold text-slate-900 bg-white border rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-600 transition-all ${
                       rightErrors.organization ? 'border-rose-500 bg-rose-50/40' : 'border-slate-300'
                     }`}
@@ -454,13 +455,13 @@ export const AdminProfileView: React.FC<AdminProfileViewProps> = ({ onBack }) =>
                 {/* Access Level / Role */}
                 <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
                   <label className="text-slate-600 font-semibold block mb-1">
-                    Access Level / Role
+                    {tr('Access Level / Role')}
                   </label>
                   <input
                     type="text"
                     value={rightForm.role}
                     onChange={(e) => setRightForm({ ...rightForm, role: e.target.value })}
-                    placeholder="e.g. Super Admin • Founder Desk"
+                    placeholder={tr('e.g. Super Admin • Founder Desk')}
                     className="w-full px-3 py-2 text-xs font-bold text-[#04433d] bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-600 transition-all"
                   />
                 </div>
@@ -470,7 +471,7 @@ export const AdminProfileView: React.FC<AdminProfileViewProps> = ({ onBack }) =>
               <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
                 <label className="text-slate-600 font-semibold flex items-center gap-1.5 mb-1">
                   <Phone className="w-3.5 h-3.5 text-slate-400" />
-                  <span>Website Support Phone</span>
+                  <span>{tr('Website Support Phone')}</span>
                 </label>
                 <input
                   type="tel"
@@ -495,7 +496,7 @@ export const AdminProfileView: React.FC<AdminProfileViewProps> = ({ onBack }) =>
               <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
                 <label className="text-slate-600 font-semibold flex items-center gap-1.5 mb-1">
                   <Mail className="w-3.5 h-3.5 text-slate-400" />
-                  <span>Website Support Email</span>
+                  <span>{tr('Website Support Email')}</span>
                 </label>
                 <input
                   type="email"
@@ -520,25 +521,25 @@ export const AdminProfileView: React.FC<AdminProfileViewProps> = ({ onBack }) =>
               <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
                 <label className="text-slate-600 font-semibold flex items-center gap-1.5 mb-1">
                   <MapPin className="w-3.5 h-3.5 text-slate-400" />
-                  <span>Corporate Office Address (Website)</span>
+                  <span>{tr('Corporate Office Address (Website)')}</span>
                 </label>
                 <input
                   type="text"
                   value={rightForm.address}
                   onChange={(e) => setRightForm({ ...rightForm, address: e.target.value })}
-                  placeholder="Enter corporate office address"
+                  placeholder={tr('Enter corporate office address')}
                   className="w-full px-3 py-2 text-xs font-medium text-slate-900 bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-600 transition-all"
                 />
               </div>
 
               {/* Website Tagline */}
               <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
-                <label className="text-slate-600 font-semibold block mb-1">Brand Tagline</label>
+                <label className="text-slate-600 font-semibold block mb-1">{tr('Brand Tagline')}</label>
                 <input
                   type="text"
                   value={rightForm.tagline}
                   onChange={(e) => setRightForm({ ...rightForm, tagline: e.target.value })}
-                  placeholder="Enter brand tagline"
+                  placeholder={tr('Enter brand tagline')}
                   className="w-full px-3 py-2 text-xs font-medium text-slate-900 bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-600 transition-all"
                 />
               </div>
@@ -554,7 +555,7 @@ export const AdminProfileView: React.FC<AdminProfileViewProps> = ({ onBack }) =>
               {isSavingRight ? (
                 <>
                   <RefreshCw className="w-3.5 h-3.5 animate-spin" />
-                  <span>Saving...</span>
+                  <span>{tr('Saving...')}</span>
                 </>
               ) : (
                 <>

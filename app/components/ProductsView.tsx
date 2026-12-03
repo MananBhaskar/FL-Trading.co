@@ -266,12 +266,12 @@ export const ProductsView: React.FC<ProductsViewProps> = ({ onOpenProductModal }
               <thead className="bg-[#04433d] text-white uppercase text-[11px] font-bold tracking-wider">
                 <tr>
                   <th className="w-8 text-center whitespace-nowrap">#</th>
-                  <th className="w-[35%] text-left whitespace-nowrap">Product Details</th>
-                  <th className="w-[14%] text-center whitespace-nowrap">Category</th>
-                  <th className="text-center w-[12%] whitespace-nowrap">DP Price</th>
-                  <th className="text-center w-[12%] whitespace-nowrap">MRP</th>
-                  <th className="w-[15%] text-center whitespace-nowrap">Pack & Specs</th>
-                  <th className="text-center w-[12%] whitespace-nowrap">Actions</th>
+                  <th className="w-[35%] text-left whitespace-nowrap">{t('products.colDetails')}</th>
+                  <th className="w-[14%] text-center whitespace-nowrap">{t('products.colCategory')}</th>
+                  <th className="text-center w-[12%] whitespace-nowrap">{t('products.colDpPrice')}</th>
+                  <th className="text-center w-[12%] whitespace-nowrap">{t('products.colMrp')}</th>
+                  <th className="w-[15%] text-center whitespace-nowrap">{t('products.colPackSpecs')}</th>
+                  <th className="text-center w-[12%] whitespace-nowrap">{t('common.actions')}</th>
                 </tr>
               </thead>
 

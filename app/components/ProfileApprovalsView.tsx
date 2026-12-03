@@ -29,7 +29,8 @@ export const ProfileApprovalsView: React.FC = () => {
     profileRequestsApiConnected,
     refreshProfileRequests,
     approveProfileRequest,
-    rejectProfileRequest
+    rejectProfileRequest,
+    tr
   } = useAdmin();
 
   const [searchTerm, setSearchTerm] = useState('');
@@ -147,12 +148,12 @@ export const ProfileApprovalsView: React.FC = () => {
           }`}
         >
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Pending Requests</span>
+            <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">{tr('Pending Requests')}</span>
             <Clock className="w-5 h-5 text-amber-500" />
           </div>
           <p className="text-2xl font-black text-amber-700 mt-2">{counts.pending}</p>
           <p className="text-[11px] text-slate-500 mt-1">
-            {statusFilter === 'PENDING_APPROVAL' ? 'Filtering: Pending only (click to clear)' : 'Awaiting admin review & approval'}
+            {statusFilter === 'PENDING_APPROVAL' ? tr('Pending') : tr('Awaiting admin review & approval')}
           </p>
         </button>
 
@@ -169,12 +170,12 @@ export const ProfileApprovalsView: React.FC = () => {
           }`}
         >
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Approved Edits</span>
+            <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">{tr('Approved Edits')}</span>
             <CheckCircle className="w-5 h-5 text-emerald-500" />
           </div>
           <p className="text-2xl font-black text-emerald-700 mt-2">{counts.approved}</p>
           <p className="text-[11px] text-slate-500 mt-1">
-            {statusFilter === 'APPROVED' ? 'Filtering: Approved only (click to clear)' : 'Synced to user profiles'}
+            {statusFilter === 'APPROVED' ? tr('Approved') : tr('Synced to user profiles')}
           </p>
         </button>
 
@@ -191,12 +192,12 @@ export const ProfileApprovalsView: React.FC = () => {
           }`}
         >
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Rejected Edits</span>
+            <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">{tr('Rejected Edits')}</span>
             <XCircle className="w-5 h-5 text-rose-500" />
           </div>
           <p className="text-2xl font-black text-rose-700 mt-2">{counts.rejected}</p>
           <p className="text-[11px] text-slate-500 mt-1">
-            {statusFilter === 'REJECTED' ? 'Filtering: Rejected only (click to clear)' : 'Returned with admin remarks'}
+            {statusFilter === 'REJECTED' ? tr('Rejected') : tr('Returned with admin remarks')}
           </p>
         </button>
       </div>
@@ -208,12 +209,12 @@ export const ProfileApprovalsView: React.FC = () => {
             <div className="flex items-center gap-2.5 flex-wrap">
               <h3 className="text-base font-black text-charcoal-900 tracking-tight flex items-center gap-2">
                 <UserCheck className="w-5 h-5 text-[#0d9488] shrink-0" />
-                <span>Profile Edit Approval Queue</span>
+                <span>{tr('Profile Edit Approval Queue')}</span>
                 {isProfileRequestsLoading && <Loader2 className="w-4 h-4 animate-spin text-[#0d9488]" />}
               </h3>
             </div>
             <p className="text-[11px] text-charcoal-500 font-medium mt-0.5">
-              Review profile correction requests submitted by users from the member website before updating live records.
+              {tr('Review profile correction requests submitted by users from the member website before updating live records.')}
             </p>
           </div>
 
@@ -222,7 +223,7 @@ export const ProfileApprovalsView: React.FC = () => {
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
               <input
                 type="text"
-                placeholder="Search user, ID, reason..."
+                placeholder={tr('Search user, ID, reason...')}
                 value={searchTerm}
                 onChange={(e) => {
                   setSearchTerm(e.target.value);
@@ -253,15 +254,15 @@ export const ProfileApprovalsView: React.FC = () => {
               }}
               className="w-full sm:w-auto px-3.5 py-2 text-xs font-bold text-slate-700 bg-slate-50 hover:bg-slate-100 border border-slate-300 rounded-xl focus:outline-none focus:border-[#0d9488] transition-all shadow-xs cursor-pointer whitespace-nowrap"
             >
-              <option value="ALL">All Requests ({counts.total})</option>
-              <option value="PENDING_APPROVAL">Pending ({counts.pending})</option>
-              <option value="APPROVED">Approved ({counts.approved})</option>
-              <option value="REJECTED">Rejected ({counts.rejected})</option>
+              <option value="ALL">{tr('All Requests')} ({counts.total})</option>
+              <option value="PENDING_APPROVAL">{tr('Pending')} ({counts.pending})</option>
+              <option value="APPROVED">{tr('Approved')} ({counts.approved})</option>
+              <option value="REJECTED">{tr('Rejected')} ({counts.rejected})</option>
             </select>
           </div>
         </div>
 
-        {!profileRequestsApiConnected && (
+        {!profileRequestsApiConnected && !isProfileRequestsLoading && (
           <div className="px-4 py-2.5 rounded-2xl bg-amber-50 border border-amber-200 text-amber-800 text-xs flex items-center gap-2">
             <AlertCircle className="w-4 h-4 text-amber-600 shrink-0" />
             <span>
@@ -279,7 +280,7 @@ export const ProfileApprovalsView: React.FC = () => {
                 ? `No requests matching "${searchTerm}"`
                 : statusFilter !== 'ALL'
                   ? `No ${statusFilter === 'PENDING_APPROVAL' ? 'pending' : statusFilter.toLowerCase()} profile edit requests`
-                  : 'No profile edit requests found'}
+                  : tr('No profile edit requests found')}
             </p>
             <p className="text-xs text-slate-500 mt-0.5">
               {searchTerm || statusFilter !== 'ALL'
@@ -296,7 +297,7 @@ export const ProfileApprovalsView: React.FC = () => {
                 }}
                 className="mt-3 px-3.5 py-1.5 rounded-xl text-xs font-bold text-[#04433d] bg-white border border-teal-200 hover:bg-teal-50 cursor-pointer shadow-xs transition-colors"
               >
-                Clear Filters &amp; View All
+                {tr('Clear Filters & View All')}
               </button>
             )}
           </div>
@@ -312,7 +313,7 @@ export const ProfileApprovalsView: React.FC = () => {
 
               const oldBank = req.currentData?.bankDetails;
               const newBank = req.requestedChanges?.bankDetails;
-              const isBankReq = req.type === 'BANK' || Boolean(newBank);
+              const isBankReq = req.type === 'BANK' || req.id.startsWith('REQ-BANK-') || Boolean(newBank);
 
               const bankNameChanged = Boolean(newBank && newBank.bankName !== oldBank?.bankName);
               const accountChanged = Boolean(newBank && newBank.account !== oldBank?.account);

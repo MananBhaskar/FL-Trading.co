@@ -58,7 +58,8 @@ export const DashboardView: React.FC = () => {
     approveProfileRequest,
     rejectProfileRequest,
     setCurrentTab,
-    setSelectedOrder
+    setSelectedOrder,
+    tr
   } = useAdmin();
 
   const [isRefreshingAll, setIsRefreshingAll] = useState(false);
@@ -181,10 +182,10 @@ export const DashboardView: React.FC = () => {
           </div>
           <div>
             <h1 className="text-lg sm:text-xl font-black text-slate-900 tracking-tight leading-tight">
-              Operations Overview
+              {tr('Operations Overview')}
             </h1>
             <p className="text-xs text-slate-500 font-medium mt-0.5">
-              Live summary of registrations, orders, approvals &amp; payouts
+              {tr('Live summary of registrations, orders, approvals & payouts')}
             </p>
           </div>
         </div>
@@ -192,11 +193,11 @@ export const DashboardView: React.FC = () => {
         <div className="flex items-center gap-2 self-start sm:self-center flex-wrap">
           <button type="button" onClick={() => setCurrentTab('profile-approvals')} className="neu-btn px-3 py-2 text-xs">
             <UserCheck className="w-3.5 h-3.5 text-[#0d9488]" />
-            <span>Approvals ({stats.pendingProfileRequestsCount})</span>
+            <span>{tr('Approvals')} ({stats.pendingProfileRequestsCount})</span>
           </button>
           <button type="button" onClick={() => setCurrentTab('orders')} className="neu-btn px-3 py-2 text-xs">
             <ShoppingBag className="w-3.5 h-3.5 text-[#0d9488]" />
-            <span>Orders ({stats.processingOrdersCount})</span>
+            <span>{tr('Orders')} ({stats.processingOrdersCount})</span>
           </button>
           <button
             type="button"
@@ -206,7 +207,7 @@ export const DashboardView: React.FC = () => {
             title="Sync all live data"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${isRefreshingAll ? 'animate-spin' : ''}`} />
-            <span>{isRefreshingAll ? 'Syncing...' : 'Sync Live'}</span>
+            <span>{isRefreshingAll ? tr('Syncing...') : tr('Sync Live')}</span>
           </button>
         </div>
       </div>
@@ -220,7 +221,7 @@ export const DashboardView: React.FC = () => {
           <div className="relative flex items-center justify-between gap-3">
             <div className="min-w-0">
               <span className="text-[11px] font-extrabold text-teal-800/80 uppercase tracking-wider block">
-                Total Revenue
+                {tr('Total Revenue')}
               </span>
               <p className="text-2xl sm:text-[28px] font-black text-slate-900 mt-1.5 tracking-tight tabular-nums leading-none">
                 ₹{stats.totalRevenue.toLocaleString('en-IN')}
@@ -239,10 +240,10 @@ export const DashboardView: React.FC = () => {
           <div className="relative flex items-center justify-between gap-3">
             <div className="min-w-0">
               <span className="text-[11px] font-extrabold text-emerald-800/80 uppercase tracking-wider block">
-                Network Users
+                {tr('Network Users')}
               </span>
               <p className="text-2xl sm:text-[28px] font-black text-slate-900 mt-1.5 tracking-tight tabular-nums leading-none">
-                {stats.totalAssociates} <span className="text-xs font-bold text-emerald-700/70">Members</span>
+                {stats.totalAssociates} <span className="text-xs font-bold text-emerald-700/70">{tr('Members')}</span>
               </p>
             </div>
             <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-600 to-teal-500 text-white flex items-center justify-center shadow-md shadow-emerald-900/15 shrink-0">
@@ -258,7 +259,7 @@ export const DashboardView: React.FC = () => {
           <div className="relative flex items-center justify-between gap-3">
             <div className="min-w-0">
               <span className="text-[11px] font-extrabold text-purple-800/80 uppercase tracking-wider block">
-                Business Volume
+                {tr('Business Volume')}
               </span>
               <p className="text-2xl sm:text-[28px] font-black text-slate-900 mt-1.5 tracking-tight tabular-nums leading-none">
                 {stats.totalBV.toLocaleString('en-IN')} <span className="text-xs font-extrabold text-purple-600">BV</span>
@@ -277,7 +278,7 @@ export const DashboardView: React.FC = () => {
           <div className="relative flex items-center justify-between gap-3">
             <div className="min-w-0">
               <span className="text-[11px] font-extrabold text-amber-800/80 uppercase tracking-wider block">
-                Pending Payouts
+                {tr('Pending Payouts')}
               </span>
               <p className="text-2xl sm:text-[28px] font-black text-slate-900 mt-1.5 tracking-tight tabular-nums leading-none">
                 ₹{stats.pendingPayoutTotal.toLocaleString('en-IN')}
@@ -301,9 +302,9 @@ export const DashboardView: React.FC = () => {
         </div>
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 mb-2">
-            <span className="text-xs font-bold text-slate-800">5×5 Matrix Leadership</span>
+            <span className="text-xs font-bold text-slate-800">{tr('5×5 Matrix Leadership')}</span>
             <span className="text-[10px] font-extrabold text-purple-700 bg-purple-50 px-2 py-0.5 rounded-full border border-purple-200">
-              {qualifiedLeadersCount} Ranked
+              {qualifiedLeadersCount} {tr('Ranked')}
             </span>
           </div>
           {/* Mini rank bar */}
@@ -346,18 +347,18 @@ export const DashboardView: React.FC = () => {
               </div>
               <div>
                 <div className="flex items-center gap-2 flex-wrap">
-                  <h2 className="font-bold text-slate-900 text-sm sm:text-base">Profile Edit Approvals</h2>
+                  <h2 className="font-bold text-slate-900 text-sm sm:text-base">{tr('Profile Edit Approvals')}</h2>
                   {stats.pendingProfileRequestsCount > 0 && (
                     <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200">
-                      {stats.pendingProfileRequestsCount} Pending
+                      {stats.pendingProfileRequestsCount} {tr('Pending')}
                     </span>
                   )}
                 </div>
-                <p className="text-xs text-slate-500 mt-0.5">Verify member profile edits from the website.</p>
+                <p className="text-xs text-slate-500 mt-0.5">{tr('Verify member profile edits from the website.')}</p>
               </div>
             </div>
             <button type="button" onClick={() => setCurrentTab('profile-approvals')} className="text-xs font-bold text-[#0d9488] hover:text-[#04433d] inline-flex items-center gap-0.5 shrink-0 cursor-pointer">
-              <span>View All</span><ChevronRight className="w-3.5 h-3.5" />
+              <span>{tr('View All')}</span><ChevronRight className="w-3.5 h-3.5" />
             </button>
           </div>
 
@@ -365,7 +366,7 @@ export const DashboardView: React.FC = () => {
             {pendingProfileRequests.length === 0 ? (
               <div className="h-full min-h-[200px] flex flex-col items-center justify-center p-6 text-center text-slate-400 text-sm bg-slate-50/70 rounded-2xl border border-dashed border-slate-200">
                 <CheckCircle className="w-8 h-8 text-emerald-500 mx-auto mb-2" />
-                <p className="font-semibold text-slate-600 text-xs">No pending profile edit requests</p>
+                <p className="font-semibold text-slate-600 text-xs">{tr('No pending profile edit requests')}</p>
               </div>
             ) : (
               pendingProfileRequests.map(req => {
@@ -434,12 +435,12 @@ export const DashboardView: React.FC = () => {
                 <Truck className="w-4 h-4" />
               </div>
               <div>
-                <h2 className="font-bold text-slate-900 text-sm sm:text-base">Orders Pending Dispatch</h2>
-                <p className="text-xs text-slate-500 mt-0.5">Activation kits &amp; repurchase orders from member website.</p>
+                <h2 className="font-bold text-slate-900 text-sm sm:text-base">{tr('Orders Pending Dispatch')}</h2>
+                <p className="text-xs text-slate-500 mt-0.5">{tr('Activation kits & repurchase orders from member website.')}</p>
               </div>
             </div>
             <button type="button" onClick={() => setCurrentTab('orders')} className="text-xs font-bold text-[#0d9488] hover:text-[#04433d] inline-flex items-center gap-0.5 shrink-0 cursor-pointer">
-              <span>All Orders ({orders.length})</span><ChevronRight className="w-3.5 h-3.5" />
+              <span>{tr('All Orders')} ({orders.length})</span><ChevronRight className="w-3.5 h-3.5" />
             </button>
           </div>
 
@@ -447,15 +448,15 @@ export const DashboardView: React.FC = () => {
           <div className="grid grid-cols-3 gap-2.5 mt-4 shrink-0">
             <div className="px-3 py-2 rounded-xl bg-amber-50/80 border border-amber-200/80 text-center">
               <p className="text-sm font-black text-amber-800 tabular-nums">{stats.processingOrdersCount}</p>
-              <p className="text-[10px] font-bold uppercase tracking-wider text-amber-700">Confirmed</p>
+              <p className="text-[10px] font-bold uppercase tracking-wider text-amber-700">{tr('Confirmed')}</p>
             </div>
             <div className="px-3 py-2 rounded-xl bg-blue-50/80 border border-blue-200/80 text-center">
               <p className="text-sm font-black text-blue-800 tabular-nums">{shippedOrdersCount}</p>
-              <p className="text-[10px] font-bold uppercase tracking-wider text-blue-700">Shipped</p>
+              <p className="text-[10px] font-bold uppercase tracking-wider text-blue-700">{tr('Shipped')}</p>
             </div>
             <div className="px-3 py-2 rounded-xl bg-emerald-50/80 border border-emerald-200/80 text-center">
               <p className="text-sm font-black text-emerald-800 tabular-nums">{deliveredOrdersCount}</p>
-              <p className="text-[10px] font-bold uppercase tracking-wider text-emerald-700">Delivered</p>
+              <p className="text-[10px] font-bold uppercase tracking-wider text-emerald-700">{tr('Delivered')}</p>
             </div>
           </div>
 
@@ -464,7 +465,7 @@ export const DashboardView: React.FC = () => {
             {urgentOrders.length === 0 ? (
               <div className="h-full min-h-[200px] flex flex-col items-center justify-center p-6 text-center text-slate-400 text-sm bg-slate-50/70 rounded-2xl border border-dashed border-slate-200">
                 <CheckCircle className="w-8 h-8 text-emerald-500 mx-auto mb-2" />
-                <p className="font-semibold text-slate-600 text-xs">All current orders have been dispatched!</p>
+                <p className="font-semibold text-slate-600 text-xs">{tr('All current orders have been dispatched!')}</p>
               </div>
             ) : (
               urgentOrders.map(order => (
@@ -472,7 +473,7 @@ export const DashboardView: React.FC = () => {
                   <div className="flex items-center justify-between gap-2 flex-wrap">
                     <div className="flex items-center gap-2">
                       <span className="font-mono text-[11px] font-bold text-slate-800 bg-white px-2 py-0.5 rounded-md border border-slate-200">{order.orderId}</span>
-                      <span className="text-[10px] font-bold text-amber-700 bg-amber-100 px-2 py-0.5 rounded-full border border-amber-200">{order.fulfillmentStatus}</span>
+                      <span className="text-[10px] font-bold text-amber-700 bg-amber-100 px-2 py-0.5 rounded-full border border-amber-200">{tr(order.fulfillmentStatus)}</span>
                     </div>
                     <div className="text-right">
                       <span className="font-black text-slate-900 text-sm tabular-nums">₹{order.amount.toLocaleString('en-IN')}</span>
@@ -493,7 +494,7 @@ export const DashboardView: React.FC = () => {
                       onClick={() => setSelectedOrder(order)}
                       className="shrink-0 self-end sm:self-center bg-white hover:bg-teal-50 text-[#04433d] px-3 py-1.5 rounded-xl text-[11px] font-bold border border-teal-200 transition-colors cursor-pointer"
                     >
-                      Process &amp; Invoice
+                      {tr('Process & Invoice')}
                     </button>
                   </div>
                 </div>

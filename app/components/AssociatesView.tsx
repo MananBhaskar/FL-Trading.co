@@ -27,7 +27,8 @@ export const AssociatesView: React.FC = () => {
     setSelectedAssociate,
     setIsAssociateEditMode,
     deleteAssociate,
-    t
+    t,
+    tr
   } = useAdmin();
 
   const [isRegisterOpen, setIsRegisterOpen] = useState(false);
@@ -251,14 +252,14 @@ export const AssociatesView: React.FC = () => {
               className="px-3.5 py-2 text-xs font-bold text-slate-700 bg-slate-50 hover:bg-slate-100 border border-slate-300 rounded-xl focus:outline-none focus:border-[#0d9488] transition-all shadow-xs cursor-pointer w-full sm:w-auto min-w-0 sm:min-w-[190px]"
               title="All-in-One Filter"
             >
-              <option value="all">All Associates ({associates.length})</option>
-              <optgroup label="── Account & KYC Status ──">
-                <option value="STATUS_ACTIVE">Active Members</option>
-                <option value="STATUS_INACTIVE">Inactive Members</option>
-                <option value="KYC_VERIFIED">KYC Verified</option>
-                <option value="KYC_PENDING">KYC Pending</option>
+              <option value="all">{t('users.allAssociates')} ({associates.length})</option>
+              <optgroup label={`── ${t('users.accountKycStatus')} ──`}>
+                <option value="STATUS_ACTIVE">{t('users.activeMembers')}</option>
+                <option value="STATUS_INACTIVE">{t('users.inactiveMembers')}</option>
+                <option value="KYC_VERIFIED">{t('users.kycVerified')}</option>
+                <option value="KYC_PENDING">{t('users.kycPending')}</option>
               </optgroup>
-              <optgroup label="── 5×5 Leadership Ranks ──">
+              <optgroup label={`── ${t('users.leadershipRanks')} ──`}>
                 {ranksList.map(r => (
                   <option key={r} value={`RANK_${r}`}>
                     {r}
@@ -277,7 +278,7 @@ export const AssociatesView: React.FC = () => {
                 }}
                 className="text-[11px] font-bold text-[#0d9488] hover:text-[#04433d] underline cursor-pointer whitespace-nowrap"
               >
-                Reset Filter
+                {t('common.resetFilter')}
               </button>
             )}
 
@@ -297,7 +298,7 @@ export const AssociatesView: React.FC = () => {
               className="px-3.5 py-2 text-xs font-bold bg-[#04433d] hover:bg-[#065f56] text-white rounded-xl shadow-xs flex items-center justify-center gap-1.5 transition-all cursor-pointer w-full sm:w-auto"
             >
               <UserPlus className="w-3.5 h-3.5" />
-              Register User
+              {t('users.registerUser')}
             </button>
           </div>
         </div>
@@ -308,13 +309,13 @@ export const AssociatesView: React.FC = () => {
             <table className="admin-table w-full min-w-[960px]">
               <thead className="bg-[#04433d] text-white uppercase text-[11px] font-bold tracking-wider">
                 <tr>
-                  <th className="w-[12%] whitespace-nowrap">User ID</th>
-                  <th className="w-[22%] whitespace-nowrap">Associate</th>
-                  <th className="w-[14%] whitespace-nowrap">Password</th>
-                  <th className="w-[13%] whitespace-nowrap">Rank / Level</th>
-                  <th className="w-[18%] whitespace-nowrap">Sponsor Details</th>
-                  <th className="text-center w-[11%] whitespace-nowrap">Directs / Indirects</th>
-                  <th className="text-center w-[10%] whitespace-nowrap">Actions</th>
+                  <th className="w-[12%] whitespace-nowrap">{t('users.colUserId')}</th>
+                  <th className="w-[22%] whitespace-nowrap">{t('users.colAssociate')}</th>
+                  <th className="w-[14%] whitespace-nowrap">{t('users.colPassword')}</th>
+                  <th className="w-[13%] whitespace-nowrap">{t('users.colRank')}</th>
+                  <th className="w-[18%] whitespace-nowrap">{t('users.colSponsor')}</th>
+                  <th className="text-center w-[11%] whitespace-nowrap">{tr('Directs / Indirects')}</th>
+                  <th className="text-center w-[10%] whitespace-nowrap">{t('users.colActions')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-charcoal-300/20 font-medium text-xs">
@@ -322,8 +323,8 @@ export const AssociatesView: React.FC = () => {
                   <tr>
                     <td colSpan={7} className="p-8 text-center text-charcoal-400">
                       <Users className="w-8 h-8 mx-auto mb-2 text-charcoal-300" />
-                      <p className="font-semibold text-charcoal-600">No associates found matching criteria</p>
-                      <p className="text-[11px] text-charcoal-400 mt-0.5">Try clearing your search or filter options</p>
+                      <p className="font-semibold text-charcoal-600">{tr('No users found matching criteria')}</p>
+                      <p className="text-[11px] text-charcoal-400 mt-0.5">{tr('Try clearing search or filter options')}</p>
                     </td>
                   </tr>
                 ) : (
@@ -383,9 +384,9 @@ export const AssociatesView: React.FC = () => {
                       {/* Directs / Team */}
                       <td className="py-2.5 px-2.5 text-center whitespace-nowrap">
                         <div className="inline-flex items-center gap-1 bg-charcoal-50/70 px-2 py-0.5 rounded-lg border border-charcoal-200/50 text-[11px] font-bold text-charcoal-700">
-                          <span className="text-royal-700">{assoc.directCount} Directs</span>
+                          <span className="text-royal-700">{assoc.directCount} {t('users.directs')}</span>
                           <span className="text-charcoal-300">/</span>
-                          <span className="text-charcoal-600">{assoc.teamSize} Team</span>
+                          <span className="text-charcoal-600">{assoc.teamSize} {t('users.team')}</span>
                         </div>
                       </td>
 
@@ -402,7 +403,7 @@ export const AssociatesView: React.FC = () => {
                             title={`Edit ${assoc.name} & Password`}
                           >
                             <Edit2 className="w-3 h-3 text-amber-700" />
-                            <span>Edit</span>
+                            <span>{t('common.edit')}</span>
                           </button>
                           <button
                             type="button"
@@ -414,7 +415,7 @@ export const AssociatesView: React.FC = () => {
                             title={`Manage ${assoc.name}`}
                           >
                             <Eye className="w-3.5 h-3.5 text-[#0d9488]" />
-                            <span>Manage</span>
+                            <span>{t('users.manage')}</span>
                           </button>
                           <button
                             type="button"
@@ -441,7 +442,7 @@ export const AssociatesView: React.FC = () => {
             itemsPerPage={itemsPerPage}
             setItemsPerPage={setItemsPerPage}
             totalItems={filteredAssociates.length}
-            itemLabel="Users"
+            itemLabel={t('users.itemLabel')}
           />
         </div>
       </div >

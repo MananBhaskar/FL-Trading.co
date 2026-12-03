@@ -29,7 +29,7 @@ export const RegisterAssociateModal: React.FC<{ isOpen: boolean; onClose: () => 
   isOpen,
   onClose
 }) => {
-  const { addAssociate, addOrder, associates, products, t } = useAdmin();
+  const { addAssociate, addOrder, associates, products, t, tr } = useAdmin();
   const [formData, setFormData] = useState({
     sponsorId: '',
     sponsorName: 'SS Healthcare Company Desk (Direct Onboarding)',
@@ -420,7 +420,7 @@ export const RegisterAssociateModal: React.FC<{ isOpen: boolean; onClose: () => 
         <div className="shrink-0 flex items-center justify-between pb-4 border-b border-slate-200">
           <div className="flex items-center gap-2">
             <UserPlus className="w-5 h-5 text-[#04433d]" />
-            <h3 className="font-bold text-slate-900 text-lg">Register New User</h3>
+            <h3 className="font-bold text-slate-900 text-lg">{tr('Register New User')}</h3>
           </div>
           <button
             type="button"
@@ -441,12 +441,12 @@ export const RegisterAssociateModal: React.FC<{ isOpen: boolean; onClose: () => 
           {/* 1. SPONSOR DETAILS */}
           <div className="p-3.5 bg-slate-50 rounded-2xl border border-slate-200 space-y-2.5">
             <div className="flex items-center justify-between">
-              <span className="text-[11px] font-extrabold text-[#04433d] uppercase tracking-wider">1. Sponsor Details</span>
-              <span className="text-[10px] font-semibold text-slate-500">Leave blank for Direct Company</span>
+              <span className="text-[11px] font-extrabold text-[#04433d] uppercase tracking-wider">{tr('1. Sponsor Details')}</span>
+              <span className="text-[10px] font-semibold text-slate-500">{tr('Leave blank for Direct Company')}</span>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="text-xs font-bold text-slate-700 block mb-1">Sponsor Associate ID</label>
+                <label className="text-xs font-bold text-slate-700 block mb-1">{tr('Sponsor Associate ID')}</label>
                 <input
                   type="text"
                   value={formData.sponsorId}
@@ -454,7 +454,7 @@ export const RegisterAssociateModal: React.FC<{ isOpen: boolean; onClose: () => 
                     setFieldErrors(prev => ({ ...prev, sponsorId: '' }));
                     setFormData({ ...formData, sponsorId: e.target.value.toUpperCase() });
                   }}
-                  placeholder="e.g. SSH-10001"
+                  placeholder={tr('e.g. SSH-10001')}
                   className={`w-full px-3.5 py-2 text-xs font-mono bg-white border rounded-xl focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none uppercase ${
                     fieldErrors.sponsorId ? 'border-rose-500 bg-rose-50/40' : 'border-slate-300'
                   }`}
@@ -464,11 +464,11 @@ export const RegisterAssociateModal: React.FC<{ isOpen: boolean; onClose: () => 
                 )}
               </div>
               <div>
-                <label className="text-xs font-bold text-slate-700 block mb-1">Sponsor Name (Auto-verified)</label>
+                <label className="text-xs font-bold text-slate-700 block mb-1">{tr('Sponsor Name (Auto-verified)')}</label>
                 <input
                   type="text"
                   readOnly
-                  value={formData.sponsorName || (formData.sponsorId.trim() ? 'Sponsor ID not found' : '')}
+                  value={formData.sponsorName || (formData.sponsorId.trim() ? tr('Sponsor ID not found') : '')}
                   className="w-full px-3.5 py-2 text-xs bg-slate-100 text-slate-700 border border-slate-200 rounded-xl focus:outline-none cursor-default"
                 />
               </div>
@@ -477,10 +477,10 @@ export const RegisterAssociateModal: React.FC<{ isOpen: boolean; onClose: () => 
 
           {/* 2. FRESHER PERSONAL DETAILS */}
           <div className="p-3.5 bg-slate-50 rounded-2xl border border-slate-200 space-y-3">
-            <span className="text-[11px] font-extrabold text-[#04433d] uppercase tracking-wider block">2. Fresher Personal Details</span>
+            <span className="text-[11px] font-extrabold text-[#04433d] uppercase tracking-wider block">{tr('2. Fresher Personal Details')}</span>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="text-xs font-bold text-slate-700 block mb-1">Full Legal Name *</label>
+                <label className="text-xs font-bold text-slate-700 block mb-1">{tr('Full Legal Name *')}</label>
                 <input
                   type="text"
                   value={formData.name}
@@ -488,7 +488,7 @@ export const RegisterAssociateModal: React.FC<{ isOpen: boolean; onClose: () => 
                     setFieldErrors(prev => ({ ...prev, name: '' }));
                     setFormData({ ...formData, name: e.target.value });
                   }}
-                  placeholder="e.g. Ananya Sen"
+                  placeholder={tr('e.g. Ananya Sen')}
                   className={`w-full px-3.5 py-2 text-xs bg-white border rounded-xl focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none ${
                     fieldErrors.name ? 'border-rose-500 bg-rose-50/40' : 'border-slate-300'
                   }`}
@@ -499,7 +499,7 @@ export const RegisterAssociateModal: React.FC<{ isOpen: boolean; onClose: () => 
                 )}
               </div>
               <div>
-                <label className="text-xs font-bold text-slate-700 block mb-1">Mobile Phone Number *</label>
+                <label className="text-xs font-bold text-slate-700 block mb-1">{tr('Mobile Phone Number *')}</label>
                 <input
                   type="text"
                   inputMode="numeric"
@@ -508,7 +508,7 @@ export const RegisterAssociateModal: React.FC<{ isOpen: boolean; onClose: () => 
                     setFieldErrors(prev => ({ ...prev, phone: '' }));
                     setFormData({ ...formData, phone: e.target.value });
                   }}
-                  placeholder="e.g. 9876543210"
+                  placeholder={tr('e.g. 9876543210')}
                   className={`w-full px-3.5 py-2 text-xs bg-white border rounded-xl focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none ${
                     fieldErrors.phone ? 'border-rose-500 bg-rose-50/40' : 'border-slate-300'
                   }`}
@@ -519,7 +519,7 @@ export const RegisterAssociateModal: React.FC<{ isOpen: boolean; onClose: () => 
                 )}
               </div>
               <div>
-                <label className="text-xs font-bold text-slate-700 block mb-1">Email Address *</label>
+                <label className="text-xs font-bold text-slate-700 block mb-1">{tr('Email Address *')}</label>
                 <input
                   type="email"
                   value={formData.email}
@@ -527,7 +527,7 @@ export const RegisterAssociateModal: React.FC<{ isOpen: boolean; onClose: () => 
                     setFieldErrors(prev => ({ ...prev, email: '' }));
                     setFormData({ ...formData, email: e.target.value });
                   }}
-                  placeholder="associate@example.com"
+                  placeholder={tr('associate@example.com')}
                   className={`w-full px-3.5 py-2 text-xs bg-white border rounded-xl focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none ${
                     fieldErrors.email ? 'border-rose-500 bg-rose-50/40' : 'border-slate-300'
                   }`}
@@ -538,34 +538,34 @@ export const RegisterAssociateModal: React.FC<{ isOpen: boolean; onClose: () => 
                 )}
               </div>
               <div>
-                <label className="text-xs font-bold text-slate-700 block mb-1">Gender</label>
+                <label className="text-xs font-bold text-slate-700 block mb-1">{tr('Gender')}</label>
                 <select
                   value={formData.gender}
                   onChange={e => setFormData({ ...formData, gender: e.target.value })}
                   className="w-full px-3.5 py-2 text-xs font-semibold bg-white border border-slate-300 rounded-xl focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none cursor-pointer"
                 >
-                  <option value="Female">Female</option>
-                  <option value="Male">Male</option>
-                  <option value="Other">Other</option>
+                  <option value="Female">{tr('Female')}</option>
+                  <option value="Male">{tr('Male')}</option>
+                  <option value="Other">{tr('Other')}</option>
                 </select>
               </div>
               <div>
-                <label className="text-xs font-bold text-slate-700 block mb-1">City / Town</label>
+                <label className="text-xs font-bold text-slate-700 block mb-1">{tr('City / Town')}</label>
                 <input
                   type="text"
                   value={formData.city}
                   onChange={e => setFormData({ ...formData, city: e.target.value })}
-                  placeholder="e.g. Pune, Jaipur, Lucknow"
+                  placeholder={tr('e.g. Pune, Jaipur, Lucknow')}
                   className="w-full px-3.5 py-2 text-xs bg-white border border-slate-300 rounded-xl focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none"
                 />
               </div>
               <div>
-                <label className="text-xs font-bold text-slate-700 block mb-1">State / Province</label>
+                <label className="text-xs font-bold text-slate-700 block mb-1">{tr('State / Province')}</label>
                 <input
                   type="text"
                   value={formData.state}
                   onChange={e => setFormData({ ...formData, state: e.target.value })}
-                  placeholder="Delhi NCR"
+                  placeholder={tr('Delhi NCR')}
                   className="w-full px-3.5 py-2 text-xs bg-white border border-slate-300 rounded-xl focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none"
                 />
               </div>
@@ -574,10 +574,10 @@ export const RegisterAssociateModal: React.FC<{ isOpen: boolean; onClose: () => 
 
           {/* 3. ACCOUNT SECURITY (CREATE PASSWORD) */}
           <div className="p-3.5 bg-slate-50 rounded-2xl border border-slate-200 space-y-2.5">
-            <span className="text-[11px] font-extrabold text-[#04433d] uppercase tracking-wider block">3. Account Security (Create Password)</span>
+            <span className="text-[11px] font-extrabold text-[#04433d] uppercase tracking-wider block">{tr('3. Account Security (Create Password)')}</span>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="text-xs font-bold text-slate-700 block mb-1">Enter Password *</label>
+                <label className="text-xs font-bold text-slate-700 block mb-1">{tr('Enter Password *')}</label>
                 <div className="relative">
                   <input
                     type={showPassword ? 'text' : 'password'}
@@ -586,7 +586,7 @@ export const RegisterAssociateModal: React.FC<{ isOpen: boolean; onClose: () => 
                       setFieldErrors(prev => ({ ...prev, password: '' }));
                       setFormData({ ...formData, password: e.target.value });
                     }}
-                    placeholder="Minimum 6 characters"
+                    placeholder={tr('Minimum 6 characters')}
                     className={`w-full pl-3.5 pr-9 py-2 text-xs bg-white border rounded-xl focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none ${
                       fieldErrors.password ? 'border-rose-500 bg-rose-50/40' : 'border-slate-300'
                     }`}
@@ -605,7 +605,7 @@ export const RegisterAssociateModal: React.FC<{ isOpen: boolean; onClose: () => 
                 )}
               </div>
               <div>
-                <label className="text-xs font-bold text-slate-700 block mb-1">Confirm Password *</label>
+                <label className="text-xs font-bold text-slate-700 block mb-1">{tr('Confirm Password *')}</label>
                 <div className="relative">
                   <input
                     type={showConfirmPassword ? 'text' : 'password'}
@@ -614,7 +614,7 @@ export const RegisterAssociateModal: React.FC<{ isOpen: boolean; onClose: () => 
                       setFieldErrors(prev => ({ ...prev, confirmPassword: '' }));
                       setFormData({ ...formData, confirmPassword: e.target.value });
                     }}
-                    placeholder="Re-enter your password"
+                    placeholder={tr('Re-enter your password')}
                     className={`w-full pl-3.5 pr-9 py-2 text-xs bg-white border rounded-xl focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none ${
                       fieldErrors.confirmPassword ? 'border-rose-500 bg-rose-50/40' : 'border-slate-300'
                     }`}
@@ -632,7 +632,7 @@ export const RegisterAssociateModal: React.FC<{ isOpen: boolean; onClose: () => 
                   <p className="text-[11px] font-semibold text-rose-600 mt-1">{fieldErrors.confirmPassword}</p>
                 ) : formData.confirmPassword && formData.confirmPassword === formData.password ? (
                   <p className="text-[11px] font-semibold text-emerald-600 mt-1 flex items-center gap-1">
-                    <Check className="w-3 h-3" /> Passwords match
+                    <Check className="w-3 h-3" /> {tr('Passwords match')}
                   </p>
                 ) : null}
               </div>
@@ -641,9 +641,9 @@ export const RegisterAssociateModal: React.FC<{ isOpen: boolean; onClose: () => 
 
           {/* 4. PAN CARD DETAILS */}
           <div className="p-3.5 bg-slate-50 rounded-2xl border border-slate-200 space-y-2.5">
-            <span className="text-[11px] font-extrabold text-[#04433d] uppercase tracking-wider block">4. PAN Card Details *</span>
+            <span className="text-[11px] font-extrabold text-[#04433d] uppercase tracking-wider block">{tr('4. PAN Card Details *')}</span>
             <div>
-              <label className="text-xs font-bold text-slate-700 block mb-1">PAN Card Number *</label>
+              <label className="text-xs font-bold text-slate-700 block mb-1">{tr('PAN Card Number *')}</label>
               <input
                 type="text"
                 maxLength={10}
@@ -652,7 +652,7 @@ export const RegisterAssociateModal: React.FC<{ isOpen: boolean; onClose: () => 
                   setFieldErrors(prev => ({ ...prev, pan: '' }));
                   setFormData({ ...formData, pan: e.target.value.toUpperCase() });
                 }}
-                placeholder="E.G. ABCDE1234F"
+                placeholder={tr('E.G. ABCDE1234F')}
                 className={`w-full px-3.5 py-2 text-xs font-mono bg-white border rounded-xl focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none uppercase ${
                   fieldErrors.pan ? 'border-rose-500 bg-rose-50/40' : 'border-slate-300'
                 }`}
@@ -669,9 +669,9 @@ export const RegisterAssociateModal: React.FC<{ isOpen: boolean; onClose: () => 
             <div className="flex items-center justify-between gap-2">
               <span className="text-[11px] font-extrabold text-[#04433d] uppercase tracking-wider flex items-center gap-1.5">
                 <ShoppingBag className="w-3.5 h-3.5 text-[#0d9488]" />
-                5. Offline Order
+                {tr('5. Offline Order')}
               </span>
-              <span className="text-[10px] font-semibold text-slate-500">Cash or UPI Scan &amp; Pay</span>
+              <span className="text-[10px] font-semibold text-slate-500">{tr('Cash or UPI Scan & Pay')}</span>
             </div>
 
             <div className="grid grid-cols-2 gap-2">
@@ -685,7 +685,7 @@ export const RegisterAssociateModal: React.FC<{ isOpen: boolean; onClose: () => 
                 }`}
               >
                 <Banknote className="w-3.5 h-3.5" />
-                <span>Cash</span>
+                <span>{tr('Cash')}</span>
               </button>
               <button
                 type="button"
@@ -702,7 +702,7 @@ export const RegisterAssociateModal: React.FC<{ isOpen: boolean; onClose: () => 
                 }`}
               >
                 <QrCode className="w-3.5 h-3.5" />
-                <span>UPI Scanner</span>
+                <span>{tr('UPI Scanner')}</span>
               </button>
             </div>
 
@@ -710,7 +710,7 @@ export const RegisterAssociateModal: React.FC<{ isOpen: boolean; onClose: () => 
               <div className="space-y-3 pt-1">
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                   <div className="sm:col-span-2">
-                    <label className="text-xs font-bold text-slate-700 block mb-1">Select Product / Kit *</label>
+                    <label className="text-xs font-bold text-slate-700 block mb-1">{tr('Select Product / Kit *')}</label>
                     <select
                       value={selectedProduct?.id || ''}
                       onChange={e => {
@@ -725,7 +725,7 @@ export const RegisterAssociateModal: React.FC<{ isOpen: boolean; onClose: () => 
                       className="w-full px-3 py-2 text-xs font-semibold bg-white border border-slate-300 rounded-xl focus:border-[#0d9488] focus:outline-none cursor-pointer"
                     >
                       {products.length === 0 ? (
-                        <option value="">No products available</option>
+                        <option value="">{tr('No products available')}</option>
                       ) : (
                         products.map(p => (
                           <option key={p.id} value={p.id}>
@@ -736,7 +736,7 @@ export const RegisterAssociateModal: React.FC<{ isOpen: boolean; onClose: () => 
                     </select>
                   </div>
                   <div>
-                    <label className="text-xs font-bold text-slate-700 block mb-1">Quantity</label>
+                    <label className="text-xs font-bold text-slate-700 block mb-1">{tr('Quantity')}</label>
                     <input
                       type="number"
                       min={1}
@@ -758,7 +758,7 @@ export const RegisterAssociateModal: React.FC<{ isOpen: boolean; onClose: () => 
                 {/* Amount Input (Admin enters/confirms amount; for UPI, generates Razorpay scanner of this exact amount) */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 items-end">
                   <div>
-                    <label className="text-xs font-bold text-slate-700 block mb-1">Payable Amount (₹) *</label>
+                    <label className="text-xs font-bold text-slate-700 block mb-1">{tr('Payable Amount (₹) *')}</label>
                     <input
                       type="number"
                       min={1}
@@ -769,7 +769,7 @@ export const RegisterAssociateModal: React.FC<{ isOpen: boolean; onClose: () => 
                         setRazorpayOrder(null);
                         setScannerError(null);
                       }}
-                      placeholder="Enter amount (₹)"
+                      placeholder={tr('Enter amount (₹)')}
                       className="w-full px-3 py-2 text-xs font-mono font-bold bg-white border border-slate-300 rounded-xl focus:border-[#0d9488] focus:outline-none"
                     />
                   </div>
@@ -785,7 +785,7 @@ export const RegisterAssociateModal: React.FC<{ isOpen: boolean; onClose: () => 
                       ) : (
                         <QrCode className="w-3.5 h-3.5" />
                       )}
-                      <span>{isGeneratingScanner ? 'Opening Razorpay...' : 'Pay via Razorpay'}</span>
+                      <span>{isGeneratingScanner ? tr('Opening Razorpay...') : tr('Pay via Razorpay')}</span>
                     </button>
                   )}
                 </div>
@@ -793,11 +793,11 @@ export const RegisterAssociateModal: React.FC<{ isOpen: boolean; onClose: () => 
                 {selectedProduct && (
                   <div className="p-3 bg-white rounded-xl border border-teal-200/80 flex flex-wrap items-center justify-between gap-2 text-xs">
                     <div>
-                      <span className="text-slate-500">Order Total: </span>
+                      <span className="text-slate-500">{tr('Order Total:')} </span>
                       <strong className="text-slate-900 text-sm">₹{offlineOrderAmount.toLocaleString('en-IN')}</strong>
                     </div>
                     <div>
-                      <span className="text-slate-500">BV Credited: </span>
+                      <span className="text-slate-500">{tr('BV Credited:')} </span>
                       <strong className="text-[#0d9488]">{offlineOrderBv} BV</strong>
                     </div>
                     <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-teal-50 text-[#04433d] border border-teal-200">
@@ -817,7 +817,7 @@ export const RegisterAssociateModal: React.FC<{ isOpen: boolean; onClose: () => 
                   <div className="p-3 bg-white rounded-xl border border-teal-200 flex flex-wrap items-center justify-between gap-2 text-xs">
                     <div className="space-y-0.5">
                       <div className="font-bold text-slate-800 flex items-center gap-2">
-                        <span>Razorpay Order: <span className="font-mono">{razorpayOrder.orderId}</span></span>
+                        <span>{tr('Razorpay Order:')} <span className="font-mono">{razorpayOrder.orderId}</span></span>
                         <span
                           className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
                             razorpayOrder.paid
@@ -825,12 +825,12 @@ export const RegisterAssociateModal: React.FC<{ isOpen: boolean; onClose: () => 
                               : 'bg-amber-100 text-amber-800'
                           }`}
                         >
-                          {razorpayOrder.paid ? 'Paid & Verified' : 'Awaiting Payment'}
+                          {razorpayOrder.paid ? tr('Paid & Verified') : tr('Awaiting Payment')}
                         </span>
                       </div>
                       {razorpayOrder.paymentId && (
                         <div className="text-[11px] font-mono text-emerald-700">
-                          Payment ID: {razorpayOrder.paymentId}
+                          {tr('Payment ID:')} {razorpayOrder.paymentId}
                         </div>
                       )}
                     </div>
@@ -840,7 +840,7 @@ export const RegisterAssociateModal: React.FC<{ isOpen: boolean; onClose: () => 
                         onClick={handleOpenRazorpayCheckout}
                         className="px-3 py-1.5 rounded-lg bg-[#04433d] hover:bg-[#065f56] text-white text-[11px] font-bold cursor-pointer"
                       >
-                        Re-open Razorpay
+                        {tr('Re-open Razorpay')}
                       </button>
                     )}
                   </div>
@@ -860,14 +860,14 @@ export const RegisterAssociateModal: React.FC<{ isOpen: boolean; onClose: () => 
               disabled={isSubmitting}
               className="px-4 py-2 text-xs font-bold text-slate-600 hover:bg-slate-100 rounded-xl border border-slate-300 cursor-pointer shadow-xs transition-colors disabled:opacity-50"
             >
-              Cancel
+              <span>{tr('Cancel')}</span>
             </button>
             <button
               type="submit"
               disabled={isSubmitting}
               className="px-5 py-2.5 text-xs font-bold bg-gradient-to-r from-[#04433d] to-[#0d9488] hover:from-[#032e29] hover:to-[#0f766e] text-white rounded-xl shadow-md transition-all cursor-pointer disabled:opacity-60"
             >
-              {isSubmitting ? 'Registering...' : 'Complete Registration'}
+              {isSubmitting ? tr('Registering...') : tr('Complete Registration')}
             </button>
           </div>
         </form>

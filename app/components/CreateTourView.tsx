@@ -63,7 +63,8 @@ export const CreateTourView: React.FC<CreateTourViewProps> = ({ onBack }) => {
     setSelectedTour,
     selectedTourPackage,
     setSelectedTourPackage,
-    t
+    t,
+    tr
   } = useAdmin();
   const formRef = useRef<HTMLDivElement>(null);
 
@@ -316,12 +317,12 @@ export const CreateTourView: React.FC<CreateTourViewProps> = ({ onBack }) => {
           <div>
             <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2">
               <Palmtree className="w-5 h-5 text-[#0d9488]" />
-              {editingTourId ? 'Edit Tour Package' : 'Create Lifetime Tour Package'}
+              {editingTourId ? tr('Edit Tour Package') : tr('Create Lifetime Tour Package')}
             </h2>
             <p className="text-xs text-slate-500 mt-0.5">
               {editingTourId
-                ? `Updating package "${destination || editingTourId}". Save to update website catalog.`
-                : 'Configure new leadership tour packages manually with custom specifications and drag & drop image.'}
+                ? `${tr('Edit Tour Package')}: "${destination || editingTourId}"`
+                : tr('Configure new leadership tour packages manually with custom specifications and drag & drop image.')}
             </p>
           </div>
         </div>
@@ -332,7 +333,7 @@ export const CreateTourView: React.FC<CreateTourViewProps> = ({ onBack }) => {
             onClick={handleBack}
             className="px-4 py-2 text-xs font-bold text-slate-600 hover:bg-slate-100 rounded-xl border border-slate-200 transition-colors cursor-pointer"
           >
-            Back to Tours
+            {t('common.cancel')}
           </button>
           <button
             type="button"
@@ -349,10 +350,10 @@ export const CreateTourView: React.FC<CreateTourViewProps> = ({ onBack }) => {
             )}
             <span>
               {isSubmitting
-                ? 'Saving...'
+                ? tr('Saving...')
                 : editingTourId
-                ? 'Save & Update Package'
-                : 'Publish Tour Package'}
+                ? tr('Save & Update Package')
+                : tr('Publish Tour Package')}
             </span>
           </button>
         </div>
@@ -368,11 +369,11 @@ export const CreateTourView: React.FC<CreateTourViewProps> = ({ onBack }) => {
               <div className="flex items-center gap-2">
                 <Layers className="w-4 h-4 text-[#0d9488]" />
                 <h3 className="text-sm font-bold text-slate-900">
-                  {editingTourId ? 'Edit Tour Specifications' : 'Tour Specifications & Inclusions'}
+                  {editingTourId ? tr('Edit Tour Specifications') : tr('Tour Specifications & Inclusions')}
                 </h3>
               </div>
               <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
-                Manual Entry Only
+                {tr('Manual Entry Only')}
               </span>
             </div>
 
@@ -380,7 +381,7 @@ export const CreateTourView: React.FC<CreateTourViewProps> = ({ onBack }) => {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label className="text-xs font-bold text-slate-700 block mb-1">
-                  Rank / Level Badge: *
+                  {tr('Rank / Level Badge: *')}
                 </label>
                 <select
                   value={rankDisplay}
@@ -388,7 +389,7 @@ export const CreateTourView: React.FC<CreateTourViewProps> = ({ onBack }) => {
                   className="w-full px-3.5 py-2.5 text-xs font-bold bg-white border border-slate-300 rounded-xl focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none transition-all shadow-xs cursor-pointer"
                   required
                 >
-                  <option value="">Select Rank / Level *</option>
+                  <option value="">{tr('Select Rank / Level *')}</option>
                   <option value="Ruby (Level 4)">Ruby (Level 4)</option>
                   <option value="Platinum (Level 5)">Platinum (Level 5)</option>
                   <option value="Diamond (Level 6)">Diamond (Level 6)</option>
@@ -398,22 +399,22 @@ export const CreateTourView: React.FC<CreateTourViewProps> = ({ onBack }) => {
                   <option value="Silver (Level 2)">Silver (Level 2)</option>
                   <option value="Star (Level 1)">Star (Level 1)</option>
                 </select>
-                <p className="text-[10px] text-slate-400 mt-1">Appears on top-left of website tour card</p>
+                <p className="text-[10px] text-slate-400 mt-1">{tr('Appears on top-left of website tour card')}</p>
               </div>
 
               <div>
                 <label className="text-xs font-bold text-slate-700 block mb-1">
-                  Duration of Stay Badge: *
+                  {tr('Duration of Stay Badge: *')}
                 </label>
                 <input
                   type="text"
                   value={duration}
                   onChange={e => setDuration(e.target.value)}
-                  placeholder="e.g. 2 Nights / 3 Days"
+                  placeholder={tr('e.g. 2 Nights / 3 Days')}
                   className="w-full px-3.5 py-2.5 text-xs bg-white border border-slate-300 rounded-xl focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none transition-all shadow-xs"
                   required
                 />
-                <p className="text-[10px] text-slate-400 mt-1">Shown on top-right teal pill</p>
+                <p className="text-[10px] text-slate-400 mt-1">{tr('Shown on top-right teal pill')}</p>
               </div>
             </div>
 
@@ -421,39 +422,39 @@ export const CreateTourView: React.FC<CreateTourViewProps> = ({ onBack }) => {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label className="text-xs font-bold text-slate-700 block mb-1">
-                  Tour Type / Subheading Category: *
+                  {tr('Tour Type / Subheading Category: *')}
                 </label>
                 <input
                   type="text"
                   value={tourType}
                   onChange={e => setTourType(e.target.value)}
-                  placeholder="e.g. NATIONAL HILL RETREAT or TROPICAL BEACH RESORT"
+                  placeholder={tr('e.g. NATIONAL HILL RETREAT or TROPICAL BEACH RESORT')}
                   className="w-full px-3.5 py-2.5 text-xs bg-white border border-slate-300 rounded-xl focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none transition-all shadow-xs uppercase font-semibold"
                   required
                 />
-                <p className="text-[10px] text-slate-400 mt-1">Displayed in cyan/teal uppercase above destination name</p>
+                <p className="text-[10px] text-slate-400 mt-1">{tr('Displayed in cyan/teal uppercase above destination name')}</p>
               </div>
 
               <div>
                 <label className="text-xs font-bold text-slate-700 block mb-1">
-                  Destination Title: *
+                  {tr('Destination Title: *')}
                 </label>
                 <input
                   type="text"
                   value={destination}
                   onChange={e => setDestination(e.target.value)}
-                  placeholder="e.g. Kasauli & Shimla or Goa Beachfront"
+                  placeholder={tr('e.g. Kasauli & Shimla or Goa Beachfront')}
                   className="w-full px-3.5 py-2.5 text-xs font-bold bg-white border border-slate-300 rounded-xl focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none transition-all shadow-xs"
                   required
                 />
-                <p className="text-[10px] text-slate-400 mt-1">Main heading shown in bold white on the card</p>
+                <p className="text-[10px] text-slate-400 mt-1">{tr('Main heading shown in bold white on the card')}</p>
               </div>
             </div>
 
             {/* Row 3: Drag & Drop Image Upload */}
             <div>
               <label className="text-xs font-bold text-slate-700 block mb-1.5">
-                Destination Image (Drag & Drop or Browse) <span className="text-rose-500">*</span>
+                {tr('Destination Image (Drag & Drop or Browse)')} <span className="text-rose-500">*</span>
               </label>
 
               {image ? (
@@ -526,11 +527,11 @@ export const CreateTourView: React.FC<CreateTourViewProps> = ({ onBack }) => {
                     </div>
                     <div>
                       <p className="text-xs font-bold text-slate-700">
-                        Drag & Drop destination image here, or{' '}
-                        <span className="text-[#0d9488] underline">browse files</span>
+                        {tr('Drag & Drop destination image here, or')}{' '}
+                        <span className="text-[#0d9488] underline">{tr('browse files')}</span>
                       </p>
                       <p className="text-[10px] text-slate-400 mt-0.5">
-                        Supports PNG, JPG, JPEG, WEBP up to 5MB
+                        {tr('Supports PNG, JPG, JPEG, WEBP up to 5MB')}
                       </p>
                     </div>
                   </div>
@@ -548,24 +549,24 @@ export const CreateTourView: React.FC<CreateTourViewProps> = ({ onBack }) => {
             {/* Row 4: Qualification Criteria */}
             <div>
               <label className="text-xs font-bold text-slate-700 block mb-1">
-                Qualification Criteria (Team Volume / Rank Requirement): *
+                {tr('Qualification Criteria (Team Volume / Rank Requirement): *')}
               </label>
               <input
                 type="text"
                 value={teamNeeded}
                 onChange={e => setTeamNeeded(e.target.value)}
-                placeholder="e.g. 5 Gold Leaders or 5 Ruby Leaders or 5 Platinum Leaders"
+                placeholder={tr('e.g. 5 Gold Leaders or 5 Ruby Leaders or 5 Platinum Leaders')}
                 className="w-full px-3.5 py-2.5 text-xs bg-white border border-slate-300 rounded-xl focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none transition-all shadow-xs"
                 required
               />
-              <p className="text-[10px] text-slate-400 mt-1">Rendered in the gray criteria box on the tour card</p>
+              <p className="text-[10px] text-slate-400 mt-1">{tr('Rendered in the gray criteria box on the tour card')}</p>
             </div>
 
             {/* Row 5: Tour Highlights */}
             <div>
               <div className="flex items-center justify-between mb-1">
                 <label className="text-xs font-bold text-slate-700">
-                  Tour Highlights Included (One item per line):
+                  {tr('Tour Highlights Included (One item per line):')}
                 </label>
                 <span className="text-[10px] text-slate-400">
                   {parsedHighlights.length} {parsedHighlights.length === 1 ? 'item' : 'items'}
@@ -575,10 +576,10 @@ export const CreateTourView: React.FC<CreateTourViewProps> = ({ onBack }) => {
                 rows={4}
                 value={highlightsText}
                 onChange={e => setHighlightsText(e.target.value)}
-                placeholder={"4-Star Luxury Resort Stay\nPrivate Sunset Yacht Cruise\nAll Inclusive Gourmet Dining\nGrand Leadership Felicitation"}
+                placeholder={tr("4-Star Luxury Resort Stay\nPrivate Sunset Yacht Cruise\nAll Inclusive Gourmet Dining\nGrand Leadership Felicitation")}
                 className="w-full px-3.5 py-2.5 text-xs bg-white border border-slate-300 rounded-xl focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none transition-all shadow-xs font-mono resize-y"
               />
-              <p className="text-[10px] text-slate-400 mt-1">Each line is rendered with a green checkmark on the card</p>
+              <p className="text-[10px] text-slate-400 mt-1">{tr('Each line is rendered with a green checkmark on the card')}</p>
             </div>
           </div>
         </form>
@@ -589,7 +590,7 @@ export const CreateTourView: React.FC<CreateTourViewProps> = ({ onBack }) => {
             <div className="flex items-center justify-between px-1">
               <span className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
                 <Globe className="w-4 h-4 text-[#0d9488]" />
-                Live Website Trip Card Preview
+                {tr('Live Website Trip Card Preview')}
               </span>
             </div>
 

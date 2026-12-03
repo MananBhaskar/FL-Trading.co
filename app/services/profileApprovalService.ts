@@ -36,7 +36,13 @@ const normalizeAddress = (rawAddr: unknown): ProfileAddressSnapshot => {
 
 const normalizeSnapshot = (rawSnap: unknown): ProfileDataSnapshot => {
   const snap = (rawSnap && typeof rawSnap === 'object' ? rawSnap : {}) as Record<string, unknown>;
-  const rawBank = (snap.bankDetails && typeof snap.bankDetails === 'object' ? snap.bankDetails : undefined) as Record<string, unknown> | undefined;
+  const rawBank = (
+    snap.bankDetails && typeof snap.bankDetails === 'object'
+      ? snap.bankDetails
+      : (snap.account || snap.accountNumber || snap.ifsc || snap.ifscCode)
+        ? snap
+        : undefined
+  ) as Record<string, unknown> | undefined;
   return {
     name: String(snap.name || snap.fullName || ''),
     phone: String(snap.phone || snap.mobile || ''),

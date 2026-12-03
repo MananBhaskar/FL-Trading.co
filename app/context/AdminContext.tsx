@@ -7,6 +7,7 @@ import {
   ADMIN_TRANSLATIONS,
   TranslationKey
 } from '../i18n/translations';
+import { PHRASE_TRANSLATIONS } from '../i18n/phraseTranslations';
 import {
   INITIAL_COMPANY_CONFIG,
   INITIAL_PRODUCTS,
@@ -107,6 +108,7 @@ interface AdminContextType {
   language: AdminLanguage;
   setLanguage: (lang: AdminLanguage) => void;
   t: (key: TranslationKey) => string;
+  tr: (text: string) => string;
   hasUnsavedChanges: boolean;
   setHasUnsavedChanges: (val: boolean) => void;
   pendingTab: string | null;
@@ -363,6 +365,23 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
 
   const t = (key: TranslationKey): string => {
     return ADMIN_TRANSLATIONS[language]?.[key] || ADMIN_TRANSLATIONS.en[key] || key;
+  };
+
+  const tr = (text: string): string => {
+    if (language === 'en') return text;
+    const direct = PHRASE_TRANSLATIONS[text]?.[language];
+    if (direct) return direct;
+    const trimmed = text.trim();
+    if (PHRASE_TRANSLATIONS[trimmed]?.[language]) {
+      return PHRASE_TRANSLATIONS[trimmed][language];
+    }
+    const lower = trimmed.toLowerCase();
+    for (const [k, v] of Object.entries(PHRASE_TRANSLATIONS)) {
+      if (k.toLowerCase() === lower) {
+        return v[language];
+      }
+    }
+    return text;
   };
 
   const syncUrlTab = (tab: string, push: boolean) => {
@@ -3082,6 +3101,7 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
         language,
         setLanguage,
         t,
+        tr,
         hasUnsavedChanges,
         setHasUnsavedChanges,
         pendingTab,

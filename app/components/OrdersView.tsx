@@ -33,7 +33,8 @@ export const OrdersView: React.FC = () => {
     updateOrderStatus,
     dispatchOrder,
     updateOrder,
-    deleteOrder
+    deleteOrder,
+    tr
   } = useAdmin();
 
   const [searchTerm, setSearchTerm] = useState('');
@@ -324,11 +325,11 @@ export const OrdersView: React.FC = () => {
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div>
             <h3 className="text-base font-black text-charcoal-900 tracking-tight flex items-center gap-2">
-              <span>Customer Orders & Invoicing Ledger</span>
+              <span>{tr('Customer Orders & Invoicing Ledger')}</span>
               {isBusy && <Loader2 className="w-4 h-4 animate-spin text-[#0d9488]" />}
             </h3>
             <p className="text-[11px] text-charcoal-500 font-medium mt-0.5">
-              Real-time order fulfillment, tracking numbers, and invoice generation.
+              {tr('Real-time order fulfillment, tracking numbers, and invoice generation.')}
             </p>
           </div>
 
@@ -338,7 +339,7 @@ export const OrdersView: React.FC = () => {
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
               <input
                 type="text"
-                placeholder="Search orders, invoice, customer, tracking..."
+                placeholder={tr('Search orders, invoice, customer, tracking...')}
                 value={searchTerm}
                 onChange={(e) => {
                   setSearchTerm(e.target.value);
@@ -371,11 +372,11 @@ export const OrdersView: React.FC = () => {
               className="px-3.5 py-2 text-xs font-bold text-slate-700 bg-slate-50 hover:bg-slate-100 border border-slate-300 rounded-xl focus:outline-none focus:border-[#0d9488] transition-all shadow-xs cursor-pointer w-full sm:w-auto min-w-0 sm:min-w-[200px]"
               title="Filter Orders by Fulfillment Status"
             >
-              <option value="ALL">All Orders ({orders.length})</option>
-              <option value="STATUS_CONFIRMED">Confirmed (Pending Dispatch)</option>
-              <option value="STATUS_SHIPPED">Shipped in Transit</option>
-              <option value="STATUS_DELIVERED">Delivered</option>
-              <option value="STATUS_CANCELLED">Cancelled</option>
+              <option value="ALL">{tr('All Orders')} ({orders.length})</option>
+              <option value="STATUS_CONFIRMED">{tr('Confirmed (Pending Dispatch)')}</option>
+              <option value="STATUS_SHIPPED">{tr('Shipped in Transit')}</option>
+              <option value="STATUS_DELIVERED">{tr('Delivered')}</option>
+              <option value="STATUS_CANCELLED">{tr('Cancelled')}</option>
             </select>
 
             {(unifiedFilter !== 'ALL' || searchTerm) && (
@@ -388,7 +389,7 @@ export const OrdersView: React.FC = () => {
                 }}
                 className="text-[11px] font-bold text-[#0d9488] hover:text-[#04433d] underline cursor-pointer whitespace-nowrap"
               >
-                Reset Filter
+                {tr('Reset Filter')}
               </button>
             )}
 
@@ -419,15 +420,15 @@ export const OrdersView: React.FC = () => {
             <table className="admin-table w-full min-w-[980px]">
               <thead className="bg-[#04433d] text-white uppercase text-[11px] font-bold tracking-wider">
                 <tr>
-                  <th className="text-center whitespace-nowrap">Order ID</th>
-                  <th className="text-center whitespace-nowrap">Date</th>
-                  <th className="text-center whitespace-nowrap">Name</th>
-                  <th className="min-w-[210px] text-center whitespace-nowrap">Ordered Products</th>
-                  <th className="text-center whitespace-nowrap">Amount</th>
-                  <th className="text-center whitespace-nowrap">Payment Status</th>
-                  <th className="text-center whitespace-nowrap">Order Status</th>
-                  <th className="text-center whitespace-nowrap">Invoice</th>
-                  <th className="text-center whitespace-nowrap">Action</th>
+                  <th className="text-center whitespace-nowrap">{tr('Order ID')}</th>
+                  <th className="text-center whitespace-nowrap">{tr('Date')}</th>
+                  <th className="text-center whitespace-nowrap">{tr('Name')}</th>
+                  <th className="min-w-[210px] text-center whitespace-nowrap">{tr('Ordered Products')}</th>
+                  <th className="text-center whitespace-nowrap">{tr('Amount')}</th>
+                  <th className="text-center whitespace-nowrap">{tr('Payment Status')}</th>
+                  <th className="text-center whitespace-nowrap">{tr('Order Status')}</th>
+                  <th className="text-center whitespace-nowrap">{tr('Invoice')}</th>
+                  <th className="text-center whitespace-nowrap">{tr('Action')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-charcoal-300/20 font-medium text-xs">
@@ -435,8 +436,8 @@ export const OrdersView: React.FC = () => {
                   <tr>
                     <td colSpan={9} className="p-8 text-center text-charcoal-400">
                       <ShoppingBag className="w-8 h-8 mx-auto mb-2 text-charcoal-300" />
-                      <p className="font-semibold text-charcoal-600">No orders found matching criteria</p>
-                      <p className="text-[11px] text-charcoal-400 mt-0.5">Try clearing search or filter options</p>
+                      <p className="font-semibold text-charcoal-600">{tr('No orders found matching criteria')}</p>
+                      <p className="text-[11px] text-charcoal-400 mt-0.5">{tr('Try clearing search or filter options')}</p>
                     </td>
                   </tr>
                 ) : (
@@ -499,7 +500,7 @@ export const OrdersView: React.FC = () => {
                         <td className="py-3 px-3 text-center whitespace-nowrap">
                           <span className={`inline-flex items-center gap-1 text-[10px] font-extrabold px-2.5 py-0.5 rounded-full border ${getPaymentBadge(order.paymentStatus)}`}>
                             <CheckCircle className="w-3 h-3" />
-                            {order.paymentStatus}
+                            {tr(order.paymentStatus)}
                           </span>
                         </td>
 
@@ -510,7 +511,7 @@ export const OrdersView: React.FC = () => {
                               order.fulfillmentStatus
                             )}`}
                           >
-                            {order.fulfillmentStatus}
+                            {tr(order.fulfillmentStatus)}
                           </span>
                         </td>
 
@@ -523,7 +524,7 @@ export const OrdersView: React.FC = () => {
                             title="Generate Invoice"
                           >
                             <FileText className="w-3.5 h-3.5 text-[#0d9488]" />
-                            <span>Invoice</span>
+                            <span>{tr('Invoice')}</span>
                           </button>
                         </td>
 
@@ -729,52 +730,52 @@ export const OrdersView: React.FC = () => {
             <form onSubmit={handleEditSubmit} className="mt-4 space-y-4">
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="text-xs font-bold text-slate-700 block mb-1">Order Payment Status:</label>
+                  <label className="text-xs font-bold text-slate-700 block mb-1">{tr('Order Payment Status:')}</label>
                   <select
                     value={editStatus}
                     onChange={(e) => setEditStatus(e.target.value as BackendOrderStatus)}
                     className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl font-semibold focus:outline-hidden focus:border-[#0d9488]"
                   >
-                    <option value="PENDING">PENDING</option>
-                    <option value="PAID">PAID</option>
-                    <option value="CANCELLED">CANCELLED</option>
-                    <option value="FAILED">FAILED</option>
+                    <option value="PENDING">{tr('Pending')}</option>
+                    <option value="PAID">{tr('Paid')}</option>
+                    <option value="CANCELLED">{tr('Cancelled')}</option>
+                    <option value="FAILED">{tr('Failed')}</option>
                   </select>
                 </div>
 
                 <div>
-                  <label className="text-xs font-bold text-slate-700 block mb-1">Dispatch Status:</label>
+                  <label className="text-xs font-bold text-slate-700 block mb-1">{tr('Dispatch Status:')}</label>
                   <select
                     value={editDispatchStatus}
                     onChange={(e) => setEditDispatchStatus(e.target.value as BackendDispatchStatus)}
                     className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl font-semibold focus:outline-hidden focus:border-[#0d9488]"
                   >
-                    <option value="PENDING">CONFIRMED</option>
-                    <option value="SHIPPED">SHIPPED</option>
-                    <option value="DELIVERED">DELIVERED</option>
-                    <option value="CANCELLED">CANCELLED</option>
+                    <option value="PENDING">{tr('Confirmed')}</option>
+                    <option value="SHIPPED">{tr('Shipped')}</option>
+                    <option value="DELIVERED">{tr('Delivered')}</option>
+                    <option value="CANCELLED">{tr('Cancelled')}</option>
                   </select>
                 </div>
               </div>
 
               <div>
-                <label className="text-xs font-bold text-slate-700 block mb-1">Tracking Number:</label>
+                <label className="text-xs font-bold text-slate-700 block mb-1">{tr('Tracking Number:')}</label>
                 <input
                   type="text"
                   value={editTracking}
                   onChange={(e) => setEditTracking(e.target.value)}
-                  placeholder="Optional tracking number"
+                  placeholder={tr('Optional tracking number')}
                   className="w-full px-3 py-2 text-xs font-mono bg-slate-50 border border-slate-200 rounded-xl focus:outline-hidden focus:border-[#0d9488]"
                 />
               </div>
 
               <div>
-                <label className="text-xs font-bold text-slate-700 block mb-1">Courier / Dispatch Notes:</label>
+                <label className="text-xs font-bold text-slate-700 block mb-1">{tr('Courier / Dispatch Notes:')}</label>
                 <input
                   type="text"
                   value={editDispatchNotes}
                   onChange={(e) => setEditDispatchNotes(e.target.value)}
-                  placeholder="e.g., DTDC Express or special handling notes"
+                  placeholder={tr('e.g., DTDC Express or special handling notes')}
                   className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-hidden focus:border-[#0d9488]"
                 />
               </div>
@@ -786,14 +787,14 @@ export const OrdersView: React.FC = () => {
                   disabled={isUpdating}
                   className="px-4 py-2 text-xs font-bold text-slate-600 hover:bg-slate-100 rounded-xl cursor-pointer disabled:opacity-50"
                 >
-                  Cancel
+                  {tr('Cancel')}
                 </button>
                 <button
                   type="submit"
                   disabled={isUpdating}
                   className="px-5 py-2 text-xs font-bold bg-[#0d9488] hover:bg-[#0f766e] text-white rounded-xl shadow-md cursor-pointer disabled:opacity-60"
                 >
-                  {isUpdating ? 'Saving...' : 'Save Changes'}
+                  {isUpdating ? tr('Saving...') : tr('Save Changes')}
                 </button>
               </div>
             </form>
