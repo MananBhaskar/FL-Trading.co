@@ -32,6 +32,7 @@ import {
   ProfileChangeRequest,
   TourQualification,
   TourPackage,
+  TourClaim,
   FastTrackRewardClaim,
   PhysicalRewardMilestone,
   CompanyConfig,
@@ -122,6 +123,7 @@ interface AdminContextType {
   payouts: PayoutRequest[];
   tours: TourQualification[];
   tourPackages: TourPackage[];
+  tourClaims: TourClaim[];
   rewards: FastTrackRewardClaim[];
   rewardMilestones: PhysicalRewardMilestone[];
   companyConfig: CompanyConfig;
@@ -211,6 +213,10 @@ interface AdminContextType {
   isToursLoading: boolean;
   toursError: string | null;
   refreshTours: () => Promise<void>;
+  isTourClaimsLoading: boolean;
+  refreshTourClaims: () => Promise<void>;
+  approveTourClaim: (claimId: string, payload: { voucherCode?: string; notes?: string }) => Promise<boolean>;
+  rejectTourClaim: (claimId: string, notes: string) => Promise<boolean>;
   isRewardsLoading: boolean;
   rewardsError: string | null;
   refreshRewards: () => Promise<void>;
@@ -618,20 +624,44 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
     }
   };
 
+  const isMatchingAdminAssociate = (a: Associate, admin?: AdminUser | null): boolean => {
+    const adminEmail = (admin?.email || '').trim().toLowerCase();
+    const adminPhone = (admin?.phone || '').replace(/\D/g, '');
+    const aPhone = (a.phone || '').replace(/\D/g, '');
+    const aName = (a.name || '').trim().toLowerCase();
+    return Boolean(
+      (admin?.id && (String(a.dbId) === String(admin.id) || a.id === admin.id)) ||
+      (adminEmail && a.email?.trim().toLowerCase() === adminEmail) ||
+      (adminPhone && aPhone && (aPhone === adminPhone || aPhone.endsWith(adminPhone) || adminPhone.endsWith(aPhone))) ||
+      aName === 'super administrator' ||
+      aName.includes('super admin')
+    );
+  };
+
   const refreshAdminProfile = async (): Promise<void> => {
+    const attachAdminPassword = (profileData: AdminUser): AdminUser => {
+      const matched = associates.find(a => isMatchingAdminAssociate(a, profileData));
+      if (matched?.password && matched.password.trim() !== '') {
+        return { ...profileData, password: matched.password };
+      }
+      return profileData;
+    };
+
     const res = await adminAuthService.getProfile();
     if (res.success && res.data) {
-      setAdminUser(res.data);
+      const synced = attachAdminPassword(res.data);
+      setAdminUser(synced);
       if (typeof window !== 'undefined') {
-        localStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(res.data));
+        localStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(synced));
       }
       return;
     }
     const meRes = await adminAuthService.getMe();
     if (meRes.success && meRes.data) {
-      setAdminUser(meRes.data);
+      const synced = attachAdminPassword(meRes.data);
+      setAdminUser(synced);
       if (typeof window !== 'undefined') {
-        localStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(meRes.data));
+        localStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(synced));
       }
     }
   };
@@ -662,11 +692,54 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
     };
   };
 
+  const syncAdminPasswordToUsers = async (newPassword: string) => {
+    const matchedAdmins = associates.filter(a => isMatchingAdminAssociate(a, adminUser));
+    if (matchedAdmins.length > 0) {
+      setAssociates(prev => {
+        const updated = prev.map(a =>
+          isMatchingAdminAssociate(a, adminUser) ? { ...a, password: newPassword } : a
+        );
+        if (typeof window !== 'undefined') {
+          localStorage.setItem(STORAGE_KEYS.ASSOCIATES, JSON.stringify(updated));
+        }
+        return updated;
+      });
+
+      await Promise.all(
+        matchedAdmins.map(m =>
+          memberService
+            .updateMember(m.dbId ?? m.id, { password: newPassword })
+            .catch(() => undefined)
+        )
+      );
+    }
+  };
+
   const updateAdminProfile = async (updates: Partial<AdminUser>): Promise<boolean> => {
+    const previousPassword =
+      associates.find(a => isMatchingAdminAssociate(a, adminUser))?.password ||
+      adminUser?.password ||
+      '';
+
     const res = await adminAuthService.updateProfile(updates);
     if (res.success) {
+      if (updates.password && updates.password.trim()) {
+        const nextPwd = updates.password.trim();
+        await syncAdminPasswordToUsers(nextPwd);
+        if (previousPassword && previousPassword !== nextPwd) {
+          await adminAuthService.changePassword(previousPassword, nextPwd).catch(() => undefined);
+        }
+      }
+
       setAdminUser(prev => {
-        const updated = res.data || buildMergedAdminUser(prev, updates);
+        const base = res.data || buildMergedAdminUser(prev, updates);
+        const updated = updates.password
+          ? { ...base, password: updates.password }
+          : base.password
+            ? base
+            : prev?.password
+              ? { ...base, password: prev.password }
+              : base;
         if (typeof window !== 'undefined') {
           localStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(updated));
         }
@@ -680,6 +753,9 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
       res.statusCode === 404 ||
       /failed to fetch|network|econnrefused|abort|timed out/i.test(res.error || '');
     if (canFallback) {
+      if (updates.password && updates.password.trim()) {
+        await syncAdminPasswordToUsers(updates.password.trim());
+      }
       setAdminUser(prev => {
         const updated = buildMergedAdminUser(prev, updates);
         if (typeof window !== 'undefined') {
@@ -928,11 +1004,55 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
     return [];
   });
 
+  const [tourClaims, setTourClaims] = useState<TourClaim[]>([]);
+  const [isTourClaimsLoading, setIsTourClaimsLoading] = useState<boolean>(false);
+
+  const refreshTourClaims = async () => {
+    setIsTourClaimsLoading(true);
+    try {
+      const res = await tourService.getTourClaims();
+      if (res.success && Array.isArray(res.claims)) {
+        setTourClaims(res.claims);
+      }
+    } finally {
+      setIsTourClaimsLoading(false);
+    }
+  };
+
+  const approveTourClaim = async (
+    claimId: string,
+    payload: { voucherCode?: string; notes?: string }
+  ): Promise<boolean> => {
+    const res = await tourService.approveTourClaim(claimId, payload);
+    if (!res.success) {
+      showToast(res.error || 'Failed to approve tour claim', 'error');
+      return false;
+    }
+    await refreshTourClaims();
+    showToast(res.message || 'Tour claim approved and access granted!', 'success');
+    triggerConfetti();
+    return true;
+  };
+
+  const rejectTourClaim = async (claimId: string, notes: string): Promise<boolean> => {
+    const res = await tourService.rejectTourClaim(claimId, notes);
+    if (!res.success) {
+      showToast(res.error || 'Failed to reject tour claim', 'error');
+      return false;
+    }
+    await refreshTourClaims();
+    showToast(res.message || 'Tour claim rejected.', 'info');
+    return true;
+  };
+
   const refreshTours = async () => {
     setIsToursLoading(true);
     setToursError(null);
     try {
-      const res = await tourService.getTours();
+      const [res] = await Promise.all([
+        tourService.getTours(),
+        refreshTourClaims()
+      ]);
       if (res.success && res.data) {
         setIsApiConnected(true);
         if (Array.isArray(res.data.packages)) {
@@ -1013,6 +1133,17 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
         setIsApiConnected(true);
         if (!hasFilters && typeof window !== 'undefined') {
           localStorage.setItem(STORAGE_KEYS.ASSOCIATES, JSON.stringify(res.data));
+        }
+        const matchedAdmin = res.data.find(a => isMatchingAdminAssociate(a, adminUser));
+        if (matchedAdmin?.password && matchedAdmin.password.trim() !== '') {
+          setAdminUser(prev => {
+            if (!prev || prev.password === matchedAdmin.password) return prev;
+            const updated = { ...prev, password: matchedAdmin.password };
+            if (typeof window !== 'undefined') {
+              localStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(updated));
+            }
+            return updated;
+          });
         }
       } else if (!res.success && res.error) {
         setMembersError(res.error);
@@ -1629,6 +1760,16 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
       if (baseUpdated) {
         const merged = data.password ? { ...baseUpdated, password: data.password } : baseUpdated;
         upsertAssociateInState(merged);
+        if (data.password && isMatchingAdminAssociate(merged, adminUser)) {
+          setAdminUser(prev => {
+            if (!prev) return prev;
+            const updated = { ...prev, password: data.password };
+            if (typeof window !== 'undefined') {
+              localStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(updated));
+            }
+            return updated;
+          });
+        }
       }
       showToast(res.message || `User ${target?.name || id} updated!`, 'success');
       return true;
@@ -2798,12 +2939,12 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
       const updated = prev.map(r =>
         r.id === id
           ? {
-              ...r,
-              ...(res.data && 'associateId' in res.data ? res.data : {}),
-              status: nextStatus,
-              courierDetails: payload?.courierDetails || r.courierDetails,
-              notes: payload?.notes || r.notes
-            }
+            ...r,
+            ...(res.data && 'associateId' in res.data ? res.data : {}),
+            status: nextStatus,
+            courierDetails: payload?.courierDetails || r.courierDetails,
+            notes: payload?.notes || r.notes
+          }
           : r
       );
       if (typeof window !== 'undefined') {
@@ -3248,6 +3389,11 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
         isToursLoading,
         toursError,
         refreshTours,
+        tourClaims,
+        isTourClaimsLoading,
+        refreshTourClaims,
+        approveTourClaim,
+        rejectTourClaim,
         addReward,
         updateReward,
         deleteReward,

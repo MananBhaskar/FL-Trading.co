@@ -21,6 +21,7 @@ import {
 import { useAdmin } from '../context/AdminContext';
 import { TourQualification, TourPackage, RankType } from '../types';
 import { TablePagination } from './TablePagination';
+import { TourClaimsSection } from './TourClaimsSection';
 import { resolveTourImageUrl } from '../services/tourService';
 
 interface ToursViewProps {
@@ -105,6 +106,7 @@ export const ToursView: React.FC<ToursViewProps> = ({ onOpenCreateTour }) => {
   const {
     tours,
     tourPackages,
+    tourClaims,
     setCurrentTab,
     deleteTour,
     updateTourStatus,
@@ -121,9 +123,9 @@ export const ToursView: React.FC<ToursViewProps> = ({ onOpenCreateTour }) => {
     refreshTours();
   }, []);
 
-  // Active Sub-tab: 'tours' (Tour Packages catalog) vs 'winners' (Qualified Leaders list)
+  // Active Sub-tab: 'tours' (Tour Packages catalog), 'claims' (Tour Claim Requests), or 'winners' (Qualified Leaders list)
   // Default is 'tours' so when clicking on Leadership Tours ONLY tours are shown
-  const [activeTab, setActiveTab] = useState<'tours' | 'winners'>('tours');
+  const [activeTab, setActiveTab] = useState<'tours' | 'claims' | 'winners'>('tours');
 
   // Search & Filter for Tour Packages
   const [tourSearch, setTourSearch] = useState('');
@@ -362,6 +364,18 @@ export const ToursView: React.FC<ToursViewProps> = ({ onOpenCreateTour }) => {
 
               <button
                 type="button"
+                onClick={() => { setActiveTab('claims'); }}
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap shrink-0 ${activeTab === 'claims'
+                  ? 'bg-[#04433d] text-white shadow-2xs'
+                  : 'text-slate-600 hover:text-slate-900'
+                  }`}
+              >
+                <Ticket className="w-3.5 h-3.5 shrink-0" />
+                <span>Tour Claim Requests ({tourClaims.length})</span>
+              </button>
+
+              <button
+                type="button"
                 onClick={() => { setActiveTab('winners'); setWinnerPage(1); }}
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap shrink-0 ${activeTab === 'winners'
                   ? 'bg-[#04433d] text-white shadow-2xs'
@@ -549,7 +563,12 @@ export const ToursView: React.FC<ToursViewProps> = ({ onOpenCreateTour }) => {
         )}
 
         {/* ======================================================== */}
-        {/* TAB 2: WINNERS LIST (Qualified Leaders for Tours)        */}
+        {/* TAB 2: TOUR CLAIM REQUESTS (Live Member Claims)          */}
+        {/* ======================================================== */}
+        {activeTab === 'claims' && <TourClaimsSection />}
+
+        {/* ======================================================== */}
+        {/* TAB 3: WINNERS LIST (Qualified Leaders for Tours)        */}
         {/* ======================================================== */}
         {activeTab === 'winners' && (
           <div className="space-y-4 pt-2">

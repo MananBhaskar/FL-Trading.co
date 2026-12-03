@@ -14,6 +14,7 @@ import {
 import { useAdmin } from '../context/AdminContext';
 import { TourQualification, FastTrackRewardClaim } from '../types';
 import { TablePagination } from './TablePagination';
+import { TourClaimsSection } from './TourClaimsSection';
 
 interface ToursAndRewardsViewProps {
   onOpenCreateTour?: () => void;
@@ -30,6 +31,7 @@ export const ToursAndRewardsView: React.FC<ToursAndRewardsViewProps> = ({
 }) => {
   const {
     tours,
+    tourClaims,
     rewards,
     setCurrentTab,
     deleteTour,
@@ -37,6 +39,7 @@ export const ToursAndRewardsView: React.FC<ToursAndRewardsViewProps> = ({
     updateRewardStatus,
     approveRewardClaim,
     refreshRewards,
+    refreshTourClaims,
     deleteReward,
     setSelectedTour,
     setSelectedReward,
@@ -48,9 +51,10 @@ export const ToursAndRewardsView: React.FC<ToursAndRewardsViewProps> = ({
 
   useEffect(() => {
     refreshRewards();
+    refreshTourClaims();
   }, []);
 
-  const [activeTab, setActiveTab] = useState<'tours' | 'rewards'>(initialTab || toursSubTab || 'tours');
+  const [activeTab, setActiveTab] = useState<'tours' | 'tour-claims' | 'rewards'>(initialTab || toursSubTab || 'tours');
   const [editingTour, setEditingTour] = useState<TourQualification | null>(null);
   const [voucherInput, setVoucherInput] = useState('');
   const [editingReward, setEditingReward] = useState<FastTrackRewardClaim | null>(null);
@@ -160,6 +164,17 @@ export const ToursAndRewardsView: React.FC<ToursAndRewardsViewProps> = ({
               >
                 <Plane className="w-3.5 h-3.5" />
                 <span>Leadership Tours ({tours.length})</span>
+              </button>
+
+              <button
+                onClick={() => setActiveTab('tour-claims')}
+                className={`neu-btn px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${activeTab === 'tour-claims'
+                  ? 'bg-royal-700 text-white shadow-xs'
+                  : 'text-charcoal-700'
+                  }`}
+              >
+                <Plane className="w-3.5 h-3.5" />
+                <span>Tour Claim Requests ({tourClaims.length})</span>
               </button>
 
               <button
@@ -331,6 +346,9 @@ export const ToursAndRewardsView: React.FC<ToursAndRewardsViewProps> = ({
           />
         </div>
         )}
+
+        {/* Tour Claim Requests Tab Content */}
+        {activeTab === 'tour-claims' && <TourClaimsSection />}
 
         {/* Rewards Tab Content */}
         {activeTab === 'rewards' && (

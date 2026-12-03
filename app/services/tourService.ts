@@ -1,4 +1,4 @@
-import { TourQualification, TourPackage } from '../types';
+import { TourQualification, TourPackage, TourClaim } from '../types';
 
 export const getApiBase = () => {
   const isLocal = typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
@@ -67,6 +67,101 @@ export interface UploadTourImageResponse {
   data?: { url?: string; path?: string };
   error?: string;
 }
+
+export interface TourClaimsResponse {
+  success: boolean;
+  claims?: TourClaim[];
+  total?: number;
+  error?: string;
+}
+
+export interface TourClaimActionResponse {
+  success: boolean;
+  message?: string;
+  data?: TourClaim;
+  error?: string;
+}
+
+const formatTourDate = (val?: unknown): string | undefined => {
+  if (!val) return undefined;
+  const s = String(val);
+  const d = new Date(s);
+  if (Number.isNaN(d.getTime())) return s;
+  return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+};
+
+const normalizeTourClaimStatus = (rawStatus?: unknown): TourClaim['status'] => {
+  const s = String(rawStatus || '').trim().toUpperCase();
+  if (s === 'REJECTED' || s === 'DECLINED') return 'REJECTED';
+  if (s === 'DISPATCHED') return 'DISPATCHED';
+  if (s === 'APPROVED' || s === 'CONFIRMED' || s === 'GIVEN') return 'APPROVED';
+  return 'CLAIMED';
+};
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export const normalizeTourClaim = (raw: any): TourClaim => {
+  const userObj = raw?.user || raw?.member || raw?.associate || {};
+  const tourObj = raw?.tour || raw?.tourPackage || raw?.package || {};
+
+  const id = String(raw?.id ?? raw?._id ?? raw?.claimId ?? `TC-${Date.now()}`);
+  const claimNo = raw?.claimNo ? String(raw.claimNo) : undefined;
+  const memberCode = String(
+    raw?.memberCode ??
+    raw?.referralCode ??
+    raw?.associateId ??
+    userObj?.referralCode ??
+    userObj?.memberCode ??
+    raw?.memberId ??
+    'SSH-MEMBER'
+  );
+  const memberName = String(
+    raw?.memberName ??
+    raw?.associateName ??
+    raw?.userName ??
+    userObj?.name ??
+    userObj?.fullName ??
+    'Associate'
+  );
+  const mobile = raw?.mobile ?? raw?.phone ?? userObj?.phone ?? userObj?.mobile;
+  const destination = String(
+    raw?.destination ??
+    raw?.tourDestination ??
+    raw?.rewardTitle ??
+    tourObj?.destination ??
+    'Leadership Tour'
+  );
+  const duration = String(
+    raw?.duration ??
+    raw?.tourDuration ??
+    tourObj?.duration ??
+    'Lifetime Validity'
+  );
+  const requiredRank = String(
+    raw?.requiredRank ??
+    raw?.rank ??
+    tourObj?.rank ??
+    'Ruby'
+  );
+
+  return {
+    id,
+    claimNo,
+    memberId: raw?.memberId ? String(raw.memberId) : raw?.userId ? String(raw.userId) : undefined,
+    memberCode,
+    memberName,
+    mobile: mobile ? String(mobile) : undefined,
+    tourId: raw?.tourId ? String(raw.tourId) : tourObj?.id ? String(tourObj.id) : undefined,
+    destination,
+    duration,
+    requiredRank,
+    dispatchNotes: raw?.dispatchNotes ?? raw?.travelNotes ?? raw?.notes ?? undefined,
+    adminNotes: raw?.adminNotes ?? raw?.approvalNotes ?? raw?.rejectionReason ?? undefined,
+    voucherCode: raw?.voucherCode ?? raw?.travelVoucherNo ?? undefined,
+    status: normalizeTourClaimStatus(raw?.status),
+    claimedAt: formatTourDate(raw?.claimedAt ?? raw?.createdAt),
+    approvedAt: formatTourDate(raw?.approvedAt ?? raw?.updatedAt)
+  };
+};
 
 /**
  * Leadership Tours & Tour Packages CRUD Service (Swagger Aligned)
@@ -320,5 +415,125 @@ export const tourService = {
 
   async uploadTourImage(file: File): Promise<UploadTourImageResponse> {
     return this.uploadAdminImage(file, 'tours');
+  },
+
+  /**
+   * 8. GET Tour Claim Requests
+   * Endpoint: GET /api/admin/tours/claims
+   */
+  async getTourClaims(): Promise<TourClaimsResponse> {
+    try {
+      const base = getApiBase();
+      const res = await fetch(`${base}/api/admin/tours/claims`, {
+        method: 'GET',
+        headers: getAuthHeaders(true),
+        cache: 'no-store'
+      });
+
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data.error || data.message || `Server responded with status ${res.status}`);
+      }
+
+      const rawList = Array.isArray(data?.data?.claims)
+        ? data.data.claims
+        : Array.isArray(data?.data?.tours)
+        ? data.data.tours
+        : Array.isArray(data?.claims)
+        ? data.claims
+        : Array.isArray(data?.data)
+        ? data.data
+        : Array.isArray(data)
+        ? data
+        : [];
+
+      const claims = rawList.map(normalizeTourClaim);
+      return {
+        success: true,
+        claims,
+        total: Number(data?.data?.total ?? data?.total ?? claims.length)
+      };
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : String(err);
+      console.warn('[tourService.getTourClaims] Backend fetch failed:', msg);
+      return {
+        success: false,
+        error: msg || 'Failed to fetch tour claims from backend server'
+      };
+    }
+  },
+
+  /**
+   * 9. POST Approve Tour Claim & Grant Access
+   * Endpoint: POST /api/admin/tours/claims/:claimId/approve
+   */
+  async approveTourClaim(
+    claimId: string,
+    payload: { voucherCode?: string; notes?: string }
+  ): Promise<TourClaimActionResponse> {
+    try {
+      const base = getApiBase();
+      const res = await fetch(`${base}/api/admin/tours/claims/${encodeURIComponent(claimId)}/approve`, {
+        method: 'POST',
+        headers: getAuthHeaders(true),
+        body: JSON.stringify({
+          status: 'APPROVED',
+          ...(payload.voucherCode ? { voucherCode: payload.voucherCode } : {}),
+          ...(payload.notes ? { notes: payload.notes } : {})
+        })
+      });
+
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data.error || data.message || `Server responded with status ${res.status}`);
+      }
+      return {
+        success: true,
+        message: data.message || 'Tour claim approved and access granted!',
+        data: data.data ? normalizeTourClaim(data.data) : undefined
+      };
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : String(err);
+      console.warn(`[tourService.approveTourClaim] Failed for ID ${claimId}:`, msg);
+      return {
+        success: false,
+        error: msg || 'Failed to approve tour claim on backend server'
+      };
+    }
+  },
+
+  /**
+   * 10. POST Reject Tour Claim
+   * Endpoint: POST /api/admin/tours/claims/:claimId/approve
+   */
+  async rejectTourClaim(claimId: string, notes: string): Promise<TourClaimActionResponse> {
+    try {
+      const base = getApiBase();
+      const res = await fetch(`${base}/api/admin/tours/claims/${encodeURIComponent(claimId)}/approve`, {
+        method: 'POST',
+        headers: getAuthHeaders(true),
+        body: JSON.stringify({
+          status: 'REJECTED',
+          notes
+        })
+      });
+
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data.error || data.message || `Server responded with status ${res.status}`);
+      }
+      return {
+        success: true,
+        message: data.message || 'Tour claim rejected.',
+        data: data.data ? normalizeTourClaim(data.data) : undefined
+      };
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : String(err);
+      console.warn(`[tourService.rejectTourClaim] Failed for ID ${claimId}:`, msg);
+      return {
+        success: false,
+        error: msg || 'Failed to reject tour claim on backend server'
+      };
+    }
   }
 };
