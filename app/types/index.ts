@@ -239,6 +239,9 @@ export interface FastTrackRewardClaim {
   milestone: string;
   reward: string;
   rewardType?: string;
+  tourDestination?: string;
+  tripDuration?: string;
+  expiryPolicy?: string;
   category: string;
   value: string;
   status: 'Claimed' | 'Approved' | 'Dispatched' | 'Delivered';

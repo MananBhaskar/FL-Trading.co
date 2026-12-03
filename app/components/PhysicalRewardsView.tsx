@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { useAdmin } from '../context/AdminContext';
 import { FastTrackRewardClaim, PhysicalRewardMilestone } from '../types';
+import { isTourRewardClaim } from '../services/rewardService';
 import { TablePagination } from './TablePagination';
 
 interface PhysicalRewardsViewProps {
@@ -97,10 +98,10 @@ export const PhysicalRewardsView: React.FC<PhysicalRewardsViewProps> = ({ onOpen
     return filteredMilestones.slice(start, start + rewardPerPage);
   }, [filteredMilestones, rewardPage, rewardPerPage]);
 
-  // Filtered Winners List
+  // Filtered Winners List (strictly exclude tour claims)
   const filteredWinners = useMemo(() => {
     return (rewards || []).filter(rew => {
-      if (!rew) return false;
+      if (!rew || isTourRewardClaim(rew)) return false;
       const q = (winnerSearch || '').toLowerCase().trim();
       const aName = (rew.associateName || '').toLowerCase();
       const aId = (rew.associateId || '').toLowerCase();

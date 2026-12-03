@@ -41,10 +41,23 @@ const formatDateLabel = (val?: unknown): string | undefined => {
 };
 
 export const isTourRewardClaim = (claim: Partial<FastTrackRewardClaim>): boolean => {
+  const rewardType = String(claim.rewardType || '').trim().toUpperCase();
+  if (rewardType === 'LIFETIME_TOUR' || rewardType.includes('TOUR')) return true;
+  if (claim.tourDestination || claim.tripDuration) return true;
+
+  const expiry = String(claim.expiryPolicy || '').toLowerCase();
+  if (expiry.includes('never expires') || expiry.includes('lifetime') || expiry.includes('zero exp')) {
+    return true;
+  }
+
   const cat = String(claim.category || '').toLowerCase();
   const ms = String(claim.milestone || '').toLowerCase();
+  const val = String(claim.value || '').toLowerCase();
   const rew = String(claim.reward || '').toLowerCase();
+
   if (cat.includes('tour') || ms.includes('tour')) return true;
+  if (/\b\d+\s*nights?\s*\/\s*\d+\s*days?\b/i.test(val) || val.includes('lifetime')) return true;
+
   return /kasauli|shimla|manali|\bgoa\b|singapore|malaysia|europe/i.test(rew);
 };
 
@@ -65,15 +78,16 @@ export const mapRewardClaimToTourClaim = (c: FastTrackRewardClaim): import('../t
     Dispatched: 'DISPATCHED',
     Delivered: 'APPROVED',
   };
+  const destination = c.tourDestination || c.reward;
   return {
     id: c.id,
     claimNo: c.claimId,
     memberCode: c.associateId,
     memberName: c.associateName,
     mobile: c.associatePhone,
-    destination: c.reward,
-    duration: c.value && c.value !== '—' ? c.value : 'Lifetime Validity',
-    requiredRank: inferTourRankFromDestination(c.reward),
+    destination,
+    duration: c.tripDuration || (c.value && c.value !== '—' ? c.value : 'Lifetime Validity'),
+    requiredRank: inferTourRankFromDestination(destination),
     dispatchNotes: c.notes,
     voucherCode: c.courierDetails,
     status: statusMap[c.status] || 'CLAIMED',
@@ -84,7 +98,10 @@ export const mapRewardClaimToTourClaim = (c: FastTrackRewardClaim): import('../t
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const normalizeRewardClaim = (raw: any): FastTrackRewardClaim => {
   const userObj = raw?.user || raw?.member || raw?.associate || {};
-  const rewardObj = raw?.rewardDetails || raw?.milestoneDetails || {};
+  const rewardObj =
+    raw?.rewardDetails ||
+    raw?.milestoneDetails ||
+    (typeof raw?.reward === 'object' && raw?.reward !== null ? raw.reward : {});
 
   const id = String(raw?.id ?? raw?._id ?? raw?.claimId ?? raw?.claimNo ?? `CLM-${Date.now()}`);
   const claimId = raw?.claimNo ? String(raw.claimNo) : raw?.claimId ? String(raw.claimId) : undefined;
@@ -107,36 +124,63 @@ export const normalizeRewardClaim = (raw: any): FastTrackRewardClaim => {
     'Associate'
   );
   const associatePhone = raw?.associatePhone ?? raw?.phone ?? userObj?.phone;
-  const rewardType = raw?.rewardType ? String(raw.rewardType) : undefined;
+  const rawRewardType = raw?.rewardType ?? rewardObj?.category ?? rewardObj?.rewardType;
+  const rewardType = rawRewardType ? String(rawRewardType) : undefined;
+  const tourDestination =
+    raw?.tourDestination ??
+    raw?.destination ??
+    rewardObj?.tourDestination ??
+    rewardObj?.destination;
+  const tripDuration =
+    raw?.tripDuration ??
+    raw?.duration ??
+    rewardObj?.tripDuration ??
+    rewardObj?.duration;
+  const expiryPolicy =
+    raw?.expiryPolicy ??
+    raw?.expiry ??
+    rewardObj?.expiryPolicy ??
+    rewardObj?.expiry;
+  const isTourMeta =
+    String(rewardType || '').toUpperCase().includes('TOUR') ||
+    Boolean(tourDestination) ||
+    Boolean(tripDuration) ||
+    /never expires|lifetime|zero exp/i.test(String(expiryPolicy || ''));
+
   const milestone = String(
     raw?.milestone ??
     raw?.month ??
     rewardObj?.month ??
-    (rewardType === 'LIFETIME_TOUR' ? 'Lifetime Tour' : 'Milestone Reward')
+    (isTourMeta ? 'Lifetime Tour' : 'Milestone Reward')
   );
+  const rewardStr = typeof raw?.reward === 'string' ? raw.reward : undefined;
   const reward = String(
-    raw?.reward ??
+    rewardStr ??
+    tourDestination ??
     raw?.rewardTitle ??
     raw?.rewardName ??
     raw?.title ??
     rewardObj?.reward ??
     rewardObj?.title ??
+    rewardObj?.name ??
     raw?.rewardId ??
     'Reward Claim'
   );
   const category = String(
     raw?.category ??
     rewardObj?.category ??
-    (rewardType === 'LIFETIME_TOUR' ? 'Leadership Tour' : 'Physical Reward')
+    (isTourMeta ? 'Leadership Tour' : 'Physical Reward')
   );
-  const rawVal = raw?.value ?? rewardObj?.value ?? '';
-  const value = rawVal
-    ? String(rawVal).startsWith('₹')
-      ? String(rawVal)
-      : `₹${rawVal}`
+  const rawVal = raw?.value ?? rewardObj?.value ?? tripDuration ?? '';
+  const rawValStr = String(rawVal || '').trim();
+  const isNumericVal = /^\d[\d,]*(\.\d+)?$/.test(rawValStr);
+  const value = rawValStr
+    ? rawValStr.startsWith('₹') || !isNumericVal
+      ? rawValStr
+      : `₹${rawValStr}`
     : '—';
 
-  const status = normalizeClaimStatus(raw?.status);
+  const status = normalizeClaimStatus(raw?.status ?? raw?.claimStatus);
   const courierDetails =
     raw?.courierDetails ||
     raw?.dispatchDetails ||
@@ -153,6 +197,9 @@ export const normalizeRewardClaim = (raw: any): FastTrackRewardClaim => {
     milestone,
     reward,
     rewardType,
+    tourDestination: tourDestination ? String(tourDestination) : undefined,
+    tripDuration: tripDuration ? String(tripDuration) : undefined,
+    expiryPolicy: expiryPolicy ? String(expiryPolicy) : undefined,
     category,
     value,
     status,

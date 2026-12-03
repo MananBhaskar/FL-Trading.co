@@ -1010,17 +1010,29 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
   const refreshTourClaims = async () => {
     setIsTourClaimsLoading(true);
     try {
-      const res = await tourService.getTourClaims();
-      if (res.success && Array.isArray(res.claims) && res.claims.length > 0) {
-        setTourClaims(res.claims);
-        return;
+      const [res, claimsRes] = await Promise.all([
+        tourService.getTourClaims(),
+        rewardService.getRewardClaims(),
+      ]);
+
+      const directTourClaims =
+        res.success && Array.isArray(res.claims) ? res.claims : [];
+      const extractedTourClaims =
+        claimsRes.success && Array.isArray(claimsRes.claims)
+          ? claimsRes.claims.filter(isTourRewardClaim).map(mapRewardClaimToTourClaim)
+          : [];
+
+      const seen = new Set<string>();
+      const merged: TourClaim[] = [];
+      for (const tc of [...directTourClaims, ...extractedTourClaims]) {
+        const key = String(tc.claimNo || tc.id);
+        if (seen.has(key)) continue;
+        seen.add(key);
+        merged.push(tc);
       }
 
-      // Fallback: if /api/admin/tours/claims is 404 or empty, extract tour claims from /api/admin/rewards/claims
-      const claimsRes = await rewardService.getRewardClaims();
-      if (claimsRes.success && Array.isArray(claimsRes.claims)) {
-        const mappedTours = claimsRes.claims.filter(isTourRewardClaim).map(mapRewardClaimToTourClaim);
-        setTourClaims(mappedTours);
+      if (merged.length > 0 || res.success || claimsRes.success) {
+        setTourClaims(merged);
       }
     } finally {
       setIsTourClaimsLoading(false);
@@ -1122,9 +1134,10 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
           }
         }
         if (!claimsRes.success && Array.isArray(res.data.rewards)) {
-          setRewards(res.data.rewards);
+          const physicalOnly = res.data.rewards.filter(c => !isTourRewardClaim(c));
+          setRewards(physicalOnly);
           if (typeof window !== 'undefined') {
-            localStorage.setItem(STORAGE_KEYS.REWARDS, JSON.stringify(res.data.rewards));
+            localStorage.setItem(STORAGE_KEYS.REWARDS, JSON.stringify(physicalOnly));
           }
         }
       } else if (!res.success && res.error && !claimsRes.success) {
