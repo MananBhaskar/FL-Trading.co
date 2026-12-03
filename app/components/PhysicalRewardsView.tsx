@@ -58,6 +58,11 @@ export const PhysicalRewardsView: React.FC<PhysicalRewardsViewProps> = ({ onOpen
   const [editingReward, setEditingReward] = useState<FastTrackRewardClaim | null>(null);
   const [courierInput, setCourierInput] = useState('');
 
+  // Modal State for Approving Reward Claims
+  const [approvingReward, setApprovingReward] = useState<FastTrackRewardClaim | null>(null);
+  const [approveCourierInput, setApproveCourierInput] = useState('');
+  const [approveNotesInput, setApproveNotesInput] = useState('');
+
   // Delete Confirmation Cards
   const [milestoneToDelete, setMilestoneToDelete] = useState<PhysicalRewardMilestone | null>(null);
   const [winnerToDelete, setWinnerToDelete] = useState<FastTrackRewardClaim | null>(null);
@@ -67,13 +72,14 @@ export const PhysicalRewardsView: React.FC<PhysicalRewardsViewProps> = ({ onOpen
       if (e.key === 'Escape') {
         setMilestoneToDelete(null);
         setWinnerToDelete(null);
+        setApprovingReward(null);
       }
     };
-    if (milestoneToDelete || winnerToDelete) {
+    if (milestoneToDelete || winnerToDelete || approvingReward) {
       window.addEventListener('keydown', handleKeyDown);
     }
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [milestoneToDelete, winnerToDelete]);
+  }, [milestoneToDelete, winnerToDelete, approvingReward]);
 
   // Pagination
   const [rewardPage, setRewardPage] = useState<number>(1);
@@ -172,11 +178,25 @@ export const PhysicalRewardsView: React.FC<PhysicalRewardsViewProps> = ({ onOpen
     setEditingReward(null);
   };
 
-  const handleApproveClaim = async (rew: FastTrackRewardClaim) => {
-    if (approvingClaimId) return;
-    setApprovingClaimId(rew.id);
+  const openApproveModal = (rew: FastTrackRewardClaim) => {
+    setApprovingReward(rew);
+    setApproveCourierInput(rew.courierDetails || '');
+    setApproveNotesInput(rew.notes || '');
+  };
+
+  const handleApproveClaim = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!approvingReward || approvingClaimId) return;
+    setApprovingClaimId(approvingReward.id);
     try {
-      await approveRewardClaim(rew.id);
+      const ok = await approveRewardClaim(approvingReward.id, {
+        status: 'APPROVED',
+        ...(approveCourierInput.trim() ? { courierDetails: approveCourierInput.trim() } : {}),
+        ...(approveNotesInput.trim() ? { notes: approveNotesInput.trim() } : {}),
+      });
+      if (ok) {
+        setApprovingReward(null);
+      }
     } finally {
       setApprovingClaimId(null);
     }
@@ -548,7 +568,7 @@ export const PhysicalRewardsView: React.FC<PhysicalRewardsViewProps> = ({ onOpen
                                 <button
                                   type="button"
                                   disabled={approvingClaimId === rew.id}
-                                  onClick={() => handleApproveClaim(rew)}
+                                  onClick={() => openApproveModal(rew)}
                                   className="px-2 py-1 text-[11px] font-bold text-emerald-800 hover:text-emerald-950 bg-emerald-50 border border-emerald-200/80 rounded-xl cursor-pointer shadow-2xs transition-all disabled:opacity-60 disabled:cursor-not-allowed"
                                   title="Approve and mark reward as given"
                                 >
@@ -613,6 +633,82 @@ export const PhysicalRewardsView: React.FC<PhysicalRewardsViewProps> = ({ onOpen
           </div>
         )}
       </div>
+
+      {/* Approve Reward Claim Modal */}
+      {approvingReward && (
+        <div
+          className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center z-50 p-4"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setApprovingReward(null);
+          }}
+        >
+          <div className="bg-white rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl border border-slate-200/90 animate-in fade-in-50 zoom-in-95">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+              <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
+                <CheckCircle className="w-5 h-5 text-emerald-600" />
+                <span>Approve Reward Claim</span>
+              </h3>
+              <button
+                type="button"
+                onClick={() => setApprovingReward(null)}
+                className="p-1 text-slate-400 hover:text-slate-700 rounded-lg cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <p className="text-xs text-slate-500 mt-3">
+              Associate: <strong>{approvingReward.associateName}</strong> ({approvingReward.associateId}) •{' '}
+              <strong>{approvingReward.reward}</strong>
+            </p>
+
+            <form onSubmit={handleApproveClaim} className="mt-4 space-y-4">
+              <div>
+                <label className="text-xs font-bold text-slate-700 block mb-1">
+                  Courier / Reference Details (Optional)
+                </label>
+                <input
+                  type="text"
+                  value={approveCourierInput}
+                  onChange={(e) => setApproveCourierInput(e.target.value)}
+                  placeholder="e.g. Handed over at summit / DTDC892019IN"
+                  className="w-full px-3.5 py-2.5 text-xs bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/20 focus:outline-none transition-all shadow-xs"
+                />
+              </div>
+
+              <div>
+                <label className="text-xs font-bold text-slate-700 block mb-1">
+                  Approval Notes (Optional)
+                </label>
+                <textarea
+                  rows={3}
+                  value={approveNotesInput}
+                  onChange={(e) => setApproveNotesInput(e.target.value)}
+                  placeholder="e.g. Verified milestone achievement and approved for fulfillment..."
+                  className="w-full px-3.5 py-2.5 text-xs bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/20 focus:outline-none transition-all shadow-xs"
+                />
+              </div>
+
+              <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-200">
+                <button
+                  type="button"
+                  onClick={() => setApprovingReward(null)}
+                  className="px-4 py-2 text-xs font-bold text-slate-600 hover:bg-slate-100 rounded-xl border border-slate-300 cursor-pointer shadow-xs transition-colors"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={approvingClaimId === approvingReward.id}
+                  className="px-5 py-2.5 text-xs font-bold bg-gradient-to-r from-[#04433d] to-[#0d9488] hover:from-[#032e29] hover:to-[#0f766e] text-white rounded-xl shadow-md cursor-pointer transition-all disabled:opacity-60"
+                >
+                  {approvingClaimId === approvingReward.id ? 'Approving...' : 'Approve & Mark Given'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
 
       {/* Reward Dispatch Modal */}
       {editingReward && (
