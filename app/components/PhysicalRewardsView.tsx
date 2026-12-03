@@ -523,15 +523,6 @@ export const PhysicalRewardsView: React.FC<PhysicalRewardsViewProps> = ({ onOpen
 
                         <td className="py-2.5 px-2 text-center whitespace-nowrap">
                           <div className="flex items-center justify-center gap-1">
-                            <button
-                              onClick={() => handleEditWinner(rew)}
-                              className="px-2 py-1 rounded-xl text-[11px] font-bold text-teal-700 hover:text-teal-900 bg-teal-50 border border-teal-200/80 cursor-pointer flex items-center gap-1 shadow-2xs transition-all"
-                              title="Edit Winner Claim"
-                            >
-                              <Edit2 className="w-3.5 h-3.5 text-teal-600" />
-                              <span>Edit</span>
-                            </button>
-
                             {rew.status === 'Claimed' && (
                               <button
                                 onClick={() => {

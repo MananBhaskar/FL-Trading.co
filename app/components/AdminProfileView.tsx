@@ -12,7 +12,9 @@ import {
   RefreshCw,
   Building2,
   ArrowLeft,
-  Globe
+  Globe,
+  Eye,
+  EyeOff
 } from 'lucide-react';
 import { useAdmin } from '../context/AdminContext';
 import { isValidEmail, isValidPhone } from '../utils/validation';
@@ -54,6 +56,7 @@ export const AdminProfileView: React.FC<AdminProfileViewProps> = ({ onBack }) =>
 
   const [isSavingLeft, setIsSavingLeft] = useState(false);
   const [isSavingRight, setIsSavingRight] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
   const [leftErrors, setLeftErrors] = useState<Record<string, string>>({});
   const [rightErrors, setRightErrors] = useState<Record<string, string>>({});
 
@@ -359,24 +362,34 @@ export const AdminProfileView: React.FC<AdminProfileViewProps> = ({ onBack }) =>
                 )}
               </div>
 
-              {/* Single Password Field (Always Masked) */}
+              {/* Single Password Field with Eye Toggle */}
               <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
                 <label className="text-slate-600 font-semibold flex items-center gap-1.5 mb-1">
                   <Lock className="w-3.5 h-3.5 text-slate-400" />
                   <span>{tr('Password')}</span>
                 </label>
-                <input
-                  type="password"
-                  value={leftForm.password}
-                  onChange={(e) => {
-                    setLeftErrors((p) => ({ ...p, password: '' }));
-                    setLeftForm({ ...leftForm, password: e.target.value });
-                  }}
-                  placeholder={tr('Enter password (min 6 characters to update)')}
-                  className={`w-full px-3 py-2 text-sm font-mono font-medium text-slate-900 bg-white border rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-600 transition-all ${
-                    leftErrors.password ? 'border-rose-500 bg-rose-50/40' : 'border-slate-300'
-                  }`}
-                />
+                <div className="relative">
+                  <input
+                    type={showPassword ? 'text' : 'password'}
+                    value={leftForm.password}
+                    onChange={(e) => {
+                      setLeftErrors((p) => ({ ...p, password: '' }));
+                      setLeftForm({ ...leftForm, password: e.target.value });
+                    }}
+                    placeholder={tr('Enter password (min 6 characters to update)')}
+                    className={`w-full pl-3 pr-10 py-2 text-sm font-mono font-medium text-slate-900 bg-white border rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-600 transition-all ${
+                      leftErrors.password ? 'border-rose-500 bg-rose-50/40' : 'border-slate-300'
+                    }`}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((prev) => !prev)}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 cursor-pointer"
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  >
+                    {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  </button>
+                </div>
                 {leftErrors.password && (
                   <p className="text-[11px] font-semibold text-rose-600 mt-1">{leftErrors.password}</p>
                 )}
