@@ -466,7 +466,7 @@ export const PhysicalRewardsView: React.FC<PhysicalRewardsViewProps> = ({ onOpen
                   <thead className="bg-[#04433d] text-white uppercase text-[11px] font-bold tracking-wider">
                     <tr>
                       <th className="w-[12%] text-center whitespace-nowrap">Claim ID</th>
-                      <th className="w-[22%] text-center whitespace-nowrap">Winner Associate</th>
+                      <th className="w-[22%] text-left whitespace-nowrap">Winner Associate</th>
                       <th className="w-[14%] text-center whitespace-nowrap">Milestone Won</th>
                       <th className="w-[22%] text-center whitespace-nowrap">Reward Item</th>
                       <th className="w-[12%] text-center whitespace-nowrap">Category</th>
@@ -492,8 +492,8 @@ export const PhysicalRewardsView: React.FC<PhysicalRewardsViewProps> = ({ onOpen
                           {rew.claimId || rew.id}
                         </td>
 
-                        <td className="py-2.5 px-2.5 text-center">
-                          <div className="flex items-center justify-center gap-2">
+                        <td className="py-2.5 px-2.5 text-left">
+                          <div className="flex items-center justify-start gap-2">
                             <div className="w-7 h-7 rounded-full bg-gradient-to-tr from-teal-600 to-teal-400 text-white flex items-center justify-center font-bold text-[11px] shadow-xs shrink-0">
                               {(rew.associateName || 'A').charAt(0).toUpperCase()}
                             </div>

@@ -27,6 +27,7 @@ export const AdminProfileView: React.FC<AdminProfileViewProps> = ({ onBack }) =>
   const {
     adminUser,
     refreshAdminProfile,
+    refreshMembers,
     updateAdminProfile,
     refreshSettings,
     updateCompanyConfig,
@@ -40,6 +41,7 @@ export const AdminProfileView: React.FC<AdminProfileViewProps> = ({ onBack }) =>
 
   useEffect(() => {
     void refreshAdminProfile();
+    void refreshMembers();
     void refreshSettings();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);

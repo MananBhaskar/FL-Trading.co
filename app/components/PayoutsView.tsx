@@ -848,38 +848,6 @@ export const PayoutsView: React.FC = () => {
                   All ({payouts.length})
                 </button>
               </div>
-
-              {/* Weekly Commission Closing Strip (GET /weekly-closing/preview & POST /weekly-closing/run) */}
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-3.5 sm:px-4 py-2.5 rounded-2xl bg-teal-50/80 border border-teal-200 text-xs">
-                <div className="flex items-center gap-2 text-[#04433d] flex-wrap">
-                  <CalendarClock className="w-4 h-4 text-[#0d9488] shrink-0" />
-                  <span>
-                    Weekly Closing Preview:{' '}
-                    <strong>
-                      ₹{Number(weeklyClosingPreview?.totalPayoutAmount ?? 0).toLocaleString('en-IN')}
-                    </strong>{' '}
-                    ({weeklyClosingPreview?.eligibleMembersCount ?? 0} members /{' '}
-                    {weeklyClosingPreview?.eligibleCommissionsCount ?? 0} commissions)
-                  </span>
-                  <div className="flex items-center gap-1.5 flex-wrap ml-0 sm:ml-1 mt-1 sm:mt-0">
-                    <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">
-                      Claimable (≥ ₹1,000): {claimableCount}
-                    </span>
-                    <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-200">
-                      Carried Forward (&lt; ₹1,000): {carriedForwardCount}
-                    </span>
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  disabled={isRunningClosing}
-                  onClick={handleRunWeeklyClosing}
-                  className="w-full sm:w-auto justify-center px-3.5 py-1.5 rounded-xl text-[11px] font-bold bg-[#04433d] hover:bg-[#065f56] text-white cursor-pointer disabled:opacity-60 flex items-center gap-1.5 shadow-xs transition-all shrink-0"
-                >
-                  {isRunningClosing && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
-                  <span>{isRunningClosing ? 'Executing...' : 'Run Weekly Closing'}</span>
-                </button>
-              </div>
             </div>
 
             {selectedPayoutIds.length > 0 && (

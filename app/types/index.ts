@@ -199,6 +199,25 @@ export interface TourQualification {
   highlights?: string[];
 }
 
+export interface TourClaim {
+  id: string;
+  claimNo?: string;
+  memberId?: string;
+  memberCode: string;
+  memberName: string;
+  mobile?: string;
+  tourId?: string;
+  destination: string;
+  duration: string;
+  requiredRank: string;
+  dispatchNotes?: string;
+  adminNotes?: string;
+  voucherCode?: string;
+  status: 'CLAIMED' | 'APPROVED' | 'DISPATCHED' | 'REJECTED';
+  claimedAt?: string;
+  approvedAt?: string;
+}
+
 export interface PhysicalRewardMilestone {
   id: string;
   month: string;
