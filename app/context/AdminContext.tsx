@@ -226,6 +226,7 @@ interface AdminContextType {
   updateReward: (id: string, updates: Partial<FastTrackRewardClaim>) => void;
   deleteReward: (id: string) => Promise<boolean>;
   updateRewardStatus: (id: string, status: FastTrackRewardClaim['status'], courierDetails?: string) => void;
+  approveRewardClaim: (id: string, payload?: { status?: string; courierDetails?: string; notes?: string }) => Promise<boolean>;
   addRewardMilestone: (data: Partial<PhysicalRewardMilestone>) => void;
   updateRewardMilestone: (id: string, updates: Partial<PhysicalRewardMilestone>) => void;
   deleteRewardMilestone: (id: string) => void;
@@ -960,7 +961,11 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
     setIsRewardsLoading(true);
     setRewardsError(null);
     try {
-      const res = await rewardService.getRewards();
+      const [res, claimsRes] = await Promise.all([
+        rewardService.getRewards(),
+        rewardService.getRewardClaims()
+      ]);
+
       if (res.success && res.data) {
         if (Array.isArray(res.data.milestones)) {
           setRewardMilestones(res.data.milestones);
@@ -968,14 +973,23 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
             localStorage.setItem(STORAGE_KEYS.REWARD_MILESTONES, JSON.stringify(res.data.milestones));
           }
         }
-        if (Array.isArray(res.data.rewards)) {
+        if (!claimsRes.success && Array.isArray(res.data.rewards)) {
           setRewards(res.data.rewards);
           if (typeof window !== 'undefined') {
             localStorage.setItem(STORAGE_KEYS.REWARDS, JSON.stringify(res.data.rewards));
           }
         }
-      } else if (!res.success && res.error) {
+      } else if (!res.success && res.error && !claimsRes.success) {
         setRewardsError(res.error);
+      }
+
+      if (claimsRes.success && Array.isArray(claimsRes.claims)) {
+        setRewards(claimsRes.claims);
+        if (typeof window !== 'undefined') {
+          localStorage.setItem(STORAGE_KEYS.REWARDS, JSON.stringify(claimsRes.claims));
+        }
+      } else if (!claimsRes.success && claimsRes.error && !res.success) {
+        setRewardsError(claimsRes.error);
       }
     } catch (err: unknown) {
       setRewardsError(err instanceof Error ? err.message : 'Failed to fetch rewards');
@@ -2767,6 +2781,42 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
     showToast(`Fast-Track reward status updated to ${status}`, 'success');
   };
 
+  const approveRewardClaim = async (
+    id: string,
+    payload?: { status?: string; courierDetails?: string; notes?: string }
+  ): Promise<boolean> => {
+    const res = await rewardService.approveRewardClaim(id, payload);
+    if (!res.success) {
+      showToast(res.error || 'Failed to approve reward claim', 'error');
+      return false;
+    }
+
+    setRewards(prev => {
+      const nextStatus: FastTrackRewardClaim['status'] =
+        (res.data && 'status' in res.data && res.data.status) ||
+        (payload?.courierDetails ? 'Dispatched' : 'Delivered');
+      const updated = prev.map(r =>
+        r.id === id
+          ? {
+              ...r,
+              ...(res.data && 'associateId' in res.data ? res.data : {}),
+              status: nextStatus,
+              courierDetails: payload?.courierDetails || r.courierDetails,
+              notes: payload?.notes || r.notes
+            }
+          : r
+      );
+      if (typeof window !== 'undefined') {
+        localStorage.setItem(STORAGE_KEYS.REWARDS, JSON.stringify(updated));
+      }
+      return updated;
+    });
+
+    showToast(res.message || 'Reward claim approved and marked as given!', 'success');
+    triggerConfetti();
+    return true;
+  };
+
   const addRewardMilestone = (data: Partial<PhysicalRewardMilestone>) => {
     const newId = `prm-${Date.now()}`;
     const newMilestone: PhysicalRewardMilestone = {
@@ -3202,6 +3252,7 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
         updateReward,
         deleteReward,
         updateRewardStatus,
+        approveRewardClaim,
         addRewardMilestone,
         updateRewardMilestone,
         deleteRewardMilestone,

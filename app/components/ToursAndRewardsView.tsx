@@ -35,12 +35,20 @@ export const ToursAndRewardsView: React.FC<ToursAndRewardsViewProps> = ({
     deleteTour,
     updateTourStatus,
     updateRewardStatus,
+    approveRewardClaim,
+    refreshRewards,
     deleteReward,
     setSelectedTour,
     setSelectedReward,
     toursSubTab,
     setToursSubTab
   } = useAdmin();
+
+  const [approvingClaimId, setApprovingClaimId] = useState<string | null>(null);
+
+  useEffect(() => {
+    refreshRewards();
+  }, []);
 
   const [activeTab, setActiveTab] = useState<'tours' | 'rewards'>(initialTab || toursSubTab || 'tours');
   const [editingTour, setEditingTour] = useState<TourQualification | null>(null);
@@ -114,6 +122,16 @@ export const ToursAndRewardsView: React.FC<ToursAndRewardsViewProps> = ({
     if (!editingReward) return;
     updateRewardStatus(editingReward.id, 'Dispatched', courierInput || 'DTDC Surface Express');
     setEditingReward(null);
+  };
+
+  const handleApproveClaim = async (rew: FastTrackRewardClaim) => {
+    if (approvingClaimId) return;
+    setApprovingClaimId(rew.id);
+    try {
+      await approveRewardClaim(rew.id);
+    } finally {
+      setApprovingClaimId(null);
+    }
   };
 
   return (
@@ -334,7 +352,7 @@ export const ToursAndRewardsView: React.FC<ToursAndRewardsViewProps> = ({
                 {paginatedRewards.map((rew) => (
                   <tr key={rew.id} className="hover:bg-white/60 transition-colors">
                     <td className="p-4 font-mono font-bold text-charcoal-700 text-xs">
-                      {rew.id}
+                      {rew.claimId || rew.id}
                     </td>
 
                     <td className="p-4">
@@ -349,7 +367,10 @@ export const ToursAndRewardsView: React.FC<ToursAndRewardsViewProps> = ({
                     </td>
 
                     <td className="p-4 font-bold text-charcoal-900">
-                      {rew.reward}
+                      <p>{rew.reward}</p>
+                      {rew.notes && (
+                        <p className="text-[10px] font-normal text-charcoal-500 mt-0.5">{rew.notes}</p>
+                      )}
                     </td>
 
                     <td className="p-4 whitespace-nowrap">
@@ -358,7 +379,7 @@ export const ToursAndRewardsView: React.FC<ToursAndRewardsViewProps> = ({
 
                     <td className="p-4 text-center whitespace-nowrap">
                       <span
-                        className={`inline-block text-[10px] font-extrabold px-2.5 py-0.5 rounded-full border ${rew.status === 'Delivered'
+                        className={`inline-block text-[10px] font-extrabold px-2.5 py-0.5 rounded-full border ${rew.status === 'Delivered' || rew.status === 'Approved'
                           ? 'bg-emerald-100 text-emerald-800 border-emerald-200'
                           : rew.status === 'Dispatched'
                             ? 'bg-blue-100 text-blue-800 border-blue-200'
@@ -388,18 +409,28 @@ export const ToursAndRewardsView: React.FC<ToursAndRewardsViewProps> = ({
                         </button>
 
                         {rew.status === 'Claimed' && (
-                          <button
-                            onClick={() => {
-                              setEditingReward(rew);
-                              setCourierInput('Delhivery Safe Express (DEL9021920IN)');
-                            }}
-                            className="neu-btn px-2.5 py-1 text-xs font-bold text-amber-700 hover:text-amber-900 rounded-xl cursor-pointer"
-                          >
-                            Dispatch
-                          </button>
+                          <>
+                            <button
+                              type="button"
+                              disabled={approvingClaimId === rew.id}
+                              onClick={() => handleApproveClaim(rew)}
+                              className="neu-btn px-2.5 py-1 text-xs font-bold text-emerald-700 hover:text-emerald-900 rounded-xl cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+                            >
+                              {approvingClaimId === rew.id ? 'Approving...' : 'Approve / Mark Given'}
+                            </button>
+                            <button
+                              onClick={() => {
+                                setEditingReward(rew);
+                                setCourierInput('Delhivery Safe Express (DEL9021920IN)');
+                              }}
+                              className="neu-btn px-2.5 py-1 text-xs font-bold text-amber-700 hover:text-amber-900 rounded-xl cursor-pointer"
+                            >
+                              Dispatch
+                            </button>
+                          </>
                         )}
 
-                        {rew.status === 'Dispatched' && (
+                        {(rew.status === 'Dispatched' || rew.status === 'Approved') && (
                           <button
                             onClick={() => updateRewardStatus(rew.id, 'Delivered')}
                             className="neu-btn px-2.5 py-1 text-xs font-bold text-emerald-700 hover:text-emerald-900 rounded-xl cursor-pointer"

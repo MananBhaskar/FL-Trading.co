@@ -29,6 +29,7 @@ export const PhysicalRewardsView: React.FC<PhysicalRewardsViewProps> = ({ onOpen
     rewardMilestones,
     setCurrentTab,
     updateRewardStatus,
+    approveRewardClaim,
     deleteReward,
     deleteRewardMilestone,
     setSelectedReward,
@@ -37,6 +38,8 @@ export const PhysicalRewardsView: React.FC<PhysicalRewardsViewProps> = ({ onOpen
     isRewardsLoading,
     tr
   } = useAdmin();
+
+  const [approvingClaimId, setApprovingClaimId] = useState<string | null>(null);
 
   useEffect(() => {
     refreshRewards();
@@ -168,8 +171,18 @@ export const PhysicalRewardsView: React.FC<PhysicalRewardsViewProps> = ({ onOpen
     setEditingReward(null);
   };
 
+  const handleApproveClaim = async (rew: FastTrackRewardClaim) => {
+    if (approvingClaimId) return;
+    setApprovingClaimId(rew.id);
+    try {
+      await approveRewardClaim(rew.id);
+    } finally {
+      setApprovingClaimId(null);
+    }
+  };
+
   const pendingDispatches = rewards.filter(r => r.status === 'Claimed').length;
-  const deliveredCount = rewards.filter(r => r.status === 'Delivered').length;
+  const deliveredCount = rewards.filter(r => r.status === 'Delivered' || r.status === 'Approved').length;
 
   return (
     <div className="space-y-4 sm:space-y-6 min-w-0 max-w-full">
@@ -423,9 +436,10 @@ export const PhysicalRewardsView: React.FC<PhysicalRewardsViewProps> = ({ onOpen
                 >
                   <option value="ALL">All Winners ({rewards.length})</option>
                   <optgroup label="── Dispatch Status ──">
-                    <option value="Claimed">Claimed (Pending Dispatch)</option>
+                    <option value="Claimed">Claimed (Pending Approval)</option>
+                    <option value="Approved">Approved</option>
                     <option value="Dispatched">Dispatched in Transit</option>
-                    <option value="Delivered">Delivered</option>
+                    <option value="Delivered">Delivered / Given</option>
                   </optgroup>
                 </select>
 
@@ -475,7 +489,7 @@ export const PhysicalRewardsView: React.FC<PhysicalRewardsViewProps> = ({ onOpen
                     paginatedWinners.map(rew => (
                       <tr key={rew.id} className="hover:bg-white/60 transition-colors">
                         <td className="py-2.5 px-2 text-center font-mono font-bold text-charcoal-700 text-xs">
-                          {rew.id}
+                          {rew.claimId || rew.id}
                         </td>
 
                         <td className="py-2.5 px-2.5 text-center">
@@ -497,7 +511,12 @@ export const PhysicalRewardsView: React.FC<PhysicalRewardsViewProps> = ({ onOpen
                         </td>
 
                         <td className="py-2.5 px-2 text-center font-bold text-charcoal-900 text-xs">
-                          {rew.reward}
+                          <p>{rew.reward}</p>
+                          {rew.notes && (
+                            <p className="text-[10px] font-normal text-charcoal-500 mt-0.5 max-w-[200px] mx-auto truncate" title={rew.notes}>
+                              {rew.notes}
+                            </p>
+                          )}
                         </td>
 
                         <td className="py-2.5 px-2 text-center whitespace-nowrap">
@@ -507,7 +526,7 @@ export const PhysicalRewardsView: React.FC<PhysicalRewardsViewProps> = ({ onOpen
                         <td className="py-2.5 px-2 text-center whitespace-nowrap">
                           <span
                             className={`inline-block text-[9px] font-extrabold px-2 py-0.5 rounded-full border ${
-                              rew.status === 'Delivered'
+                              rew.status === 'Delivered' || rew.status === 'Approved'
                                 ? 'bg-emerald-100 text-emerald-800 border-emerald-200'
                                 : rew.status === 'Dispatched'
                                 ? 'bg-blue-100 text-blue-800 border-blue-200'
@@ -523,29 +542,33 @@ export const PhysicalRewardsView: React.FC<PhysicalRewardsViewProps> = ({ onOpen
 
                         <td className="py-2.5 px-2 text-center whitespace-nowrap">
                           <div className="flex items-center justify-center gap-1">
-                            <button
-                              onClick={() => handleEditWinner(rew)}
-                              className="px-2 py-1 rounded-xl text-[11px] font-bold text-teal-700 hover:text-teal-900 bg-teal-50 border border-teal-200/80 cursor-pointer flex items-center gap-1 shadow-2xs transition-all"
-                              title="Edit Winner Claim"
-                            >
-                              <Edit2 className="w-3.5 h-3.5 text-teal-600" />
-                              <span>Edit</span>
-                            </button>
-
                             {rew.status === 'Claimed' && (
-                              <button
-                                onClick={() => {
-                                  setEditingReward(rew);
-                                  setCourierInput('Delhivery Safe Express (DEL9021920IN)');
-                                }}
-                                className="px-2 py-1 text-[11px] font-bold text-amber-800 hover:text-amber-950 bg-amber-50 border border-amber-200/80 rounded-xl cursor-pointer shadow-2xs transition-all"
-                              >
-                                Dispatch
-                              </button>
+                              <>
+                                <button
+                                  type="button"
+                                  disabled={approvingClaimId === rew.id}
+                                  onClick={() => handleApproveClaim(rew)}
+                                  className="px-2 py-1 text-[11px] font-bold text-emerald-800 hover:text-emerald-950 bg-emerald-50 border border-emerald-200/80 rounded-xl cursor-pointer shadow-2xs transition-all disabled:opacity-60 disabled:cursor-not-allowed"
+                                  title="Approve and mark reward as given"
+                                >
+                                  {approvingClaimId === rew.id ? 'Approving...' : 'Approve / Mark Given'}
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setEditingReward(rew);
+                                    setCourierInput('Delhivery Safe Express (DEL9021920IN)');
+                                  }}
+                                  className="px-2 py-1 text-[11px] font-bold text-amber-800 hover:text-amber-950 bg-amber-50 border border-amber-200/80 rounded-xl cursor-pointer shadow-2xs transition-all"
+                                >
+                                  Dispatch
+                                </button>
+                              </>
                             )}
 
-                            {rew.status === 'Dispatched' && (
+                            {(rew.status === 'Dispatched' || rew.status === 'Approved') && (
                               <button
+                                type="button"
                                 onClick={() => updateRewardStatus(rew.id, 'Delivered')}
                                 className="px-2 py-1 text-[11px] font-bold text-emerald-800 hover:text-emerald-950 bg-emerald-50 border border-emerald-200/80 rounded-xl cursor-pointer shadow-2xs transition-all"
                               >
@@ -555,7 +578,7 @@ export const PhysicalRewardsView: React.FC<PhysicalRewardsViewProps> = ({ onOpen
 
                             {rew.status === 'Delivered' && (
                               <span className="text-[11px] font-bold text-emerald-600 flex items-center gap-1">
-                                <CheckCircle className="w-3.5 h-3.5" /> Done
+                                <CheckCircle className="w-3.5 h-3.5" /> Given
                               </span>
                             )}
 

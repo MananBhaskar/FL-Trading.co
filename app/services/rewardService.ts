@@ -1,6 +1,132 @@
 import { FastTrackRewardClaim, PhysicalRewardMilestone } from '../types';
 import { getApiBase } from './tourService';
 
+const getAuthHeaders = (isJson = true): Record<string, string> => {
+  const headers: Record<string, string> = {};
+  if (isJson) {
+    headers['Content-Type'] = 'application/json';
+  }
+  if (typeof window !== 'undefined') {
+    const token =
+      localStorage.getItem('ssh_admin_token') ||
+      localStorage.getItem('ssh_token') ||
+      localStorage.getItem('token');
+    if (token) {
+      headers['Authorization'] = `Bearer ${token}`;
+    }
+  }
+  return headers;
+};
+
+const normalizeClaimStatus = (rawStatus?: unknown): FastTrackRewardClaim['status'] => {
+  const s = String(rawStatus || '').trim().toUpperCase();
+  if (s === 'DELIVERED' || s === 'GIVEN' || s === 'COMPLETED' || s === 'FULFILLED') {
+    return 'Delivered';
+  }
+  if (s === 'DISPATCHED' || s === 'SHIPPED' || s === 'IN_TRANSIT') {
+    return 'Dispatched';
+  }
+  if (s === 'APPROVED') {
+    return 'Approved';
+  }
+  return 'Claimed';
+};
+
+const formatDateLabel = (val?: unknown): string | undefined => {
+  if (!val) return undefined;
+  const str = String(val);
+  const d = new Date(str);
+  if (Number.isNaN(d.getTime())) return str;
+  return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+};
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export const normalizeRewardClaim = (raw: any): FastTrackRewardClaim => {
+  const userObj = raw?.user || raw?.member || raw?.associate || {};
+  const rewardObj = raw?.rewardDetails || raw?.milestoneDetails || {};
+
+  const id = String(raw?.id ?? raw?._id ?? raw?.claimId ?? raw?.claimNo ?? `CLM-${Date.now()}`);
+  const claimId = raw?.claimNo ? String(raw.claimNo) : raw?.claimId ? String(raw.claimId) : undefined;
+  const associateId = String(
+    raw?.associateId ??
+    raw?.memberId ??
+    raw?.referralCode ??
+    userObj?.referralCode ??
+    userObj?.memberId ??
+    userObj?.id ??
+    raw?.userId ??
+    'SSH-MEMBER'
+  );
+  const associateName = String(
+    raw?.associateName ??
+    raw?.memberName ??
+    raw?.userName ??
+    userObj?.name ??
+    userObj?.fullName ??
+    'Associate'
+  );
+  const associatePhone = raw?.associatePhone ?? raw?.phone ?? userObj?.phone;
+  const rewardType = raw?.rewardType ? String(raw.rewardType) : undefined;
+  const milestone = String(
+    raw?.milestone ??
+    raw?.month ??
+    rewardObj?.month ??
+    (rewardType === 'LIFETIME_TOUR' ? 'Lifetime Tour' : 'Milestone Reward')
+  );
+  const reward = String(
+    raw?.reward ??
+    raw?.rewardTitle ??
+    raw?.rewardName ??
+    raw?.title ??
+    rewardObj?.reward ??
+    rewardObj?.title ??
+    raw?.rewardId ??
+    'Reward Claim'
+  );
+  const category = String(
+    raw?.category ??
+    rewardObj?.category ??
+    (rewardType === 'LIFETIME_TOUR' ? 'Leadership Tour' : 'Physical Reward')
+  );
+  const rawVal = raw?.value ?? rewardObj?.value ?? '';
+  const value = rawVal
+    ? String(rawVal).startsWith('₹')
+      ? String(rawVal)
+      : `₹${rawVal}`
+    : '—';
+
+  const status = normalizeClaimStatus(raw?.status);
+  const courierDetails =
+    raw?.courierDetails ||
+    raw?.dispatchDetails ||
+    raw?.remarks ||
+    raw?.adminRemarks ||
+    undefined;
+
+  return {
+    id,
+    claimId,
+    associateId,
+    associateName,
+    associatePhone: associatePhone ? String(associatePhone) : undefined,
+    milestone,
+    reward,
+    rewardType,
+    category,
+    value,
+    status,
+    rawStatus: raw?.status ? String(raw.status) : undefined,
+    dispatchDate: formatDateLabel(raw?.dispatchDate ?? raw?.approvedAt ?? raw?.updatedAt ?? raw?.createdAt),
+    claimedAt: formatDateLabel(raw?.claimedAt ?? raw?.createdAt),
+    approvedAt: formatDateLabel(raw?.approvedAt),
+    courierDetails: courierDetails ? String(courierDetails) : undefined,
+    notes: raw?.notes ? String(raw.notes) : undefined,
+    image: raw?.image ?? rewardObj?.image,
+    secondaryBonus: raw?.secondaryBonus ?? rewardObj?.secondaryBonus,
+    teamTarget: raw?.teamTarget ?? rewardObj?.teamTarget
+  };
+};
+
 export interface RewardsResponse {
   success: boolean;
   data?: {
@@ -8,6 +134,13 @@ export interface RewardsResponse {
     milestones?: PhysicalRewardMilestone[];
     total: number;
   };
+  error?: string;
+}
+
+export interface RewardClaimsResponse {
+  success: boolean;
+  claims?: FastTrackRewardClaim[];
+  total?: number;
   error?: string;
 }
 
@@ -27,10 +160,12 @@ export interface DeleteRewardResponse {
 /**
  * Physical Milestone Rewards & Claims CRUD Service
  * Backend REST API Endpoints:
- * - GET    /api/member/rewards       (Fetch physical rewards catalog & claimed items)
- * - POST   /api/admin/rewards        (Create new milestone physical reward)
- * - PUT    /api/admin/rewards/:id    (Update reward specs or courier dispatch details)
- * - DELETE /api/admin/rewards/:id    (Delete milestone reward from catalog)
+ * - GET    /api/member/rewards                  (Fetch physical rewards catalog & milestones)
+ * - GET    /api/admin/rewards/claims            (Fetch incoming member "Claim Now" reward claims)
+ * - PATCH  /api/admin/rewards/claims/:id/approve (Approve / mark reward claim as given)
+ * - POST   /api/admin/rewards                   (Create new milestone physical reward)
+ * - PUT    /api/admin/rewards/:id               (Update reward specs or courier dispatch details)
+ * - DELETE /api/admin/rewards/:id               (Delete milestone reward from catalog)
  */
 export const rewardService = {
   /**
@@ -42,7 +177,7 @@ export const rewardService = {
       const base = getApiBase();
       const res = await fetch(`${base}/api/member/rewards`, {
         method: 'GET',
-        headers: { 'Content-Type': 'application/json' },
+        headers: getAuthHeaders(),
         cache: 'no-store'
       });
 
@@ -62,6 +197,87 @@ export const rewardService = {
   },
 
   /**
+   * 1b. GET Incoming Member Reward Claims ("Claim Now" requests)
+   * Endpoint: /api/admin/rewards/claims
+   */
+  async getRewardClaims(): Promise<RewardClaimsResponse> {
+    try {
+      const base = getApiBase();
+      const res = await fetch(`${base}/api/admin/rewards/claims`, {
+        method: 'GET',
+        headers: getAuthHeaders(),
+        cache: 'no-store'
+      });
+
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data.error || data.message || `Server responded with status ${res.status}`);
+      }
+
+      const rawList = Array.isArray(data?.data?.claims)
+        ? data.data.claims
+        : Array.isArray(data?.data?.rewards)
+        ? data.data.rewards
+        : Array.isArray(data?.claims)
+        ? data.claims
+        : Array.isArray(data?.data)
+        ? data.data
+        : Array.isArray(data)
+        ? data
+        : [];
+
+      const claims = rawList.map(normalizeRewardClaim);
+      return {
+        success: true,
+        claims,
+        total: Number(data?.data?.total ?? data?.total ?? claims.length)
+      };
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : String(err);
+      console.warn('[rewardService.getRewardClaims] Backend fetch failed:', msg);
+      return {
+        success: false,
+        error: msg || 'Failed to fetch reward claims from backend server'
+      };
+    }
+  },
+
+  /**
+   * 1c. PATCH Approve / Mark Reward Claim as Given
+   * Endpoint: /api/admin/rewards/claims/:id/approve
+   */
+  async approveRewardClaim(
+    id: string,
+    payload?: { status?: string; courierDetails?: string; notes?: string }
+  ): Promise<SingleRewardResponse> {
+    try {
+      const base = getApiBase();
+      const res = await fetch(`${base}/api/admin/rewards/claims/${encodeURIComponent(id)}/approve`, {
+        method: 'PATCH',
+        headers: getAuthHeaders(),
+        body: JSON.stringify(payload || {})
+      });
+
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data.error || data.message || `Server responded with status ${res.status}`);
+      }
+      return {
+        success: true,
+        message: data.message || 'Reward claim approved and marked as given',
+        data: data.data ? normalizeRewardClaim(data.data) : undefined
+      };
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : String(err);
+      console.warn(`[rewardService.approveRewardClaim] Failed for ID ${id}:`, msg);
+      return {
+        success: false,
+        error: msg || 'Failed to approve reward claim on backend server'
+      };
+    }
+  },
+
+  /**
    * 2. POST Create New Physical Reward Milestone
    * Endpoint: /api/admin/rewards
    */
@@ -70,7 +286,7 @@ export const rewardService = {
       const base = getApiBase();
       const res = await fetch(`${base}/api/admin/rewards`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: getAuthHeaders(),
         body: JSON.stringify(reward)
       });
 
@@ -98,7 +314,7 @@ export const rewardService = {
       const base = getApiBase();
       const res = await fetch(`${base}/api/admin/rewards/${encodeURIComponent(id)}`, {
         method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
+        headers: getAuthHeaders(),
         body: JSON.stringify(updates)
       });
 
@@ -126,7 +342,7 @@ export const rewardService = {
       const base = getApiBase();
       const res = await fetch(`${base}/api/admin/rewards/${encodeURIComponent(id)}`, {
         method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
+        headers: getAuthHeaders(),
         body: JSON.stringify({
           status,
           courierDetails
