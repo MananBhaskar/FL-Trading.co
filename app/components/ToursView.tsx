@@ -113,7 +113,8 @@ export const ToursView: React.FC<ToursViewProps> = ({ onOpenCreateTour }) => {
     setSelectedTourPackage,
     refreshTours,
     getTourById,
-    isToursLoading
+    isToursLoading,
+    tr
   } = useAdmin();
 
   useEffect(() => {
@@ -287,12 +288,12 @@ export const ToursView: React.FC<ToursViewProps> = ({ onOpenCreateTour }) => {
         <div className="neu-card p-3.5 sm:p-4 flex items-center justify-between">
           <div>
             <p className="text-[11px] font-bold text-charcoal-500 uppercase tracking-wider">
-              Total Qualified Winners
+              {tr('Total Qualified Winners')}
             </p>
             <p className="text-2xl font-black text-charcoal-900 mt-1">
               {tours.length}
             </p>
-            <span className="text-[10px] text-royal-700 font-bold">Achieved Leaders</span>
+            <span className="text-[10px] text-royal-700 font-bold">{tr('Achieved Leaders')}</span>
           </div>
           <div className="w-11 h-11 rounded-2xl bg-royal-50 text-royal-600 flex items-center justify-center">
             <Trophy className="w-6 h-6" />
@@ -302,12 +303,12 @@ export const ToursView: React.FC<ToursViewProps> = ({ onOpenCreateTour }) => {
         <div className="neu-card p-3.5 sm:p-4 flex items-center justify-between">
           <div>
             <p className="text-[11px] font-bold text-charcoal-500 uppercase tracking-wider">
-              Travel Vouchers Issued
+              {tr('Travel Vouchers Issued')}
             </p>
             <p className="text-2xl font-black text-emerald-700 mt-1">
               {confirmedCount}
             </p>
-            <span className="text-[10px] text-emerald-600 font-bold">Confirmed Trips</span>
+            <span className="text-[10px] text-emerald-600 font-bold">{tr('Confirmed Trips')}</span>
           </div>
           <div className="w-11 h-11 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
             <Ticket className="w-6 h-6" />
@@ -317,12 +318,12 @@ export const ToursView: React.FC<ToursViewProps> = ({ onOpenCreateTour }) => {
         <div className="neu-card p-3.5 sm:p-4 flex items-center justify-between">
           <div>
             <p className="text-[11px] font-bold text-charcoal-500 uppercase tracking-wider">
-              Pending Vouchers
+              {tr('Pending Vouchers')}
             </p>
             <p className="text-2xl font-black text-amber-700 mt-1">
               {pendingCount}
             </p>
-            <span className="text-[10px] text-amber-600 font-bold">Awaiting Issue</span>
+            <span className="text-[10px] text-amber-600 font-bold">{tr('Awaiting Issue')}</span>
           </div>
           <div className="w-11 h-11 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center">
             <Calendar className="w-6 h-6" />
@@ -337,10 +338,10 @@ export const ToursView: React.FC<ToursViewProps> = ({ onOpenCreateTour }) => {
           <div>
             <h3 className="text-base font-black text-charcoal-900 tracking-tight flex items-center gap-2">
               <Palmtree className="w-5 h-5 text-teal-600 shrink-0" />
-              <span>Leadership Tours & Travel Packages</span>
+              <span>{tr('Leadership Tours & Travel Packages')}</span>
             </h3>
             <p className="text-[11px] text-charcoal-500 font-medium mt-0.5">
-              Zero time pressure lifetime validity on all national & international luxury leadership tours.
+              {tr('Zero time pressure lifetime validity on all national & international luxury leadership tours.')}
             </p>
           </div>
 

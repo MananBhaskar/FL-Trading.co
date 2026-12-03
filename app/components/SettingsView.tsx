@@ -19,7 +19,8 @@ export const SettingsView: React.FC = () => {
     refreshSettings,
     updateCompanyConfig,
     showToast,
-    t
+    t,
+    tr
   } = useAdmin();
 
   const [formData, setFormData] = useState<CompanyConfig>({ ...companyConfig });
@@ -105,7 +106,7 @@ export const SettingsView: React.FC = () => {
           <div className="mt-5 space-y-5">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label className="text-xs font-bold text-slate-700 block mb-1">Company Legal Entity Name: *</label>
+                <label className="text-xs font-bold text-slate-700 block mb-1">{tr('Company Name *')}</label>
                 <input
                   type="text"
                   value={formData.name}
@@ -116,7 +117,7 @@ export const SettingsView: React.FC = () => {
               </div>
 
               <div>
-                <label className="text-xs font-bold text-slate-700 block mb-1">Product Brand Name: *</label>
+                <label className="text-xs font-bold text-slate-700 block mb-1">{tr('Product Brand')}: *</label>
                 <input
                   type="text"
                   value={formData.productBrand}
@@ -129,7 +130,7 @@ export const SettingsView: React.FC = () => {
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div>
-                <label className="text-xs font-bold text-slate-700 block mb-1">GSTIN Tax Registration: *</label>
+                <label className="text-xs font-bold text-slate-700 block mb-1">{tr('GST Number')}: *</label>
                 <input
                   type="text"
                   value={formData.gstNumber}
@@ -140,7 +141,7 @@ export const SettingsView: React.FC = () => {
               </div>
 
               <div>
-                <label className="text-xs font-bold text-slate-700 block mb-1">Corporate Identity (CIN): *</label>
+                <label className="text-xs font-bold text-slate-700 block mb-1">{tr('CIN Number')}: *</label>
                 <input
                   type="text"
                   value={formData.cin}

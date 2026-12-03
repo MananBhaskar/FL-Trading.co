@@ -34,7 +34,8 @@ export const PhysicalRewardsView: React.FC<PhysicalRewardsViewProps> = ({ onOpen
     setSelectedReward,
     setSelectedMilestone,
     refreshRewards,
-    isRewardsLoading
+    isRewardsLoading,
+    tr
   } = useAdmin();
 
   useEffect(() => {
@@ -207,12 +208,12 @@ export const PhysicalRewardsView: React.FC<PhysicalRewardsViewProps> = ({ onOpen
         <div className="neu-card p-3.5 sm:p-4 flex items-center justify-between">
           <div>
             <p className="text-[11px] font-bold text-charcoal-500 uppercase tracking-wider">
-              Delivered Successfully
+              {tr('Delivered Successfully')}
             </p>
             <p className="text-2xl font-black text-emerald-700 mt-1">
               {deliveredCount}
             </p>
-            <span className="text-[10px] text-emerald-600 font-bold">Fulfilled Gifts</span>
+            <span className="text-[10px] text-emerald-600 font-bold">{tr('Fulfilled Gifts')}</span>
           </div>
           <div className="w-11 h-11 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
             <PackageCheck className="w-6 h-6" />
@@ -222,12 +223,12 @@ export const PhysicalRewardsView: React.FC<PhysicalRewardsViewProps> = ({ onOpen
         <div className="neu-card p-3.5 sm:p-4 flex items-center justify-between">
           <div>
             <p className="text-[11px] font-bold text-charcoal-500 uppercase tracking-wider">
-              Pending Dispatches
+              {tr('Pending Dispatches')}
             </p>
             <p className="text-2xl font-black text-amber-700 mt-1">
               {pendingDispatches}
             </p>
-            <span className="text-[10px] text-amber-600 font-bold">Action Required</span>
+            <span className="text-[10px] text-amber-600 font-bold">{tr('Action Required')}</span>
           </div>
           <div className="w-11 h-11 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center">
             <Clock className="w-6 h-6" />
@@ -242,10 +243,10 @@ export const PhysicalRewardsView: React.FC<PhysicalRewardsViewProps> = ({ onOpen
           <div>
             <h3 className="text-base font-black text-charcoal-900 tracking-tight flex items-center gap-2">
               <Gift className="w-5 h-5 text-teal-600 shrink-0" />
-              <span>Physical Milestone Rewards & Winners Ledger</span>
+              <span>{tr('Physical Milestone Rewards & Winners Ledger')}</span>
             </h3>
             <p className="text-[11px] text-charcoal-500 font-medium mt-0.5">
-              Manage 8-month accelerated physical rewards and associate claim dispatch tracking.
+              {tr('Manage 8-month accelerated physical rewards and associate claim dispatch tracking.')}
             </p>
           </div>
 
@@ -262,7 +263,7 @@ export const PhysicalRewardsView: React.FC<PhysicalRewardsViewProps> = ({ onOpen
                 }`}
               >
                 <Gift className="w-3.5 h-3.5 shrink-0" />
-                <span>Reward List ({rewardMilestones.length})</span>
+                <span>{tr('Reward List')} ({rewardMilestones.length})</span>
               </button>
 
               <button
@@ -275,7 +276,7 @@ export const PhysicalRewardsView: React.FC<PhysicalRewardsViewProps> = ({ onOpen
                 }`}
               >
                 <Trophy className="w-3.5 h-3.5 shrink-0" />
-                <span>Winners List ({rewards.length})</span>
+                <span>{tr('Winners List')} ({rewards.length})</span>
               </button>
             </div>
 
@@ -286,7 +287,7 @@ export const PhysicalRewardsView: React.FC<PhysicalRewardsViewProps> = ({ onOpen
               className="neu-btn-primary px-3.5 py-1.5 sm:py-2 rounded-xl text-xs font-black cursor-pointer flex items-center justify-center gap-1.5 shadow-sm whitespace-nowrap w-full sm:w-auto"
             >
               <Plus className="w-4 h-4 shrink-0" />
-              <span>Create Reward</span>
+              <span>{tr('Create Reward')}</span>
             </button>
           </div>
         </div>
@@ -304,7 +305,7 @@ export const PhysicalRewardsView: React.FC<PhysicalRewardsViewProps> = ({ onOpen
                   type="text"
                   value={rewardSearch}
                   onChange={e => { setRewardSearch(e.target.value); setRewardPage(1); }}
-                  placeholder="Search reward by title, category, or month..."
+                  placeholder={tr('Search reward by title, category, or month...')}
                   className="w-full pl-9 pr-3 py-2 text-xs bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 outline-none transition-all shadow-xs"
                 />
               </div>
@@ -318,10 +319,10 @@ export const PhysicalRewardsView: React.FC<PhysicalRewardsViewProps> = ({ onOpen
                   <thead className="bg-[#04433d] text-white uppercase text-[11px] font-bold tracking-wider">
                     <tr>
                       <th className="w-8 text-center whitespace-nowrap">#</th>
-                      <th className="w-[14%] text-center whitespace-nowrap">Milestone</th>
-                      <th className="w-[38%] text-center whitespace-nowrap">Reward Title & Category</th>
-                      <th className="w-[34%] text-center whitespace-nowrap">Bonus / Perk</th>
-                      <th className="text-center w-[14%] whitespace-nowrap">Actions</th>
+                      <th className="w-[14%] text-center whitespace-nowrap">{tr('Milestone')}</th>
+                      <th className="w-[38%] text-center whitespace-nowrap">{tr('Reward Title & Category')}</th>
+                      <th className="w-[34%] text-center whitespace-nowrap">{tr('Bonus / Perk')}</th>
+                      <th className="text-center w-[14%] whitespace-nowrap">{tr('Actions')}</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-charcoal-300/20 font-medium text-xs">

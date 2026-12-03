@@ -23,7 +23,7 @@ interface CreateProductViewProps {
 }
 
 export const CreateProductView: React.FC<CreateProductViewProps> = ({ onBack }) => {
-  const { addProduct, showToast, t } = useAdmin();
+  const { addProduct, showToast, t, tr } = useAdmin();
 
   // Form State
   const [name, setName] = useState('');
@@ -247,7 +247,7 @@ export const CreateProductView: React.FC<CreateProductViewProps> = ({ onBack }) 
                     clearFieldError('name');
                     setName(e.target.value);
                   }}
-                  placeholder="e.g. Skyfee™ Overnight Heavy Flow Sanitary Pads (10 Packs)"
+                  placeholder={tr('e.g. Skyfee™ Overnight Heavy Flow Sanitary Pads (10 Packs)')}
                   className={`w-full px-3.5 py-2.5 text-sm bg-white border rounded-xl focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none transition-all shadow-xs ${
                     fieldErrors.name ? 'border-rose-500 bg-rose-50/40' : 'border-slate-300'
                   }`}
@@ -261,7 +261,7 @@ export const CreateProductView: React.FC<CreateProductViewProps> = ({ onBack }) 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="text-xs font-bold text-slate-700 block mb-1">
-                    Category *
+                    {tr('Category')} *
                   </label>
                   <select
                     value={category}
@@ -278,13 +278,13 @@ export const CreateProductView: React.FC<CreateProductViewProps> = ({ onBack }) 
 
                 <div>
                   <label className="text-xs font-bold text-slate-700 block mb-1">
-                    Badge / Promo Ribbon
+                    {tr('Badge / Promo Ribbon')}
                   </label>
                   <input
                     type="text"
                     value={badge}
                     onChange={(e) => setBadge(e.target.value)}
-                    placeholder="e.g. Popular, Best Value, New Launch"
+                    placeholder={tr('e.g. Popular, Best Value, New Launch')}
                     className="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-xl focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none transition-all shadow-xs"
                   />
                 </div>
@@ -292,26 +292,26 @@ export const CreateProductView: React.FC<CreateProductViewProps> = ({ onBack }) 
 
               <div>
                 <label className="text-xs font-bold text-slate-700 block mb-1">
-                  Tagline / Brief Subtitle
+                  {tr('Tagline / Brief Subtitle')}
                 </label>
                 <input
                   type="text"
                   value={tagline}
                   onChange={(e) => setTagline(e.target.value)}
-                  placeholder="e.g. 200 Total XL Pads • Anion Sub-layer"
+                  placeholder={tr('e.g. 200 Total XL Pads • Anion Sub-layer')}
                   className="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-xl focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none transition-all shadow-xs"
                 />
               </div>
 
               <div>
                 <label className="text-xs font-bold text-slate-700 block mb-1">
-                  Full Product Description
+                  {tr('Full Product Description')}
                 </label>
                 <textarea
                   rows={3}
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
-                  placeholder="Detailed benefits, technology specs, and usage instructions..."
+                  placeholder={tr('Detailed benefits, technology specs, and usage instructions...')}
                   className="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-xl focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none transition-all shadow-xs"
                 />
               </div>
