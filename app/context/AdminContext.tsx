@@ -36,11 +36,13 @@ import {
   FastTrackRewardClaim,
   PhysicalRewardMilestone,
   CompanyConfig,
-  RankType
+  RankType,
+  ContactQuery
 } from '../types';
 import { productService } from '../services/productService';
 import { tourService } from '../services/tourService';
 import { rewardService, isTourRewardClaim, mapRewardClaimToTourClaim } from '../services/rewardService';
+import { queryService } from '../services/queryService';
 import {
   orderService,
   normalizeApiOrder,
@@ -126,6 +128,13 @@ interface AdminContextType {
   tourClaims: TourClaim[];
   rewards: FastTrackRewardClaim[];
   rewardMilestones: PhysicalRewardMilestone[];
+  queries: ContactQuery[];
+  isQueriesLoading: boolean;
+  queriesError: string | null;
+  queriesApiConnected: boolean;
+  refreshQueries: () => Promise<void>;
+  updateQueryStatus: (id: string, status: ContactQuery['status'], adminNotes?: string) => Promise<boolean>;
+  deleteQuery: (id: string) => Promise<boolean>;
   companyConfig: CompanyConfig;
   isSettingsLoading: boolean;
   refreshSettings: () => Promise<void>;
@@ -262,6 +271,7 @@ interface AdminContextType {
     processingOrdersCount: number;
     lowStockCount: number;
     pendingProfileRequestsCount: number;
+    pendingQueriesCount: number;
   };
 }
 
@@ -281,6 +291,7 @@ const VALID_ADMIN_TABS = new Set([
   'create-tour',
   'rewards',
   'create-reward',
+  'queries',
   'settings',
   'profile'
 ]);
@@ -1006,6 +1017,80 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
 
   const [tourClaims, setTourClaims] = useState<TourClaim[]>([]);
   const [isTourClaimsLoading, setIsTourClaimsLoading] = useState<boolean>(false);
+
+  const [queries, setQueries] = useState<ContactQuery[]>([]);
+  const [isQueriesLoading, setIsQueriesLoading] = useState<boolean>(false);
+  const [queriesError, setQueriesError] = useState<string | null>(null);
+  const [queriesApiConnected, setQueriesApiConnected] = useState<boolean>(true);
+
+  const refreshQueries = async () => {
+    setIsQueriesLoading(true);
+    setQueriesError(null);
+    try {
+      const res = await queryService.getQueries();
+      if (res.success && Array.isArray(res.queries)) {
+        setQueries(res.queries);
+        setQueriesApiConnected(true);
+      } else {
+        setQueriesApiConnected(!res.endpointMissing);
+        if (res.error) setQueriesError(res.error);
+      }
+    } catch (err: unknown) {
+      setQueriesError(err instanceof Error ? err.message : 'Failed to fetch queries');
+    } finally {
+      setIsQueriesLoading(false);
+    }
+  };
+
+  const updateQueryStatus = async (
+    id: string,
+    status: ContactQuery['status'],
+    adminNotes?: string
+  ): Promise<boolean> => {
+    const res = await queryService.updateQueryStatus(id, status, adminNotes);
+    if (res.success) {
+      setQueries(prev =>
+        prev.map(q =>
+          q.id === id
+            ? {
+                ...q,
+                ...(res.data || {}),
+                status,
+                ...(adminNotes !== undefined ? { adminNotes } : {})
+              }
+            : q
+        )
+      );
+      showToast(res.message || `Query marked as ${status.replace('_', ' ')}`, 'success');
+      return true;
+    }
+
+    if (res.endpointMissing) {
+      setQueries(prev =>
+        prev.map(q =>
+          q.id === id
+            ? { ...q, status, ...(adminNotes !== undefined ? { adminNotes } : {}) }
+            : q
+        )
+      );
+      showToast('Query status updated locally.', 'info');
+      return true;
+    }
+
+    showToast(res.error || 'Failed to update query status', 'error');
+    return false;
+  };
+
+  const deleteQuery = async (id: string): Promise<boolean> => {
+    const res = await queryService.deleteQuery(id);
+    if (res.success || res.endpointMissing) {
+      setQueries(prev => prev.filter(q => q.id !== id));
+      showToast(res.message || 'Query removed', 'info');
+      return true;
+    }
+    showToast(res.error || 'Failed to delete query', 'error');
+    return false;
+  };
 
   const refreshTourClaims = async () => {
     setIsTourClaimsLoading(true);
@@ -3315,6 +3400,7 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
       dashboardSummary?.pendingActionQueues?.pendingProfileRequests ??
       profileRequests.filter(r => r.status === 'PENDING_APPROVAL').length
     );
+  const pendingQueriesCount = queries.filter(q => q.status === 'PENDING').length;
 
   return (
     <AdminContext.Provider
@@ -3447,6 +3533,13 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
         isRewardsLoading,
         rewardsError,
         refreshRewards,
+        queries,
+        isQueriesLoading,
+        queriesError,
+        queriesApiConnected,
+        refreshQueries,
+        updateQueryStatus,
+        deleteQuery,
         ranksList,
         refreshRanks,
         weeklyClosingPreview,
@@ -3466,7 +3559,8 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
           pendingPayoutCount,
           processingOrdersCount,
           lowStockCount,
-          pendingProfileRequestsCount
+          pendingProfileRequestsCount,
+          pendingQueriesCount
         }
       }}
     >

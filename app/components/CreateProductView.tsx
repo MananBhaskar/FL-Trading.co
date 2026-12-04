@@ -23,7 +23,11 @@ interface CreateProductViewProps {
 }
 
 export const CreateProductView: React.FC<CreateProductViewProps> = ({ onBack }) => {
-  const { addProduct, showToast, t, tr } = useAdmin();
+  const { products, addProduct, showToast, t, tr } = useAdmin();
+
+  const existingStarterKit = (products || []).find(
+    (p) => p.isStarterKit || (p.category || '').trim().toLowerCase() === 'official starter kit'
+  );
 
   // Form State
   const [name, setName] = useState('');
@@ -145,6 +149,14 @@ export const CreateProductView: React.FC<CreateProductViewProps> = ({ onBack }) 
     }
     setFieldErrors({});
 
+    if (existingStarterKit && (isStarterKit || category === 'Official Starter Kit')) {
+      showToast(
+        `Only one Official Starter Kit is allowed ("${existingStarterKit.name}" already exists).`,
+        'error'
+      );
+      return;
+    }
+
     setIsSubmitting(true);
     try {
       await addProduct({
@@ -265,11 +277,28 @@ export const CreateProductView: React.FC<CreateProductViewProps> = ({ onBack }) 
                   </label>
                   <select
                     value={category}
-                    onChange={(e) => setCategory(e.target.value)}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      if (val === 'Official Starter Kit' && existingStarterKit) {
+                        showToast(
+                          `Only one Official Starter Kit is allowed ("${existingStarterKit.name}" already exists).`,
+                          'warning'
+                        );
+                        return;
+                      }
+                      setCategory(val);
+                      if (val === 'Official Starter Kit') {
+                        setIsStarterKit(true);
+                      }
+                    }}
                     className="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-xl focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none transition-all shadow-xs"
                   >
                     <option value="Monthly Repurchase">Monthly Repurchase</option>
-                    <option value="Official Starter Kit">Official Starter Kit</option>
+                    <option value="Official Starter Kit" disabled={Boolean(existingStarterKit)}>
+                      {existingStarterKit
+                        ? 'Official Starter Kit (Already Exists)'
+                        : 'Official Starter Kit'}
+                    </option>
                     <option value="Bulk Family Care">Bulk Family Care</option>
                     <option value="Retailer / Dealer Box">Retailer / Dealer Box</option>
                     <option value="Personal Hygiene Care">Personal Hygiene Care</option>
@@ -578,14 +607,22 @@ export const CreateProductView: React.FC<CreateProductViewProps> = ({ onBack }) 
                 <span className="text-xs font-bold text-slate-700">Currently In Stock & Available for Order</span>
               </label>
 
-              <label className="flex items-center gap-2.5 cursor-pointer select-none">
+              <label
+                className={`flex items-center gap-2.5 select-none ${
+                  existingStarterKit ? 'opacity-60 cursor-not-allowed' : 'cursor-pointer'
+                }`}
+              >
                 <input
                   type="checkbox"
-                  checked={isStarterKit}
+                  checked={existingStarterKit ? false : isStarterKit}
+                  disabled={Boolean(existingStarterKit)}
                   onChange={(e) => setIsStarterKit(e.target.checked)}
-                  className="w-4 h-4 text-amber-500 rounded border-slate-300 focus:ring-amber-500"
+                  className="w-4 h-4 text-amber-500 rounded border-slate-300 focus:ring-amber-500 disabled:cursor-not-allowed"
                 />
-                <span className="text-xs font-bold text-amber-800">Mark as Official Starter Activation Kit</span>
+                <span className="text-xs font-bold text-amber-800">
+                  Mark as Official Starter Activation Kit
+                  {existingStarterKit ? ` (Already exists: ${existingStarterKit.name})` : ''}
+                </span>
               </label>
             </div>
           </div>
