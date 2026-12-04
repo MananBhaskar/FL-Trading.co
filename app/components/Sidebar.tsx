@@ -12,7 +12,8 @@ import {
   LogOut,
   Palmtree,
   Gift,
-  Network
+  Network,
+  MessageSquare
 } from 'lucide-react';
 import { useAdmin } from '../context/AdminContext';
 
@@ -88,6 +89,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
       label: t('nav.rewards'),
       icon: Gift,
       badge: null
+    },
+    {
+      id: 'queries',
+      label: t('nav.queries'),
+      icon: MessageSquare,
+      badge: stats.pendingQueriesCount > 0 ? `${stats.pendingQueriesCount}` : null,
+      badgeColor: 'bg-amber-500'
     },
     {
       id: 'profile',

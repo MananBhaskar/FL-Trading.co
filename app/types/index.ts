@@ -253,6 +253,20 @@ export interface FastTrackRewardClaim {
   teamTarget?: string;
 }
 
+export interface ContactQuery {
+  id: string;
+  name: string;
+  phone: string;
+  email: string;
+  associateId?: string;
+  category: string;
+  message: string;
+  status: 'PENDING' | 'IN_PROGRESS' | 'RESOLVED';
+  adminNotes?: string;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
 export interface CompanyConfig {
   name: string;
   tagline: string;

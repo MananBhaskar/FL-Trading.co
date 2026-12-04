@@ -22,6 +22,7 @@ const en = {
   'nav.payments': 'Payments',
   'nav.tours': 'Tours',
   'nav.rewards': 'Rewards',
+  'nav.queries': 'Queries',
   'nav.settings': 'Settings',
   'nav.exitPortal': 'Exit Portal',
 
@@ -218,6 +219,7 @@ const hi: Record<TranslationKey, string> = {
   'nav.payments': 'भुगतान',
   'nav.tours': 'टूर पैकेज',
   'nav.rewards': 'पुरस्कार',
+  'nav.queries': 'पूछताछ',
   'nav.settings': 'सेटिंग्स',
   'nav.exitPortal': 'लॉगआउट',
 
@@ -412,6 +414,7 @@ const pa: Record<TranslationKey, string> = {
   'nav.payments': 'ਭੁਗਤਾਨ',
   'nav.tours': 'ਟੂਰ ਪੈਕੇਜ',
   'nav.rewards': 'ਇਨਾਮ',
+  'nav.queries': 'ਪੁੱਛਗਿੱਛ',
   'nav.settings': 'ਸੈਟਿੰਗਾਂ',
   'nav.exitPortal': 'ਲੌਗਆਊਟ',
 

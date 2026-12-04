@@ -13,6 +13,7 @@ import { ProductsView } from './components/ProductsView';
 import { PayoutsView } from './components/PayoutsView';
 import { ToursView } from './components/ToursView';
 import { PhysicalRewardsView } from './components/PhysicalRewardsView';
+import { QueriesView } from './components/QueriesView';
 import { SettingsView } from './components/SettingsView';
 import { AdminProfileView } from './components/AdminProfileView';
 import { InvoiceModal } from './components/InvoiceModal';
@@ -112,6 +113,8 @@ const AdminContent: React.FC = () => {
         return <PhysicalRewardsView onOpenCreateReward={() => setCurrentTab('create-reward')} />;
       case 'create-reward':
         return <CreateRewardView onBack={() => setCurrentTab('rewards')} />;
+      case 'queries':
+        return <QueriesView />;
       case 'settings':
         return <SettingsView />;
       case 'profile':
