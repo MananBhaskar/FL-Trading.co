@@ -813,6 +813,16 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
   const DUMMY_PRODUCT_IDS = new Set(['skyfee-starter-kit', 'skyfee-single-pack', 'skyfee-family-pack', 'skyfee-retailer-crate']);
   const DUMMY_TOUR_PACKAGE_IDS = new Set(['pkg-ruby', 'pkg-platinum', 'pkg-diamond', 'pkg-crown', 'pkg-king']);
   const DUMMY_REWARD_MILESTONE_IDS = new Set(['prm-1', 'prm-2', 'prm-3', 'prm-4', 'prm-5', 'prm-6', 'prm-7', 'prm-8']);
+  const DUMMY_REWARD_NAMES = new Set(['Pooja Sharma', 'Priya Sharma', 'Rohit Bansal', 'Ananya Deshmukh']);
+  const isDummyReward = (r: FastTrackRewardClaim) =>
+    DUMMY_REWARD_IDS.has(String(r.id)) ||
+    (r.claimId ? DUMMY_REWARD_IDS.has(String(r.claimId)) : false) ||
+    DUMMY_ASSOCIATE_IDS.has(String(r.associateId)) ||
+    DUMMY_REWARD_NAMES.has(String(r.associateName || '').trim());
+  const isDummyTour = (t: TourQualification) =>
+    DUMMY_TOUR_IDS.has(String(t.id)) ||
+    DUMMY_ASSOCIATE_IDS.has(String(t.associateId)) ||
+    DUMMY_REWARD_NAMES.has(String(t.associateName || '').trim());
 
   const normalizeAssociate = (a: Associate): Associate =>
     normalizeApiMember(a as Associate & Record<string, unknown>);
@@ -985,7 +995,7 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
       const saved = localStorage.getItem(STORAGE_KEYS.REWARDS);
       if (saved) {
         const parsed: FastTrackRewardClaim[] = JSON.parse(saved);
-        const filtered = parsed.filter(r => !DUMMY_REWARD_IDS.has(String(r.id)));
+        const filtered = parsed.filter(r => !isDummyReward(r));
         if (filtered.length !== parsed.length) {
           localStorage.setItem(STORAGE_KEYS.REWARDS, JSON.stringify(filtered));
         }
@@ -1147,9 +1157,10 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
           }
         }
         if (Array.isArray(res.data.tours)) {
-          setTours(res.data.tours);
+          const cleanTours = res.data.tours.filter(t => !isDummyTour(t));
+          setTours(cleanTours);
           if (typeof window !== 'undefined') {
-            localStorage.setItem(STORAGE_KEYS.TOURS, JSON.stringify(res.data.tours));
+            localStorage.setItem(STORAGE_KEYS.TOURS, JSON.stringify(cleanTours));
           }
         }
       } else if (!res.success && res.error) {
@@ -1179,9 +1190,10 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
           }
         }
         if (!claimsRes.success && Array.isArray(res.data.rewards)) {
-          setRewards(res.data.rewards);
+          const cleanRewards = res.data.rewards.filter(r => !isDummyReward(r));
+          setRewards(cleanRewards);
           if (typeof window !== 'undefined') {
-            localStorage.setItem(STORAGE_KEYS.REWARDS, JSON.stringify(res.data.rewards));
+            localStorage.setItem(STORAGE_KEYS.REWARDS, JSON.stringify(cleanRewards));
           }
         }
       } else if (!res.success && res.error && !claimsRes.success) {
@@ -1189,9 +1201,10 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
       }
 
       if (claimsRes.success && Array.isArray(claimsRes.claims)) {
-        setRewards(claimsRes.claims);
+        const cleanClaims = claimsRes.claims.filter(r => !isDummyReward(r));
+        setRewards(cleanClaims);
         if (typeof window !== 'undefined') {
-          localStorage.setItem(STORAGE_KEYS.REWARDS, JSON.stringify(claimsRes.claims));
+          localStorage.setItem(STORAGE_KEYS.REWARDS, JSON.stringify(cleanClaims));
         }
       } else if (!claimsRes.success && claimsRes.error && !res.success) {
         setRewardsError(claimsRes.error);
@@ -1548,9 +1561,10 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
           }
         }
         if (res.data.tours && res.data.tours.length > 0) {
-          setTours(res.data.tours);
+          const cleanTours = res.data.tours.filter(t => !isDummyTour(t));
+          setTours(cleanTours);
           if (typeof window !== 'undefined') {
-            localStorage.setItem(STORAGE_KEYS.TOURS, JSON.stringify(res.data.tours));
+            localStorage.setItem(STORAGE_KEYS.TOURS, JSON.stringify(cleanTours));
           }
         }
       }
@@ -1569,9 +1583,10 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
           }
         }
         if (res.data.rewards && res.data.rewards.length > 0) {
-          setRewards(res.data.rewards);
+          const cleanRewards = res.data.rewards.filter(r => !isDummyReward(r));
+          setRewards(cleanRewards);
           if (typeof window !== 'undefined') {
-            localStorage.setItem(STORAGE_KEYS.REWARDS, JSON.stringify(res.data.rewards));
+            localStorage.setItem(STORAGE_KEYS.REWARDS, JSON.stringify(cleanRewards));
           }
         }
       }
@@ -2932,8 +2947,8 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
     const newId = `REW-${Math.floor(500 + Math.random() * 500)}`;
     const newReward: FastTrackRewardClaim = {
       id: data.id || newId,
-      associateId: data.associateId || 'SSH-849204',
-      associateName: data.associateName || 'Pooja Sharma',
+      associateId: data.associateId || '',
+      associateName: data.associateName || 'Associate',
       milestone: data.milestone || 'Month 1',
       reward: data.reward || 'Physical Milestone Gift',
       category: data.category || 'Product Stock',

@@ -46,7 +46,14 @@ export const normalizeRewardClaim = (raw: any): FastTrackRewardClaim => {
   const rewardObj = raw?.rewardDetails || raw?.milestoneDetails || {};
 
   const id = String(raw?.id ?? raw?._id ?? raw?.claimId ?? raw?.claimNo ?? `CLM-${Date.now()}`);
-  const claimId = raw?.claimNo ? String(raw.claimNo) : raw?.claimId ? String(raw.claimId) : undefined;
+  const rawClaimCode = raw?.claimNo ?? raw?.claimCode ?? raw?.claimId;
+  const claimId = rawClaimCode
+    ? /^\d+$/.test(String(rawClaimCode).trim())
+      ? `REW-${String(rawClaimCode).trim().padStart(4, '0')}`
+      : String(rawClaimCode)
+    : /^\d+$/.test(id.trim())
+    ? `REW-${id.trim().padStart(4, '0')}`
+    : undefined;
   const associateId = String(
     raw?.associateId ??
     raw?.memberId ??

@@ -106,31 +106,21 @@ export const Header: React.FC<HeaderProps> = ({
 
       {/* Right Section: Language Switcher, Actions & Profile */}
       <div className="flex items-center gap-2 sm:gap-2.5 flex-wrap justify-end">
-        {/* Top Language Switcher: English | हिंदी | ਪੰਜਾਬੀ */}
-        <div
-          className="flex items-center gap-0.5 bg-slate-100 p-1 rounded-xl border border-slate-200/90 shadow-2xs"
-          role="group"
-          aria-label="Language switcher"
-        >
-          <Globe className="w-3.5 h-3.5 text-[#0d9488] ml-1.5 mr-1 hidden sm:block shrink-0" />
-          {LANGUAGE_OPTIONS.map((opt) => {
-            const active = language === opt.code;
-            return (
-              <button
-                key={opt.code}
-                type="button"
-                onClick={() => setLanguage(opt.code)}
-                className={`px-2 sm:px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all cursor-pointer whitespace-nowrap ${
-                  active
-                    ? 'bg-[#04433d] text-white shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900 hover:bg-white/70'
-                }`}
-              >
-                <span className="hidden md:inline">{opt.label}</span>
-                <span className="md:hidden">{opt.shortLabel}</span>
-              </button>
-            );
-          })}
+        {/* Top Language Dropdown: English | हिंदी | ਪੰਜਾਬੀ */}
+        <div className="relative flex items-center bg-slate-50 hover:bg-slate-100 border border-slate-200/90 rounded-xl px-2.5 py-1.5 shadow-2xs transition-colors">
+          <Globe className="w-3.5 h-3.5 text-[#0d9488] mr-1.5 shrink-0 pointer-events-none" />
+          <select
+            value={language}
+            onChange={(e) => setLanguage(e.target.value as typeof language)}
+            aria-label="Select language"
+            className="bg-transparent text-xs font-bold text-slate-700 focus:outline-none cursor-pointer pr-1"
+          >
+            {LANGUAGE_OPTIONS.map((opt) => (
+              <option key={opt.code} value={opt.code}>
+                {opt.label}
+              </option>
+            ))}
+          </select>
         </div>
 
         {/* Admin Profile Button */}

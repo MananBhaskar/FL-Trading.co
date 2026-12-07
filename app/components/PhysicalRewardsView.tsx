@@ -136,8 +136,8 @@ export const PhysicalRewardsView: React.FC<PhysicalRewardsViewProps> = ({ onOpen
     setSelectedMilestone(m);
     setSelectedReward({
       id: m.id,
-      associateId: 'SSH-849204',
-      associateName: 'Pooja Sharma',
+      associateId: '',
+      associateName: 'Associate',
       milestone: m.month,
       reward: m.reward,
       category: m.category,
