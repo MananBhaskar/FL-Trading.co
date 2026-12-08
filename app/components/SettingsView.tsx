@@ -27,11 +27,6 @@ export const SettingsView: React.FC = () => {
   const [isSaving, setIsSaving] = useState(false);
 
   useEffect(() => {
-    void refreshSettings();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  useEffect(() => {
     setFormData({ ...companyConfig });
   }, [companyConfig]);
 

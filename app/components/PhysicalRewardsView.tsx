@@ -42,10 +42,6 @@ export const PhysicalRewardsView: React.FC<PhysicalRewardsViewProps> = ({ onOpen
 
   const [approvingClaimId, setApprovingClaimId] = useState<string | null>(null);
 
-  useEffect(() => {
-    refreshRewards();
-  }, []);
-
   // Active Sub-tab: 'rewards' (Reward List) vs 'winners' (Winners List)
   const [activeTab, setActiveTab] = useState<'rewards' | 'winners'>('rewards');
 
@@ -143,8 +139,8 @@ export const PhysicalRewardsView: React.FC<PhysicalRewardsViewProps> = ({ onOpen
     setSelectedMilestone(m);
     setSelectedReward({
       id: m.id,
-      associateId: 'SSH-849204',
-      associateName: 'Pooja Sharma',
+      associateId: '',
+      associateName: 'Associate',
       milestone: m.month,
       reward: m.reward,
       category: m.category,
@@ -430,7 +426,7 @@ export const PhysicalRewardsView: React.FC<PhysicalRewardsViewProps> = ({ onOpen
                   type="text"
                   value={winnerSearch}
                   onChange={e => { setWinnerSearch(e.target.value); setWinnerPage(1); }}
-                  placeholder="Search winner by associate name, ID, or claim ID..."
+                  placeholder={tr('Search winner by associate name, ID, or claim ID...')}
                   className="w-full pl-9 pr-8 py-2 text-xs bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 outline-none transition-all shadow-xs"
                 />
                 {winnerSearch && (
@@ -456,11 +452,11 @@ export const PhysicalRewardsView: React.FC<PhysicalRewardsViewProps> = ({ onOpen
                   className="px-3.5 py-2 text-xs bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:border-[#0d9488] outline-none font-bold text-slate-700 cursor-pointer shadow-xs w-full sm:w-auto min-w-0 sm:min-w-[190px]"
                   title="All-in-One Filter"
                 >
-                  <option value="ALL">All Winners ({rewards.length})</option>
-                  <optgroup label="── Status ──">
-                    <option value="Claimed">Pending</option>
-                    <option value="Approved">Approved</option>
-                    <option value="Delivered">Delivered</option>
+                  <option value="ALL">{tr('All Winners')} ({rewards.length})</option>
+                  <optgroup label={`── ${tr('Status')} ──`}>
+                    <option value="Claimed">{tr('Pending')}</option>
+                    <option value="Approved">{tr('Approved')}</option>
+                    <option value="Delivered">{tr('Delivered')}</option>
                   </optgroup>
                 </select>
 
@@ -474,7 +470,7 @@ export const PhysicalRewardsView: React.FC<PhysicalRewardsViewProps> = ({ onOpen
                     }}
                     className="text-[11px] font-bold text-[#0d9488] hover:text-[#04433d] underline cursor-pointer whitespace-nowrap"
                   >
-                    Reset Filter
+                    {tr('Reset Filter')}
                   </button>
                 )}
               </div>
@@ -486,13 +482,13 @@ export const PhysicalRewardsView: React.FC<PhysicalRewardsViewProps> = ({ onOpen
                 <table className="admin-table w-full min-w-[750px]">
                   <thead className="bg-[#04433d] text-white uppercase text-[11px] font-bold tracking-wider">
                     <tr>
-                      <th className="w-[12%] text-center whitespace-nowrap">Claim ID</th>
-                      <th className="w-[22%] text-left whitespace-nowrap">Winner Associate</th>
-                      <th className="w-[14%] text-center whitespace-nowrap">Milestone Won</th>
-                      <th className="w-[22%] text-center whitespace-nowrap">Reward Item</th>
-                      <th className="w-[12%] text-center whitespace-nowrap">Category</th>
-                      <th className="text-center w-[10%] whitespace-nowrap">Status</th>
-                      <th className="text-center w-[8%] whitespace-nowrap">Actions</th>
+                      <th className="w-[12%] text-center whitespace-nowrap">{tr('Claim ID')}</th>
+                      <th className="w-[22%] text-left whitespace-nowrap">{tr('Winner Associate')}</th>
+                      <th className="w-[14%] text-center whitespace-nowrap">{tr('Milestone Won')}</th>
+                      <th className="w-[22%] text-center whitespace-nowrap">{tr('Reward Item')}</th>
+                      <th className="w-[12%] text-center whitespace-nowrap">{tr('Category')}</th>
+                      <th className="text-center w-[10%] whitespace-nowrap">{tr('Status')}</th>
+                      <th className="text-center w-[8%] whitespace-nowrap">{tr('Actions')}</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-charcoal-300/20 font-medium text-xs">
@@ -500,7 +496,7 @@ export const PhysicalRewardsView: React.FC<PhysicalRewardsViewProps> = ({ onOpen
                       <tr>
                         <td colSpan={7} className="p-8 text-center text-charcoal-400">
                           <Trophy className="w-8 h-8 mx-auto mb-2 text-charcoal-300" />
-                          <p className="font-semibold text-charcoal-600">No winners found</p>
+                          <p className="font-semibold text-charcoal-600">{tr('No winners found')}</p>
                           <p className="text-[11px] text-charcoal-400 mt-0.5">
                             Associates achieving milestone requirements will appear in this ledger.
                           </p>
@@ -552,10 +548,10 @@ export const PhysicalRewardsView: React.FC<PhysicalRewardsViewProps> = ({ onOpen
                                 }`}
                             >
                               {rew.status === 'Claimed'
-                                ? 'Pending'
-                                : rew.status === 'Dispatched'
-                                  ? 'Approved'
-                                  : rew.status}
+                                ? tr('Pending')
+                                : rew.status === 'Dispatched' || rew.status === 'Approved'
+                                  ? tr('Approved')
+                                  : tr(rew.status)}
                             </span>
                             {rew.courierDetails && (
                               <p className="text-[9px] text-charcoal-500 mt-0.5">{rew.courierDetails}</p>
@@ -572,7 +568,7 @@ export const PhysicalRewardsView: React.FC<PhysicalRewardsViewProps> = ({ onOpen
                                   className="px-2.5 py-1 text-[11px] font-bold text-emerald-800 hover:text-emerald-950 bg-emerald-50 border border-emerald-200/80 rounded-xl cursor-pointer shadow-2xs transition-all disabled:opacity-60 disabled:cursor-not-allowed"
                                   title="Approve and mark reward as given"
                                 >
-                                  {approvingClaimId === rew.id ? 'Approving...' : 'Approve'}
+                                  {approvingClaimId === rew.id ? tr('Approving...') : tr('Approve')}
                                 </button>
                               )}
 

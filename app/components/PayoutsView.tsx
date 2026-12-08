@@ -38,14 +38,9 @@ export const PayoutsView: React.FC = () => {
     refreshWeeklyClosingPreview,
     runSundayClosing,
     showToast,
-    t
+    t,
+    tr
   } = useAdmin();
-
-  useEffect(() => {
-    void refreshWithdrawals();
-    void refreshWeeklyClosingPreview();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
 
   // Primary Tab: 'user-payments' (Inflow from user orders/bills) vs 'associate-payouts' (Outflow withdrawals)
   const [mainTab, setMainTab] = useState<'user-payments' | 'associate-payouts'>('user-payments');
@@ -832,7 +827,7 @@ export const PayoutsView: React.FC = () => {
                     : 'text-slate-600 hover:text-slate-900'
                     }`}
                 >
-                  Processed ({payouts.filter(p => p.status === 'Processed').length})
+                  {tr('Processed')} ({payouts.filter(p => p.status === 'Processed').length})
                 </button>
                 <button
                   type="button"
@@ -845,7 +840,7 @@ export const PayoutsView: React.FC = () => {
                     : 'text-slate-600 hover:text-slate-900'
                     }`}
                 >
-                  All ({payouts.length})
+                  {tr('All')} ({payouts.length})
                 </button>
               </div>
             </div>
@@ -906,14 +901,14 @@ export const PayoutsView: React.FC = () => {
                           className="w-4 h-4 rounded border-slate-300 accent-teal-500 cursor-pointer"
                         />
                       </th>
-                      <th className="w-14 text-center whitespace-nowrap">S.No</th>
-                      <th className="whitespace-nowrap">Username</th>
-                      <th className="whitespace-nowrap">Payment Method</th>
-                      <th className="text-right whitespace-nowrap">Total Payout</th>
-                      <th className="text-right whitespace-nowrap">Withdrawal</th>
-                      <th className="text-right whitespace-nowrap">Balance Left</th>
-                      <th className="text-right whitespace-nowrap">TDS Cutout (5%)</th>
-                      <th className="text-right whitespace-nowrap">Actions</th>
+                      <th className="w-14 text-center whitespace-nowrap">{tr('S.No')}</th>
+                      <th className="whitespace-nowrap">{tr('Username')}</th>
+                      <th className="whitespace-nowrap">{tr('Payment Method')}</th>
+                      <th className="text-right whitespace-nowrap">{tr('Total Payout')}</th>
+                      <th className="text-right whitespace-nowrap">{tr('Withdrawal')}</th>
+                      <th className="text-right whitespace-nowrap">{tr('Balance Left')}</th>
+                      <th className="text-right whitespace-nowrap">{tr('TDS Cutout (5%)')}</th>
+                      <th className="text-right whitespace-nowrap">{tr('Actions')}</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100 font-medium text-xs">
@@ -1008,7 +1003,7 @@ export const PayoutsView: React.FC = () => {
                                   onClick={() => handleApproveClaim(p.id)}
                                   className="px-2.5 py-1 text-[11px] font-bold text-teal-800 bg-teal-50 hover:bg-teal-100 border border-teal-200 rounded-xl cursor-pointer shadow-xs transition-all disabled:opacity-50"
                                 >
-                                  {processingPayoutId === p.id ? 'Approving...' : 'Approve'}
+                                  {processingPayoutId === p.id ? tr('Approving...') : tr('Approve')}
                                 </button>
                               )}
 
@@ -1022,7 +1017,7 @@ export const PayoutsView: React.FC = () => {
                                   }}
                                   className="px-2.5 py-1 text-[11px] font-bold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-xl flex items-center gap-1 cursor-pointer shadow-xs transition-all disabled:opacity-50"
                                 >
-                                  <Send className="w-3 h-3 text-emerald-600" /> Pay
+                                  <Send className="w-3 h-3 text-emerald-600" /> {tr('Pay')}
                                 </button>
                               )}
 
@@ -1033,19 +1028,19 @@ export const PayoutsView: React.FC = () => {
                                   onClick={() => setRejectId(p.id)}
                                   className="px-2.5 py-1 text-[11px] font-bold text-rose-800 bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded-xl cursor-pointer shadow-xs transition-all disabled:opacity-50"
                                 >
-                                  Reject
+                                  {tr('Reject')}
                                 </button>
                               )}
 
                               {p.status === 'Processed' && (
                                 <span className="text-[11px] font-bold text-emerald-600 flex items-center gap-1">
-                                  <CheckCircle className="w-3 h-3" /> Settled
+                                  <CheckCircle className="w-3 h-3" /> {tr('Paid')}
                                 </span>
                               )}
 
                               {p.status === 'Rejected' && (
                                 <span className="text-[11px] font-bold text-rose-600">
-                                  Rejected
+                                  {tr('Rejected')}
                                 </span>
                               )}
                             </div>

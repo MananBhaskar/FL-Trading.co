@@ -49,11 +49,6 @@ export const ToursAndRewardsView: React.FC<ToursAndRewardsViewProps> = ({
 
   const [approvingClaimId, setApprovingClaimId] = useState<string | null>(null);
 
-  useEffect(() => {
-    refreshRewards();
-    refreshTourClaims();
-  }, []);
-
   const [activeTab, setActiveTab] = useState<'tours' | 'tour-claims' | 'rewards'>(initialTab || toursSubTab || 'tours');
   const [editingTour, setEditingTour] = useState<TourQualification | null>(null);
   const [voucherInput, setVoucherInput] = useState('');

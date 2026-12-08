@@ -24,6 +24,8 @@ import { TablePagination } from './TablePagination';
 
 export const ProfileApprovalsView: React.FC = () => {
   const {
+    associates,
+    refreshMembers,
     profileRequests,
     isProfileRequestsLoading,
     profileRequestsApiConnected,
@@ -41,11 +43,6 @@ export const ProfileApprovalsView: React.FC = () => {
   const [processingId, setProcessingId] = useState<string | null>(null);
   const [rejectTarget, setRejectTarget] = useState<ProfileChangeRequest | null>(null);
   const [rejectReason, setRejectReason] = useState('');
-
-  useEffect(() => {
-    void refreshProfileRequests();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -304,14 +301,45 @@ export const ProfileApprovalsView: React.FC = () => {
         ) : (
           <div className="space-y-4">
             {paginatedRequests.map(req => {
-              const nameChanged = req.currentData.name !== req.requestedChanges.name;
-              const phoneChanged = req.currentData.phone !== req.requestedChanges.phone;
-              const emailChanged = req.currentData.email !== req.requestedChanges.email;
-              const oldAddr = formatAddress(req.currentData.address);
+              const matchedAssociate = associates.find(
+                a =>
+                  (req.userId !== undefined && a.dbId === req.userId) ||
+                  (req.memberCode && (a.referralCode === req.memberCode || a.id === req.memberCode)) ||
+                  (req.memberId && (a.id === req.memberId || a.referralCode === req.memberId || String(a.dbId) === req.memberId))
+              );
+
+              const effectiveCurrentData = {
+                name: req.currentData?.name || matchedAssociate?.name || req.memberName || '',
+                phone: req.currentData?.phone || matchedAssociate?.phone || '',
+                email: req.currentData?.email || matchedAssociate?.email || '',
+                address: {
+                  street: req.currentData?.address?.street || '',
+                  city: req.currentData?.address?.city || matchedAssociate?.city || '',
+                  state: req.currentData?.address?.state || matchedAssociate?.state || '',
+                  pincode: req.currentData?.address?.pincode || ''
+                },
+                bankDetails: {
+                  bankName: req.currentData?.bankDetails?.bankName || matchedAssociate?.bankDetails?.bankName || '',
+                  account: req.currentData?.bankDetails?.account || matchedAssociate?.bankDetails?.account || '',
+                  ifsc: req.currentData?.bankDetails?.ifsc || matchedAssociate?.bankDetails?.ifsc || '',
+                  holderName:
+                    req.currentData?.bankDetails?.holderName ||
+                    matchedAssociate?.bankDetails?.holderName ||
+                    matchedAssociate?.name ||
+                    req.memberName ||
+                    '',
+                  upi: req.currentData?.bankDetails?.upi || matchedAssociate?.bankDetails?.upi || ''
+                }
+              };
+
+              const nameChanged = effectiveCurrentData.name !== req.requestedChanges.name;
+              const phoneChanged = effectiveCurrentData.phone !== req.requestedChanges.phone;
+              const emailChanged = effectiveCurrentData.email !== req.requestedChanges.email;
+              const oldAddr = formatAddress(effectiveCurrentData.address);
               const newAddr = formatAddress(req.requestedChanges.address);
               const addrChanged = oldAddr !== newAddr;
 
-              const oldBank = req.currentData?.bankDetails;
+              const oldBank = effectiveCurrentData.bankDetails;
               const newBank = req.requestedChanges?.bankDetails;
               const isBankReq = req.type === 'BANK' || req.id.startsWith('REQ-BANK-') || Boolean(newBank);
 
@@ -383,11 +411,13 @@ export const ProfileApprovalsView: React.FC = () => {
                           </div>
                           <div className="flex items-center gap-2 text-slate-700">
                             <User className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                            <span>Holder: <strong>{oldBank?.holderName || req.currentData.name || '—'}</strong></span>
+                            <span>Holder: <strong>{oldBank?.holderName || effectiveCurrentData.name || '—'}</strong></span>
                           </div>
                           <div className="flex items-center gap-2 text-slate-700">
                             <CreditCard className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                            <span className="font-mono">A/C: {oldBank?.account ? '•••• ' + oldBank.account.slice(-4) : 'Not Registered'}</span>
+                            <span className="font-mono">
+                              A/C: {oldBank?.account ? (oldBank.account.length > 4 ? '•••• ' + oldBank.account.slice(-4) + ' (' + oldBank.account + ')' : oldBank.account) : 'Not Registered'}
+                            </span>
                           </div>
                           <div className="flex items-center gap-2 text-slate-700">
                             <Building2 className="w-3.5 h-3.5 text-slate-400 shrink-0" />
@@ -404,15 +434,15 @@ export const ProfileApprovalsView: React.FC = () => {
                         <>
                           <div className="flex items-center gap-2 text-slate-700">
                             <User className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                            <span>{req.currentData.name || '—'}</span>
+                            <span>{effectiveCurrentData.name || '—'}</span>
                           </div>
                           <div className="flex items-center gap-2 text-slate-700">
                             <Phone className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                            <span>{req.currentData.phone || '—'}</span>
+                            <span>{effectiveCurrentData.phone || '—'}</span>
                           </div>
                           <div className="flex items-center gap-2 text-slate-700">
                             <Mail className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                            <span className="truncate">{req.currentData.email || '—'}</span>
+                            <span className="truncate">{effectiveCurrentData.email || '—'}</span>
                           </div>
                           <div className="flex items-start gap-2 text-slate-700">
                             <MapPin className="w-3.5 h-3.5 text-slate-400 shrink-0 mt-0.5" />

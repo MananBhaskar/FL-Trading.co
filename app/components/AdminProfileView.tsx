@@ -39,13 +39,6 @@ export const AdminProfileView: React.FC<AdminProfileViewProps> = ({ onBack }) =>
     tr
   } = useAdmin();
 
-  useEffect(() => {
-    void refreshAdminProfile();
-    void refreshMembers();
-    void refreshSettings();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
   const profile = adminUser || {
     id: 'SSH-10001',
     name: 'Founder Desk',

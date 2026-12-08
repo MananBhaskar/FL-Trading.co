@@ -68,11 +68,6 @@ export const OrdersView: React.FC = () => {
   const tableContainerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    void refreshOrders();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  useEffect(() => {
     if (tableContainerRef.current) {
       tableContainerRef.current.scrollLeft = 0;
     }

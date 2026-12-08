@@ -331,6 +331,7 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
   const [isAuthenticated, setIsAuthenticated] = useState<boolean>(true);
   const [isLogoutConfirmOpen, setIsLogoutConfirmOpen] = useState<boolean>(false);
   const [isLoggingOut, setIsLoggingOut] = useState<boolean>(false);
+  const loadedSectionsRef = React.useRef<Set<string>>(new Set());
 
   const [adminUser, setAdminUser] = useState<AdminUser | null>(() => {
     if (typeof window === 'undefined') {
@@ -626,6 +627,7 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
       localStorage.removeItem(STORAGE_KEYS.AUTH);
       localStorage.removeItem('ssh_admin_token');
       localStorage.removeItem('ssh_user');
+      loadedSectionsRef.current.clear();
       setIsAuthenticated(false);
       setAdminUser(null);
       setCurrentTabState('dashboard');
@@ -813,6 +815,16 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
   const DUMMY_PRODUCT_IDS = new Set(['skyfee-starter-kit', 'skyfee-single-pack', 'skyfee-family-pack', 'skyfee-retailer-crate']);
   const DUMMY_TOUR_PACKAGE_IDS = new Set(['pkg-ruby', 'pkg-platinum', 'pkg-diamond', 'pkg-crown', 'pkg-king']);
   const DUMMY_REWARD_MILESTONE_IDS = new Set(['prm-1', 'prm-2', 'prm-3', 'prm-4', 'prm-5', 'prm-6', 'prm-7', 'prm-8']);
+  const DUMMY_REWARD_NAMES = new Set(['Pooja Sharma', 'Priya Sharma', 'Rohit Bansal', 'Ananya Deshmukh']);
+  const isDummyReward = (r: FastTrackRewardClaim) =>
+    DUMMY_REWARD_IDS.has(String(r.id)) ||
+    (r.claimId ? DUMMY_REWARD_IDS.has(String(r.claimId)) : false) ||
+    DUMMY_ASSOCIATE_IDS.has(String(r.associateId)) ||
+    DUMMY_REWARD_NAMES.has(String(r.associateName || '').trim());
+  const isDummyTour = (t: TourQualification) =>
+    DUMMY_TOUR_IDS.has(String(t.id)) ||
+    DUMMY_ASSOCIATE_IDS.has(String(t.associateId)) ||
+    DUMMY_REWARD_NAMES.has(String(t.associateName || '').trim());
 
   const normalizeAssociate = (a: Associate): Associate =>
     normalizeApiMember(a as Associate & Record<string, unknown>);
@@ -985,7 +997,7 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
       const saved = localStorage.getItem(STORAGE_KEYS.REWARDS);
       if (saved) {
         const parsed: FastTrackRewardClaim[] = JSON.parse(saved);
-        const filtered = parsed.filter(r => !DUMMY_REWARD_IDS.has(String(r.id)));
+        const filtered = parsed.filter(r => !isDummyReward(r));
         if (filtered.length !== parsed.length) {
           localStorage.setItem(STORAGE_KEYS.REWARDS, JSON.stringify(filtered));
         }
@@ -1053,11 +1065,11 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
         prev.map(q =>
           q.id === id
             ? {
-                ...q,
-                ...(res.data || {}),
-                status,
-                ...(adminNotes !== undefined ? { adminNotes } : {})
-              }
+              ...q,
+              ...(res.data || {}),
+              status,
+              ...(adminNotes !== undefined ? { adminNotes } : {})
+            }
             : q
         )
       );
@@ -1187,9 +1199,10 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
           }
         }
         if (Array.isArray(res.data.tours)) {
-          setTours(res.data.tours);
+          const cleanTours = res.data.tours.filter(t => !isDummyTour(t));
+          setTours(cleanTours);
           if (typeof window !== 'undefined') {
-            localStorage.setItem(STORAGE_KEYS.TOURS, JSON.stringify(res.data.tours));
+            localStorage.setItem(STORAGE_KEYS.TOURS, JSON.stringify(cleanTours));
           }
         }
       } else if (!res.success && res.error) {
@@ -1219,10 +1232,10 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
           }
         }
         if (!claimsRes.success && Array.isArray(res.data.rewards)) {
-          const physicalOnly = res.data.rewards.filter(c => !isTourRewardClaim(c));
-          setRewards(physicalOnly);
+          const cleanRewards = res.data.rewards.filter(r => !isDummyReward(r));
+          setRewards(cleanRewards);
           if (typeof window !== 'undefined') {
-            localStorage.setItem(STORAGE_KEYS.REWARDS, JSON.stringify(physicalOnly));
+            localStorage.setItem(STORAGE_KEYS.REWARDS, JSON.stringify(cleanRewards));
           }
         }
       } else if (!res.success && res.error && !claimsRes.success) {
@@ -1230,10 +1243,10 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
       }
 
       if (claimsRes.success && Array.isArray(claimsRes.claims)) {
-        const physicalOnly = claimsRes.claims.filter(c => !isTourRewardClaim(c));
-        setRewards(physicalOnly);
+        const cleanClaims = claimsRes.claims.filter(r => !isDummyReward(r));
+        setRewards(cleanClaims);
         if (typeof window !== 'undefined') {
-          localStorage.setItem(STORAGE_KEYS.REWARDS, JSON.stringify(physicalOnly));
+          localStorage.setItem(STORAGE_KEYS.REWARDS, JSON.stringify(cleanClaims));
         }
       } else if (!claimsRes.success && claimsRes.error && !res.success) {
         setRewardsError(claimsRes.error);
@@ -1415,217 +1428,75 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
     }
   };
 
+  // Lazy-load section APIs only when authenticated and when their tab is opened
   useEffect(() => {
-    let active = true;
+    if (!isAuthenticated) return;
 
-    // Hydrate admin session & profile from backend
-    adminAuthService.getProfile().then(res => {
-      if (active && res.success && res.data) {
-        setAdminUser(res.data);
-        if (typeof window !== 'undefined') {
-          localStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(res.data));
-        }
-      } else if (active) {
-        adminAuthService.getMe().then(meRes => {
-          if (active && meRes.success && meRes.data) {
-            setAdminUser(meRes.data);
-            if (typeof window !== 'undefined') {
-              localStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(meRes.data));
-            }
-          }
-        }).catch(() => { });
+    const loaded = loadedSectionsRef.current;
+
+    if (!loaded.has('session')) {
+      loaded.add('session');
+      void refreshAdminProfile();
+    }
+
+    const ensure = (key: string, fn: () => Promise<unknown>) => {
+      if (!loaded.has(key)) {
+        loaded.add(key);
+        void fn();
       }
-    }).catch(() => { });
-
-    profileApprovalService.getDashboardSummary().then(res => {
-      if (active && res.success && res.data) {
-        setDashboardSummary(res.data);
-        setIsApiConnected(true);
-      }
-    }).catch(() => { });
-
-    settingsService.getSettings().then(res => {
-      if (active && res.success && res.data) {
-        setCompanyConfig(res.data);
-        setIsApiConnected(true);
-        if (typeof window !== 'undefined') {
-          localStorage.setItem(STORAGE_KEYS.CONFIG, JSON.stringify(res.data));
-        }
-      }
-    }).catch(() => { });
-
-    setIsPayoutsLoading(true);
-    withdrawalService.getWithdrawals().then(res => {
-      if (!active) return;
-      if (res.success && Array.isArray(res.data)) {
-        setPayouts(res.data);
-        setIsApiConnected(true);
-        if (typeof window !== 'undefined') {
-          localStorage.setItem(STORAGE_KEYS.PAYOUTS, JSON.stringify(res.data));
-        }
-      } else if (!res.success && res.error) {
-        setPayoutsError(res.error);
-      }
-    }).catch(err => {
-      if (active) setPayoutsError(err instanceof Error ? err.message : 'Backend offline');
-    }).finally(() => {
-      if (active) setIsPayoutsLoading(false);
-    });
-
-    withdrawalService.getRanks().then(res => {
-      if (active && res.success && Array.isArray(res.data)) {
-        setRanksList(res.data);
-      }
-    }).catch(() => { });
-
-    withdrawalService.previewWeeklyClosing().then(res => {
-      if (active && res.success && res.data) {
-        setWeeklyClosingPreview(res.data);
-      }
-    }).catch(() => { });
-
-    setIsProfileRequestsLoading(true);
-    profileApprovalService.getProfileRequests().then(res => {
-      if (!active) return;
-      if (res.success && Array.isArray(res.data)) {
-        setProfileRequests(res.data);
-        setProfileRequestsApiConnected(true);
-        if (typeof window !== 'undefined') {
-          localStorage.setItem(STORAGE_KEYS.PROFILE_REQUESTS, JSON.stringify(res.data));
-        }
-      } else {
-        setProfileRequestsApiConnected(false);
-      }
-    }).catch(() => {
-      if (active) setProfileRequestsApiConnected(false);
-    }).finally(() => {
-      if (active) setIsProfileRequestsLoading(false);
-    });
-
-    setIsMembersLoading(true);
-    Promise.all([memberService.getMembers(), kycService.getKycList()])
-      .then(([membersRes, kycRes]) => {
-        if (!active) return;
-        const loadedKyc =
-          kycRes.success && Array.isArray(kycRes.data) ? kycRes.data : null;
-        if (loadedKyc) {
-          setKycRecords(loadedKyc);
-        }
-        if (membersRes.success && Array.isArray(membersRes.data)) {
-          const enriched = loadedKyc
-            ? membersRes.data.map(assoc => {
-              const k = loadedKyc.find(
-                item =>
-                  (assoc.dbId !== undefined && item.userId === assoc.dbId) ||
-                  item.referralCode === assoc.id ||
-                  item.memberId === assoc.id
-              );
-              return k && typeof k.id === 'number'
-                ? {
-                  ...assoc,
-                  kycId: k.id,
-                  ...(k.rejectionReason ? { kycRejectionReason: k.rejectionReason } : {})
-                }
-                : assoc;
-            })
-            : membersRes.data;
-          setAssociates(enriched);
-          setIsApiConnected(true);
-          if (typeof window !== 'undefined') {
-            localStorage.setItem(STORAGE_KEYS.ASSOCIATES, JSON.stringify(enriched));
-          }
-        } else if (!membersRes.success && membersRes.error) {
-          setMembersError(membersRes.error);
-        }
-      })
-      .catch(err => {
-        if (!active) return;
-        console.warn('[refreshMembers] Backend offline, using local store:', err);
-      })
-      .finally(() => {
-        if (active) setIsMembersLoading(false);
-      });
-
-    setIsOrdersLoading(true);
-    orderService.getOrders().then(res => {
-      if (!active) return;
-      if (res.success && Array.isArray(res.data)) {
-        setOrders(res.data);
-        setIsApiConnected(true);
-        if (typeof window !== 'undefined') {
-          localStorage.setItem(STORAGE_KEYS.ORDERS, JSON.stringify(res.data));
-        }
-      } else if (!res.success && res.error) {
-        setOrdersError(res.error);
-      }
-    }).catch(err => {
-      if (!active) return;
-      console.warn('[refreshOrders] Backend offline, using local store:', err);
-      setOrdersError(err instanceof Error ? err.message : 'Backend offline');
-    }).finally(() => {
-      if (active) setIsOrdersLoading(false);
-    });
-
-    productService.getProducts().then(res => {
-      if (!active) return;
-      if (res.success && res.data?.products && res.data.products.length > 0) {
-        setProducts(res.data.products);
-        setIsApiConnected(true);
-        if (typeof window !== 'undefined') {
-          localStorage.setItem(STORAGE_KEYS.PRODUCTS, JSON.stringify(res.data.products));
-        }
-      }
-    }).catch(err => {
-      if (!active) return;
-      console.warn('[refreshProducts] Backend offline, using local store:', err);
-    });
-
-    tourService.getTours().then(res => {
-      if (!active) return;
-      if (res.success && res.data) {
-        if (res.data.packages && res.data.packages.length > 0) {
-          setTourPackages(res.data.packages);
-          if (typeof window !== 'undefined') {
-            localStorage.setItem(STORAGE_KEYS.TOUR_PACKAGES, JSON.stringify(res.data.packages));
-          }
-        }
-        if (res.data.tours && res.data.tours.length > 0) {
-          setTours(res.data.tours);
-          if (typeof window !== 'undefined') {
-            localStorage.setItem(STORAGE_KEYS.TOURS, JSON.stringify(res.data.tours));
-          }
-        }
-      }
-    }).catch(err => {
-      if (!active) return;
-      console.warn('[refreshTours] Backend offline, using local store:', err);
-    });
-
-    rewardService.getRewards().then(res => {
-      if (!active) return;
-      if (res.success && res.data) {
-        if (res.data.milestones && res.data.milestones.length > 0) {
-          setRewardMilestones(res.data.milestones);
-          if (typeof window !== 'undefined') {
-            localStorage.setItem(STORAGE_KEYS.REWARD_MILESTONES, JSON.stringify(res.data.milestones));
-          }
-        }
-        if (res.data.rewards && res.data.rewards.length > 0) {
-          setRewards(res.data.rewards);
-          if (typeof window !== 'undefined') {
-            localStorage.setItem(STORAGE_KEYS.REWARDS, JSON.stringify(res.data.rewards));
-          }
-        }
-      }
-    }).catch(err => {
-      if (!active) return;
-      console.warn('[refreshRewards] Backend offline, using local store:', err);
-    });
-
-    return () => {
-      active = false;
     };
-  }, []);
+
+    switch (currentTab) {
+      case 'dashboard':
+        ensure('dashboard', refreshDashboardSummary);
+        ensure('profileRequests', () => refreshProfileRequests());
+        break;
+      case 'associates':
+        ensure('members', () => refreshMembers());
+        ensure('kyc', () => refreshKyc());
+        break;
+      case 'network-tree':
+      case 'genealogy':
+        ensure('members', () => refreshMembers());
+        ensure('ranks', refreshRanks);
+        break;
+      case 'profile-approvals':
+        ensure('profileRequests', () => refreshProfileRequests());
+        break;
+      case 'orders':
+        ensure('orders', () => refreshOrders());
+        break;
+      case 'products':
+      case 'create-product':
+        ensure('products', refreshProducts);
+        break;
+      case 'payouts':
+        ensure('withdrawals', refreshWithdrawals);
+        ensure('weeklyPreview', refreshWeeklyClosingPreview);
+        break;
+      case 'tours':
+      case 'create-tour':
+        ensure('tours', refreshTours);
+        break;
+      case 'rewards':
+      case 'create-reward':
+        ensure('rewards', refreshRewards);
+        break;
+      case 'queries':
+        ensure('queries', refreshQueries);
+        break;
+      case 'settings':
+        ensure('settings', refreshSettings);
+        break;
+      case 'profile':
+        ensure('session', refreshAdminProfile);
+        ensure('settings', refreshSettings);
+        break;
+      default:
+        break;
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isAuthenticated, currentTab]);
 
   const [payouts, setPayouts] = useState<PayoutRequest[]>(() => {
     if (typeof window === 'undefined') return [];
@@ -2974,8 +2845,8 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
     const newId = `REW-${Math.floor(500 + Math.random() * 500)}`;
     const newReward: FastTrackRewardClaim = {
       id: data.id || newId,
-      associateId: data.associateId || 'SSH-849204',
-      associateName: data.associateName || 'Pooja Sharma',
+      associateId: data.associateId || '',
+      associateName: data.associateName || 'Associate',
       milestone: data.milestone || 'Month 1',
       reward: data.reward || 'Physical Milestone Gift',
       category: data.category || 'Product Stock',
