@@ -80,6 +80,7 @@ export const productService = {
       if (body?.data?.products && Array.isArray(body.data.products)) {
         body.data.products = body.data.products.map((p: ProductItem) => ({
           ...p,
+          category: p.isStarterKit ? 'Official Starter Kit' : p.category,
           image: resolveTourImageUrl(p.image) || '/skyfee-product.jpg'
         }));
       }

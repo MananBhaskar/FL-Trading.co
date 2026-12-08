@@ -562,17 +562,13 @@ export const CreateProductView: React.FC<CreateProductViewProps> = ({ onBack }) 
 
               <div>
                 <label className="text-xs font-bold text-slate-700 block mb-1">Sanitary Pad Size</label>
-                <select
+                <input
+                  type="text"
                   value={size}
                   onChange={(e) => setSize(e.target.value)}
+                  placeholder="e.g. XL with Wings (290mm)"
                   className="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-xl focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none transition-all shadow-xs"
-                >
-                  <option value="XL with Wings (290mm)">XL with Wings (290mm)</option>
-                  <option value="XXL Overnight with Wings (320mm)">XXL Overnight with Wings (320mm)</option>
-                  <option value="Ultra Heavy Flow (350mm)">Ultra Heavy Flow (350mm)</option>
-                  <option value="Regular Day Flow (240mm)">Regular Day Flow (240mm)</option>
-                  <option value="Panty Liners (155mm)">Panty Liners (155mm)</option>
-                </select>
+                />
               </div>
 
               <div>

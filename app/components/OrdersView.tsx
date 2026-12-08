@@ -133,12 +133,17 @@ export const OrdersView: React.FC = () => {
     }
   };
 
+  const paidOrders = useMemo(
+    () => (orders || []).filter(o => o && o.paymentStatus === 'Paid'),
+    [orders]
+  );
+
   const filteredOrders = useMemo(() => {
     const source = hasServerFilters && serverOrders !== null ? serverOrders : orders;
     const q = (searchTerm || '').toLowerCase().trim();
 
     return (source || []).filter(o => {
-      if (!o) return false;
+      if (!o || o.paymentStatus !== 'Paid') return false;
 
       const matchesSearch =
         !q ||
@@ -367,7 +372,7 @@ export const OrdersView: React.FC = () => {
               className="px-3.5 py-2 text-xs font-bold text-slate-700 bg-slate-50 hover:bg-slate-100 border border-slate-300 rounded-xl focus:outline-none focus:border-[#0d9488] transition-all shadow-xs cursor-pointer w-full sm:w-auto min-w-0 sm:min-w-[200px]"
               title="Filter Orders by Fulfillment Status"
             >
-              <option value="ALL">{tr('All Orders')} ({orders.length})</option>
+              <option value="ALL">{tr('All Orders')} ({paidOrders.length})</option>
               <option value="STATUS_CONFIRMED">{tr('Confirmed (Pending Dispatch)')}</option>
               <option value="STATUS_SHIPPED">{tr('Shipped in Transit')}</option>
               <option value="STATUS_DELIVERED">{tr('Delivered')}</option>
