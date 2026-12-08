@@ -73,12 +73,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
       badge: null
     },
     {
-      id: 'hero-slider',
-      label: 'Hero Slider',
-      icon: ImageIcon,
-      badge: null
-    },
-    {
       id: 'payouts',
       label: t('nav.payments'),
       icon: CreditCard,

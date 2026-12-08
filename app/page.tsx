@@ -10,7 +10,6 @@ import { GenealogyView } from './components/GenealogyView';
 import { ProfileApprovalsView } from './components/ProfileApprovalsView';
 import { OrdersView } from './components/OrdersView';
 import { ProductsView } from './components/ProductsView';
-import { HeroSliderView } from './components/HeroSliderView';
 import { PayoutsView } from './components/PayoutsView';
 import { ToursView } from './components/ToursView';
 import { PhysicalRewardsView } from './components/PhysicalRewardsView';
@@ -102,8 +101,6 @@ const AdminContent: React.FC = () => {
         return <OrdersView />;
       case 'products':
         return <ProductsView onOpenProductModal={() => setCurrentTab('create-product')} />;
-      case 'hero-slider':
-        return <HeroSliderView />;
       case 'create-product':
         return <CreateProductView onBack={() => setCurrentTab('products')} />;
       case 'payouts':
