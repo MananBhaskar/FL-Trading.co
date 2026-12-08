@@ -6,6 +6,7 @@ import {
   Users,
   ShoppingBag,
   Package,
+  Image as ImageIcon,
   CreditCard,
   User,
   UserCheck,
@@ -69,6 +70,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
       id: 'products',
       label: t('nav.products'),
       icon: Package,
+      badge: null
+    },
+    {
+      id: 'hero-slider',
+      label: 'Hero Slider',
+      icon: ImageIcon,
       badge: null
     },
     {
