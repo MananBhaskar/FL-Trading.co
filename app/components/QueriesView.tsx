@@ -31,11 +31,6 @@ export const QueriesView: React.FC = () => {
     tr
   } = useAdmin();
 
-  useEffect(() => {
-    void refreshQueries();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<'ALL' | 'PENDING' | 'IN_PROGRESS' | 'RESOLVED'>('ALL');
   const [page, setPage] = useState(1);
@@ -178,10 +173,10 @@ export const QueriesView: React.FC = () => {
             }}
             className="px-3.5 py-2 text-xs bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:border-[#0d9488] outline-none font-bold text-slate-700 cursor-pointer shadow-xs w-full sm:w-auto min-w-[180px]"
           >
-            <option value="ALL">All Queries ({queries.length})</option>
-            <option value="PENDING">Pending ({pendingCount})</option>
-            <option value="IN_PROGRESS">In Progress ({inProgressCount})</option>
-            <option value="RESOLVED">Resolved ({resolvedCount})</option>
+            <option value="ALL">{tr('All Queries')} ({queries.length})</option>
+            <option value="PENDING">{tr('Pending')} ({pendingCount})</option>
+            <option value="IN_PROGRESS">{tr('In Progress')} ({inProgressCount})</option>
+            <option value="RESOLVED">{tr('Resolved')} ({resolvedCount})</option>
           </select>
         </div>
 
@@ -191,12 +186,12 @@ export const QueriesView: React.FC = () => {
             <table className="admin-table w-full min-w-[820px]">
               <thead className="bg-[#04433d] text-white uppercase text-[11px] font-bold tracking-wider">
                 <tr>
-                  <th className="w-[20%] text-left whitespace-nowrap">Sender</th>
-                  <th className="w-[20%] text-left whitespace-nowrap">Contact Details</th>
-                  <th className="w-[15%] text-left whitespace-nowrap">Category</th>
-                  <th className="w-[25%] text-left whitespace-nowrap">Message</th>
-                  <th className="w-[10%] text-center whitespace-nowrap">Status</th>
-                  <th className="w-[10%] text-center whitespace-nowrap">Actions</th>
+                  <th className="w-[20%] text-left whitespace-nowrap">{tr('Sender')}</th>
+                  <th className="w-[20%] text-left whitespace-nowrap">{tr('Contact Details')}</th>
+                  <th className="w-[15%] text-left whitespace-nowrap">{tr('Category')}</th>
+                  <th className="w-[25%] text-left whitespace-nowrap">{tr('Message')}</th>
+                  <th className="w-[10%] text-center whitespace-nowrap">{tr('Status')}</th>
+                  <th className="w-[10%] text-center whitespace-nowrap">{tr('Actions')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-charcoal-300/20 font-medium text-xs">
@@ -205,10 +200,10 @@ export const QueriesView: React.FC = () => {
                     <td colSpan={6} className="p-8 text-center text-charcoal-400">
                       <MessageSquare className="w-8 h-8 mx-auto mb-2 text-charcoal-300" />
                       <p className="font-semibold text-charcoal-600">
-                        {isQueriesLoading ? 'Loading contact queries...' : 'No contact queries found'}
+                        {isQueriesLoading ? tr('Loading...') : tr('No contact queries found')}
                       </p>
                       <p className="text-[11px] text-charcoal-400 mt-0.5">
-                        Queries submitted via the Contact Us form on the website will appear here.
+                        {tr('Queries submitted via the Contact Us form on the website will appear here.')}
                       </p>
                     </td>
                   </tr>
@@ -270,10 +265,10 @@ export const QueriesView: React.FC = () => {
                           }`}
                         >
                           {q.status === 'IN_PROGRESS'
-                            ? 'In Progress'
+                            ? tr('In Progress')
                             : q.status === 'RESOLVED'
-                            ? 'Resolved'
-                            : 'Pending'}
+                            ? tr('Resolved')
+                            : tr('Pending')}
                         </span>
                       </td>
 
@@ -286,7 +281,7 @@ export const QueriesView: React.FC = () => {
                             title="View & Update Query"
                           >
                             <Eye className="w-3 h-3" />
-                            <span>View</span>
+                            <span>{tr('View')}</span>
                           </button>
                           <button
                             type="button"

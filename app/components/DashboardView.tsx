@@ -68,17 +68,6 @@ export const DashboardView: React.FC = () => {
   const [rejectReason, setRejectReason] = useState('');
   const [showRankModal, setShowRankModal] = useState(false);
 
-  useEffect(() => {
-    void Promise.all([
-      refreshDashboardSummary(),
-      refreshOrders(),
-      refreshWithdrawals(),
-      refreshProfileRequests(),
-      refreshMembers()
-    ]);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
   const handleRefreshDashboard = async () => {
     if (isRefreshingAll) return;
     setIsRefreshingAll(true);

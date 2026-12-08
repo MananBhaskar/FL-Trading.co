@@ -119,10 +119,6 @@ export const ToursView: React.FC<ToursViewProps> = ({ onOpenCreateTour }) => {
     tr
   } = useAdmin();
 
-  useEffect(() => {
-    refreshTours();
-  }, []);
-
   // Active Sub-tab: 'tours' (Tour Packages catalog), 'claims' (Tour Claim Requests), or 'winners' (Qualified Leaders list)
   // Default is 'tours' so when clicking on Leadership Tours ONLY tours are shown
   const [activeTab, setActiveTab] = useState<'tours' | 'claims' | 'winners'>('tours');
@@ -359,7 +355,7 @@ export const ToursView: React.FC<ToursViewProps> = ({ onOpenCreateTour }) => {
                   }`}
               >
                 <Palmtree className="w-3.5 h-3.5 shrink-0" />
-                <span>Tour Packages ({tourPackages.length})</span>
+                <span>{tr('Tour Packages')} ({tourPackages.length})</span>
               </button>
 
               <button
@@ -371,7 +367,7 @@ export const ToursView: React.FC<ToursViewProps> = ({ onOpenCreateTour }) => {
                   }`}
               >
                 <Ticket className="w-3.5 h-3.5 shrink-0" />
-                <span>Tour Claim Requests ({tourClaims.length})</span>
+                <span>{tr('Tour Claim Requests')} ({tourClaims.length})</span>
               </button>
 
               <button
@@ -383,7 +379,7 @@ export const ToursView: React.FC<ToursViewProps> = ({ onOpenCreateTour }) => {
                   }`}
               >
                 <Trophy className="w-3.5 h-3.5 shrink-0" />
-                <span>Winners List ({tours.length})</span>
+                <span>{tr('Winners List')} ({tours.length})</span>
               </button>
             </div>
 
@@ -394,7 +390,7 @@ export const ToursView: React.FC<ToursViewProps> = ({ onOpenCreateTour }) => {
               className="neu-btn-primary px-3.5 py-1.5 sm:py-2 rounded-xl text-xs font-black cursor-pointer flex items-center justify-center gap-1.5 shadow-sm whitespace-nowrap w-full sm:w-auto"
             >
               <Plus className="w-4 h-4 shrink-0" />
-              <span>Create Tour</span>
+              <span>{tr('Create Tour')}</span>
             </button>
           </div>
         </div>
@@ -412,7 +408,7 @@ export const ToursView: React.FC<ToursViewProps> = ({ onOpenCreateTour }) => {
                   type="text"
                   value={tourSearch}
                   onChange={e => { setTourSearch(e.target.value); setPkgPage(1); }}
-                  placeholder="Search tours by destination, category, or rank..."
+                  placeholder={tr('Search tours by destination, category, or rank...')}
                   className="w-full pl-9 pr-3 py-2 text-xs bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 outline-none transition-all shadow-xs"
                 />
               </div>
@@ -424,7 +420,7 @@ export const ToursView: React.FC<ToursViewProps> = ({ onOpenCreateTour }) => {
                   onChange={(e) => { setTourRankFilter(e.target.value); setPkgPage(1); }}
                   className="px-3.5 py-2 text-xs bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 outline-none transition-all shadow-xs font-bold text-slate-700 cursor-pointer w-full sm:w-auto min-w-0 sm:min-w-[140px]"
                 >
-                  <option value="ALL">All Ranks</option>
+                  <option value="ALL">{tr('All Ranks')}</option>
                   <option value="Ruby">Ruby</option>
                   <option value="Platinum">Platinum</option>
                   <option value="Diamond">Diamond</option>
@@ -441,12 +437,12 @@ export const ToursView: React.FC<ToursViewProps> = ({ onOpenCreateTour }) => {
                   <thead className="bg-[#04433d] text-white uppercase text-[11px] font-bold tracking-wider">
                     <tr>
                       <th className="w-8 text-center whitespace-nowrap">#</th>
-                      <th className="w-[30%] whitespace-nowrap">Package & Destination</th>
-                      <th className="w-[15%] whitespace-nowrap">Rank Perk</th>
-                      <th className="w-[14%] whitespace-nowrap">Duration</th>
-                      <th className="w-[21%] whitespace-nowrap">Qualification Criteria</th>
-                      <th className="text-center w-[10%] whitespace-nowrap">Status</th>
-                      <th className="text-right w-[10%] whitespace-nowrap">Actions</th>
+                      <th className="w-[30%] whitespace-nowrap">{tr('Package & Destination')}</th>
+                      <th className="w-[15%] whitespace-nowrap">{tr('Rank Perk')}</th>
+                      <th className="w-[14%] whitespace-nowrap">{tr('Duration')}</th>
+                      <th className="w-[21%] whitespace-nowrap">{tr('Qualification Criteria')}</th>
+                      <th className="text-center w-[10%] whitespace-nowrap">{tr('Status')}</th>
+                      <th className="text-right w-[10%] whitespace-nowrap">{tr('Actions')}</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-charcoal-300/20 font-medium text-xs">
@@ -454,7 +450,7 @@ export const ToursView: React.FC<ToursViewProps> = ({ onOpenCreateTour }) => {
                       <tr>
                         <td colSpan={7} className="p-8 text-center text-charcoal-400">
                           <Palmtree className="w-8 h-8 mx-auto mb-2 text-charcoal-300" />
-                          <p className="font-semibold text-charcoal-600">No tour packages found</p>
+                          <p className="font-semibold text-charcoal-600">{tr('No tour packages found')}</p>
                           <p className="text-xs text-charcoal-400 mt-0.5">Try resetting the search or rank filter.</p>
                         </td>
                       </tr>
@@ -637,12 +633,12 @@ export const ToursView: React.FC<ToursViewProps> = ({ onOpenCreateTour }) => {
                   <thead className="bg-[#04433d] text-white uppercase text-[11px] font-bold tracking-wider">
                     <tr>
                       <th className="w-8 text-center whitespace-nowrap">#</th>
-                      <th className="w-[22%] whitespace-nowrap">Qualified Leader</th>
-                      <th className="w-[12%] whitespace-nowrap">Perk / Rank</th>
-                      <th className="w-[24%] whitespace-nowrap">Destination & Stay</th>
-                      <th className="w-[14%] whitespace-nowrap">Qualification Date</th>
-                      <th className="text-center w-[16%] whitespace-nowrap">Voucher / Status</th>
-                      <th className="text-right w-[12%] whitespace-nowrap">Actions</th>
+                      <th className="w-[22%] whitespace-nowrap">{tr('Qualified Leader')}</th>
+                      <th className="w-[12%] whitespace-nowrap">{tr('Perk / Rank')}</th>
+                      <th className="w-[24%] whitespace-nowrap">{tr('Destination & Stay')}</th>
+                      <th className="w-[14%] whitespace-nowrap">{tr('Qualification Date')}</th>
+                      <th className="text-center w-[16%] whitespace-nowrap">{tr('Voucher / Status')}</th>
+                      <th className="text-right w-[12%] whitespace-nowrap">{tr('Actions')}</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-charcoal-300/20 font-medium text-xs">
@@ -650,7 +646,7 @@ export const ToursView: React.FC<ToursViewProps> = ({ onOpenCreateTour }) => {
                       <tr>
                         <td colSpan={7} className="p-8 text-center text-charcoal-400">
                           <Trophy className="w-8 h-8 mx-auto mb-2 text-charcoal-300" />
-                          <p className="font-semibold text-charcoal-600">No qualified leaders found</p>
+                          <p className="font-semibold text-charcoal-600">{tr('No qualified leaders found')}</p>
                           <p className="text-[11px] text-charcoal-400 mt-0.5">
                             When associates reach required team leadership criteria, their qualifications appear here.
                           </p>

@@ -45,14 +45,6 @@ export const ProfileApprovalsView: React.FC = () => {
   const [rejectReason, setRejectReason] = useState('');
 
   useEffect(() => {
-    void refreshProfileRequests();
-    if (associates.length === 0) {
-      void refreshMembers();
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape' && !processingId) {
         setRejectTarget(null);
