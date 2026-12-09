@@ -16,6 +16,7 @@ import {
 import { useAdmin } from '../context/AdminContext';
 import { TourClaim } from '../types';
 import { TablePagination } from './TablePagination';
+import { CustomSelect } from './CustomSelect';
 
 const generateDefaultVoucher = () => `SSH-TRV-${Math.floor(1000 + Math.random() * 9000)}`;
 
@@ -151,29 +152,20 @@ export const TourClaimsSection: React.FC = () => {
         </div>
 
         <div className="flex items-center gap-2 flex-wrap w-full sm:w-auto">
-          <select
+          <CustomSelect
             value={statusFilter}
-            onChange={(e) => {
-              setStatusFilter(e.target.value as typeof statusFilter);
+            onChange={(val) => {
+              setStatusFilter(val as typeof statusFilter);
               setPage(1);
             }}
-            className="px-3.5 py-2 text-xs bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:border-[#0d9488] outline-none font-bold text-slate-700 cursor-pointer shadow-xs"
-          >
-            <option value="ALL">{tr('All Claims')} ({tourClaims.length})</option>
-            <option value="CLAIMED">{tr('Pending Approval')}</option>
-            <option value="APPROVED">{tr('Approved / Dispatched')}</option>
-            <option value="REJECTED">{tr('Rejected')}</option>
-          </select>
-
-          <button
-            type="button"
-            onClick={() => void refreshTourClaims()}
-            disabled={isTourClaimsLoading}
-            className="px-3 py-2 rounded-xl text-xs font-bold text-slate-700 bg-slate-50 hover:bg-slate-100 border border-slate-300 cursor-pointer flex items-center gap-1.5 shadow-xs disabled:opacity-60"
-          >
-            <RefreshCw className={`w-3.5 h-3.5 ${isTourClaimsLoading ? 'animate-spin' : ''}`} />
-            <span>{tr('Refresh')}</span>
-          </button>
+            className="w-full sm:w-auto sm:min-w-[170px]"
+            options={[
+              { value: 'ALL', label: `${tr('All Claims')} (${tourClaims.length})` },
+              { value: 'CLAIMED', label: tr('Pending Approval') },
+              { value: 'APPROVED', label: tr('Approved / Dispatched') },
+              { value: 'REJECTED', label: tr('Rejected') }
+            ]}
+          />
         </div>
       </div>
 
@@ -183,6 +175,7 @@ export const TourClaimsSection: React.FC = () => {
           <table className="admin-table w-full min-w-[780px]">
             <thead className="bg-[#04433d] text-white uppercase text-[11px] font-bold tracking-wider">
               <tr>
+                <th className="w-12 text-center whitespace-nowrap">{tr('SR. NO')}</th>
                 <th className="w-[22%] text-left whitespace-nowrap">{tr('Member')}</th>
                 <th className="w-[22%] text-left whitespace-nowrap">{tr('Tour & Required Rank')}</th>
                 <th className="w-[22%] text-left whitespace-nowrap">{tr('Travel Notes & Claimed')}</th>
@@ -193,7 +186,7 @@ export const TourClaimsSection: React.FC = () => {
             <tbody className="divide-y divide-charcoal-300/20 font-medium text-xs">
               {paginatedClaims.length === 0 ? (
                 <tr>
-                  <td colSpan={5} className="p-8 text-center text-charcoal-400">
+                  <td colSpan={6} className="p-8 text-center text-charcoal-400">
                     <Plane className="w-8 h-8 mx-auto mb-2 text-charcoal-300" />
                     <p className="font-semibold text-charcoal-600">
                       {isTourClaimsLoading ? tr('Loading...') : tr('No tour claim requests found')}
@@ -204,11 +197,14 @@ export const TourClaimsSection: React.FC = () => {
                   </td>
                 </tr>
               ) : (
-                paginatedClaims.map((claim) => {
+                paginatedClaims.map((claim, idx) => {
                   const isApproved = claim.status === 'APPROVED' || claim.status === 'DISPATCHED';
                   const isRejected = claim.status === 'REJECTED';
                   return (
                     <tr key={claim.id} className="hover:bg-white/60 transition-colors">
+                      <td className="py-2.5 px-2 text-center font-mono text-charcoal-500 text-[11px] whitespace-nowrap">
+                        {(page - 1) * perPage + idx + 1}
+                      </td>
                       <td className="py-2.5 px-3 text-left">
                         <p className="font-bold text-charcoal-900 text-xs">{claim.memberName}</p>
                         <p className="font-mono text-[10px] text-royal-700 font-semibold">
@@ -356,7 +352,7 @@ export const TourClaimsSection: React.FC = () => {
               <strong>{approvingClaim.destination}</strong>
             </p>
 
-            <form onSubmit={handleApproveSubmit} className="mt-4 space-y-4">
+            <form onSubmit={handleApproveSubmit} noValidate className="mt-4 space-y-4">
               <div>
                 <div className="flex items-center justify-between mb-1">
                   <label className="text-xs font-bold text-slate-700">Voucher Code (Optional)</label>
@@ -441,7 +437,7 @@ export const TourClaimsSection: React.FC = () => {
               Rejecting claim for <strong>{rejectingClaim.memberName}</strong> ({rejectingClaim.destination}).
             </p>
 
-            <form onSubmit={handleRejectSubmit} className="mt-4 space-y-4">
+            <form onSubmit={handleRejectSubmit} noValidate className="mt-4 space-y-4">
               <div>
                 <label className="text-xs font-bold text-slate-700 block mb-1">
                   Rejection Reason / Notes <span className="text-rose-500">*</span>
@@ -454,8 +450,7 @@ export const TourClaimsSection: React.FC = () => {
                     setRejectNotesInput(e.target.value);
                   }}
                   placeholder="Enter reason for rejection..."
-                  className="w-full px-3.5 py-2.5 text-xs bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:border-rose-500 focus:ring-2 focus:ring-rose-500/20 focus:outline-none transition-all shadow-xs"
-                  required
+                  className={`w-full px-3.5 py-2.5 text-xs border rounded-xl focus:bg-white focus:border-rose-500 focus:ring-2 focus:ring-rose-500/20 focus:outline-none transition-all shadow-xs ${rejectError ? 'border-rose-500 bg-rose-50/40' : 'border-slate-300 bg-slate-50'}`}
                 />
                 {rejectError && (
                   <p className="text-[11px] font-semibold text-rose-600 mt-1">{rejectError}</p>

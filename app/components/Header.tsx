@@ -10,7 +10,8 @@ import {
   LogOut,
   Settings,
   User,
-  Globe
+  Globe,
+  Check
 } from 'lucide-react';
 import { useAdmin } from '../context/AdminContext';
 import { LANGUAGE_OPTIONS } from '../i18n/translations';
@@ -48,8 +49,13 @@ export const Header: React.FC<HeaderProps> = ({
   })();
 
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
+  const [langMenuOpen, setLangMenuOpen] = useState(false);
 
   const profileMenuRef = useRef<HTMLDivElement>(null);
+  const langMenuRef = useRef<HTMLDivElement>(null);
+
+  const activeLangOption =
+    LANGUAGE_OPTIONS.find((opt) => opt.code === language) || LANGUAGE_OPTIONS[0];
 
   // Close dropdowns when clicking outside or pressing Escape
   useEffect(() => {
@@ -58,11 +64,15 @@ export const Header: React.FC<HeaderProps> = ({
       if (profileMenuRef.current && !profileMenuRef.current.contains(target)) {
         setProfileMenuOpen(false);
       }
+      if (langMenuRef.current && !langMenuRef.current.contains(target)) {
+        setLangMenuOpen(false);
+      }
     };
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         setProfileMenuOpen(false);
+        setLangMenuOpen(false);
       }
     };
 
@@ -106,21 +116,64 @@ export const Header: React.FC<HeaderProps> = ({
 
       {/* Right Section: Language Switcher, Actions & Profile */}
       <div className="flex items-center gap-2 sm:gap-2.5 flex-wrap justify-end">
-        {/* Top Language Dropdown: English | हिंदी | ਪੰਜਾਬੀ */}
-        <div className="relative flex items-center bg-slate-50 hover:bg-slate-100 border border-slate-200/90 rounded-xl px-2.5 py-1.5 shadow-2xs transition-colors">
-          <Globe className="w-3.5 h-3.5 text-[#0d9488] mr-1.5 shrink-0 pointer-events-none" />
-          <select
-            value={language}
-            onChange={(e) => setLanguage(e.target.value as typeof language)}
+        {/* Top Language Switcher Pill & Floating Menu */}
+        <div className="relative" ref={langMenuRef}>
+          <button
+            type="button"
+            onClick={() => {
+              setLangMenuOpen((prev) => !prev);
+              setProfileMenuOpen(false);
+            }}
             aria-label="Select language"
-            className="bg-transparent text-xs font-bold text-slate-700 focus:outline-none cursor-pointer pr-1"
+            aria-expanded={langMenuOpen}
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-50 hover:bg-teal-50/70 border border-slate-200/90 hover:border-teal-300 text-xs font-extrabold text-slate-800 shadow-2xs transition-all cursor-pointer"
           >
-            {LANGUAGE_OPTIONS.map((opt) => (
-              <option key={opt.code} value={opt.code}>
-                {opt.label}
-              </option>
-            ))}
-          </select>
+            <Globe className="w-3.5 h-3.5 text-[#0d9488] shrink-0" />
+            <span className="uppercase tracking-wide">
+              {activeLangOption.code === 'en' ? 'EN' : activeLangOption.shortLabel}
+            </span>
+            <ChevronDown
+              className={`w-3.5 h-3.5 text-slate-500 transition-transform duration-200 ${
+                langMenuOpen ? 'rotate-180' : ''
+              }`}
+            />
+          </button>
+
+          {langMenuOpen && (
+            <div className="absolute right-0 mt-2 w-48 rounded-2xl bg-white border border-slate-200/90 shadow-xl py-1.5 z-50 overflow-hidden animate-in fade-in-50 zoom-in-95">
+              {LANGUAGE_OPTIONS.map((opt) => {
+                const isSelected = language === opt.code;
+                const badge = opt.code === 'en' ? 'EN' : opt.shortLabel;
+                return (
+                  <button
+                    key={opt.code}
+                    type="button"
+                    onClick={() => {
+                      setLanguage(opt.code);
+                      setLangMenuOpen(false);
+                    }}
+                    className={`w-full px-3.5 py-2 text-left flex items-center justify-between text-xs transition-colors cursor-pointer ${
+                      isSelected
+                        ? 'bg-teal-50 text-[#04433d] font-bold'
+                        : 'text-slate-700 hover:bg-slate-50 hover:text-slate-900 font-medium'
+                    }`}
+                  >
+                    <span className="flex items-center gap-2">
+                      <span>{opt.label}</span>
+                      <span
+                        className={`text-[10px] font-semibold uppercase ${
+                          isSelected ? 'text-[#0d9488]' : 'text-slate-400'
+                        }`}
+                      >
+                        {badge}
+                      </span>
+                    </span>
+                    {isSelected && <Check className="w-3.5 h-3.5 text-[#0d9488] shrink-0" />}
+                  </button>
+                );
+              })}
+            </div>
+          )}
         </div>
 
         {/* Admin Profile Button */}

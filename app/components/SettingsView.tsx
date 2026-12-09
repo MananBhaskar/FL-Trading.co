@@ -25,6 +25,7 @@ export const SettingsView: React.FC = () => {
 
   const [formData, setFormData] = useState<CompanyConfig>({ ...companyConfig });
   const [isSaving, setIsSaving] = useState(false);
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
 
   useEffect(() => {
     setFormData({ ...companyConfig });
@@ -33,14 +34,38 @@ export const SettingsView: React.FC = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (isSaving) return;
+    const errors: Record<string, string> = {};
     if (!formData.name.trim()) {
-      showToast('Company Name is required.', 'error');
+      errors.name = 'Company Name is required.';
+    }
+    if (!formData.productBrand.trim()) {
+      errors.productBrand = 'Product Brand is required.';
+    }
+    if (!formData.gstNumber.trim()) {
+      errors.gstNumber = 'GST Number is required.';
+    }
+    if (!formData.cin.trim()) {
+      errors.cin = 'CIN Number is required.';
+    }
+    if (!formData.isoNumber.trim()) {
+      errors.isoNumber = 'Quality Standards (ISO / IS) is required.';
+    }
+    if (!formData.supportEmail.trim()) {
+      errors.supportEmail = 'Support Email is required.';
+    } else if (!isValidEmail(formData.supportEmail)) {
+      errors.supportEmail = 'Please enter a valid Support Email address.';
+    }
+    if (!formData.supportPhone.trim()) {
+      errors.supportPhone = 'Support Phone Helpline is required.';
+    }
+    if (!formData.address.trim()) {
+      errors.address = 'Headquarters Address is required.';
+    }
+    if (Object.keys(errors).length > 0) {
+      setFieldErrors(errors);
       return;
     }
-    if (formData.supportEmail.trim() && !isValidEmail(formData.supportEmail)) {
-      showToast('Please enter a valid Support Email address.', 'error');
-      return;
-    }
+    setFieldErrors({});
     if (formData.minWithdrawal < 0) {
       showToast('Minimum withdrawal cannot be negative.', 'error');
       return;
@@ -75,20 +100,10 @@ export const SettingsView: React.FC = () => {
             {t('settings.subtitle')}
           </p>
         </div>
-
-        <button
-          type="button"
-          onClick={() => refreshSettings()}
-          disabled={isSettingsLoading}
-          className="px-3.5 py-2 text-xs font-bold text-slate-700 hover:text-[#04433d] bg-slate-50 hover:bg-teal-50 border border-slate-300 hover:border-teal-300 rounded-xl flex items-center gap-1.5 transition-all shadow-xs cursor-pointer disabled:opacity-50"
-        >
-          <RefreshCw className={`w-3.5 h-3.5 ${isSettingsLoading ? 'animate-spin text-[#0d9488]' : ''}`} />
-          <span>Sync Settings</span>
-        </button>
       </div>
 
       {/* Corporate & Legal Profile */}
-      <form onSubmit={handleSubmit} className="space-y-6">
+      <form onSubmit={handleSubmit} noValidate className="space-y-6">
         <div className="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-6 sm:p-7">
           <div className="pb-4 border-b border-slate-100 flex items-center justify-between">
             <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
@@ -105,10 +120,10 @@ export const SettingsView: React.FC = () => {
                 <input
                   type="text"
                   value={formData.name}
-                  onChange={e => setFormData({ ...formData, name: e.target.value })}
-                  className="w-full px-3.5 py-2.5 text-xs bg-white border border-slate-300 rounded-xl focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none transition-all shadow-xs"
-                  required
+                  onChange={e => { setFormData({ ...formData, name: e.target.value }); setFieldErrors(prev => ({ ...prev, name: '' })); }}
+                  className={`w-full px-3.5 py-2.5 text-xs border rounded-xl focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none transition-all shadow-xs ${fieldErrors.name ? 'border-rose-500 bg-rose-50/40' : 'border-slate-300 bg-white'}`}
                 />
+                {fieldErrors.name && <p className="text-[11px] font-semibold text-rose-600 mt-1">{fieldErrors.name}</p>}
               </div>
 
               <div>
@@ -116,10 +131,10 @@ export const SettingsView: React.FC = () => {
                 <input
                   type="text"
                   value={formData.productBrand}
-                  onChange={e => setFormData({ ...formData, productBrand: e.target.value })}
-                  className="w-full px-3.5 py-2.5 text-xs bg-white border border-slate-300 rounded-xl focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none transition-all shadow-xs"
-                  required
+                  onChange={e => { setFormData({ ...formData, productBrand: e.target.value }); setFieldErrors(prev => ({ ...prev, productBrand: '' })); }}
+                  className={`w-full px-3.5 py-2.5 text-xs border rounded-xl focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none transition-all shadow-xs ${fieldErrors.productBrand ? 'border-rose-500 bg-rose-50/40' : 'border-slate-300 bg-white'}`}
                 />
+                {fieldErrors.productBrand && <p className="text-[11px] font-semibold text-rose-600 mt-1">{fieldErrors.productBrand}</p>}
               </div>
             </div>
 
@@ -129,10 +144,10 @@ export const SettingsView: React.FC = () => {
                 <input
                   type="text"
                   value={formData.gstNumber}
-                  onChange={e => setFormData({ ...formData, gstNumber: e.target.value })}
-                  className="w-full px-3.5 py-2.5 text-xs font-mono bg-white border border-slate-300 rounded-xl focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none transition-all shadow-xs uppercase"
-                  required
+                  onChange={e => { setFormData({ ...formData, gstNumber: e.target.value }); setFieldErrors(prev => ({ ...prev, gstNumber: '' })); }}
+                  className={`w-full px-3.5 py-2.5 text-xs font-mono border rounded-xl focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none transition-all shadow-xs uppercase ${fieldErrors.gstNumber ? 'border-rose-500 bg-rose-50/40' : 'border-slate-300 bg-white'}`}
                 />
+                {fieldErrors.gstNumber && <p className="text-[11px] font-semibold text-rose-600 mt-1">{fieldErrors.gstNumber}</p>}
               </div>
 
               <div>
@@ -140,10 +155,10 @@ export const SettingsView: React.FC = () => {
                 <input
                   type="text"
                   value={formData.cin}
-                  onChange={e => setFormData({ ...formData, cin: e.target.value })}
-                  className="w-full px-3.5 py-2.5 text-xs font-mono bg-white border border-slate-300 rounded-xl focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none transition-all shadow-xs uppercase"
-                  required
+                  onChange={e => { setFormData({ ...formData, cin: e.target.value }); setFieldErrors(prev => ({ ...prev, cin: '' })); }}
+                  className={`w-full px-3.5 py-2.5 text-xs font-mono border rounded-xl focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none transition-all shadow-xs uppercase ${fieldErrors.cin ? 'border-rose-500 bg-rose-50/40' : 'border-slate-300 bg-white'}`}
                 />
+                {fieldErrors.cin && <p className="text-[11px] font-semibold text-rose-600 mt-1">{fieldErrors.cin}</p>}
               </div>
 
               <div>
@@ -151,10 +166,10 @@ export const SettingsView: React.FC = () => {
                 <input
                   type="text"
                   value={formData.isoNumber}
-                  onChange={e => setFormData({ ...formData, isoNumber: e.target.value })}
-                  className="w-full px-3.5 py-2.5 text-xs bg-white border border-slate-300 rounded-xl focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none transition-all shadow-xs"
-                  required
+                  onChange={e => { setFormData({ ...formData, isoNumber: e.target.value }); setFieldErrors(prev => ({ ...prev, isoNumber: '' })); }}
+                  className={`w-full px-3.5 py-2.5 text-xs border rounded-xl focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none transition-all shadow-xs ${fieldErrors.isoNumber ? 'border-rose-500 bg-rose-50/40' : 'border-slate-300 bg-white'}`}
                 />
+                {fieldErrors.isoNumber && <p className="text-[11px] font-semibold text-rose-600 mt-1">{fieldErrors.isoNumber}</p>}
               </div>
             </div>
 
@@ -164,10 +179,10 @@ export const SettingsView: React.FC = () => {
                 <input
                   type="email"
                   value={formData.supportEmail}
-                  onChange={e => setFormData({ ...formData, supportEmail: e.target.value })}
-                  className="w-full px-3.5 py-2.5 text-xs bg-white border border-slate-300 rounded-xl focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none transition-all shadow-xs"
-                  required
+                  onChange={e => { setFormData({ ...formData, supportEmail: e.target.value }); setFieldErrors(prev => ({ ...prev, supportEmail: '' })); }}
+                  className={`w-full px-3.5 py-2.5 text-xs border rounded-xl focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none transition-all shadow-xs ${fieldErrors.supportEmail ? 'border-rose-500 bg-rose-50/40' : 'border-slate-300 bg-white'}`}
                 />
+                {fieldErrors.supportEmail && <p className="text-[11px] font-semibold text-rose-600 mt-1">{fieldErrors.supportEmail}</p>}
               </div>
 
               <div>
@@ -175,10 +190,10 @@ export const SettingsView: React.FC = () => {
                 <input
                   type="text"
                   value={formData.supportPhone}
-                  onChange={e => setFormData({ ...formData, supportPhone: e.target.value })}
-                  className="w-full px-3.5 py-2.5 text-xs bg-white border border-slate-300 rounded-xl focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none transition-all shadow-xs"
-                  required
+                  onChange={e => { setFormData({ ...formData, supportPhone: e.target.value }); setFieldErrors(prev => ({ ...prev, supportPhone: '' })); }}
+                  className={`w-full px-3.5 py-2.5 text-xs border rounded-xl focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none transition-all shadow-xs ${fieldErrors.supportPhone ? 'border-rose-500 bg-rose-50/40' : 'border-slate-300 bg-white'}`}
                 />
+                {fieldErrors.supportPhone && <p className="text-[11px] font-semibold text-rose-600 mt-1">{fieldErrors.supportPhone}</p>}
               </div>
             </div>
 
@@ -188,10 +203,10 @@ export const SettingsView: React.FC = () => {
                 <input
                   type="text"
                   value={formData.address}
-                  onChange={e => setFormData({ ...formData, address: e.target.value })}
-                  className="w-full px-3.5 py-2.5 text-xs bg-white border border-slate-300 rounded-xl focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none transition-all shadow-xs"
-                  required
+                  onChange={e => { setFormData({ ...formData, address: e.target.value }); setFieldErrors(prev => ({ ...prev, address: '' })); }}
+                  className={`w-full px-3.5 py-2.5 text-xs border rounded-xl focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none transition-all shadow-xs ${fieldErrors.address ? 'border-rose-500 bg-rose-50/40' : 'border-slate-300 bg-white'}`}
                 />
+                {fieldErrors.address && <p className="text-[11px] font-semibold text-rose-600 mt-1">{fieldErrors.address}</p>}
               </div>
 
               <div>

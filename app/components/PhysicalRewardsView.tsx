@@ -18,6 +18,7 @@ import {
 import { useAdmin } from '../context/AdminContext';
 import { FastTrackRewardClaim, PhysicalRewardMilestone } from '../types';
 import { TablePagination } from './TablePagination';
+import { CustomSelect } from './CustomSelect';
 
 interface PhysicalRewardsViewProps {
   onOpenCreateReward?: () => void;
@@ -52,6 +53,7 @@ export const PhysicalRewardsView: React.FC<PhysicalRewardsViewProps> = ({ onOpen
   // Modal State for Dispatching Gifts
   const [editingReward, setEditingReward] = useState<FastTrackRewardClaim | null>(null);
   const [courierInput, setCourierInput] = useState('');
+  const [courierError, setCourierError] = useState('');
 
   // Delete Confirmation Cards
   const [milestoneToDelete, setMilestoneToDelete] = useState<PhysicalRewardMilestone | null>(null);
@@ -162,6 +164,11 @@ export const PhysicalRewardsView: React.FC<PhysicalRewardsViewProps> = ({ onOpen
   const handleRewardSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!editingReward) return;
+    if (!courierInput.trim()) {
+      setCourierError('Courier Name & Tracking AWB is required.');
+      return;
+    }
+    setCourierError('');
     updateRewardStatus(
       editingReward.id,
       'Dispatched',
@@ -328,9 +335,9 @@ export const PhysicalRewardsView: React.FC<PhysicalRewardsViewProps> = ({ onOpen
                 <table className="admin-table w-full min-w-[750px]">
                   <thead className="bg-[#04433d] text-white uppercase text-[11px] font-bold tracking-wider">
                     <tr>
-                      <th className="w-8 text-center whitespace-nowrap">#</th>
+                      <th className="w-12 text-center whitespace-nowrap">{tr('SR. NO')}</th>
+                      <th className="w-[38%] text-left whitespace-nowrap">{tr('Reward Title & Category')}</th>
                       <th className="w-[14%] text-center whitespace-nowrap">{tr('Milestone')}</th>
-                      <th className="w-[38%] text-center whitespace-nowrap">{tr('Reward Title & Category')}</th>
                       <th className="w-[34%] text-center whitespace-nowrap">{tr('Bonus / Perk')}</th>
                       <th className="text-center w-[14%] whitespace-nowrap">{tr('Actions')}</th>
                     </tr>
@@ -341,14 +348,32 @@ export const PhysicalRewardsView: React.FC<PhysicalRewardsViewProps> = ({ onOpen
                         <td className="py-2.5 px-2 text-center font-mono text-slate-400 text-[11px]">
                           {(rewardPage - 1) * rewardPerPage + idx + 1}
                         </td>
+                        <td className="py-2.5 px-2.5 text-left">
+                          <div className="flex items-center justify-start gap-2.5">
+                            <div className="w-9 h-9 rounded-lg bg-slate-100 border border-slate-200/80 flex items-center justify-center shrink-0 overflow-hidden shadow-2xs">
+                              {m.image ? (
+                                <img
+                                  src={m.image}
+                                  alt={m.reward}
+                                  className="w-full h-full object-cover"
+                                  onError={(e) => {
+                                    (e.target as HTMLElement).style.display = 'none';
+                                  }}
+                                />
+                              ) : (
+                                <Gift className="w-4 h-4 text-[#0d9488]" />
+                              )}
+                            </div>
+                            <div className="min-w-0">
+                              <p className="font-bold text-slate-900 text-xs truncate">{m.reward}</p>
+                              <p className="text-[10px] text-slate-500 truncate">{m.category}</p>
+                            </div>
+                          </div>
+                        </td>
                         <td className="py-2.5 px-2 text-center whitespace-nowrap">
                           <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-teal-50 text-[#0d9488] border border-teal-200">
                             {m.month}
                           </span>
-                        </td>
-                        <td className="py-2.5 px-2.5 text-center">
-                          <p className="font-bold text-slate-900 text-xs">{m.reward}</p>
-                          <p className="text-[10px] text-slate-500">{m.category}</p>
                         </td>
                         <td className="py-2.5 px-2 text-center text-slate-600 max-w-xs truncate text-[11px]">
                           {m.secondaryBonus || '—'}
@@ -425,33 +450,18 @@ export const PhysicalRewardsView: React.FC<PhysicalRewardsViewProps> = ({ onOpen
 
               {/* Single Master Unified Filter */}
               <div className="flex items-center gap-2 flex-wrap w-full sm:w-auto">
-                <select
+                <CustomSelect
                   value={winnerStatusFilter}
-                  onChange={e => { setWinnerStatusFilter(e.target.value); setWinnerPage(1); }}
-                  className="px-3.5 py-2 text-xs bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:border-[#0d9488] outline-none font-bold text-slate-700 cursor-pointer shadow-xs w-full sm:w-auto min-w-0 sm:min-w-[190px]"
+                  onChange={(val) => { setWinnerStatusFilter(val); setWinnerPage(1); }}
                   title="All-in-One Filter"
-                >
-                  <option value="ALL">{tr('All Winners')} ({rewards.length})</option>
-                  <optgroup label={`── ${tr('Status')} ──`}>
-                    <option value="Claimed">{tr('Pending')}</option>
-                    <option value="Approved">{tr('Approved')}</option>
-                    <option value="Delivered">{tr('Delivered')}</option>
-                  </optgroup>
-                </select>
-
-                {(winnerStatusFilter !== 'ALL' || winnerSearch) && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setWinnerStatusFilter('ALL');
-                      setWinnerSearch('');
-                      setWinnerPage(1);
-                    }}
-                    className="text-[11px] font-bold text-[#0d9488] hover:text-[#04433d] underline cursor-pointer whitespace-nowrap"
-                  >
-                    {tr('Reset Filter')}
-                  </button>
-                )}
+                  className="w-full sm:w-auto sm:min-w-[190px]"
+                  options={[
+                    { value: 'ALL', label: `${tr('All Winners')} (${rewards.length})` },
+                    { value: 'Claimed', label: tr('Pending'), group: tr('Status') },
+                    { value: 'Approved', label: tr('Approved'), group: tr('Status') },
+                    { value: 'Delivered', label: tr('Delivered'), group: tr('Status') }
+                  ]}
+                />
               </div>
             </div>
 
@@ -461,6 +471,7 @@ export const PhysicalRewardsView: React.FC<PhysicalRewardsViewProps> = ({ onOpen
                 <table className="admin-table w-full min-w-[750px]">
                   <thead className="bg-[#04433d] text-white uppercase text-[11px] font-bold tracking-wider">
                     <tr>
+                      <th className="w-12 text-center whitespace-nowrap">{tr('SR. NO')}</th>
                       <th className="w-[12%] text-center whitespace-nowrap">{tr('Claim ID')}</th>
                       <th className="w-[22%] text-left whitespace-nowrap">{tr('Winner Associate')}</th>
                       <th className="w-[14%] text-center whitespace-nowrap">{tr('Milestone Won')}</th>
@@ -473,7 +484,7 @@ export const PhysicalRewardsView: React.FC<PhysicalRewardsViewProps> = ({ onOpen
                   <tbody className="divide-y divide-charcoal-300/20 font-medium text-xs">
                     {paginatedWinners.length === 0 ? (
                       <tr>
-                        <td colSpan={7} className="p-8 text-center text-charcoal-400">
+                        <td colSpan={8} className="p-8 text-center text-charcoal-400">
                           <Trophy className="w-8 h-8 mx-auto mb-2 text-charcoal-300" />
                           <p className="font-semibold text-charcoal-600">{tr('No winners found')}</p>
                           <p className="text-[11px] text-charcoal-400 mt-0.5">
@@ -482,8 +493,11 @@ export const PhysicalRewardsView: React.FC<PhysicalRewardsViewProps> = ({ onOpen
                         </td>
                       </tr>
                     ) : (
-                      paginatedWinners.map(rew => (
+                      paginatedWinners.map((rew, idx) => (
                         <tr key={rew.id} className="hover:bg-white/60 transition-colors">
+                          <td className="py-2.5 px-2 text-center font-mono text-charcoal-500 text-[11px] whitespace-nowrap">
+                            {(winnerPage - 1) * winnerPerPage + idx + 1}
+                          </td>
                           <td className="py-2.5 px-2 text-center font-mono font-bold text-charcoal-700 text-xs">
                             {rew.claimId || rew.id}
                           </td>
@@ -595,7 +609,7 @@ export const PhysicalRewardsView: React.FC<PhysicalRewardsViewProps> = ({ onOpen
               <strong>{editingReward.associateName}</strong>
             </p>
 
-            <form onSubmit={handleRewardSubmit} className="mt-4 space-y-4">
+            <form onSubmit={handleRewardSubmit} noValidate className="mt-4 space-y-4">
               <div>
                 <label className="text-xs font-bold text-slate-700 block mb-1">
                   Courier Name & Tracking AWB:
@@ -603,17 +617,17 @@ export const PhysicalRewardsView: React.FC<PhysicalRewardsViewProps> = ({ onOpen
                 <input
                   type="text"
                   value={courierInput}
-                  onChange={e => setCourierInput(e.target.value)}
+                  onChange={e => { setCourierInput(e.target.value); setCourierError(''); }}
                   placeholder="e.g. DTDC Express (DTDC892019IN)"
-                  className="w-full px-3.5 py-2.5 text-xs bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none transition-all shadow-xs"
-                  required
+                  className={`w-full px-3.5 py-2.5 text-xs border rounded-xl focus:bg-white focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none transition-all shadow-xs ${courierError ? 'border-rose-500 bg-rose-50/40' : 'border-slate-300 bg-slate-50'}`}
                 />
+                {courierError && <p className="text-[11px] font-semibold text-rose-600 mt-1">{courierError}</p>}
               </div>
 
               <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-200">
                 <button
                   type="button"
-                  onClick={() => setEditingReward(null)}
+                  onClick={() => { setEditingReward(null); setCourierError(''); }}
                   className="px-4 py-2 text-xs font-bold text-slate-600 hover:bg-slate-100 rounded-xl border border-slate-300 cursor-pointer shadow-xs transition-colors"
                 >
                   Cancel

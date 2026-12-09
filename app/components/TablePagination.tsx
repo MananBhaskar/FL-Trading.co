@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { useAdmin } from '../context/AdminContext';
+import { CustomSelect } from './CustomSelect';
 
 interface TablePaginationProps {
   currentPage: number;
@@ -39,18 +40,21 @@ export const TablePagination: React.FC<TablePaginationProps> = ({
         {/* Items Per Page Selector */}
         <div className="flex items-center gap-1.5 text-xs text-slate-500 font-semibold">
           <span>{t('common.perPage')}</span>
-          <select
-            value={itemsPerPage}
-            onChange={(e) => {
-              setItemsPerPage(Number(e.target.value));
+          <CustomSelect
+            value={String(itemsPerPage)}
+            onChange={(val) => {
+              setItemsPerPage(Number(val));
               setCurrentPage(1);
             }}
-            className="bg-white border border-slate-300 rounded-xl px-2.5 py-1 text-xs font-bold text-slate-800 focus:outline-none focus:border-[#0d9488] shadow-xs cursor-pointer"
-          >
-            <option value={10}>10</option>
-            <option value={15}>15</option>
-            <option value={20}>20</option>
-          </select>
+            ariaLabel="Items per page"
+            menuPlacement="top"
+            buttonClassName="px-2.5 py-1"
+            options={[
+              { value: '10', label: '10' },
+              { value: '20', label: '20' },
+              { value: '30', label: '30' }
+            ]}
+          />
         </div>
 
         {/* Page Navigation */}

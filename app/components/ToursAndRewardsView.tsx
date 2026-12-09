@@ -211,7 +211,7 @@ export const ToursAndRewardsView: React.FC<ToursAndRewardsViewProps> = ({
               <table className="w-full text-left border-collapse">
               <thead className="bg-[#E4ECF4] text-charcoal-600 font-extrabold uppercase text-[10px] tracking-wider border-b border-charcoal-300/30">
                 <tr>
-                  <th className="py-2.5 px-2 w-10 text-center">#</th>
+                  <th className="py-2.5 px-2 w-12 text-center whitespace-nowrap">SR. NO</th>
                   <th className="py-2.5 px-2.5 w-[22%]">Qualified Leader</th>
                   <th className="py-2.5 px-2 w-[12%]">Perk / Rank</th>
                   <th className="py-2.5 px-2.5 w-[24%]">Destination & Stay</th>
@@ -352,6 +352,7 @@ export const ToursAndRewardsView: React.FC<ToursAndRewardsViewProps> = ({
               <table className="w-full text-left border-collapse">
               <thead className="bg-[#E4ECF4] text-charcoal-600 font-extrabold uppercase text-[10px] tracking-wider border-b border-charcoal-300/30">
                 <tr>
+                  <th className="py-2.5 px-2 w-12 text-center whitespace-nowrap">SR. NO</th>
                   <th className="py-2.5 px-2 w-[12%]">Claim ID</th>
                   <th className="py-2.5 px-2.5 w-[22%]">Associate</th>
                   <th className="py-2.5 px-2 w-[14%]">Milestone</th>
@@ -362,8 +363,11 @@ export const ToursAndRewardsView: React.FC<ToursAndRewardsViewProps> = ({
                 </tr>
               </thead>
               <tbody className="divide-y divide-charcoal-300/20 font-medium text-xs">
-                {paginatedRewards.map((rew) => (
+                {paginatedRewards.map((rew, idx) => (
                   <tr key={rew.id} className="hover:bg-white/60 transition-colors">
+                    <td className="p-4 text-center font-mono text-charcoal-500 text-xs">
+                      {(rewardPage - 1) * rewardPerPage + idx + 1}
+                    </td>
                     <td className="p-4 font-mono font-bold text-charcoal-700 text-xs">
                       {rew.claimId || rew.id}
                     </td>

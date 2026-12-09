@@ -22,6 +22,7 @@ import {
 import { useAdmin } from '../context/AdminContext';
 import { PayoutRequest, Order } from '../types';
 import { TablePagination } from './TablePagination';
+import { CustomSelect } from './CustomSelect';
 
 export const PayoutsView: React.FC = () => {
   const {
@@ -201,8 +202,10 @@ export const PayoutsView: React.FC = () => {
   const [payoutTab, setPayoutTab] = useState<'pending' | 'processed' | 'all'>('pending');
   const [selectedForUTR, setSelectedForUTR] = useState<PayoutRequest | null>(null);
   const [utrInput, setUtrInput] = useState('');
+  const [utrError, setUtrError] = useState('');
   const [rejectId, setRejectId] = useState<string | null>(null);
   const [rejectReason, setRejectReason] = useState('');
+  const [rejectError, setRejectError] = useState('');
   const [processingPayoutId, setProcessingPayoutId] = useState<string | null>(null);
   const [selectedPayoutIds, setSelectedPayoutIds] = useState<string[]>([]);
   const [isBulkProcessing, setIsBulkProcessing] = useState(false);
@@ -318,6 +321,11 @@ export const PayoutsView: React.FC = () => {
   const handleUTRSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedForUTR || processingPayoutId) return;
+    if (!utrInput.trim()) {
+      setUtrError('Bank Reference Number / IMPS UTR is required.');
+      return;
+    }
+    setUtrError('');
     setProcessingPayoutId(selectedForUTR.id);
     try {
       const ok = await markPayoutProcessed(selectedForUTR.id, utrInput || `UTR${Date.now()}`);
@@ -333,6 +341,11 @@ export const PayoutsView: React.FC = () => {
   const handleRejectSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!rejectId || processingPayoutId) return;
+    if (!rejectReason.trim()) {
+      setRejectError('Please enter a reason for rejection.');
+      return;
+    }
+    setRejectError('');
     setProcessingPayoutId(rejectId);
     try {
       const ok = await rejectPayout(rejectId, rejectReason || 'Bank account details mismatch');
@@ -556,22 +569,6 @@ export const PayoutsView: React.FC = () => {
             </div>
 
             <div className="flex items-center gap-1.5 shrink-0">
-              <button
-                type="button"
-                onClick={() => {
-                  if (mainTab === 'user-payments') {
-                    void refreshOrders();
-                  } else {
-                    void Promise.all([refreshWithdrawals(), refreshWeeklyClosingPreview()]);
-                  }
-                }}
-                disabled={isPayoutsLoading}
-                className="p-2 text-slate-700 hover:text-[#04433d] bg-white hover:bg-teal-50 border border-slate-300 hover:border-teal-300 rounded-xl transition-all shadow-xs cursor-pointer disabled:opacity-50"
-                title="Sync Live Records"
-              >
-                <RefreshCw className={`w-4 h-4 ${isPayoutsLoading ? 'animate-spin text-[#0d9488]' : ''}`} />
-              </button>
-
               {/* Export CSV Button */}
               <button
                 type="button"
@@ -621,34 +618,21 @@ export const PayoutsView: React.FC = () => {
 
               <div className="flex items-center gap-2 flex-wrap w-full sm:w-auto">
                 {/* Single Master Unified Filter */}
-                <select
+                <CustomSelect
                   value={userUnifiedFilter}
-                  onChange={e => {
-                    setUserUnifiedFilter(e.target.value);
+                  onChange={(val) => {
+                    setUserUnifiedFilter(val);
                     setUserCurrentPage(1);
                   }}
-                  className="px-3.5 py-2 text-xs bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:border-[#0d9488] outline-none font-bold text-slate-700 cursor-pointer shadow-xs w-full sm:w-auto min-w-0 sm:min-w-[200px]"
                   title="Filter by Status"
-                >
-                  <option value="all">{t('payments.allPayments')} ({orders.length})</option>
-                  <option value="STATUS_Paid">{t('payments.paidSuccess')}</option>
-                  <option value="STATUS_Pending">{t('common.pending')}</option>
-                  <option value="STATUS_Refunded">{t('payments.refunded')}</option>
-                </select>
-
-                {(userUnifiedFilter !== 'all' || userSearchTerm) && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setUserUnifiedFilter('all');
-                      setUserSearchTerm('');
-                      setUserCurrentPage(1);
-                    }}
-                    className="text-[11px] font-bold text-[#0d9488] hover:text-[#04433d] underline cursor-pointer whitespace-nowrap"
-                  >
-                    Reset Filter
-                  </button>
-                )}
+                  className="w-full sm:w-auto sm:min-w-[200px]"
+                  options={[
+                    { value: 'all', label: `${t('payments.allPayments')} (${orders.length})` },
+                    { value: 'STATUS_Paid', label: t('payments.paidSuccess') },
+                    { value: 'STATUS_Pending', label: t('common.pending') },
+                    { value: 'STATUS_Refunded', label: t('payments.refunded') }
+                  ]}
+                />
               </div>
             </div>
 
@@ -666,7 +650,7 @@ export const PayoutsView: React.FC = () => {
                 <table className="admin-table w-full min-w-[920px]">
                   <thead className="bg-[#04433d] text-white uppercase text-[11px] font-bold tracking-wider">
                     <tr>
-                      <th className="w-8 text-center whitespace-nowrap">#</th>
+                      <th className="w-12 text-center whitespace-nowrap">{tr('SR. NO')}</th>
                       <th className="whitespace-nowrap">{t('payments.colDate')}</th>
                       <th className="whitespace-nowrap">{t('payments.colCustomer')}</th>
                       <th className="whitespace-nowrap">{t('payments.colItems')}</th>
@@ -901,7 +885,7 @@ export const PayoutsView: React.FC = () => {
                           className="w-4 h-4 rounded border-slate-300 accent-teal-500 cursor-pointer"
                         />
                       </th>
-                      <th className="w-14 text-center whitespace-nowrap">{tr('S.No')}</th>
+                      <th className="w-14 text-center whitespace-nowrap">{tr('SR. NO')}</th>
                       <th className="whitespace-nowrap">{tr('Username')}</th>
                       <th className="whitespace-nowrap">{tr('Payment Method')}</th>
                       <th className="text-right whitespace-nowrap">{tr('Total Payout')}</th>
@@ -1080,7 +1064,7 @@ export const PayoutsView: React.FC = () => {
               <strong>₹{selectedForUTR.netPayable.toLocaleString('en-IN')}</strong>
             </p>
 
-            <form onSubmit={handleUTRSubmit} className="mt-4 space-y-4">
+            <form onSubmit={handleUTRSubmit} noValidate className="mt-4 space-y-4">
               <div>
                 <label className="text-xs font-bold text-slate-700 block mb-1">
                   Bank Reference Number / IMPS UTR:
@@ -1088,18 +1072,18 @@ export const PayoutsView: React.FC = () => {
                 <input
                   type="text"
                   value={utrInput}
-                  onChange={e => setUtrInput(e.target.value)}
+                  onChange={e => { setUtrInput(e.target.value); setUtrError(''); }}
                   placeholder="Enter Bank UTR (e.g. HDFC2411220912)"
-                  className="w-full px-3 py-2 text-sm font-mono bg-slate-50 border border-slate-200 rounded-xl focus:border-[#0d9488]"
-                  required
+                  className={`w-full px-3 py-2 text-sm font-mono border rounded-xl focus:border-[#0d9488] focus:outline-none ${utrError ? 'border-rose-500 bg-rose-50/40' : 'border-slate-200 bg-slate-50'}`}
                 />
+                {utrError && <p className="text-[11px] font-semibold text-rose-600 mt-1">{utrError}</p>}
               </div>
 
               <div className="flex items-center justify-end gap-3 pt-3 border-t border-slate-100">
                 <button
                   type="button"
                   disabled={Boolean(processingPayoutId)}
-                  onClick={() => setSelectedForUTR(null)}
+                  onClick={() => { setSelectedForUTR(null); setUtrError(''); }}
                   className="px-4 py-2 text-xs font-bold text-slate-600 hover:bg-slate-100 rounded-xl cursor-pointer disabled:opacity-50"
                 >
                   Cancel
@@ -1126,25 +1110,25 @@ export const PayoutsView: React.FC = () => {
               Reject Payout Claim #{rejectId}
             </h3>
 
-            <form onSubmit={handleRejectSubmit} className="mt-4 space-y-4">
+            <form onSubmit={handleRejectSubmit} noValidate className="mt-4 space-y-4">
               <div>
                 <label className="text-xs font-bold text-slate-700 block mb-1">
                   Reason for Rejection:
                 </label>
                 <textarea
                   value={rejectReason}
-                  onChange={e => setRejectReason(e.target.value)}
+                  onChange={e => { setRejectReason(e.target.value); setRejectError(''); }}
                   placeholder="e.g. Bank Account IFSC mismatch or KYC document missing"
-                  className="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:border-rose-500 h-24"
-                  required
+                  className={`w-full px-3 py-2 text-sm border rounded-xl focus:border-rose-500 focus:outline-none h-24 ${rejectError ? 'border-rose-500 bg-rose-50/40' : 'border-slate-200 bg-slate-50'}`}
                 />
+                {rejectError && <p className="text-[11px] font-semibold text-rose-600 mt-1">{rejectError}</p>}
               </div>
 
               <div className="flex items-center justify-end gap-3 pt-3 border-t border-slate-100">
                 <button
                   type="button"
                   disabled={Boolean(processingPayoutId)}
-                  onClick={() => setRejectId(null)}
+                  onClick={() => { setRejectId(null); setRejectError(''); }}
                   className="px-4 py-2 text-xs font-bold text-slate-600 hover:bg-slate-100 rounded-xl cursor-pointer disabled:opacity-50"
                 >
                   Cancel

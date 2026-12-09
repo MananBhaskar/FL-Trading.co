@@ -22,6 +22,7 @@ import { useAdmin } from '../context/AdminContext';
 import { TourQualification, TourPackage, RankType } from '../types';
 import { TablePagination } from './TablePagination';
 import { TourClaimsSection } from './TourClaimsSection';
+import { CustomSelect } from './CustomSelect';
 import { resolveTourImageUrl } from '../services/tourService';
 
 interface ToursViewProps {
@@ -138,6 +139,7 @@ export const ToursView: React.FC<ToursViewProps> = ({ onOpenCreateTour }) => {
   // Modal State for Voucher Issuance
   const [editingTour, setEditingTour] = useState<TourQualification | null>(null);
   const [voucherInput, setVoucherInput] = useState('');
+  const [voucherError, setVoucherError] = useState('');
 
   // Delete Confirmation Cards & GetById Detail Modal
   const [packageToDelete, setPackageToDelete] = useState<TourPackage | null>(null);
@@ -253,6 +255,11 @@ export const ToursView: React.FC<ToursViewProps> = ({ onOpenCreateTour }) => {
   const handleTourSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!editingTour) return;
+    if (!voucherInput.trim()) {
+      setVoucherError('Voucher Number / Booking PNR is required.');
+      return;
+    }
+    setVoucherError('');
     updateTourStatus(
       editingTour.id,
       'Confirmed',
@@ -415,18 +422,19 @@ export const ToursView: React.FC<ToursViewProps> = ({ onOpenCreateTour }) => {
 
               {/* Rank Filter Dropdown */}
               <div className="flex items-center gap-2 w-full sm:w-auto">
-                <select
+                <CustomSelect
                   value={tourRankFilter}
-                  onChange={(e) => { setTourRankFilter(e.target.value); setPkgPage(1); }}
-                  className="px-3.5 py-2 text-xs bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 outline-none transition-all shadow-xs font-bold text-slate-700 cursor-pointer w-full sm:w-auto min-w-0 sm:min-w-[140px]"
-                >
-                  <option value="ALL">{tr('All Ranks')}</option>
-                  <option value="Ruby">Ruby</option>
-                  <option value="Platinum">Platinum</option>
-                  <option value="Diamond">Diamond</option>
-                  <option value="Crown">Crown</option>
-                  <option value="King">King</option>
-                </select>
+                  onChange={(val) => { setTourRankFilter(val); setPkgPage(1); }}
+                  className="w-full sm:w-auto sm:min-w-[140px]"
+                  options={[
+                    { value: 'ALL', label: tr('All Ranks') },
+                    { value: 'Ruby', label: 'Ruby' },
+                    { value: 'Platinum', label: 'Platinum' },
+                    { value: 'Diamond', label: 'Diamond' },
+                    { value: 'Crown', label: 'Crown' },
+                    { value: 'King', label: 'King' }
+                  ]}
+                />
               </div>
             </div>
 
@@ -436,7 +444,7 @@ export const ToursView: React.FC<ToursViewProps> = ({ onOpenCreateTour }) => {
                 <table className="admin-table w-full min-w-[700px]">
                   <thead className="bg-[#04433d] text-white uppercase text-[11px] font-bold tracking-wider">
                     <tr>
-                      <th className="w-8 text-center whitespace-nowrap">#</th>
+                      <th className="w-12 text-center whitespace-nowrap">{tr('SR. NO')}</th>
                       <th className="w-[30%] whitespace-nowrap">{tr('Package & Destination')}</th>
                       <th className="w-[15%] whitespace-nowrap">{tr('Rank Perk')}</th>
                       <th className="w-[14%] whitespace-nowrap">{tr('Duration')}</th>
@@ -596,33 +604,20 @@ export const ToursView: React.FC<ToursViewProps> = ({ onOpenCreateTour }) => {
 
               {/* Single Unified All-in-One Filter */}
               <div className="flex items-center gap-2 flex-wrap w-full sm:w-auto">
-                <select
+                <CustomSelect
                   value={winnerUnifiedFilter}
-                  onChange={(e) => { setWinnerUnifiedFilter(e.target.value); setWinnerPage(1); }}
-                  className="px-3.5 py-2 text-xs bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 outline-none transition-all shadow-xs font-bold text-slate-700 cursor-pointer w-full sm:w-auto min-w-0 sm:min-w-[190px]"
+                  onChange={(val) => { setWinnerUnifiedFilter(val); setWinnerPage(1); }}
                   title="Filter by Rank"
-                >
-                  <option value="ALL">All Qualified Leaders ({tours.length})</option>
-                  <option value="RANK_Ruby">Ruby</option>
-                  <option value="RANK_Platinum">Platinum</option>
-                  <option value="RANK_Diamond">Diamond</option>
-                  <option value="RANK_Crown">Crown</option>
-                  <option value="RANK_King">King</option>
-                </select>
-
-                {(winnerUnifiedFilter !== 'ALL' || winnerSearch) && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setWinnerUnifiedFilter('ALL');
-                      setWinnerSearch('');
-                      setWinnerPage(1);
-                    }}
-                    className="text-[11px] font-bold text-[#0d9488] hover:text-[#04433d] underline cursor-pointer whitespace-nowrap"
-                  >
-                    Reset Filter
-                  </button>
-                )}
+                  className="w-full sm:w-auto sm:min-w-[190px]"
+                  options={[
+                    { value: 'ALL', label: `All Qualified Leaders (${tours.length})` },
+                    { value: 'RANK_Ruby', label: 'Ruby' },
+                    { value: 'RANK_Platinum', label: 'Platinum' },
+                    { value: 'RANK_Diamond', label: 'Diamond' },
+                    { value: 'RANK_Crown', label: 'Crown' },
+                    { value: 'RANK_King', label: 'King' }
+                  ]}
+                />
               </div>
             </div>
 
@@ -632,7 +627,7 @@ export const ToursView: React.FC<ToursViewProps> = ({ onOpenCreateTour }) => {
                 <table className="admin-table w-full min-w-[700px]">
                   <thead className="bg-[#04433d] text-white uppercase text-[11px] font-bold tracking-wider">
                     <tr>
-                      <th className="w-8 text-center whitespace-nowrap">#</th>
+                      <th className="w-12 text-center whitespace-nowrap">{tr('SR. NO')}</th>
                       <th className="w-[22%] whitespace-nowrap">{tr('Qualified Leader')}</th>
                       <th className="w-[12%] whitespace-nowrap">{tr('Perk / Rank')}</th>
                       <th className="w-[24%] whitespace-nowrap">{tr('Destination & Stay')}</th>
@@ -768,7 +763,7 @@ export const ToursView: React.FC<ToursViewProps> = ({ onOpenCreateTour }) => {
               Destination: <strong>{editingTour.destination}</strong> for <strong>{editingTour.associateName}</strong>
             </p>
 
-            <form onSubmit={handleTourSubmit} className="mt-4 space-y-4">
+            <form onSubmit={handleTourSubmit} noValidate className="mt-4 space-y-4">
               <div>
                 <label className="text-xs font-bold text-slate-700 block mb-1">
                   Voucher Number / Booking PNR:
@@ -776,16 +771,16 @@ export const ToursView: React.FC<ToursViewProps> = ({ onOpenCreateTour }) => {
                 <input
                   type="text"
                   value={voucherInput}
-                  onChange={e => setVoucherInput(e.target.value)}
-                  className="w-full px-3.5 py-2.5 text-xs font-mono bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none transition-all shadow-xs"
-                  required
+                  onChange={e => { setVoucherInput(e.target.value); setVoucherError(''); }}
+                  className={`w-full px-3.5 py-2.5 text-xs font-mono border rounded-xl focus:bg-white focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none transition-all shadow-xs ${voucherError ? 'border-rose-500 bg-rose-50/40' : 'border-slate-300 bg-slate-50'}`}
                 />
+                {voucherError && <p className="text-[11px] font-semibold text-rose-600 mt-1">{voucherError}</p>}
               </div>
 
               <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-200">
                 <button
                   type="button"
-                  onClick={() => setEditingTour(null)}
+                  onClick={() => { setEditingTour(null); setVoucherError(''); }}
                   className="px-4 py-2 text-xs font-bold text-slate-600 hover:bg-slate-100 rounded-xl border border-slate-300 cursor-pointer shadow-xs transition-colors"
                 >
                   Cancel

@@ -19,6 +19,7 @@ import {
 import { useAdmin } from '../context/AdminContext';
 import { ContactQuery } from '../types';
 import { TablePagination } from './TablePagination';
+import { CustomSelect } from './CustomSelect';
 
 export const QueriesView: React.FC = () => {
   const {
@@ -116,16 +117,6 @@ export const QueriesView: React.FC = () => {
               {tr('Inquiries submitted from the public Contact Us page (/contact).')}
             </p>
           </div>
-
-          <button
-            type="button"
-            onClick={() => void refreshQueries()}
-            disabled={isQueriesLoading}
-            className="px-3.5 py-2 rounded-xl text-xs font-bold text-slate-700 bg-slate-50 hover:bg-slate-100 border border-slate-300 cursor-pointer flex items-center gap-1.5 shadow-xs disabled:opacity-60 self-start sm:self-auto"
-          >
-            <RefreshCw className={`w-3.5 h-3.5 ${isQueriesLoading ? 'animate-spin' : ''}`} />
-            <span>{tr('Refresh')}</span>
-          </button>
         </div>
 
         {!queriesApiConnected && (
@@ -165,19 +156,20 @@ export const QueriesView: React.FC = () => {
             )}
           </div>
 
-          <select
+          <CustomSelect
             value={statusFilter}
-            onChange={(e) => {
-              setStatusFilter(e.target.value as typeof statusFilter);
+            onChange={(val) => {
+              setStatusFilter(val as typeof statusFilter);
               setPage(1);
             }}
-            className="px-3.5 py-2 text-xs bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:border-[#0d9488] outline-none font-bold text-slate-700 cursor-pointer shadow-xs w-full sm:w-auto min-w-[180px]"
-          >
-            <option value="ALL">{tr('All Queries')} ({queries.length})</option>
-            <option value="PENDING">{tr('Pending')} ({pendingCount})</option>
-            <option value="IN_PROGRESS">{tr('In Progress')} ({inProgressCount})</option>
-            <option value="RESOLVED">{tr('Resolved')} ({resolvedCount})</option>
-          </select>
+            className="w-full sm:w-auto sm:min-w-[180px]"
+            options={[
+              { value: 'ALL', label: `${tr('All Queries')} (${queries.length})` },
+              { value: 'PENDING', label: `${tr('Pending')} (${pendingCount})` },
+              { value: 'IN_PROGRESS', label: `${tr('In Progress')} (${inProgressCount})` },
+              { value: 'RESOLVED', label: `${tr('Resolved')} (${resolvedCount})` }
+            ]}
+          />
         </div>
 
         {/* Table */}
@@ -186,6 +178,7 @@ export const QueriesView: React.FC = () => {
             <table className="admin-table w-full min-w-[820px]">
               <thead className="bg-[#04433d] text-white uppercase text-[11px] font-bold tracking-wider">
                 <tr>
+                  <th className="w-12 text-center whitespace-nowrap">{tr('SR. NO')}</th>
                   <th className="w-[20%] text-left whitespace-nowrap">{tr('Sender')}</th>
                   <th className="w-[20%] text-left whitespace-nowrap">{tr('Contact Details')}</th>
                   <th className="w-[15%] text-left whitespace-nowrap">{tr('Category')}</th>
@@ -197,7 +190,7 @@ export const QueriesView: React.FC = () => {
               <tbody className="divide-y divide-charcoal-300/20 font-medium text-xs">
                 {paginatedQueries.length === 0 ? (
                   <tr>
-                    <td colSpan={6} className="p-8 text-center text-charcoal-400">
+                    <td colSpan={7} className="p-8 text-center text-charcoal-400">
                       <MessageSquare className="w-8 h-8 mx-auto mb-2 text-charcoal-300" />
                       <p className="font-semibold text-charcoal-600">
                         {isQueriesLoading ? tr('Loading...') : tr('No contact queries found')}
@@ -208,8 +201,11 @@ export const QueriesView: React.FC = () => {
                     </td>
                   </tr>
                 ) : (
-                  paginatedQueries.map((q) => (
+                  paginatedQueries.map((q, idx) => (
                     <tr key={q.id} className="hover:bg-white/60 transition-colors">
+                      <td className="py-2.5 px-2 text-center font-mono text-charcoal-500 text-[11px] whitespace-nowrap">
+                        {(page - 1) * perPage + idx + 1}
+                      </td>
                       <td className="py-2.5 px-3 text-left">
                         <p className="font-bold text-charcoal-900 text-xs">{q.name}</p>
                         {q.associateId && (
