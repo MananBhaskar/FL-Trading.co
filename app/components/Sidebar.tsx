@@ -44,7 +44,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
       id: 'associates',
       label: t('nav.users'),
       icon: Users,
-      badge: `${stats.activeAssociates}/${stats.totalAssociates}`
+      badge: stats.totalAssociates > 0 ? `${stats.totalAssociates}` : null,
+      badgeColor: 'bg-teal-100',
+      badgeTextColor: 'text-[#04433D]'
     },
     {
       id: 'network-tree',
@@ -57,14 +59,16 @@ export const Sidebar: React.FC<SidebarProps> = ({
       label: t('nav.approvals'),
       icon: UserCheck,
       badge: stats.pendingProfileRequestsCount > 0 ? `${stats.pendingProfileRequestsCount}` : null,
-      badgeColor: 'bg-amber-500'
+      badgeColor: 'bg-teal-100',
+      badgeTextColor: 'text-[#04433D]'
     },
     {
       id: 'orders',
       label: t('nav.orders'),
       icon: ShoppingBag,
       badge: stats.processingOrdersCount > 0 ? `${stats.processingOrdersCount}` : null,
-      badgeColor: 'bg-amber-500'
+      badgeColor: 'bg-teal-100',
+      badgeTextColor: 'text-[#04433D]'
     },
     {
       id: 'products',
@@ -77,7 +81,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
       label: t('nav.payments'),
       icon: CreditCard,
       badge: stats.pendingPayoutCount > 0 ? `${stats.pendingPayoutCount}` : null,
-      badgeColor: 'bg-emerald-500'
+      badgeColor: 'bg-teal-100',
+      badgeTextColor: 'text-[#04433D]'
     },
     {
       id: 'tours',
@@ -96,7 +101,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
       label: t('nav.queries'),
       icon: MessageSquare,
       badge: stats.pendingQueriesCount > 0 ? `${stats.pendingQueriesCount}` : null,
-      badgeColor: 'bg-amber-500'
+      badgeColor: 'bg-teal-100',
+      badgeTextColor: 'text-[#04433D]'
     },
     {
       id: 'profile',
@@ -173,6 +179,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             const Icon = item.icon;
             const isActive =
               currentTab === item.id ||
+              (item.id === 'associates' && currentTab === 'register-user') ||
               (item.id === 'network-tree' && currentTab === 'genealogy') ||
               (item.id === 'products' && currentTab === 'create-product') ||
               (item.id === 'tours' && currentTab === 'create-tour') ||
@@ -236,7 +243,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                       {item.badge && !isActive && (
                         <span
                           className={`text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 ${item.badgeColor
-                            ? `${item.badgeColor} text-white`
+                            ? `${item.badgeColor} ${item.badgeTextColor || 'text-white'}`
                             : 'bg-[#033933] text-teal-300 border border-teal-500/30'
                             }`}
                         >
@@ -253,7 +260,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     <span>{item.label}</span>
                     {item.badge && (
                       <span
-                        className={`text-[10px] font-bold px-1.5 py-0.2 rounded-full ${item.badgeColor ? `${item.badgeColor} text-white` : 'bg-teal-500/30 text-teal-300'
+                        className={`text-[10px] font-bold px-1.5 py-0.2 rounded-full ${item.badgeColor ? `${item.badgeColor} ${item.badgeTextColor || 'text-white'}` : 'bg-teal-500/30 text-teal-300'
                           }`}
                       >
                         {item.badge}
@@ -268,9 +275,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
         {/* Footer Admin Info */}
         <div
-          className={`border-t border-[#0d9488]/30 bg-[#021d1a] transition-all duration-300 ${
-            isCollapsed ? 'p-2 flex flex-col items-center gap-2' : 'p-3'
-          }`}
+          className={`border-t border-[#0d9488]/30 bg-[#021d1a] transition-all duration-300 ${isCollapsed ? 'p-2 flex flex-col items-center gap-2' : 'p-3'
+            }`}
         >
           {isCollapsed ? (
             /* Collapsed Sign Out Button */

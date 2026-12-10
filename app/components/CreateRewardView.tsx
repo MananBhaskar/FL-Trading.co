@@ -17,6 +17,45 @@ import {
 } from 'lucide-react';
 import { useAdmin } from '../context/AdminContext';
 import { tourService } from '../services/tourService';
+import { CustomSelect } from './CustomSelect';
+
+const TARGET_RANK_OPTIONS = [
+  { value: 'Star', label: 'Star (Level 1)' },
+  { value: 'Silver', label: 'Silver (Level 2)' },
+  { value: 'Gold', label: 'Gold (Level 3)' },
+  { value: 'Ruby', label: 'Ruby (Level 4)' },
+  { value: 'Platinum', label: 'Platinum (Level 5)' },
+  { value: 'Diamond', label: 'Diamond (Level 6)' },
+  { value: 'Crown', label: 'Crown (Level 7)' },
+  { value: 'King', label: 'King (Level 8)' }
+];
+
+const LEGACY_TARGET_TO_RANK: Record<string, string> = {
+  '5 active': 'Star',
+  '25 active': 'Silver',
+  '125 active': 'Gold',
+  '625 active': 'Ruby',
+  '3,125 active': 'Platinum',
+  '3125 active': 'Platinum',
+  '15,625 active': 'Diamond',
+  '15625 active': 'Diamond',
+  '78,125 active': 'Crown',
+  '78125 active': 'Crown',
+  '3,90,625 active': 'King',
+  '390625 active': 'King'
+};
+
+const normalizeTargetRank = (raw?: string): string => {
+  const val = (raw || '').trim();
+  if (!val) return '';
+  const lower = val.toLowerCase();
+  const matchedRank = TARGET_RANK_OPTIONS.find(
+    (opt) => opt.value.toLowerCase() === lower || opt.label.toLowerCase() === lower || lower.startsWith(opt.value.toLowerCase())
+  );
+  if (matchedRank) return matchedRank.value;
+  if (LEGACY_TARGET_TO_RANK[lower]) return LEGACY_TARGET_TO_RANK[lower];
+  return '';
+};
 
 interface CreateRewardViewProps {
   onBack: () => void;
@@ -59,10 +98,11 @@ export const CreateRewardView: React.FC<CreateRewardViewProps> = ({ onBack }) =>
     selectedMilestone?.secondaryBonus || selectedReward?.secondaryBonus || ''
   );
   const [teamTarget, setTeamTarget] = useState<string>(
-    selectedMilestone?.teamTarget || selectedReward?.teamTarget || ''
+    normalizeTargetRank(selectedMilestone?.teamTarget || selectedReward?.teamTarget || '')
   );
   const [isUploadingImage, setIsUploadingImage] = useState<boolean>(false);
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
 
   // Drag and Drop Image Upload State (Blank by default)
   const [image, setImage] = useState<string>(
@@ -80,7 +120,7 @@ export const CreateRewardView: React.FC<CreateRewardViewProps> = ({ onBack }) =>
       setCategory(selectedMilestone.category || '');
       setRewardTitle(selectedMilestone.reward || '');
       setSecondaryBonus(selectedMilestone.secondaryBonus || '');
-      setTeamTarget(selectedMilestone.teamTarget || '');
+      setTeamTarget(normalizeTargetRank(selectedMilestone.teamTarget || ''));
       setImage(selectedMilestone.image || '');
     } else if (selectedReward) {
       setEditingRewardId(selectedReward.id);
@@ -90,7 +130,7 @@ export const CreateRewardView: React.FC<CreateRewardViewProps> = ({ onBack }) =>
       setCategory(selectedReward.category || '');
       setRewardTitle(selectedReward.reward || '');
       setSecondaryBonus(selectedReward.secondaryBonus || '');
-      setTeamTarget(selectedReward.teamTarget || '');
+      setTeamTarget(normalizeTargetRank(selectedReward.teamTarget || ''));
       setImage(selectedReward.image || '');
     }
   }, [selectedMilestone, selectedReward]);
@@ -173,22 +213,25 @@ export const CreateRewardView: React.FC<CreateRewardViewProps> = ({ onBack }) =>
     e.preventDefault();
     if (isSubmitting || isUploadingImage) return;
 
+    const errors: Record<string, string> = {};
     if (!month.trim()) {
-      showToast('Milestone Month is required (e.g. Month 1).', 'error');
-      return;
+      errors.month = 'Milestone Month is required (e.g. Month 1).';
     }
     if (!category.trim()) {
-      showToast('Category is required (e.g. Electronics).', 'error');
-      return;
+      errors.category = 'Category is required (e.g. Electronics).';
     }
     if (!rewardTitle.trim()) {
-      showToast('Reward item title is required.', 'error');
-      return;
+      errors.rewardTitle = 'Reward item title is required.';
     }
     if (!teamTarget.trim()) {
-      showToast('Team target requirement is required (e.g. 5 Active).', 'error');
+      errors.teamTarget = 'Target Rank is required.';
+    }
+    if (Object.keys(errors).length > 0) {
+      setFieldErrors(errors);
+      showToast(Object.values(errors)[0], 'error');
       return;
     }
+    setFieldErrors({});
 
     const formattedValue = value.trim()
       ? value.trim().startsWith('₹')
@@ -263,7 +306,6 @@ export const CreateRewardView: React.FC<CreateRewardViewProps> = ({ onBack }) =>
   const previewCategory = category.trim() ? category.trim().toUpperCase() : 'CATEGORY';
   const previewTitle = rewardTitle.trim() || 'Reward Item Title';
   const previewSecondary = secondaryBonus.trim();
-  const previewTeamTarget = teamTarget.trim() || 'Target Active';
 
   return (
     <div className="space-y-6 w-full pb-12">
@@ -289,50 +331,6 @@ export const CreateRewardView: React.FC<CreateRewardViewProps> = ({ onBack }) =>
                 : 'Configure a new physical reward manually. Fill all card specifications and upload custom image.'}
             </p>
           </div>
-        </div>
-
-        <div className="flex items-center gap-2">
-          {editingRewardId && (
-            <button
-              type="button"
-              onClick={resetForm}
-              className="px-3.5 py-1.5 text-xs font-bold text-slate-600 hover:bg-slate-100 rounded-xl border border-slate-200 cursor-pointer flex items-center gap-1.5"
-            >
-              <X className="w-3.5 h-3.5" />
-            </button>
-          )}
-          <button
-            type="button"
-            onClick={handleBack}
-            className="px-4 py-2 text-xs font-bold text-slate-600 hover:bg-slate-100 rounded-xl border border-slate-200 cursor-pointer"
-          >
-            Back to Rewards
-          </button>
-          <button
-            type="button"
-            onClick={handleSubmit}
-            disabled={isSubmitting || isUploadingImage}
-            className="flex items-center gap-1.5 bg-gradient-to-r from-[#04433d] to-[#0d9488] hover:from-[#032e29] hover:to-[#0f766e] text-white px-5 py-2.5 rounded-xl text-xs font-bold shadow-md transition-all cursor-pointer disabled:opacity-50"
-          >
-            {isSubmitting ? (
-              <Loader2 className="w-4 h-4 animate-spin" />
-            ) : editingRewardId ? (
-              <CheckCircle2 className="w-4 h-4" />
-            ) : (
-              <Plus className="w-4 h-4" />
-            )}
-            <span>
-              {isUploadingImage
-                ? 'Uploading Image...'
-                : isSubmitting
-                  ? editingRewardId
-                    ? 'Saving Changes...'
-                    : 'Publishing...'
-                  : editingRewardId
-                    ? 'Save Changes'
-                    : 'Publish Physical Reward'}
-            </span>
-          </button>
         </div>
       </div>
 
@@ -361,7 +359,7 @@ export const CreateRewardView: React.FC<CreateRewardViewProps> = ({ onBack }) =>
             )}
           </div>
 
-          <form onSubmit={handleSubmit} className="space-y-4">
+          <form onSubmit={handleSubmit} noValidate className="space-y-4">
             {/* Field 1: Milestone Month */}
             <div>
               <label className="block text-xs font-bold text-slate-700 mb-1">
@@ -370,14 +368,21 @@ export const CreateRewardView: React.FC<CreateRewardViewProps> = ({ onBack }) =>
               <input
                 type="text"
                 value={month}
-                onChange={e => setMonth(e.target.value)}
+                onChange={e => {
+                  setFieldErrors(prev => ({ ...prev, month: '' }));
+                  setMonth(e.target.value);
+                }}
                 placeholder="e.g. Month 1, Month 2, Month 3..."
-                className="w-full px-3.5 py-2.5 text-xs font-bold text-slate-800 bg-white border border-slate-300 rounded-xl focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none transition-all shadow-xs"
+                className={`w-full px-3.5 py-2.5 text-xs font-bold text-slate-800 bg-white border rounded-xl focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none transition-all shadow-xs ${fieldErrors.month ? 'border-rose-500 bg-rose-50/40' : 'border-slate-300'}`}
                 required
               />
-              <span className="text-[10px] text-slate-400 mt-0.5 block">
-                Shown on top-left pill on the card
-              </span>
+              {fieldErrors.month ? (
+                <p className="text-[11px] font-semibold text-rose-600 mt-1">{fieldErrors.month}</p>
+              ) : (
+                <span className="text-[10px] text-slate-400 mt-0.5 block">
+                  Shown on top-left pill on the card
+                </span>
+              )}
             </div>
 
             {/* Field 3: Category */}
@@ -388,14 +393,21 @@ export const CreateRewardView: React.FC<CreateRewardViewProps> = ({ onBack }) =>
               <input
                 type="text"
                 value={category}
-                onChange={e => setCategory(e.target.value)}
+                onChange={e => {
+                  setFieldErrors(prev => ({ ...prev, category: '' }));
+                  setCategory(e.target.value);
+                }}
                 placeholder="e.g. Product Stock, Electronics, Home Appliances, Two-Wheeler..."
-                className="w-full px-3.5 py-2.5 text-xs font-bold text-slate-800 bg-white border border-slate-300 rounded-xl focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none transition-all shadow-xs"
+                className={`w-full px-3.5 py-2.5 text-xs font-bold text-slate-800 bg-white border rounded-xl focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none transition-all shadow-xs ${fieldErrors.category ? 'border-rose-500 bg-rose-50/40' : 'border-slate-300'}`}
                 required
               />
-              <span className="text-[10px] text-slate-400 mt-0.5 block">
-                Uppercase teal category tag above the title
-              </span>
+              {fieldErrors.category ? (
+                <p className="text-[11px] font-semibold text-rose-600 mt-1">{fieldErrors.category}</p>
+              ) : (
+                <span className="text-[10px] text-slate-400 mt-0.5 block">
+                  Uppercase teal category tag above the title
+                </span>
+              )}
             </div>
 
             {/* Field 4: Reward Item / Title */}
@@ -406,14 +418,21 @@ export const CreateRewardView: React.FC<CreateRewardViewProps> = ({ onBack }) =>
               <input
                 type="text"
                 value={rewardTitle}
-                onChange={e => setRewardTitle(e.target.value)}
+                onChange={e => {
+                  setFieldErrors(prev => ({ ...prev, rewardTitle: '' }));
+                  setRewardTitle(e.target.value);
+                }}
                 placeholder="e.g. Brand-New Smartphone (5G Dual Camera 128GB)"
-                className="w-full px-3.5 py-2.5 text-xs font-bold text-slate-800 bg-white border border-slate-300 rounded-xl focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none transition-all shadow-xs"
+                className={`w-full px-3.5 py-2.5 text-xs font-bold text-slate-800 bg-white border rounded-xl focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none transition-all shadow-xs ${fieldErrors.rewardTitle ? 'border-rose-500 bg-rose-50/40' : 'border-slate-300'}`}
                 required
               />
-              <span className="text-[10px] text-slate-400 mt-0.5 block">
-                Main reward title displayed on the card
-              </span>
+              {fieldErrors.rewardTitle ? (
+                <p className="text-[11px] font-semibold text-rose-600 mt-1">{fieldErrors.rewardTitle}</p>
+              ) : (
+                <span className="text-[10px] text-slate-400 mt-0.5 block">
+                  Main reward title displayed on the card
+                </span>
+              )}
             </div>
 
             {/* Field 5: Milestone Bonus / Subtitle */}
@@ -433,22 +452,31 @@ export const CreateRewardView: React.FC<CreateRewardViewProps> = ({ onBack }) =>
               </span>
             </div>
 
-            {/* Field 6: Team Target Requirement */}
+            {/* Field 6: Target Rank */}
             <div>
               <label className="block text-xs font-bold text-slate-700 mb-1">
-                Team Target Requirement: *
+                Target Rank: *
               </label>
-              <input
-                type="text"
+              <CustomSelect
                 value={teamTarget}
-                onChange={e => setTeamTarget(e.target.value)}
-                placeholder="e.g. 5 Active or 125 Active"
-                className="w-full px-3.5 py-2.5 text-xs font-bold text-slate-800 bg-white border border-slate-300 rounded-xl focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none transition-all shadow-xs"
-                required
+                onChange={(val) => {
+                  setFieldErrors(prev => ({ ...prev, teamTarget: '' }));
+                  setTeamTarget(val);
+                }}
+                options={TARGET_RANK_OPTIONS}
+                placeholder="Select Target Rank *"
+                align="left"
+                className="w-full"
+                buttonClassName={`!rounded-xl !py-2.5 !px-3.5 !text-xs !font-bold !bg-white ${fieldErrors.teamTarget ? '!border-rose-500 !bg-rose-50/40' : '!border-slate-300'}`}
+                menuClassName="!w-full !max-w-none"
               />
-              <span className="text-[10px] text-slate-400 mt-0.5 block">
-                Shows target associates for milestone progress (e.g. 11 / 125 Active)
-              </span>
+              {fieldErrors.teamTarget ? (
+                <p className="text-[11px] font-semibold text-rose-600 mt-1">{fieldErrors.teamTarget}</p>
+              ) : (
+                <span className="text-[10px] text-slate-400 mt-0.5 block">
+                  Required rank to qualify for this milestone reward
+                </span>
+              )}
             </div>
 
             {/* Field 7: Reward Image (Drag and Drop Upload) */}
@@ -496,8 +524,8 @@ export const CreateRewardView: React.FC<CreateRewardViewProps> = ({ onBack }) =>
                   onDragLeave={handleDragLeave}
                   onDrop={handleDrop}
                   className={`border-2 border-dashed rounded-2xl p-7 text-center transition-all cursor-pointer ${isDragging
-                      ? 'border-[#0d9488] bg-teal-50/60'
-                      : 'border-slate-300 hover:border-teal-500 bg-slate-50/50 hover:bg-teal-50/20'
+                    ? 'border-[#0d9488] bg-teal-50/60'
+                    : 'border-slate-300 hover:border-teal-500 bg-slate-50/50 hover:bg-teal-50/20'
                     }`}
                   onClick={() => document.getElementById('reward-file-input')?.click()}
                 >
@@ -625,29 +653,6 @@ export const CreateRewardView: React.FC<CreateRewardViewProps> = ({ onBack }) =>
                     <span className="text-[10px] text-slate-400 italic">Optional Bonus perk not specified</span>
                   </div>
                 )}
-
-                {/* Target vs Achieved Counter */}
-                <div className="space-y-1.5">
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="text-slate-500 font-bold">Team Target:</span>
-                    <span className="font-extrabold text-slate-800">
-                      {previewTeamTarget}
-                    </span>
-                  </div>
-
-                  {/* Progress Bar */}
-                  <div className="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden border border-slate-200">
-                    <div
-                      className="h-full rounded-full bg-gradient-to-r from-[#0d9488] to-[#14b8a6] transition-all duration-700"
-                      style={{ width: '45%' }}
-                    />
-                  </div>
-
-                  <div className="flex items-center justify-between text-[11px] text-slate-500">
-                    <span>45% Completed</span>
-                    <span className="text-amber-600 font-bold">Qualification in Progress</span>
-                  </div>
-                </div>
 
                 {/* Dispatch & Delivery Pill */}
                 <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-[11px] space-y-1">

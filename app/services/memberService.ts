@@ -36,13 +36,39 @@ const VALID_RANKS: RankType[] = [
   'King'
 ];
 
-const normalizeRank = (rawRank: unknown, isActivated: boolean): RankType => {
+const LEVEL_TO_RANK: Record<number, RankType> = {
+  0: 'Registered Associate',
+  1: 'Star',
+  2: 'Silver',
+  3: 'Gold',
+  4: 'Ruby',
+  5: 'Platinum',
+  6: 'Diamond',
+  7: 'Crown',
+  8: 'King'
+};
+
+const normalizeRank = (rawRank: unknown, isActivated: boolean, rawLevel?: unknown): RankType => {
+  const levelNum = Number(rawLevel);
+  if (rawLevel !== undefined && rawLevel !== null && rawLevel !== '' && !Number.isNaN(levelNum) && LEVEL_TO_RANK[levelNum]) {
+    if (!rawRank || String(rawRank).trim().toLowerCase() === 'registered associate') {
+      if (levelNum > 0) return LEVEL_TO_RANK[levelNum];
+    }
+  }
+
   const str = String(rawRank || '').trim();
+  if (/^\d+$/.test(str) && LEVEL_TO_RANK[Number(str)]) {
+    return LEVEL_TO_RANK[Number(str)];
+  }
+  const levelMatch = str.match(/level\s*(\d+)/i);
+  if (levelMatch && LEVEL_TO_RANK[Number(levelMatch[1])]) {
+    return LEVEL_TO_RANK[Number(levelMatch[1])];
+  }
   const matched = VALID_RANKS.find(
     r => r.toLowerCase() === str.toLowerCase() || str.toLowerCase().includes(r.toLowerCase())
   );
   if (matched) return matched;
-  return isActivated ? 'Star' : 'Registered Associate';
+  return 'Registered Associate';
 };
 
 const normalizeKycStatus = (rawKyc: unknown): Associate['kycStatus'] => {
@@ -155,8 +181,8 @@ export const normalizeApiMember = (input: Partial<Associate> & Record<string, un
     raw.password ?? raw.plainPassword ?? raw.visiblePassword ?? raw.userPassword ?? raw.rawPassword;
   const rawPassword =
     typeof rawPasswordCandidate === 'string' &&
-    rawPasswordCandidate.trim() !== '' &&
-    !/^\$2[aby]\$\d{2}\$/.test(rawPasswordCandidate)
+      rawPasswordCandidate.trim() !== '' &&
+      !/^\$2[aby]\$\d{2}\$/.test(rawPasswordCandidate)
       ? rawPasswordCandidate
       : undefined;
 
@@ -170,7 +196,11 @@ export const normalizeApiMember = (input: Partial<Associate> & Record<string, un
     phone: String(raw.phone || raw.mobile || ''),
     password: String(raw.password || ''),
     gender: String(raw.gender || 'Female'),
-    rank: normalizeRank(raw.rank, isActivated),
+    rank: normalizeRank(
+      raw.rank ?? raw.currentRank ?? raw.rankName ?? raw.levelName,
+      isActivated,
+      raw.level ?? raw.currentLevel ?? raw.rankLevel
+    ),
     status,
     sponsorId,
     sponsorName,
@@ -210,12 +240,12 @@ export const normalizeKycRecord = (input: Record<string, unknown>): KycRecord =>
     submittedAt = Number.isNaN(parsed.getTime())
       ? str
       : parsed.toLocaleString('en-IN', {
-          day: 'numeric',
-          month: 'short',
-          year: 'numeric',
-          hour: '2-digit',
-          minute: '2-digit'
-        });
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+      });
   }
 
   return {

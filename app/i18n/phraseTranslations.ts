@@ -546,5 +546,17 @@ export const PHRASE_TRANSLATIONS: Record<string, { hi: string; pa: string }> = {
   'Contact Details': { hi: 'संपर्क विवरण', pa: 'ਸੰਪਰਕ ਵੇਰਵੇ' },
   'Message': { hi: 'संदेश', pa: 'ਸੁਨੇਹਾ' },
   'No contact queries found': { hi: 'कोई संपर्क पूछताछ नहीं मिली', pa: 'ਕੋਈ ਸੰਪਰਕ ਪੁੱਛਗਿੱਛ ਨਹੀਂ ਮਿਲੀ' },
-  'Queries submitted via the Contact Us form on the website will appear here.': { hi: 'वेबसाइट पर संपर्क फ़ॉर्म के माध्यम से सबमिट की गई पूछताछ यहाँ दिखाई देगी।', pa: 'ਵੈੱਬਸਾਈਟ ਦੇ ਸੰਪਰਕ ਫਾਰਮ ਰਾਹੀਂ ਭੇਜੀਆਂ ਗਈਆਂ ਪੁੱਛਗਿੱਛਾਂ ਇੱਥੇ ਦਿਖਾਈ ਦੇਣਗੀਆਂ।' }
+  'Queries submitted via the Contact Us form on the website will appear here.': { hi: 'वेबसाइट पर संपर्क फ़ॉर्म के माध्यम से सबमिट की गई पूछताछ यहाँ दिखाई देगी।', pa: 'ਵੈੱਬਸਾਈਟ ਦੇ ਸੰਪਰਕ ਫਾਰਮ ਰਾਹੀਂ ਭੇਜੀਆਂ ਗਈਆਂ ਪੁੱਛਗਿੱਛਾਂ ਇੱਥੇ ਦਿਖਾਈ ਦੇਣਗੀਆਂ।' },
+  'SR. NO': { hi: 'क्र.सं.', pa: 'ਲੜੀ ਨੰ.' },
+  'Ref ID': { hi: 'रेफ़रल आईडी', pa: 'ਰੈਫਰਲ ਆਈਡੀ' },
+  'Start Tree from Super Administrator': { hi: 'सुपर एडमिन से ट्री शुरू करें', pa: 'ਸੁਪਰ ਐਡਮਿਨ ਤੋਂ ਟ੍ਰੀ ਸ਼ੁਰੂ ਕਰੋ' },
+  'Start Tree from Super Admin': { hi: 'सुपर एडमिन से ट्री शुरू करें', pa: 'ਸੁਪਰ ਐਡਮਿਨ ਤੋਂ ਟ੍ਰੀ ਸ਼ੁਰੂ ਕਰੋ' },
+  'Optional Starter Kit': { hi: 'वैकल्पिक स्टार्टर किट', pa: 'ਵਿਕਲਪਿਕ ਸਟਾਰਟਰ ਕਿੱਟ' },
+  'Buy Product': { hi: 'प्रोडक्ट खरीदें', pa: 'ਪ੍ਰੋਡਕਟ ਖਰੀਦੋ' },
+  'Selected': { hi: 'चयनित', pa: 'ਚੁਣਿਆ ਗਿਆ' },
+  'Razorpay UPI': { hi: 'रेज़रपे यूपीआई', pa: 'ਰੇਜ਼ਰਪੇ ਯੂਪੀਆਈ' },
+  'User account will remain Inactive until the Starter Kit is purchased. Check "Buy Product" above to buy and activate now.': {
+    hi: 'जब तक स्टार्टर किट खरीदी नहीं जाती, यूज़र अकाउंट निष्क्रिय (Inactive) रहेगा। अभी खरीदने और सक्रिय करने के लिए ऊपर "प्रोडक्ट खरीदें" पर टिक करें।',
+    pa: 'ਜਦੋਂ ਤੱਕ ਸਟਾਰਟਰ ਕਿੱਟ ਨਹੀਂ ਖਰੀਦੀ ਜਾਂਦੀ, ਯੂਜ਼ਰ ਖਾਤਾ ਅਕਿਰਿਆਸ਼ੀਲ (Inactive) ਰਹੇਗਾ। ਹੁਣੇ ਖਰੀਦਣ ਅਤੇ ਸਰਗਰਮ ਕਰਨ ਲਈ ਉੱਪਰ "ਪ੍ਰੋਡਕਟ ਖਰੀਦੋ" ਤੇ ਟਿੱਕ ਕਰੋ।'
+  }
 };

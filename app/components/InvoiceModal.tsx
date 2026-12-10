@@ -168,6 +168,7 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({ order, onClose }) =>
             <table className="w-full text-left text-xs border-collapse">
               <thead>
                 <tr className="bg-[#04433d] text-white font-bold uppercase text-[10px] tracking-wider">
+                  <th className="py-2.5 px-2 text-center border-r border-[#0d9488]/40 w-12">SR. NO</th>
                   <th className="py-2.5 px-3 border-r border-[#0d9488]/40">Item & Description</th>
                   <th className="py-2.5 px-2 text-center border-r border-[#0d9488]/40">HSN</th>
                   <th className="py-2.5 px-2 text-center border-r border-[#0d9488]/40">Qty</th>
@@ -180,6 +181,7 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({ order, onClose }) =>
                   const itemPrice = item.price * item.quantity;
                   return (
                     <tr key={idx} className="hover:bg-slate-50/70 border-b border-slate-200">
+                      <td className="py-2.5 px-2 text-center font-mono border-r border-slate-200">{idx + 1}</td>
                       <td className="py-2.5 px-3 border-r border-slate-200">
                         <strong className="text-slate-900 block">{item.name}</strong>
                         <span className="text-[10px] text-teal-700 font-semibold">

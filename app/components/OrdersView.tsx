@@ -22,6 +22,7 @@ import { useAdmin } from '../context/AdminContext';
 import { BackendDispatchStatus, BackendOrderStatus, Order } from '../types';
 import { orderService } from '../services/orderService';
 import { TablePagination } from './TablePagination';
+import { CustomSelect } from './CustomSelect';
 
 export const OrdersView: React.FC = () => {
   const {
@@ -52,6 +53,7 @@ export const OrdersView: React.FC = () => {
   const [dispatchNotesInput, setDispatchNotesInput] = useState('');
   const [isDispatching, setIsDispatching] = useState(false);
   const [dispatchError, setDispatchError] = useState<string | null>(null);
+  const [trackingError, setTrackingError] = useState<string>('');
 
   const [editingOrder, setEditingOrder] = useState<Order | null>(null);
   const [editStatus, setEditStatus] = useState<BackendOrderStatus>('PAID');
@@ -133,12 +135,17 @@ export const OrdersView: React.FC = () => {
     }
   };
 
+  const paidOrders = useMemo(
+    () => (orders || []).filter(o => o && o.paymentStatus === 'Paid'),
+    [orders]
+  );
+
   const filteredOrders = useMemo(() => {
     const source = hasServerFilters && serverOrders !== null ? serverOrders : orders;
     const q = (searchTerm || '').toLowerCase().trim();
 
     return (source || []).filter(o => {
-      if (!o) return false;
+      if (!o || o.paymentStatus !== 'Paid') return false;
 
       const matchesSearch =
         !q ||
@@ -244,6 +251,11 @@ export const OrdersView: React.FC = () => {
   const handleShipSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedForShipping || isDispatching) return;
+    if (!trackingInput.trim()) {
+      setTrackingError('AWB / Tracking Number is required.');
+      return;
+    }
+    setTrackingError('');
 
     setIsDispatching(true);
     setDispatchError(null);
@@ -317,7 +329,7 @@ export const OrdersView: React.FC = () => {
       {/* Orders Table Card (Exact iCampus Neu Syntax) */}
       <div className="neu-card p-3.5 sm:p-6 space-y-4 min-w-0 max-w-full">
         {/* Table Header Controls */}
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div className="space-y-3">
           <div>
             <h3 className="text-base font-black text-charcoal-900 tracking-tight flex items-center gap-2">
               <span>{tr('Customer Orders & Invoicing Ledger')}</span>
@@ -328,9 +340,9 @@ export const OrdersView: React.FC = () => {
             </p>
           </div>
 
-          <div className="flex items-center gap-2 flex-wrap w-full lg:w-auto">
-            {/* Universal Search */}
-            <div className="relative w-full sm:w-72">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+            {/* Universal Search (Left) */}
+            <div className="relative w-full sm:w-80">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
               <input
                 type="text"
@@ -357,47 +369,23 @@ export const OrdersView: React.FC = () => {
               )}
             </div>
 
-            {/* Single Unified All-in-One Filter */}
-            <select
+            {/* Single Unified All-in-One Filter (Right) */}
+            <CustomSelect
               value={unifiedFilter}
-              onChange={(e) => {
-                setUnifiedFilter(e.target.value);
+              onChange={(val) => {
+                setUnifiedFilter(val);
                 setCurrentPage(1);
               }}
-              className="px-3.5 py-2 text-xs font-bold text-slate-700 bg-slate-50 hover:bg-slate-100 border border-slate-300 rounded-xl focus:outline-none focus:border-[#0d9488] transition-all shadow-xs cursor-pointer w-full sm:w-auto min-w-0 sm:min-w-[200px]"
               title="Filter Orders by Fulfillment Status"
-            >
-              <option value="ALL">{tr('All Orders')} ({orders.length})</option>
-              <option value="STATUS_CONFIRMED">{tr('Confirmed (Pending Dispatch)')}</option>
-              <option value="STATUS_SHIPPED">{tr('Shipped in Transit')}</option>
-              <option value="STATUS_DELIVERED">{tr('Delivered')}</option>
-              <option value="STATUS_CANCELLED">{tr('Cancelled')}</option>
-            </select>
-
-            {(unifiedFilter !== 'ALL' || searchTerm) && (
-              <button
-                type="button"
-                onClick={() => {
-                  setUnifiedFilter('ALL');
-                  setSearchTerm('');
-                  setCurrentPage(1);
-                }}
-                className="text-[11px] font-bold text-[#0d9488] hover:text-[#04433d] underline cursor-pointer whitespace-nowrap"
-              >
-                {tr('Reset Filter')}
-              </button>
-            )}
-
-            {/* Refresh from API */}
-            <button
-              type="button"
-              onClick={handleManualRefresh}
-              disabled={isBusy}
-              className="p-2 text-slate-700 hover:text-[#04433d] bg-slate-50 hover:bg-teal-50 border border-slate-300 hover:border-teal-300 rounded-xl transition-all shadow-xs cursor-pointer disabled:opacity-50"
-              title="Refresh Orders from Server"
-            >
-              <RefreshCw className={`w-4 h-4 ${isBusy ? 'animate-spin text-[#0d9488]' : ''}`} />
-            </button>
+              className="w-full sm:w-auto sm:min-w-[200px]"
+              options={[
+                { value: 'ALL', label: `${tr('All Orders')} (${paidOrders.length})` },
+                { value: 'STATUS_CONFIRMED', label: tr('Confirmed (Pending Dispatch)') },
+                { value: 'STATUS_SHIPPED', label: tr('Shipped in Transit') },
+                { value: 'STATUS_DELIVERED', label: tr('Delivered') },
+                { value: 'STATUS_CANCELLED', label: tr('Cancelled') }
+              ]}
+            />
           </div>
         </div>
 
@@ -415,6 +403,7 @@ export const OrdersView: React.FC = () => {
             <table className="admin-table w-full min-w-[980px]">
               <thead className="bg-[#04433d] text-white uppercase text-[11px] font-bold tracking-wider">
                 <tr>
+                  <th className="w-12 text-center whitespace-nowrap">{tr('SR. NO')}</th>
                   <th className="text-center whitespace-nowrap">{tr('Order ID')}</th>
                   <th className="text-center whitespace-nowrap">{tr('Date')}</th>
                   <th className="text-center whitespace-nowrap">{tr('Name')}</th>
@@ -429,7 +418,7 @@ export const OrdersView: React.FC = () => {
               <tbody className="divide-y divide-charcoal-300/20 font-medium text-xs">
                 {paginatedOrders.length === 0 ? (
                   <tr>
-                    <td colSpan={9} className="p-8 text-center text-charcoal-400">
+                    <td colSpan={10} className="p-8 text-center text-charcoal-400">
                       <ShoppingBag className="w-8 h-8 mx-auto mb-2 text-charcoal-300" />
                       <p className="font-semibold text-charcoal-600">{tr('No orders found matching criteria')}</p>
                       <p className="text-[11px] text-charcoal-400 mt-0.5">{tr('Try clearing search or filter options')}</p>
@@ -442,6 +431,11 @@ export const OrdersView: React.FC = () => {
                       : String((currentPage - 1) * itemsPerPage + idx + 1);
                     return (
                       <tr key={order.orderId || order.id || idx} className="hover:bg-slate-50/70 transition-colors">
+                        {/* Sr No */}
+                        <td className="py-3 px-2 text-center font-mono text-charcoal-500 text-[11px] whitespace-nowrap">
+                          {(currentPage - 1) * itemsPerPage + idx + 1}
+                        </td>
+
                         {/* Order ID (or 1, 2, 3, 4 fallback) */}
                         <td className="py-3 px-3 whitespace-nowrap">
                           <button
@@ -722,7 +716,7 @@ export const OrdersView: React.FC = () => {
               Customer: <strong>{editingOrder.shippingAddress?.name || editingOrder.memberName}</strong>
             </p>
 
-            <form onSubmit={handleEditSubmit} className="mt-4 space-y-4">
+            <form onSubmit={handleEditSubmit} noValidate className="mt-4 space-y-4">
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="text-xs font-bold text-slate-700 block mb-1">{tr('Order Payment Status:')}</label>
@@ -805,6 +799,7 @@ export const OrdersView: React.FC = () => {
             if (!isDispatching) {
               setSelectedForShipping(null);
               setDispatchError(null);
+              setTrackingError('');
             }
           }}
         >
@@ -827,7 +822,7 @@ export const OrdersView: React.FC = () => {
               </div>
             )}
 
-            <form onSubmit={handleShipSubmit} className="mt-4 space-y-4">
+            <form onSubmit={handleShipSubmit} noValidate className="mt-4 space-y-4">
               <div>
                 <label className="text-xs font-bold text-slate-700 block mb-1">
                   Courier Partner Name:
@@ -851,11 +846,11 @@ export const OrdersView: React.FC = () => {
                 <input
                   type="text"
                   value={trackingInput}
-                  onChange={e => setTrackingInput(e.target.value)}
+                  onChange={e => { setTrackingInput(e.target.value); setTrackingError(''); }}
                   placeholder="Enter tracking number"
-                  className="w-full px-3 py-2 text-sm font-mono bg-slate-50 border border-slate-200 rounded-xl focus:outline-hidden focus:border-[#0d9488]"
-                  required
+                  className={`w-full px-3 py-2 text-sm font-mono border rounded-xl focus:outline-hidden focus:border-[#0d9488] ${trackingError ? 'border-rose-500 bg-rose-50/40' : 'border-slate-200 bg-slate-50'}`}
                 />
+                {trackingError && <p className="text-[11px] font-semibold text-rose-600 mt-1">{trackingError}</p>}
               </div>
 
               <div>

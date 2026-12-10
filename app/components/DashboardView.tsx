@@ -98,16 +98,18 @@ export const DashboardView: React.FC = () => {
   const totalRanked = rankDistribution.reduce((s, r) => s + r.count, 0);
 
   // Live Order Pipeline
-  const urgentOrders = orders.filter(o => o.fulfillmentStatus === 'Confirmed');
+  const urgentOrders = orders.filter(
+    o => o.paymentStatus === 'Paid' && o.fulfillmentStatus === 'Confirmed'
+  );
   const paidOrdersCount =
     dashboardSummary?.ordersPipelineCounts?.paid ??
     orders.filter(o => o.paymentStatus === 'Paid').length;
   const shippedOrdersCount =
     dashboardSummary?.ordersPipelineCounts?.shipped ??
-    orders.filter(o => o.fulfillmentStatus === 'Shipped').length;
+    orders.filter(o => o.paymentStatus === 'Paid' && o.fulfillmentStatus === 'Shipped').length;
   const deliveredOrdersCount =
     dashboardSummary?.ordersPipelineCounts?.delivered ??
-    orders.filter(o => o.fulfillmentStatus === 'Delivered').length;
+    orders.filter(o => o.paymentStatus === 'Paid' && o.fulfillmentStatus === 'Delivered').length;
 
   // Pending Profile Edit Requests
   const pendingProfileRequests = profileRequests.filter(
@@ -177,27 +179,6 @@ export const DashboardView: React.FC = () => {
               {tr('Live summary of registrations, orders, approvals & payouts')}
             </p>
           </div>
-        </div>
-
-        <div className="flex items-center gap-2 self-start sm:self-center flex-wrap">
-          <button type="button" onClick={() => setCurrentTab('profile-approvals')} className="neu-btn px-3 py-2 text-xs">
-            <UserCheck className="w-3.5 h-3.5 text-[#0d9488]" />
-            <span>{tr('Approvals')} ({stats.pendingProfileRequestsCount})</span>
-          </button>
-          <button type="button" onClick={() => setCurrentTab('orders')} className="neu-btn px-3 py-2 text-xs">
-            <ShoppingBag className="w-3.5 h-3.5 text-[#0d9488]" />
-            <span>{tr('Orders')} ({stats.processingOrdersCount})</span>
-          </button>
-          <button
-            type="button"
-            onClick={handleRefreshDashboard}
-            disabled={isRefreshingAll}
-            className="neu-btn-primary px-3 py-2 text-xs disabled:opacity-60"
-            title="Sync all live data"
-          >
-            <RefreshCw className={`w-3.5 h-3.5 ${isRefreshingAll ? 'animate-spin' : ''}`} />
-            <span>{isRefreshingAll ? tr('Syncing...') : tr('Sync Live')}</span>
-          </button>
         </div>
       </div>
 
@@ -284,20 +265,30 @@ export const DashboardView: React.FC = () => {
       <button
         type="button"
         onClick={() => setShowRankModal(true)}
-        className="w-full neu-card px-4 py-3.5 flex items-center gap-3 cursor-pointer hover:border-purple-300/80 transition-colors group"
+        className="w-full neu-card px-4 py-3 flex items-center gap-3.5 cursor-pointer hover:border-teal-300/80 transition-all group text-left"
       >
-        <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#04433d] to-[#0d9488] text-white flex items-center justify-center shrink-0">
+        <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#04433d] to-[#0d9488] text-white flex items-center justify-center shrink-0 shadow-xs">
           <Award className="w-4 h-4" />
         </div>
         <div className="flex-1 min-w-0">
-          <div className="flex items-center gap-2 mb-2">
-            <span className="text-xs font-bold text-slate-800">{tr('5×5 Matrix Leadership')}</span>
-            <span className="text-[10px] font-extrabold text-purple-700 bg-purple-50 px-2 py-0.5 rounded-full border border-purple-200">
-              {qualifiedLeadersCount} {tr('Ranked')}
+          <div className="flex items-center justify-between gap-2 mb-2">
+            <div className="flex items-center gap-2 flex-wrap">
+              <span className="text-xs font-bold text-slate-800">{tr('5×5 Matrix Leadership')}</span>
+              <span className="text-[10px] font-extrabold text-purple-700 bg-purple-50 px-2 py-0.5 rounded-full border border-purple-200">
+                {qualifiedLeadersCount} {tr('Ranked')}
+              </span>
+              {rankDistribution.filter(r => r.count > 0).slice(0, 4).map(item => (
+                <span key={item.rank} className="text-sm" title={`${item.rank}: ${item.count}`}>{item.emoji}</span>
+              ))}
+            </div>
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-teal-50 group-hover:bg-[#04433d] text-[#04433d] group-hover:text-white border border-teal-200 group-hover:border-[#04433d] text-[11px] font-bold transition-all whitespace-nowrap shrink-0">
+              <BarChart3 className="w-3.5 h-3.5" />
+              <span>{tr('View Matrix')}</span>
+              <ChevronRight className="w-3.5 h-3.5" />
             </span>
           </div>
           {/* Mini rank bar */}
-          <div className="flex items-center gap-0.5 h-2.5 rounded-full overflow-hidden bg-slate-100">
+          <div className="flex items-center gap-0.5 h-2 rounded-full overflow-hidden bg-slate-100">
             {rankDistribution.map(item => {
               const pct = totalRanked > 0 ? (item.count / Math.max(1, stats.totalAssociates)) * 100 : 0;
               return pct > 0 ? (
@@ -316,12 +307,6 @@ export const DashboardView: React.FC = () => {
               title={`Unranked: ${Math.max(0, stats.totalAssociates - qualifiedLeadersCount)}`}
             />
           </div>
-        </div>
-        <div className="flex items-center gap-1.5 shrink-0">
-          {rankDistribution.filter(r => r.count > 0).slice(0, 4).map(item => (
-            <span key={item.rank} className="text-sm" title={`${item.rank}: ${item.count}`}>{item.emoji}</span>
-          ))}
-          <BarChart3 className="w-4 h-4 text-slate-400 group-hover:text-purple-600 transition-colors ml-1" />
         </div>
       </button>
 
@@ -429,7 +414,7 @@ export const DashboardView: React.FC = () => {
               </div>
             </div>
             <button type="button" onClick={() => setCurrentTab('orders')} className="text-xs font-bold text-[#0d9488] hover:text-[#04433d] inline-flex items-center gap-0.5 shrink-0 cursor-pointer">
-              <span>{tr('All Orders')} ({orders.length})</span><ChevronRight className="w-3.5 h-3.5" />
+              <span>{tr('All Orders')} ({paidOrdersCount})</span><ChevronRight className="w-3.5 h-3.5" />
             </button>
           </div>
 
@@ -515,7 +500,7 @@ export const DashboardView: React.FC = () => {
                   </div>
                   <div>
                     <h2 className="font-black text-white text-base sm:text-lg tracking-tight">
-                      5×5 Matrix Leadership Ranks
+                      {tr('5×5 Matrix Leadership')}
                     </h2>
                     <p className="text-[11px] text-teal-200/80 font-medium mt-0.5">
                       {qualifiedLeadersCount} ranked leaders out of {stats.totalAssociates} total members
@@ -529,19 +514,6 @@ export const DashboardView: React.FC = () => {
                 >
                   <X className="w-5 h-5" />
                 </button>
-              </div>
-
-              {/* Summary stats row */}
-              <div className="relative z-10 mt-4 flex items-center gap-3 flex-wrap">
-                <span className="text-[11px] font-extrabold text-white bg-white/15 backdrop-blur-sm px-3 py-1.5 rounded-full border border-white/20">
-                  {qualifiedLeadersCount} / {stats.totalAssociates} Ranked
-                </span>
-                <span className="text-[11px] font-extrabold text-white bg-white/15 backdrop-blur-sm px-3 py-1.5 rounded-full border border-white/20">
-                  Total BV: {stats.totalBV.toLocaleString('en-IN')}
-                </span>
-                <span className="text-[11px] font-extrabold text-white bg-white/15 backdrop-blur-sm px-3 py-1.5 rounded-full border border-white/20">
-                  Kits: ₹{Number(dashboardSummary?.totalKitCollections ?? 0).toLocaleString('en-IN')}
-                </span>
               </div>
             </div>
 

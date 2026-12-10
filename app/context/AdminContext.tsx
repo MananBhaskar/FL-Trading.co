@@ -280,6 +280,7 @@ const AdminContext = createContext<AdminContextType | null>(null);
 const VALID_ADMIN_TABS = new Set([
   'dashboard',
   'associates',
+  'register-user',
   'network-tree',
   'genealogy',
   'profile-approvals',
@@ -474,6 +475,14 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
     setPendingTab(null);
   };
 
+  const [toast, setToast] = useState<Toast | null>(null);
+
+  // Toast System
+  const showToast = (message: string, type: 'success' | 'error' | 'info' | 'warning' = 'success') => {
+    setToast({ id: Date.now(), message, type });
+    setTimeout(() => setToast(null), 4000);
+  };
+
   useEffect(() => {
     if (typeof window === 'undefined') return;
     try {
@@ -552,7 +561,6 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
     return () => window.removeEventListener('popstate', handlePopState);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-  const [toast, setToast] = useState<Toast | null>(null);
 
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
   const [selectedAssociate, setSelectedAssociate] = useState<Associate | null>(null);
@@ -1374,6 +1382,24 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
     }
   };
 
+  const [payouts, setPayouts] = useState<PayoutRequest[]>(() => {
+    if (typeof window === 'undefined') return [];
+    try {
+      const saved = localStorage.getItem(STORAGE_KEYS.PAYOUTS);
+      if (saved) {
+        const parsed: PayoutRequest[] = JSON.parse(saved);
+        const filtered = parsed.filter(p => !DUMMY_PAYOUT_IDS.has(String(p.id)));
+        if (filtered.length !== parsed.length) {
+          localStorage.setItem(STORAGE_KEYS.PAYOUTS, JSON.stringify(filtered));
+        }
+        return filtered;
+      }
+    } catch (e) {
+      console.error(e);
+    }
+    return [];
+  });
+
   const refreshWithdrawals = async () => {
     setIsPayoutsLoading(true);
     setPayoutsError(null);
@@ -1455,6 +1481,10 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
         ensure('members', () => refreshMembers());
         ensure('kyc', () => refreshKyc());
         break;
+      case 'register-user':
+        ensure('members', () => refreshMembers());
+        ensure('products', refreshProducts);
+        break;
       case 'network-tree':
       case 'genealogy':
         ensure('members', () => refreshMembers());
@@ -1497,24 +1527,6 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isAuthenticated, currentTab]);
-
-  const [payouts, setPayouts] = useState<PayoutRequest[]>(() => {
-    if (typeof window === 'undefined') return [];
-    try {
-      const saved = localStorage.getItem(STORAGE_KEYS.PAYOUTS);
-      if (saved) {
-        const parsed: PayoutRequest[] = JSON.parse(saved);
-        const filtered = parsed.filter(p => !DUMMY_PAYOUT_IDS.has(String(p.id)));
-        if (filtered.length !== parsed.length) {
-          localStorage.setItem(STORAGE_KEYS.PAYOUTS, JSON.stringify(filtered));
-        }
-        return filtered;
-      }
-    } catch (e) {
-      console.error(e);
-    }
-    return [];
-  });
 
   const [companyConfig, setCompanyConfig] = useState<CompanyConfig>(() => {
     if (typeof window === 'undefined') return INITIAL_COMPANY_CONFIG;
@@ -1587,12 +1599,6 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
       localStorage.setItem(STORAGE_KEYS.CONFIG, JSON.stringify(companyConfig));
     }
   }, [companyConfig]);
-
-  // Toast System
-  const showToast = (message: string, type: 'success' | 'error' | 'info' | 'warning' = 'success') => {
-    setToast({ id: Date.now(), message, type });
-    setTimeout(() => setToast(null), 4000);
-  };
 
   const triggerConfetti = () => {
     try {
@@ -1672,7 +1678,7 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
       city: data.city || undefined,
       state: data.state || undefined,
       gender: data.gender || 'Female',
-      rank: data.rank || (data.isActivated ? 'Star' : 'Registered Associate'),
+      rank: data.rank || 'Registered Associate',
       status: data.status || (data.isActivated ? 'ACTIVE' : 'INACTIVE'),
       isActivated: data.isActivated ?? true,
       pan: data.pan || undefined,
@@ -1698,7 +1704,7 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
         email: data.email || '',
         phone: data.phone || '',
         gender: data.gender || 'Female',
-        rank: (data.rank || (data.isActivated ? 'Star' : 'Registered Associate')) as RankType,
+        rank: (data.rank || 'Registered Associate') as RankType,
         status: data.status || (data.isActivated ? 'ACTIVE' : 'INACTIVE'),
         sponsorId: cleanSponsor || 'SSH-10001',
         sponsorName: data.sponsorName || 'Founder Desk',
@@ -1807,8 +1813,7 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
         upsertAssociateInState({
           ...target,
           status: nextStatus,
-          isActivated: nextActivated,
-          rank: nextActivated && target.rank === 'Registered Associate' ? 'Star' : target.rank
+          isActivated: nextActivated
         });
       }
       showToast(res.message || `User status updated to ${nextStatus}`, 'success');
@@ -1821,7 +1826,6 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
         ...target,
         status: nextStatus,
         isActivated: nextActivated,
-        rank: nextActivated && target.rank === 'Registered Associate' ? 'Star' : target.rank,
         bvPoints: nextActivated && target.bvPoints === 0 ? 100 : target.bvPoints
       });
       showToast(`User status updated locally (${nextStatus}, offline mode).`, 'warning');
@@ -3263,7 +3267,7 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
 
   const processingOrdersCount =
     dashboardSummary?.ordersPipelineCounts?.confirmed ??
-    orders.filter(o => o.fulfillmentStatus === 'Confirmed').length;
+    orders.filter(o => o.paymentStatus === 'Paid' && o.fulfillmentStatus === 'Confirmed').length;
   const lowStockCount = products.filter(p => p.stockQuantity < 500 || !p.inStock).length;
   const pendingProfileRequestsCount = profileRequestsApiConnected
     ? profileRequests.filter(r => r.status === 'PENDING_APPROVAL').length

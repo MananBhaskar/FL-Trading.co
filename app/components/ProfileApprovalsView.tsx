@@ -21,6 +21,7 @@ import {
 import { useAdmin } from '../context/AdminContext';
 import { ProfileChangeRequest } from '../types';
 import { TablePagination } from './TablePagination';
+import { CustomSelect } from './CustomSelect';
 
 export const ProfileApprovalsView: React.FC = () => {
   const {
@@ -138,11 +139,10 @@ export const ProfileApprovalsView: React.FC = () => {
             setStatusFilter(prev => prev === 'PENDING_APPROVAL' ? 'ALL' : 'PENDING_APPROVAL');
             setCurrentPage(1);
           }}
-          className={`p-4 sm:p-5 rounded-2xl sm:rounded-3xl border shadow-sm text-left transition-all cursor-pointer ${
-            statusFilter === 'PENDING_APPROVAL'
-              ? 'bg-amber-50/70 border-amber-400 ring-2 ring-amber-400/30'
-              : 'bg-white border-slate-200/90 hover:border-amber-300'
-          }`}
+          className={`p-4 sm:p-5 rounded-2xl sm:rounded-3xl border shadow-sm text-left transition-all cursor-pointer ${statusFilter === 'PENDING_APPROVAL'
+            ? 'bg-amber-50/70 border-amber-400 ring-2 ring-amber-400/30'
+            : 'bg-white border-slate-200/90 hover:border-amber-300'
+            }`}
         >
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">{tr('Pending Requests')}</span>
@@ -160,11 +160,10 @@ export const ProfileApprovalsView: React.FC = () => {
             setStatusFilter(prev => prev === 'APPROVED' ? 'ALL' : 'APPROVED');
             setCurrentPage(1);
           }}
-          className={`p-4 sm:p-5 rounded-2xl sm:rounded-3xl border shadow-sm text-left transition-all cursor-pointer ${
-            statusFilter === 'APPROVED'
-              ? 'bg-emerald-50/70 border-emerald-400 ring-2 ring-emerald-400/30'
-              : 'bg-white border-slate-200/90 hover:border-emerald-300'
-          }`}
+          className={`p-4 sm:p-5 rounded-2xl sm:rounded-3xl border shadow-sm text-left transition-all cursor-pointer ${statusFilter === 'APPROVED'
+            ? 'bg-emerald-50/70 border-emerald-400 ring-2 ring-emerald-400/30'
+            : 'bg-white border-slate-200/90 hover:border-emerald-300'
+            }`}
         >
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">{tr('Approved Edits')}</span>
@@ -182,11 +181,10 @@ export const ProfileApprovalsView: React.FC = () => {
             setStatusFilter(prev => prev === 'REJECTED' ? 'ALL' : 'REJECTED');
             setCurrentPage(1);
           }}
-          className={`p-4 sm:p-5 rounded-2xl sm:rounded-3xl border shadow-sm text-left transition-all cursor-pointer ${
-            statusFilter === 'REJECTED'
-              ? 'bg-rose-50/70 border-rose-400 ring-2 ring-rose-400/30'
-              : 'bg-white border-slate-200/90 hover:border-rose-300'
-          }`}
+          className={`p-4 sm:p-5 rounded-2xl sm:rounded-3xl border shadow-sm text-left transition-all cursor-pointer ${statusFilter === 'REJECTED'
+            ? 'bg-rose-50/70 border-rose-400 ring-2 ring-rose-400/30'
+            : 'bg-white border-slate-200/90 hover:border-rose-300'
+            }`}
         >
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">{tr('Rejected Edits')}</span>
@@ -201,7 +199,7 @@ export const ProfileApprovalsView: React.FC = () => {
 
       {/* Main Profile Change Requests Card */}
       <div className="neu-card p-3.5 sm:p-6 space-y-4 min-w-0 max-w-full">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 pb-4 border-b border-slate-200/80">
+        <div className="space-y-3 pb-4 border-b border-slate-200/80">
           <div>
             <div className="flex items-center gap-2.5 flex-wrap">
               <h3 className="text-base font-black text-charcoal-900 tracking-tight flex items-center gap-2">
@@ -215,8 +213,8 @@ export const ProfileApprovalsView: React.FC = () => {
             </p>
           </div>
 
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 w-full sm:w-auto">
-            <div className="relative w-full sm:w-64">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+            <div className="relative w-full sm:w-80">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
               <input
                 type="text"
@@ -243,19 +241,20 @@ export const ProfileApprovalsView: React.FC = () => {
               )}
             </div>
 
-            <select
+            <CustomSelect
               value={statusFilter}
-              onChange={(e) => {
-                setStatusFilter(e.target.value as 'ALL' | 'PENDING_APPROVAL' | 'APPROVED' | 'REJECTED');
+              onChange={(val) => {
+                setStatusFilter(val as 'ALL' | 'PENDING_APPROVAL' | 'APPROVED' | 'REJECTED');
                 setCurrentPage(1);
               }}
-              className="w-full sm:w-auto px-3.5 py-2 text-xs font-bold text-slate-700 bg-slate-50 hover:bg-slate-100 border border-slate-300 rounded-xl focus:outline-none focus:border-[#0d9488] transition-all shadow-xs cursor-pointer whitespace-nowrap"
-            >
-              <option value="ALL">{tr('All Requests')} ({counts.total})</option>
-              <option value="PENDING_APPROVAL">{tr('Pending')} ({counts.pending})</option>
-              <option value="APPROVED">{tr('Approved')} ({counts.approved})</option>
-              <option value="REJECTED">{tr('Rejected')} ({counts.rejected})</option>
-            </select>
+              className="w-full sm:w-auto sm:min-w-[180px]"
+              options={[
+                { value: 'ALL', label: `${tr('All Requests')} (${counts.total})` },
+                { value: 'PENDING_APPROVAL', label: `${tr('Pending')} (${counts.pending})` },
+                { value: 'APPROVED', label: `${tr('Approved')} (${counts.approved})` },
+                { value: 'REJECTED', label: `${tr('Rejected')} (${counts.rejected})` }
+              ]}
+            />
           </div>
         </div>
 
@@ -365,22 +364,20 @@ export const ProfileApprovalsView: React.FC = () => {
                         {req.memberCode || req.memberId}
                       </span>
                       <span
-                        className={`text-[10px] font-extrabold px-2 py-0.5 rounded-md border ${
-                          isBankReq
-                            ? 'bg-blue-50 text-blue-700 border-blue-200'
-                            : 'bg-slate-100 text-slate-700 border-slate-200'
-                        }`}
+                        className={`text-[10px] font-extrabold px-2 py-0.5 rounded-md border ${isBankReq
+                          ? 'bg-blue-50 text-blue-700 border-blue-200'
+                          : 'bg-slate-100 text-slate-700 border-slate-200'
+                          }`}
                       >
                         {isBankReq ? 'Bank Change' : 'Profile Change'}
                       </span>
                       <span
-                        className={`text-[10px] font-extrabold px-2.5 py-0.5 rounded-full border ${
-                          req.status === 'APPROVED'
-                            ? 'bg-emerald-100 text-emerald-800 border-emerald-200'
-                            : req.status === 'REJECTED'
-                              ? 'bg-rose-100 text-rose-800 border-rose-200'
-                              : 'bg-amber-100 text-amber-800 border-amber-200'
-                        }`}
+                        className={`text-[10px] font-extrabold px-2.5 py-0.5 rounded-full border ${req.status === 'APPROVED'
+                          ? 'bg-emerald-100 text-emerald-800 border-emerald-200'
+                          : req.status === 'REJECTED'
+                            ? 'bg-rose-100 text-rose-800 border-rose-200'
+                            : 'bg-amber-100 text-amber-800 border-amber-200'
+                          }`}
                       >
                         {req.status === 'PENDING_APPROVAL'
                           ? 'Pending Approval'

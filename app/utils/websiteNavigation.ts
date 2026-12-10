@@ -19,7 +19,7 @@ export const getWebsiteOrigin = (): string => {
     ) {
       return saved.replace(/\/+$/, '');
     }
-  } catch {}
+  } catch { }
 
   // 2. Document referrer if it came from the public website
   if (typeof document !== 'undefined' && document.referrer) {
@@ -34,7 +34,7 @@ export const getWebsiteOrigin = (): string => {
       ) {
         return refUrl.origin.replace(/\/+$/, '');
       }
-    } catch {}
+    } catch { }
   }
 
   // 3. Localhost check: If admin is on port 3001 (or 3002), website is on port 3000!

@@ -33,7 +33,8 @@ export const ProductsView: React.FC<ProductsViewProps> = ({ onOpenProductModal }
     isProductsLoading,
     refreshProducts,
     isApiConnected,
-    t
+    t,
+    tr
   } = useAdmin();
 
   const [editingProduct, setEditingProduct] = useState<ProductItem | null>(null);
@@ -221,16 +222,16 @@ export const ProductsView: React.FC<ProductsViewProps> = ({ onOpenProductModal }
       {/* Products Table Card (Exact iCampusPro Table Design & Neu Syntax) */}
       <div className="neu-card p-3.5 sm:p-6 space-y-4 min-w-0 max-w-full">
         {/* Table Header Controls */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
+        <div className="space-y-3">
           <div>
             <h3 className="text-base font-black text-charcoal-900 tracking-tight">
               Product Catalog & Inventory
             </h3>
           </div>
 
-          <div className="flex items-center gap-2.5 flex-wrap w-full sm:w-auto">
-            {/* Universal Search */}
-            <div className="relative w-full sm:w-64">
+          <div className="flex items-center justify-start">
+            {/* Universal Search (Left) */}
+            <div className="relative w-full sm:w-80">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
               <input
                 type="text"
@@ -265,7 +266,7 @@ export const ProductsView: React.FC<ProductsViewProps> = ({ onOpenProductModal }
             <table className="admin-table w-full min-w-[700px]">
               <thead className="bg-[#04433d] text-white uppercase text-[11px] font-bold tracking-wider">
                 <tr>
-                  <th className="w-8 text-center whitespace-nowrap">#</th>
+                  <th className="w-12 text-center whitespace-nowrap">{tr('SR. NO')}</th>
                   <th className="w-[35%] text-left whitespace-nowrap">{t('products.colDetails')}</th>
                   <th className="w-[14%] text-center whitespace-nowrap">{t('products.colCategory')}</th>
                   <th className="text-center w-[12%] whitespace-nowrap">{t('products.colDpPrice')}</th>
@@ -350,7 +351,7 @@ export const ProductsView: React.FC<ProductsViewProps> = ({ onOpenProductModal }
                         {/* Category */}
                         <td className="py-2 px-1.5 text-center whitespace-nowrap">
                           <span className="text-[10px] font-bold text-charcoal-700 bg-charcoal-100 px-2 py-0.5 rounded-full border border-charcoal-200/50">
-                            {prod.category}
+                            {prod.isStarterKit ? 'Official Starter Kit' : prod.category}
                           </span>
                         </td>
 
@@ -447,9 +448,8 @@ export const ProductsView: React.FC<ProductsViewProps> = ({ onOpenProductModal }
                     setEditingProduct({ ...editingProduct, name: e.target.value });
                   }}
                   placeholder="e.g. Skyfee™ Fresher Activation Starter Kit"
-                  className={`w-full px-3 py-2 text-sm bg-slate-50 border rounded-xl focus:border-[#0d9488] ${
-                    editFieldErrors.name ? 'border-rose-500 bg-rose-50/40' : 'border-slate-200'
-                  }`}
+                  className={`w-full px-3 py-2 text-sm bg-slate-50 border rounded-xl focus:border-[#0d9488] ${editFieldErrors.name ? 'border-rose-500 bg-rose-50/40' : 'border-slate-200'
+                    }`}
                   required
                 />
                 {editFieldErrors.name && (
@@ -546,9 +546,8 @@ export const ProductsView: React.FC<ProductsViewProps> = ({ onOpenProductModal }
                         price: Number(e.target.value)
                       });
                     }}
-                    className={`w-full px-3 py-2 text-sm bg-slate-50 border rounded-xl focus:border-[#0d9488] ${
-                      editFieldErrors.price ? 'border-rose-500 bg-rose-50/40' : 'border-slate-200'
-                    }`}
+                    className={`w-full px-3 py-2 text-sm bg-slate-50 border rounded-xl focus:border-[#0d9488] ${editFieldErrors.price ? 'border-rose-500 bg-rose-50/40' : 'border-slate-200'
+                      }`}
                     required
                   />
                   {editFieldErrors.price && (
@@ -571,11 +570,10 @@ export const ProductsView: React.FC<ProductsViewProps> = ({ onOpenProductModal }
                         mrp: Number(e.target.value)
                       });
                     }}
-                    className={`w-full px-3 py-2 text-sm bg-slate-50 border rounded-xl focus:border-[#0d9488] ${
-                      editFieldErrors.mrp || Number(editingProduct.mrp) < Number(editingProduct.price)
-                        ? 'border-rose-400 bg-rose-50/40'
-                        : 'border-slate-200'
-                    }`}
+                    className={`w-full px-3 py-2 text-sm bg-slate-50 border rounded-xl focus:border-[#0d9488] ${editFieldErrors.mrp || Number(editingProduct.mrp) < Number(editingProduct.price)
+                      ? 'border-rose-400 bg-rose-50/40'
+                      : 'border-slate-200'
+                      }`}
                     required
                   />
                   {editFieldErrors.mrp ? (
@@ -640,22 +638,18 @@ export const ProductsView: React.FC<ProductsViewProps> = ({ onOpenProductModal }
 
               <div>
                 <label className="text-xs font-bold text-slate-700 block mb-1">Pad Size / Dimension:</label>
-                <select
-                  value={editingProduct.size || 'XL with Wings (290mm)'}
+                <input
+                  type="text"
+                  value={editingProduct.size || ''}
                   onChange={(e) =>
                     setEditingProduct({
                       ...editingProduct,
                       size: e.target.value
                     })
                   }
-                  className="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:border-[#0d9488]"
-                >
-                  <option value="XL with Wings (290mm)">XL with Wings (290mm)</option>
-                  <option value="XXL Overnight with Wings (320mm)">XXL Overnight with Wings (320mm)</option>
-                  <option value="Ultra Heavy Flow (350mm)">Ultra Heavy Flow (350mm)</option>
-                  <option value="Regular Day Flow (240mm)">Regular Day Flow (240mm)</option>
-                  <option value="Panty Liners (155mm)">Panty Liners (155mm)</option>
-                </select>
+                  placeholder="e.g. XL with Wings (290mm)"
+                  className="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:border-[#0d9488] focus:outline-none"
+                />
               </div>
 
               <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-100">

@@ -82,6 +82,7 @@ export const CreateTourView: React.FC<CreateTourViewProps> = ({ onBack }) => {
     selectedTourPackage?.tourType || (selectedTour ? getTourType(selectedTour) : '')
   );
   const [destination, setDestination] = useState(initialTour ? initialTour.destination || '' : '');
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [teamNeeded, setTeamNeeded] = useState(
     selectedTourPackage?.teamNeeded || (selectedTour ? getTeamNeeded(selectedTour) : '')
   );
@@ -217,6 +218,7 @@ export const CreateTourView: React.FC<CreateTourViewProps> = ({ onBack }) => {
     setHighlightsText('');
     setImage('');
     setImageError(null);
+    setFieldErrors({});
   };
 
   const handleBack = () => {
@@ -231,30 +233,32 @@ export const CreateTourView: React.FC<CreateTourViewProps> = ({ onBack }) => {
     e.preventDefault();
     if (isSubmitting || isUploadingImage) return;
 
+    const errors: Record<string, string> = {};
     if (!rankDisplay) {
-      showToast('Please select a Rank / Level badge.', 'error');
-      return;
+      errors.rankDisplay = 'Please select a Rank / Level badge.';
     }
     if (!duration.trim()) {
-      showToast('Duration of stay is required (e.g. 2 Nights / 3 Days).', 'error');
-      return;
+      errors.duration = 'Duration of stay is required (e.g. 2 Nights / 3 Days).';
     }
     if (!tourType.trim()) {
-      showToast('Tour category / type is required.', 'error');
-      return;
+      errors.tourType = 'Tour category / type is required.';
     }
     if (!destination.trim()) {
-      showToast('Destination title is required.', 'error');
-      return;
+      errors.destination = 'Destination title is required.';
     }
     if (!teamNeeded.trim()) {
-      showToast(t('val.teamNeededReq'), 'error');
-      return;
+      errors.teamNeeded = t('val.teamNeededReq');
     }
     if (!image.trim()) {
       setImageError(t('val.tourImageReq'));
+      errors.image = t('val.tourImageReq');
+    }
+    if (Object.keys(errors).length > 0) {
+      setFieldErrors(errors);
+      showToast(Object.values(errors)[0], 'error');
       return;
     }
+    setFieldErrors({});
 
     setIsSubmitting(true);
     try {
@@ -362,7 +366,7 @@ export const CreateTourView: React.FC<CreateTourViewProps> = ({ onBack }) => {
       {/* Main Grid: Card Input Fields on Left + Live Website Card Preview on Right ONLY */}
       <div ref={formRef} className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Left Form Column (7 Cols) */}
-        <form onSubmit={handleSubmit} className="lg:col-span-7 space-y-5">
+        <form onSubmit={handleSubmit} noValidate className="lg:col-span-7 space-y-5">
           {/* Form Fields Card */}
           <div className="bg-white p-6 sm:p-7 rounded-3xl border border-slate-200/80 shadow-sm space-y-5">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
@@ -385,8 +389,11 @@ export const CreateTourView: React.FC<CreateTourViewProps> = ({ onBack }) => {
                 </label>
                 <select
                   value={rankDisplay}
-                  onChange={e => handleRankChange(e.target.value)}
-                  className="w-full px-3.5 py-2.5 text-xs font-bold bg-white border border-slate-300 rounded-xl focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none transition-all shadow-xs cursor-pointer"
+                  onChange={e => {
+                    setFieldErrors(prev => ({ ...prev, rankDisplay: '' }));
+                    handleRankChange(e.target.value);
+                  }}
+                  className={`w-full px-3.5 py-2.5 text-xs font-bold bg-white border rounded-xl focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none transition-all shadow-xs cursor-pointer ${fieldErrors.rankDisplay ? 'border-rose-500 bg-rose-50/40' : 'border-slate-300'}`}
                   required
                 >
                   <option value="">{tr('Select Rank / Level *')}</option>
@@ -399,7 +406,11 @@ export const CreateTourView: React.FC<CreateTourViewProps> = ({ onBack }) => {
                   <option value="Silver (Level 2)">Silver (Level 2)</option>
                   <option value="Star (Level 1)">Star (Level 1)</option>
                 </select>
-                <p className="text-[10px] text-slate-400 mt-1">{tr('Appears on top-left of website tour card')}</p>
+                {fieldErrors.rankDisplay ? (
+                  <p className="text-[11px] font-semibold text-rose-600 mt-1">{fieldErrors.rankDisplay}</p>
+                ) : (
+                  <p className="text-[10px] text-slate-400 mt-1">{tr('Appears on top-left of website tour card')}</p>
+                )}
               </div>
 
               <div>
@@ -409,12 +420,19 @@ export const CreateTourView: React.FC<CreateTourViewProps> = ({ onBack }) => {
                 <input
                   type="text"
                   value={duration}
-                  onChange={e => setDuration(e.target.value)}
+                  onChange={e => {
+                    setFieldErrors(prev => ({ ...prev, duration: '' }));
+                    setDuration(e.target.value);
+                  }}
                   placeholder={tr('e.g. 2 Nights / 3 Days')}
-                  className="w-full px-3.5 py-2.5 text-xs bg-white border border-slate-300 rounded-xl focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none transition-all shadow-xs"
+                  className={`w-full px-3.5 py-2.5 text-xs bg-white border rounded-xl focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none transition-all shadow-xs ${fieldErrors.duration ? 'border-rose-500 bg-rose-50/40' : 'border-slate-300'}`}
                   required
                 />
-                <p className="text-[10px] text-slate-400 mt-1">{tr('Shown on top-right teal pill')}</p>
+                {fieldErrors.duration ? (
+                  <p className="text-[11px] font-semibold text-rose-600 mt-1">{fieldErrors.duration}</p>
+                ) : (
+                  <p className="text-[10px] text-slate-400 mt-1">{tr('Shown on top-right teal pill')}</p>
+                )}
               </div>
             </div>
 
@@ -427,12 +445,19 @@ export const CreateTourView: React.FC<CreateTourViewProps> = ({ onBack }) => {
                 <input
                   type="text"
                   value={tourType}
-                  onChange={e => setTourType(e.target.value)}
+                  onChange={e => {
+                    setFieldErrors(prev => ({ ...prev, tourType: '' }));
+                    setTourType(e.target.value);
+                  }}
                   placeholder={tr('e.g. NATIONAL HILL RETREAT or TROPICAL BEACH RESORT')}
-                  className="w-full px-3.5 py-2.5 text-xs bg-white border border-slate-300 rounded-xl focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none transition-all shadow-xs uppercase font-semibold"
+                  className={`w-full px-3.5 py-2.5 text-xs bg-white border rounded-xl focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none transition-all shadow-xs uppercase font-semibold ${fieldErrors.tourType ? 'border-rose-500 bg-rose-50/40' : 'border-slate-300'}`}
                   required
                 />
-                <p className="text-[10px] text-slate-400 mt-1">{tr('Displayed in cyan/teal uppercase above destination name')}</p>
+                {fieldErrors.tourType ? (
+                  <p className="text-[11px] font-semibold text-rose-600 mt-1">{fieldErrors.tourType}</p>
+                ) : (
+                  <p className="text-[10px] text-slate-400 mt-1">{tr('Displayed in cyan/teal uppercase above destination name')}</p>
+                )}
               </div>
 
               <div>
@@ -442,12 +467,19 @@ export const CreateTourView: React.FC<CreateTourViewProps> = ({ onBack }) => {
                 <input
                   type="text"
                   value={destination}
-                  onChange={e => setDestination(e.target.value)}
+                  onChange={e => {
+                    setFieldErrors(prev => ({ ...prev, destination: '' }));
+                    setDestination(e.target.value);
+                  }}
                   placeholder={tr('e.g. Kasauli & Shimla or Goa Beachfront')}
-                  className="w-full px-3.5 py-2.5 text-xs font-bold bg-white border border-slate-300 rounded-xl focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none transition-all shadow-xs"
+                  className={`w-full px-3.5 py-2.5 text-xs font-bold bg-white border rounded-xl focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none transition-all shadow-xs ${fieldErrors.destination ? 'border-rose-500 bg-rose-50/40' : 'border-slate-300'}`}
                   required
                 />
-                <p className="text-[10px] text-slate-400 mt-1">{tr('Main heading shown in bold white on the card')}</p>
+                {fieldErrors.destination ? (
+                  <p className="text-[11px] font-semibold text-rose-600 mt-1">{fieldErrors.destination}</p>
+                ) : (
+                  <p className="text-[10px] text-slate-400 mt-1">{tr('Main heading shown in bold white on the card')}</p>
+                )}
               </div>
             </div>
 
@@ -554,12 +586,19 @@ export const CreateTourView: React.FC<CreateTourViewProps> = ({ onBack }) => {
               <input
                 type="text"
                 value={teamNeeded}
-                onChange={e => setTeamNeeded(e.target.value)}
+                onChange={e => {
+                  setFieldErrors(prev => ({ ...prev, teamNeeded: '' }));
+                  setTeamNeeded(e.target.value);
+                }}
                 placeholder={tr('e.g. 5 Gold Leaders or 5 Ruby Leaders or 5 Platinum Leaders')}
-                className="w-full px-3.5 py-2.5 text-xs bg-white border border-slate-300 rounded-xl focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none transition-all shadow-xs"
+                className={`w-full px-3.5 py-2.5 text-xs bg-white border rounded-xl focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none transition-all shadow-xs ${fieldErrors.teamNeeded ? 'border-rose-500 bg-rose-50/40' : 'border-slate-300'}`}
                 required
               />
-              <p className="text-[10px] text-slate-400 mt-1">{tr('Rendered in the gray criteria box on the tour card')}</p>
+              {fieldErrors.teamNeeded ? (
+                <p className="text-[11px] font-semibold text-rose-600 mt-1">{fieldErrors.teamNeeded}</p>
+              ) : (
+                <p className="text-[10px] text-slate-400 mt-1">{tr('Rendered in the gray criteria box on the tour card')}</p>
+              )}
             </div>
 
             {/* Row 5: Tour Highlights */}

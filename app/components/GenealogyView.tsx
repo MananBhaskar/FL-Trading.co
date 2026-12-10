@@ -16,6 +16,7 @@ import { useAdmin } from '../context/AdminContext';
 import { Associate } from '../types';
 import { BackendRankTier } from '../services/withdrawalService';
 import { TablePagination } from './TablePagination';
+import { CustomSelect } from './CustomSelect';
 
 const TREE_PAGE_SIZE = 5;
 const MAX_TREE_DEPTH = 8;
@@ -101,7 +102,6 @@ function buildSubtree(
   level: number,
   allAssociates: Associate[],
   ranksList: BackendRankTier[],
-  repurchaseRevenueByKey: Map<string, number>,
   visited: Set<string>
 ): BuiltTreeNode {
   const nodeKey = String(node.dbId ?? node.referralCode ?? node.id);
@@ -109,33 +109,14 @@ function buildSubtree(
   nextVisited.add(node.id);
 
   const active = isAssociateActive(node);
-  const levelCommission = active ? getLevelRate(level, ranksList) : 0;
-
-  const lookupKeys = [
-    node.id,
-    node.referralCode || '',
-    node.dbId !== undefined ? String(node.dbId) : ''
-  ]
-    .map((k) => k.trim().toLowerCase())
-    .filter(Boolean);
-
-  let repurchaseAmt = 0;
-  for (const k of lookupKeys) {
-    const found = repurchaseRevenueByKey.get(k);
-    if (found) {
-      repurchaseAmt = found;
-      break;
-    }
-  }
-
-  const directGeneratedAmount = levelCommission + repurchaseAmt;
+  const directGeneratedAmount = active ? getLevelRate(level, ranksList) : 0;
 
   const children: BuiltTreeNode[] =
     level < MAX_TREE_DEPTH
       ? getDirectChildren(node, allAssociates)
         .filter((child) => !nextVisited.has(child.id))
         .map((child) =>
-          buildSubtree(child, level + 1, allAssociates, ranksList, repurchaseRevenueByKey, nextVisited)
+          buildSubtree(child, level + 1, allAssociates, ranksList, nextVisited)
         )
       : [];
 
@@ -159,9 +140,10 @@ function buildSubtree(
 }
 
 export const GenealogyView: React.FC = () => {
-  const { associates, orders, ranksList, t } = useAdmin();
+  const { associates, ranksList, t, tr } = useAdmin();
 
   const [searchTerm, setSearchTerm] = useState('');
+  const [unifiedFilter, setUnifiedFilter] = useState<string>('all');
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(10);
 
@@ -182,31 +164,6 @@ export const GenealogyView: React.FC = () => {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [selectedRootId]);
 
-  // Map paid repurchase order revenue by member identifier
-  const repurchaseRevenueByKey = useMemo(() => {
-    const map = new Map<string, number>();
-    for (const order of orders) {
-      if (order.paymentStatus !== 'Paid' || order.fulfillmentStatus === 'Cancelled') continue;
-      const typeStr = String(order.orderType || order.type || '').toUpperCase();
-      if (typeStr && typeStr !== 'REPURCHASE') continue;
-
-      const amt = Number(order.amount || order.totalAmount || 0);
-      if (!Number.isFinite(amt) || amt <= 0) continue;
-
-      const keys = [
-        order.memberId || '',
-        order.userId !== undefined ? String(order.userId) : ''
-      ]
-        .map((k) => k.trim().toLowerCase())
-        .filter(Boolean);
-
-      for (const k of keys) {
-        map.set(k, (map.get(k) || 0) + amt);
-      }
-    }
-    return map;
-  }, [orders]);
-
   // Precompute direct count, 8-level downline count, and generated amount for every user
   const userMetricsMap = useMemo(() => {
     const metrics = new Map<
@@ -218,14 +175,16 @@ export const GenealogyView: React.FC = () => {
       const visited = new Set<string>([user.id]);
       const directChildren = getDirectChildren(user, associates);
       const directNodes = directChildren.map((child) =>
-        buildSubtree(child, 1, associates, ranksList, repurchaseRevenueByKey, visited)
+        buildSubtree(child, 1, associates, ranksList, visited)
       );
-      const totalDownlineCount =
+      const treeDownlineCount =
         directNodes.length + directNodes.reduce((sum, n) => sum + n.totalDescendants, 0);
+      const directsCount = Math.max(directNodes.length, user.directCount || 0);
+      const totalDownlineCount = Math.max(treeDownlineCount, user.teamSize || 0);
       const generatedAmount = directNodes.reduce((sum, n) => sum + n.branchGeneratedAmount, 0);
 
       metrics.set(user.id, {
-        directsCount: directNodes.length,
+        directsCount,
         totalDownlineCount,
         generatedAmount,
         directNodes
@@ -233,19 +192,42 @@ export const GenealogyView: React.FC = () => {
     }
 
     return metrics;
-  }, [associates, ranksList, repurchaseRevenueByKey]);
+  }, [associates, ranksList]);
 
   // Filtered & paginated users list
   const filteredAssociates = useMemo(() => {
     const q = searchTerm.trim().toLowerCase();
-    if (!q) return associates;
     return associates.filter((a) => {
       const name = (a.name || '').toLowerCase();
       const code = getMemberCode(a).toLowerCase();
-      const rank = (a.rank || '').toLowerCase();
-      return name.includes(q) || code.includes(q) || rank.includes(q);
+      const metrics = userMetricsMap.get(a.id);
+      const hasTeam =
+        (metrics ? metrics.directsCount > 0 || metrics.totalDownlineCount > 0 : false) ||
+        (a.directCount || 0) > 0 ||
+        (a.teamSize || 0) > 0;
+      const effectiveRank =
+        !hasTeam || !a.rank || a.rank === 'Registered Associate' ? 'Unranked' : a.rank;
+
+      const matchesSearch =
+        !q ||
+        name.includes(q) ||
+        code.includes(q) ||
+        effectiveRank.toLowerCase().includes(q);
+
+      let matchesFilter = true;
+      if (unifiedFilter === 'STATUS_ACTIVE') {
+        matchesFilter = isAssociateActive(a);
+      } else if (unifiedFilter === 'STATUS_INACTIVE') {
+        matchesFilter = !isAssociateActive(a);
+      } else if (unifiedFilter === 'RANK_UNRANKED') {
+        matchesFilter = effectiveRank === 'Unranked';
+      } else if (unifiedFilter.startsWith('RANK_')) {
+        matchesFilter = effectiveRank === unifiedFilter.replace('RANK_', '');
+      }
+
+      return matchesSearch && matchesFilter;
     });
-  }, [associates, searchTerm]);
+  }, [associates, searchTerm, unifiedFilter, userMetricsMap]);
 
   const paginatedAssociates = useMemo(() => {
     const start = (currentPage - 1) * itemsPerPage;
@@ -765,7 +747,7 @@ export const GenealogyView: React.FC = () => {
               className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-[#04433d] to-[#0d9488] hover:from-[#032e29] hover:to-[#0f766e] text-white text-xs font-bold shadow-md transition-all cursor-pointer"
             >
               <GitFork className="w-4 h-4" />
-              <span>{t('tree.startTree')} ({topRootUser.name})</span>
+              <span>{tr('Start Tree from Super Administrator')}</span>
             </button>
           )}
         </div>
@@ -774,8 +756,6 @@ export const GenealogyView: React.FC = () => {
       {/* Users List Table Card */}
       <div className="neu-card p-3.5 sm:p-6 space-y-4 min-w-0 max-w-full">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <h3 className="font-bold text-slate-800 text-sm">{t('tree.directory')}</h3>
-
           <div className="relative w-full sm:w-80">
             <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
@@ -789,15 +769,36 @@ export const GenealogyView: React.FC = () => {
               className="w-full pl-9 pr-3.5 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:border-[#0d9488] focus:outline-none transition-all"
             />
           </div>
+
+          <CustomSelect
+            value={unifiedFilter}
+            onChange={(val) => {
+              setUnifiedFilter(val);
+              setCurrentPage(1);
+            }}
+            title="Filter Network Associates"
+            className="w-full sm:w-auto sm:min-w-[190px]"
+            options={[
+              { value: 'all', label: `${t('users.allAssociates')} (${associates.length})` },
+              { value: 'STATUS_ACTIVE', label: t('users.activeMembers'), group: t('users.accountKycStatus') },
+              { value: 'STATUS_INACTIVE', label: t('users.inactiveMembers'), group: t('users.accountKycStatus') },
+              { value: 'RANK_UNRANKED', label: tr('Unranked'), group: t('users.leadershipRanks') },
+              ...['Star', 'Silver', 'Gold', 'Ruby', 'Platinum', 'Diamond', 'Crown', 'King'].map((r) => ({
+                value: `RANK_${r}`,
+                label: r,
+                group: t('users.leadershipRanks')
+              }))
+            ]}
+          />
         </div>
 
         <div className="table-responsive-clean w-full min-w-0">
           <table className="admin-table w-full min-w-[820px]">
-            <thead>
+            <thead className="bg-[#04433d] text-white uppercase text-[11px] font-bold tracking-wider">
               <tr>
-                <th>#</th>
-                <th className="text-left!">{t('tree.colUserName')}</th>
+                <th className="w-12 text-center whitespace-nowrap">{tr('SR. NO')}</th>
                 <th>{t('tree.colMemberCode')}</th>
+                <th className="text-center">{t('tree.colUserName')}</th>
                 <th>{t('tree.colRank')}</th>
                 <th>{t('tree.colMembersUnder')}</th>
                 <th>{t('tree.colGeneratedAmount')}</th>
@@ -826,42 +827,21 @@ export const GenealogyView: React.FC = () => {
                   return (
                     <tr key={user.id}>
                       <td className="text-center font-mono text-slate-500">{rowNum}</td>
-                      <td>
-                        <div className="flex items-center gap-2.5">
-                          <div className="relative shrink-0">
-                            <div
-                              className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-black border ${active
-                                ? 'bg-teal-50 text-[#04433d] border-teal-200'
-                                : 'bg-slate-100 text-slate-500 border-slate-200'
-                                }`}
-                            >
-                              {(user.name || 'A').charAt(0).toUpperCase()}
-                            </div>
-                            <span
-                              title={active ? 'Active' : 'Inactive'}
-                              className={`w-2.5 h-2.5 rounded-full border-2 border-white absolute -bottom-0.5 -right-0.5 ${active ? 'bg-emerald-500' : 'bg-slate-400'
-                                }`}
-                            />
-                          </div>
-                          <div className="min-w-0">
-                            <p className="font-bold text-slate-900 text-xs truncate">{user.name}</p>
-                            <span
-                              className={`text-[10px] font-semibold ${active ? 'text-emerald-700' : 'text-slate-400'
-                                }`}
-                            >
-                              {active ? 'Active' : 'Inactive'}
-                            </span>
-                          </div>
-                        </div>
-                      </td>
                       <td className="text-center">
                         <span className="font-mono text-xs font-bold px-2.5 py-1 rounded-lg bg-slate-100 text-slate-800 border border-slate-200">
                           {getMemberCode(user)}
                         </span>
                       </td>
                       <td className="text-center">
+                        <p className="font-bold text-slate-900 text-xs truncate">{user.name}</p>
+                      </td>
+                      <td className="text-center">
                         <span className="inline-block px-2.5 py-1 rounded-full text-[11px] font-bold bg-teal-50 text-[#04433d] border border-teal-200">
-                          {user.rank || 'Registered Associate'}
+                          {(metrics.directsCount === 0 && metrics.totalDownlineCount === 0) ||
+                          !user.rank ||
+                          user.rank === 'Registered Associate'
+                            ? tr('Unranked')
+                            : user.rank}
                         </span>
                       </td>
                       <td className="text-center">

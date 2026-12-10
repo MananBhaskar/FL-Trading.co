@@ -92,6 +92,8 @@ const AdminContent: React.FC = () => {
         return <DashboardView />;
       case 'associates':
         return <AssociatesView />;
+      case 'register-user':
+        return <RegisterAssociateModal isOpen={true} asPage onClose={() => setCurrentTab('associates')} />;
       case 'network-tree':
       case 'genealogy':
         return <GenealogyView />;
