@@ -8,7 +8,17 @@ export const metadata: Metadata = {
   description:
     'FL Trading.co Official Business Opportunity Plan. Zero-Fee Fresher Onboarding Model, 5x5 Matrix Duplication, 8 Leadership Ranks, and Lifetime Rewards.',
   icons: {
-    icon: '/skyfee-product.jpg',
+    icon: '/flt-logo.jpg',
+  },
+  openGraph: {
+    title: 'FL Trading.co • Future Live Trading',
+    description:
+      'FL Trading.co Official Business Opportunity Plan. Zero-Fee Fresher Onboarding Model, 5x5 Matrix Duplication, 8 Leadership Ranks, and Lifetime Rewards.',
+    images: ['/flt-logo.jpg'],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    images: ['/flt-logo.jpg'],
   },
 };
 

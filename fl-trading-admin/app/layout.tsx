@@ -5,7 +5,7 @@ export const metadata: Metadata = {
   title: "FL Trading.co - Admin Portal",
   description: "Skyfee™ Official Enterprise Management: 5x5 Matrix MLM, Downline Genealogy, Order Fulfillment & Banking Settlements",
   icons: {
-    icon: "/favicon.svg",
+    icon: "/flt-logo.jpg",
   },
 };
 
