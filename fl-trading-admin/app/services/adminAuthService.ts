@@ -1,23 +1,8 @@
 import { AdminUser } from '../context/AdminContext';
 import { getApiBase } from './tourService';
+import { adminFetch, getAdminAuthHeaders } from './apiClient';
 
-const getAuthHeaders = (isJson = true): Record<string, string> => {
-  const headers: Record<string, string> = {};
-  if (isJson) {
-    headers['Content-Type'] = 'application/json';
-  }
-  if (typeof window !== 'undefined') {
-    const token =
-      localStorage.getItem('ssh_admin_token') ||
-      localStorage.getItem('ssh_auth_token') ||
-      localStorage.getItem('ssh_token') ||
-      localStorage.getItem('token');
-    if (token) {
-      headers['Authorization'] = `Bearer ${token}`;
-    }
-  }
-  return headers;
-};
+const getAuthHeaders = (isJson = true): Record<string, string> => getAdminAuthHeaders(isJson);
 
 const extractErr = (body: Record<string, unknown> | null, status: number): string => {
   if (body) {
@@ -99,7 +84,7 @@ export const adminAuthService = {
   async login(email: string, password: string): Promise<AdminLoginResponse> {
     try {
       const base = getApiBase();
-      const res = await fetch(`${base}/api/admin/auth/login`, {
+      const res = await adminFetch(`${base}/api/admin/auth/login`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email, password })
@@ -137,7 +122,7 @@ export const adminAuthService = {
   async getMe(): Promise<AdminProfileResponse> {
     try {
       const base = getApiBase();
-      const res = await fetch(`${base}/api/admin/auth/me`, {
+      const res = await adminFetch(`${base}/api/admin/auth/me`, {
         method: 'GET',
         headers: getAuthHeaders(true),
         cache: 'no-store'
@@ -156,7 +141,7 @@ export const adminAuthService = {
   async logout(): Promise<AdminBasicResponse> {
     try {
       const base = getApiBase();
-      const res = await fetch(`${base}/api/admin/auth/logout`, {
+      const res = await adminFetch(`${base}/api/admin/auth/logout`, {
         method: 'POST',
         headers: getAuthHeaders(true)
       });
@@ -173,7 +158,7 @@ export const adminAuthService = {
   async getProfile(): Promise<AdminProfileResponse> {
     try {
       const base = getApiBase();
-      const res = await fetch(`${base}/api/admin/profile`, {
+      const res = await adminFetch(`${base}/api/admin/profile`, {
         method: 'GET',
         headers: getAuthHeaders(true),
         cache: 'no-store'
@@ -192,7 +177,7 @@ export const adminAuthService = {
   async updateProfile(updates: Partial<AdminUser>): Promise<AdminProfileResponse> {
     try {
       const base = getApiBase();
-      const res = await fetch(`${base}/api/admin/profile`, {
+      const res = await adminFetch(`${base}/api/admin/profile`, {
         method: 'PUT',
         headers: getAuthHeaders(true),
         body: JSON.stringify({
@@ -222,7 +207,7 @@ export const adminAuthService = {
   async changePassword(currentPassword: string, newPassword: string): Promise<AdminBasicResponse> {
     try {
       const base = getApiBase();
-      const res = await fetch(`${base}/api/admin/change-password`, {
+      const res = await adminFetch(`${base}/api/admin/change-password`, {
         method: 'POST',
         headers: getAuthHeaders(true),
         body: JSON.stringify({ currentPassword, newPassword })

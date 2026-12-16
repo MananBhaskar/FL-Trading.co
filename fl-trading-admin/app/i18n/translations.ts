@@ -24,7 +24,7 @@ const en = {
   'nav.rewards': 'Rewards',
   'nav.queries': 'Queries',
   'nav.settings': 'Settings',
-  'nav.exitPortal': 'Exit Portal',
+  'nav.exitPortal': 'Log Out',
 
   // Header
   'header.quickAction': 'Quick Action',
@@ -32,7 +32,7 @@ const en = {
   'header.addProduct': 'Add New Product',
   'header.myProfile': 'My Profile',
   'header.systemSettings': 'System Settings',
-  'header.signOut': 'Sign Out',
+  'header.signOut': 'Log Out',
 
   // Common
   'common.search': 'Search...',

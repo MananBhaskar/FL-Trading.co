@@ -1,21 +1,8 @@
 import { CompanyConfig } from '../types';
 import { getApiBase } from './tourService';
+import { adminFetch, getAdminAuthHeaders } from './apiClient';
 
-const getAuthHeaders = (): Record<string, string> => {
-  const headers: Record<string, string> = {
-    'Content-Type': 'application/json'
-  };
-  if (typeof window !== 'undefined') {
-    const token =
-      localStorage.getItem('ssh_admin_token') ||
-      localStorage.getItem('ssh_token') ||
-      localStorage.getItem('token');
-    if (token) {
-      headers['Authorization'] = `Bearer ${token}`;
-    }
-  }
-  return headers;
-};
+const getAuthHeaders = (): Record<string, string> => getAdminAuthHeaders(true);
 
 export interface SettingsResponse {
   success: boolean;
@@ -51,7 +38,7 @@ export const settingsService = {
   async getSettings(): Promise<SettingsResponse> {
     try {
       const base = getApiBase();
-      const res = await fetch(`${base}/api/admin/settings`, {
+      const res = await adminFetch(`${base}/api/admin/settings`, {
         method: 'GET',
         headers: getAuthHeaders(),
         cache: 'no-store'
@@ -78,7 +65,7 @@ export const settingsService = {
   async updateSettings(payload: Partial<CompanyConfig>): Promise<SettingsResponse> {
     try {
       const base = getApiBase();
-      const res = await fetch(`${base}/api/admin/settings`, {
+      const res = await adminFetch(`${base}/api/admin/settings`, {
         method: 'PUT',
         headers: getAuthHeaders(),
         body: JSON.stringify({

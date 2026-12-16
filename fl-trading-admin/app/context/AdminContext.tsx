@@ -237,14 +237,14 @@ interface AdminContextType {
   updateTourPackage: (id: string, updates: Partial<TourPackage>) => Promise<boolean>;
   deleteTourPackage: (id: string) => Promise<boolean>;
   getTourById: (id: string) => Promise<TourPackage | TourQualification | null>;
-  addReward: (reward: Partial<FastTrackRewardClaim>) => void;
-  updateReward: (id: string, updates: Partial<FastTrackRewardClaim>) => void;
+  addReward: (reward: Partial<FastTrackRewardClaim>) => Promise<boolean>;
+  updateReward: (id: string, updates: Partial<FastTrackRewardClaim>) => Promise<boolean>;
   deleteReward: (id: string) => Promise<boolean>;
-  updateRewardStatus: (id: string, status: FastTrackRewardClaim['status'], courierDetails?: string) => void;
+  updateRewardStatus: (id: string, status: FastTrackRewardClaim['status'], courierDetails?: string) => Promise<boolean>;
   approveRewardClaim: (id: string, payload?: { status?: string; courierDetails?: string; notes?: string }) => Promise<boolean>;
-  addRewardMilestone: (data: Partial<PhysicalRewardMilestone>) => void;
-  updateRewardMilestone: (id: string, updates: Partial<PhysicalRewardMilestone>) => void;
-  deleteRewardMilestone: (id: string) => void;
+  addRewardMilestone: (data: Partial<PhysicalRewardMilestone>) => Promise<boolean>;
+  updateRewardMilestone: (id: string, updates: Partial<PhysicalRewardMilestone>) => Promise<boolean>;
+  deleteRewardMilestone: (id: string) => Promise<boolean>;
 
   // Ranks & Weekly Closing
   ranksList: BackendRankTier[];
@@ -559,6 +559,20 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
 
     window.addEventListener('popstate', handlePopState);
     return () => window.removeEventListener('popstate', handlePopState);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const handleUnauthorized = (e: Event) => {
+      const detail = (e as CustomEvent<{ message?: string }>).detail;
+      setIsAuthenticated(false);
+      setAdminUser(null);
+      loadedSectionsRef.current.clear();
+      showToast(detail?.message || 'Session expired or unauthorized. Please log in again.', 'error');
+    };
+    window.addEventListener('ssh-admin-unauthorized', handleUnauthorized);
+    return () => window.removeEventListener('ssh-admin-unauthorized', handleUnauthorized);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -1475,6 +1489,7 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
     switch (currentTab) {
       case 'dashboard':
         ensure('dashboard', refreshDashboardSummary);
+        ensure('members', () => refreshMembers());
         ensure('profileRequests', () => refreshProfileRequests());
         break;
       case 'associates':
@@ -2438,86 +2453,81 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
         showToast(`Product "${serverProduct.name}" created on server!`, 'success');
         return true;
       }
+      showToast(apiRes.error || 'Failed to create product on server.', 'error');
+      return false;
     } catch (err) {
-      console.warn('Backend create product failed, falling back to local storage:', err);
+      const msg = err instanceof Error ? err.message : 'Failed to create product on server.';
+      showToast(msg, 'error');
+      return false;
     }
-
-    setProducts(prev => [newProduct, ...prev]);
-    showToast(`Product ${newProduct.name} added to catalog!`, 'success');
-    return true;
   };
 
   const updateProduct = async (id: string, updates: Partial<ProductItem>): Promise<boolean> => {
-    // Optimistic local update
-    setProducts(prev =>
-      prev.map(p => {
-        if (p.id === id) {
-          const next = { ...p, ...updates };
-          next.retailMargin = Math.max(0, next.mrp - next.price);
-          return next;
-        }
-        return p;
-      })
-    );
-
     try {
       const res = await productService.updateProduct(id, updates);
-      if (res.success && res.data) {
+      if (res.success) {
         setProducts(prev =>
-          prev.map(p => (p.id === id ? { ...p, ...res.data! } : p))
+          prev.map(p => {
+            if (p.id === id) {
+              const next = { ...p, ...updates, ...(res.data || {}) };
+              next.retailMargin = Math.max(0, next.mrp - next.price);
+              return next;
+            }
+            return p;
+          })
         );
         setIsApiConnected(true);
-        showToast(`Product updated successfully`, 'success');
+        showToast(res.message || 'Product updated successfully', 'success');
         return true;
       }
+      showToast(res.error || 'Failed to update product.', 'error');
+      return false;
     } catch (err) {
-      console.warn('Backend update product failed:', err);
+      const msg = err instanceof Error ? err.message : 'Failed to update product.';
+      showToast(msg, 'error');
+      return false;
     }
-
-    showToast(`Product updated successfully`, 'info');
-    return true;
   };
 
   const toggleProductStock = async (id: string): Promise<boolean> => {
     const current = products.find(p => p.id === id);
     const newStockStatus = current ? !current.inStock : true;
 
-    // Optimistic local update
-    setProducts(prev =>
-      prev.map(p => (p.id === id ? { ...p, inStock: newStockStatus } : p))
-    );
-
     try {
       const res = await productService.updateProduct(id, { inStock: newStockStatus });
       if (res.success) {
+        setProducts(prev =>
+          prev.map(p => (p.id === id ? { ...p, inStock: newStockStatus } : p))
+        );
         setIsApiConnected(true);
         showToast(`Product stock status updated: ${newStockStatus ? 'In Stock' : 'Out of Stock'}`, 'success');
         return true;
       }
+      showToast(res.error || 'Failed to update stock status.', 'error');
+      return false;
     } catch (err) {
-      console.warn('Backend toggle stock failed:', err);
+      const msg = err instanceof Error ? err.message : 'Failed to update stock status.';
+      showToast(msg, 'error');
+      return false;
     }
-
-    showToast(`Product stock status updated`, 'info');
-    return true;
   };
 
   const deleteProduct = async (id: string): Promise<boolean> => {
-    setProducts(prev => prev.filter(p => p.id !== id));
-
     try {
       const res = await productService.deleteProduct(id);
       if (res.success) {
+        setProducts(prev => prev.filter(p => p.id !== id));
         setIsApiConnected(true);
-        showToast(`Product removed from catalog`, 'warning');
+        showToast(res.message || 'Product removed from catalog', 'warning');
         return true;
       }
+      showToast(res.error || 'Failed to delete product.', 'error');
+      return false;
     } catch (err) {
-      console.warn('Backend delete product failed:', err);
+      const msg = err instanceof Error ? err.message : 'Failed to delete product.';
+      showToast(msg, 'error');
+      return false;
     }
-
-    showToast(`Product removed from catalog`, 'warning');
-    return true;
   };
 
   // Payouts / Withdrawals Actions (Live Backend APIs with Offline Fallback)
@@ -2771,6 +2781,11 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
       notes: serverPkg?.notes || data.notes || `${data.tourType || 'Retreat'} • Criteria: ${data.teamNeeded || '5 Leaders'}`
     };
 
+    if (!res.success) {
+      showToast(res.error || 'Failed to publish tour package.', 'error');
+      return false;
+    }
+
     setTourPackages(prev => {
       const updated = [newPkg, ...prev.filter(p => p.id !== newPkg.id)];
       if (typeof window !== 'undefined') {
@@ -2779,53 +2794,42 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
       return updated;
     });
 
-    if (res.success) {
-      await refreshTours();
-      showToast(res.message || `Tour package "${newPkg.destination}" published!`, 'success');
-    } else {
-      showToast(`Tour package "${newPkg.destination}" saved locally (${res.error || 'offline'})`, 'info');
-    }
+    await refreshTours();
+    showToast(res.message || `Tour package "${newPkg.destination}" published!`, 'success');
     triggerConfetti();
     return true;
   };
 
   const updateTourPackage = async (id: string, updates: Partial<TourPackage>): Promise<boolean> => {
-    setTourPackages(prev => {
-      const updated = prev.map(p => (p.id === id ? { ...p, ...updates } : p));
-      if (typeof window !== 'undefined') {
-        try {
-          localStorage.setItem(STORAGE_KEYS.TOUR_PACKAGES, JSON.stringify(updated));
-        } catch (e) {
-          console.warn('[updateTourPackage] localStorage quota exceeded:', e);
-        }
-      }
-      return updated;
-    });
-
-    // API Integration: PUT /api/admin/tours/:id
     try {
       const res = await tourService.updateTour(id, updates);
-      if (res.success) {
-        if (res.data) {
-          setTourPackages(prev => {
-            const updated = prev.map(p => (p.id === id ? { ...p, ...updates, ...(res.data as object) } : p));
-            if (typeof window !== 'undefined') {
-              try {
-                localStorage.setItem(STORAGE_KEYS.TOUR_PACKAGES, JSON.stringify(updated));
-              } catch { }
-            }
-            return updated;
-          });
-        }
-        showToast(res.message || 'Tour package updated on server!', 'success');
-        return true;
+      if (!res.success) {
+        showToast(res.error || 'Failed to update tour package.', 'error');
+        return false;
       }
-    } catch { }
-    showToast('Tour package updated successfully!', 'success');
-    return true;
+      setTourPackages(prev => {
+        const updated = prev.map(p => (p.id === id ? { ...p, ...updates, ...(res.data ? (res.data as object) : {}) } : p));
+        if (typeof window !== 'undefined') {
+          try {
+            localStorage.setItem(STORAGE_KEYS.TOUR_PACKAGES, JSON.stringify(updated));
+          } catch { }
+        }
+        return updated;
+      });
+      showToast(res.message || 'Tour package updated on server!', 'success');
+      return true;
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'Failed to update tour package.', 'error');
+      return false;
+    }
   };
 
   const deleteTourPackage = async (id: string): Promise<boolean> => {
+    const res = await tourService.deleteTour(id);
+    if (!res.success) {
+      showToast(res.error || 'Failed to delete tour package.', 'error');
+      return false;
+    }
     setTourPackages(prev => {
       const updated = prev.filter(p => p.id !== id);
       if (typeof window !== 'undefined') {
@@ -2833,19 +2837,12 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
       }
       return updated;
     });
-
-    // API Integration: DELETE /api/admin/tours/:id
-    const res = await tourService.deleteTour(id);
-    if (res.success) {
-      await refreshTours();
-      showToast(res.message || 'Tour package deleted from server', 'info');
-      return true;
-    }
-    showToast('Tour package deleted locally', 'info');
+    await refreshTours();
+    showToast(res.message || 'Tour package deleted from server', 'info');
     return true;
   };
 
-  const addReward = (data: Partial<FastTrackRewardClaim>) => {
+  const addReward = async (data: Partial<FastTrackRewardClaim>): Promise<boolean> => {
     const newId = `REW-${Math.floor(500 + Math.random() * 500)}`;
     const newReward: FastTrackRewardClaim = {
       id: data.id || newId,
@@ -2862,6 +2859,14 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
       secondaryBonus: data.secondaryBonus || '',
       teamTarget: data.teamTarget || '5 Active'
     };
+    // Avoid duplicating POST when CreateRewardView publishes a catalog milestone alongside ALL-MEMBERS preview claim
+    if (data.associateId && data.associateId !== 'ALL-MEMBERS') {
+      const res = await rewardService.createReward(newReward);
+      if (!res.success) {
+        showToast(res.error || 'Failed to create physical reward.', 'error');
+        return false;
+      }
+    }
     setRewards(prev => {
       const updated = [newReward, ...prev];
       if (typeof window !== 'undefined') {
@@ -2869,15 +2874,19 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
       }
       return updated;
     });
-    // Avoid duplicating POST when CreateRewardView publishes a catalog milestone alongside ALL-MEMBERS preview claim
-    if (data.associateId && data.associateId !== 'ALL-MEMBERS') {
-      rewardService.createReward(newReward).catch(err => console.warn('[rewardService.createReward]', err.message));
-    }
     showToast(`Physical reward "${newReward.reward}" created successfully!`, 'success');
     triggerConfetti();
+    return true;
   };
 
-  const updateReward = (id: string, updates: Partial<FastTrackRewardClaim>) => {
+  const updateReward = async (id: string, updates: Partial<FastTrackRewardClaim>): Promise<boolean> => {
+    if (!id.startsWith('prm-')) {
+      const res = await rewardService.updateReward(id, updates);
+      if (!res.success) {
+        showToast(res.error || 'Failed to update physical reward.', 'error');
+        return false;
+      }
+    }
     setRewards(prev => {
       const updated = prev.map(r => (r.id === id ? { ...r, ...updates } : r));
       if (typeof window !== 'undefined') {
@@ -2885,13 +2894,16 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
       }
       return updated;
     });
-    if (!id.startsWith('prm-')) {
-      rewardService.updateReward(id, updates).catch(err => console.warn('[rewardService.updateReward]', err.message));
-    }
     showToast('Physical reward updated successfully!', 'success');
+    return true;
   };
 
   const deleteReward = async (id: string): Promise<boolean> => {
+    const res = await rewardService.deleteReward(id);
+    if (!res.success) {
+      showToast(res.error || 'Failed to delete physical reward.', 'error');
+      return false;
+    }
     setRewards(prev => {
       const updated = prev.filter(r => r.id !== id);
       if (typeof window !== 'undefined') {
@@ -2899,17 +2911,17 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
       }
       return updated;
     });
-    const res = await rewardService.deleteReward(id);
-    if (res.success) {
-      await refreshRewards();
-      showToast(res.message || 'Physical reward removed from server', 'info');
-      return true;
-    }
-    showToast('Physical reward removed locally', 'info');
+    await refreshRewards();
+    showToast(res.message || 'Physical reward removed from server', 'info');
     return true;
   };
 
-  const updateRewardStatus = (id: string, status: FastTrackRewardClaim['status'], courierDetails?: string) => {
+  const updateRewardStatus = async (id: string, status: FastTrackRewardClaim['status'], courierDetails?: string): Promise<boolean> => {
+    const res = await rewardService.updateDispatch(id, courierDetails || 'DTDC Surface Express', status);
+    if (!res.success) {
+      showToast(res.error || 'Failed to update reward dispatch status.', 'error');
+      return false;
+    }
     setRewards(prev => {
       const updated = prev.map(r => (r.id === id ? { ...r, status, courierDetails: courierDetails || r.courierDetails } : r));
       if (typeof window !== 'undefined') {
@@ -2918,10 +2930,8 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
       return updated;
     });
 
-    // API Integration: PUT /api/admin/rewards/:id
-    rewardService.updateDispatch(id, courierDetails || 'DTDC Surface Express', status).catch(err => console.warn('[rewardService.updateDispatch]', err.message));
-
     showToast(`Fast-Track reward status updated to ${status}`, 'success');
+    return true;
   };
 
   const approveRewardClaim = async (
@@ -2960,7 +2970,7 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
     return true;
   };
 
-  const addRewardMilestone = (data: Partial<PhysicalRewardMilestone>) => {
+  const addRewardMilestone = async (data: Partial<PhysicalRewardMilestone>): Promise<boolean> => {
     const newId = `prm-${Date.now()}`;
     const newMilestone: PhysicalRewardMilestone = {
       id: data.id || newId,
@@ -2973,6 +2983,13 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
       teamTarget: data.teamTarget || '5 Active',
       image: data.image || '/skyfee-product.jpg'
     };
+
+    const res = await rewardService.createReward(newMilestone);
+    if (!res.success) {
+      showToast(res.error || 'Failed to add reward milestone.', 'error');
+      return false;
+    }
+
     setRewardMilestones(prev => {
       const updated = [newMilestone, ...prev];
       if (typeof window !== 'undefined') {
@@ -2981,14 +2998,18 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
       return updated;
     });
 
-    // API Integration: POST /api/admin/rewards
-    rewardService.createReward(newMilestone).catch(err => console.warn('[rewardService.createReward]', err.message));
-
     showToast(`Reward "${newMilestone.reward}" added to milestone catalogue!`, 'success');
     triggerConfetti();
+    return true;
   };
 
-  const updateRewardMilestone = (id: string, updates: Partial<PhysicalRewardMilestone>) => {
+  const updateRewardMilestone = async (id: string, updates: Partial<PhysicalRewardMilestone>): Promise<boolean> => {
+    const res = await rewardService.updateReward(id, updates);
+    if (!res.success) {
+      showToast(res.error || 'Failed to update reward milestone.', 'error');
+      return false;
+    }
+
     setRewardMilestones(prev => {
       const updated = prev.map(m => (m.id === id ? { ...m, ...updates } : m));
       if (typeof window !== 'undefined') {
@@ -2997,13 +3018,17 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
       return updated;
     });
 
-    // API Integration: PUT /api/admin/rewards/:id
-    rewardService.updateReward(id, updates).catch(err => console.warn('[rewardService.updateReward]', err.message));
-
     showToast('Reward milestone updated successfully!', 'success');
+    return true;
   };
 
-  const deleteRewardMilestone = (id: string) => {
+  const deleteRewardMilestone = async (id: string): Promise<boolean> => {
+    const res = await rewardService.deleteReward(id);
+    if (!res.success) {
+      showToast(res.error || 'Failed to delete reward milestone.', 'error');
+      return false;
+    }
+
     setRewardMilestones(prev => {
       const updated = prev.filter(m => m.id !== id);
       if (typeof window !== 'undefined') {
@@ -3012,10 +3037,8 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
       return updated;
     });
 
-    // API Integration: DELETE /api/admin/rewards/:id
-    rewardService.deleteReward(id).catch(err => console.warn('[rewardService.deleteReward]', err.message));
-
     showToast('Reward milestone removed from catalogue', 'info');
+    return true;
   };
 
   // Company Config (Live GET/PUT /api/admin/settings)

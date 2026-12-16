@@ -1,4 +1,5 @@
 import { TourQualification, TourPackage, TourClaim } from '../types';
+import { adminFetch, getAdminAuthHeaders } from './apiClient';
 
 export const getApiBase = () => {
   const isLocal = typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
@@ -21,22 +22,7 @@ export const resolveTourImageUrl = (img?: string): string => {
   return img;
 };
 
-const getAuthHeaders = (isJson = true): Record<string, string> => {
-  const headers: Record<string, string> = {};
-  if (isJson) {
-    headers['Content-Type'] = 'application/json';
-  }
-  if (typeof window !== 'undefined') {
-    const token =
-      localStorage.getItem('ssh_admin_token') ||
-      localStorage.getItem('ssh_token') ||
-      localStorage.getItem('token');
-    if (token) {
-      headers['Authorization'] = `Bearer ${token}`;
-    }
-  }
-  return headers;
-};
+const getAuthHeaders = (isJson = true): Record<string, string> => getAdminAuthHeaders(isJson);
 
 export interface ToursResponse {
   success: boolean;
@@ -258,7 +244,7 @@ export const tourService = {
         ...(tour.associateId ? { associateId: tour.associateId } : {})
       };
 
-      const res = await fetch(`${base}/api/admin/tours`, {
+      const res = await adminFetch(`${base}/api/admin/tours`, {
         method: 'POST',
         headers: getAuthHeaders(true),
         body: JSON.stringify(payload)
@@ -298,7 +284,7 @@ export const tourService = {
       if (updates.travelVoucherNo !== undefined) payload.travelVoucherNo = updates.travelVoucherNo;
       if (updates.notes !== undefined) payload.notes = updates.notes;
 
-      const res = await fetch(`${base}/api/admin/tours/${encodeURIComponent(id)}`, {
+      const res = await adminFetch(`${base}/api/admin/tours/${encodeURIComponent(id)}`, {
         method: 'PUT',
         headers: getAuthHeaders(true),
         body: JSON.stringify(payload)
@@ -326,7 +312,7 @@ export const tourService = {
   async issueVoucher(id: string, voucherNo: string): Promise<SingleTourResponse> {
     try {
       const base = getApiBase();
-      const res = await fetch(`${base}/api/admin/tours/${encodeURIComponent(id)}`, {
+      const res = await adminFetch(`${base}/api/admin/tours/${encodeURIComponent(id)}`, {
         method: 'PUT',
         headers: getAuthHeaders(true),
         body: JSON.stringify({
@@ -357,7 +343,7 @@ export const tourService = {
   async deleteTour(id: string): Promise<DeleteTourResponse> {
     try {
       const base = getApiBase();
-      const res = await fetch(`${base}/api/admin/tours/${encodeURIComponent(id)}`, {
+      const res = await adminFetch(`${base}/api/admin/tours/${encodeURIComponent(id)}`, {
         method: 'DELETE',
         headers: getAuthHeaders(true)
       });
@@ -424,7 +410,7 @@ export const tourService = {
   async getTourClaims(): Promise<TourClaimsResponse> {
     try {
       const base = getApiBase();
-      const res = await fetch(`${base}/api/admin/tours/claims`, {
+      const res = await adminFetch(`${base}/api/admin/tours/claims`, {
         method: 'GET',
         headers: getAuthHeaders(true),
         cache: 'no-store'
@@ -473,7 +459,7 @@ export const tourService = {
   ): Promise<TourClaimActionResponse> {
     try {
       const base = getApiBase();
-      const res = await fetch(`${base}/api/admin/tours/claims/${encodeURIComponent(claimId)}/approve`, {
+      const res = await adminFetch(`${base}/api/admin/tours/claims/${encodeURIComponent(claimId)}/approve`, {
         method: 'POST',
         headers: getAuthHeaders(true),
         body: JSON.stringify({
@@ -509,7 +495,7 @@ export const tourService = {
   async rejectTourClaim(claimId: string, notes: string): Promise<TourClaimActionResponse> {
     try {
       const base = getApiBase();
-      const res = await fetch(`${base}/api/admin/tours/claims/${encodeURIComponent(claimId)}/approve`, {
+      const res = await adminFetch(`${base}/api/admin/tours/claims/${encodeURIComponent(claimId)}/approve`, {
         method: 'POST',
         headers: getAuthHeaders(true),
         body: JSON.stringify({

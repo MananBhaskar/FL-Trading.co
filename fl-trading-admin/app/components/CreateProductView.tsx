@@ -159,7 +159,7 @@ export const CreateProductView: React.FC<CreateProductViewProps> = ({ onBack }) 
 
     setIsSubmitting(true);
     try {
-      await addProduct({
+      const ok = await addProduct({
         name: name.trim(),
         tagline: tagline.trim() || 'Premium Hygiene Care',
         category,
@@ -178,7 +178,7 @@ export const CreateProductView: React.FC<CreateProductViewProps> = ({ onBack }) 
         description: description.trim() || 'Skyfee™ sanitary care product engineered for advanced hygiene and comfort.',
         features
       });
-      onBack();
+      if (ok) onBack();
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : 'Failed to create product';
       showToast(msg, 'error');
@@ -398,32 +398,32 @@ export const CreateProductView: React.FC<CreateProductViewProps> = ({ onBack }) 
               </div>
             ) : (
               /* Drag & Drop Dropzone */
-              <div
+              <label
                 onDragOver={(e) => e.preventDefault()}
                 onDrop={handleDrop}
-                className="border-2 border-dashed border-slate-300 hover:border-teal-500 rounded-2xl p-8 text-center transition-all bg-slate-50/50 hover:bg-teal-50/20 group cursor-pointer"
+                className="block border-2 border-dashed border-slate-300 hover:border-teal-500 rounded-2xl p-8 text-center transition-all bg-slate-50/50 hover:bg-teal-50/20 group cursor-pointer"
               >
+                <input
+                  type="file"
+                  accept="image/*"
+                  onChange={handleFileChange}
+                  className="hidden"
+                />
                 <div className="flex flex-col items-center justify-center gap-2">
                   <div className="w-14 h-14 rounded-2xl bg-teal-50 text-teal-600 flex items-center justify-center group-hover:scale-105 transition-transform shadow-xs border border-teal-200">
                     <UploadCloud className="w-7 h-7" />
                   </div>
                   <div>
-                    <label className="text-sm font-bold text-teal-700 hover:underline cursor-pointer">
+                    <span className="text-sm font-bold text-teal-700 group-hover:underline">
                       Click to browse image file
-                      <input
-                        type="file"
-                        accept="image/*"
-                        onChange={handleFileChange}
-                        className="hidden"
-                      />
-                    </label>
+                    </span>
                     <span className="text-sm text-slate-500"> or drag and drop image here</span>
                   </div>
                   <p className="text-xs text-slate-500">
                     Supports high-resolution PNG, JPG, JPEG, WEBP up to 5MB
                   </p>
                 </div>
-              </div>
+              </label>
             )}
 
             {imageError && (
@@ -780,21 +780,6 @@ export const CreateProductView: React.FC<CreateProductViewProps> = ({ onBack }) 
                 </span>
               </div>
             </div>
-
-            {/* Quick Publish Button */}
-            <button
-              type="button"
-              onClick={handleSubmit}
-              disabled={isSubmitting || isUploadingImage}
-              className="w-full flex items-center justify-center gap-2 py-3 px-4 bg-gradient-to-r from-[#04433d] to-[#0d9488] hover:from-[#032e29] hover:to-[#0f766e] text-white font-bold rounded-xl shadow-md transition-all cursor-pointer text-xs disabled:opacity-50"
-            >
-              {isSubmitting ? (
-                <Loader2 className="w-4 h-4 animate-spin" />
-              ) : (
-                <CheckCircle2 className="w-4 h-4" />
-              )}
-              <span>{isSubmitting ? 'Publishing to Server...' : 'Save & Publish Product'}</span>
-            </button>
           </div>
         </div>
       </form>
