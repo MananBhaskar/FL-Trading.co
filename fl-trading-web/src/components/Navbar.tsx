@@ -217,7 +217,7 @@ export const Navbar = () => {
               title={`${companyInfo.name} Home`}
             >
               <div
-                className={`w-8.5 h-8.5 sm:w-9.5 sm:h-9.5 rounded-2xl p-0.5 shadow-lg group-hover:scale-105 transition-all shrink-0 ${
+                className={`w-10 h-10 sm:w-11 sm:h-11 rounded-2xl p-0.5 shadow-lg group-hover:scale-105 transition-all shrink-0 ${
                   isAlertTheme
                     ? 'bg-gradient-to-br from-rose-400 via-rose-600 to-red-900 shadow-rose-950/60'
                     : 'bg-gradient-to-br from-[#2dd4bf] via-[#0d9488] to-[#044841] shadow-teal-950/60'
@@ -233,7 +233,7 @@ export const Navbar = () => {
                   <img
                     src="/flt-logo.jpg"
                     alt={companyInfo.name || 'Future Live Trading'}
-                    className="w-full h-full object-contain p-0.5"
+                    className="w-full h-full object-contain"
                   />
                 </div>
               </div>
@@ -262,7 +262,7 @@ export const Navbar = () => {
                     isAlertTheme ? 'text-rose-200/80' : 'text-teal-300/80'
                   }`}
                 >
-                  Sanitary Pads 5×5 Matrix Plan
+                  Future Live Trading Network
                 </span>
               </div>
             </Link>
