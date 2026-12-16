@@ -281,8 +281,8 @@ class DatabaseStore {
     if (clean === 'SSH-10001') {
       return {
         valid: true,
-        sponsorId: 'SSH-10001',
-        sponsorName: 'SS Healthcare Company Desk (Founder Desk)',
+        sponsorId: 'FLT-10001',
+        sponsorName: 'FL Trading Company Desk (Founder Desk)',
         sponsorRank: 'Company Root',
       };
     }
@@ -1041,8 +1041,8 @@ class DatabaseStore {
   }
 
   registerAssociate(data: any): { member: AssociateMember; token: string } {
-    const newId = `SSH-${Math.floor(100000 + Math.random() * 900000)}`;
-    const cleanSponsorId = (data.sponsorId || 'SSH-10001').split(' ')[0].trim().toUpperCase();
+    const newId = `FLT-${Math.floor(100000 + Math.random() * 900000)}`;
+    const cleanSponsorId = (data.sponsorId || 'FLT-10001').split(' ')[0].trim().toUpperCase();
     const newMember: AssociateMember = {
       id: newId,
       name: data.fullName || 'Associate',
