@@ -31,7 +31,7 @@ const CartPage = () => {
     addToCart,
     isLoggedIn,
     accountStatus,
-    starterProduct
+    starterProduct,
     companyInfo,
   } = useApp();
 
