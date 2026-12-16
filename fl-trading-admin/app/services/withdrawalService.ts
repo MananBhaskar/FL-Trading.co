@@ -1,0 +1,346 @@
+import { PayoutRequest } from '../types';
+import { getApiBase } from './tourService';
+
+const getAuthHeaders = (): Record<string, string> => {
+  const headers: Record<string, string> = {
+    'Content-Type': 'application/json'
+  };
+  if (typeof window !== 'undefined') {
+    const token =
+      localStorage.getItem('ssh_admin_token') ||
+      localStorage.getItem('ssh_token') ||
+      localStorage.getItem('token');
+    if (token) {
+      headers['Authorization'] = `Bearer ${token}`;
+    }
+  }
+  return headers;
+};
+
+const extractErr = (body: Record<string, unknown> | null, status: number) => {
+  if (body) {
+    if (Array.isArray(body.message)) return String(body.message[0]);
+    if (typeof body.error === 'string' && body.error) return body.error;
+    if (typeof body.message === 'string' && body.message) return body.message;
+  }
+  return `Server responded with status ${status}`;
+};
+
+const mapWithdrawalStatus = (raw: unknown): PayoutRequest['status'] => {
+  const upper = String(raw || '').toUpperCase();
+  if (upper === 'PAID' || upper === 'PROCESSED' || upper === 'COMPLETED') return 'Processed';
+  if (upper === 'APPROVED') return 'Approved';
+  if (upper === 'REJECTED' || upper === 'FAILED' || upper === 'CANCELLED') return 'Rejected';
+  return 'Pending';
+};
+
+export const normalizeWithdrawal = (input: Record<string, unknown>): PayoutRequest => {
+  const userObj = (input.user || input.member || {}) as Record<string, unknown>;
+  const bankObj = (input.bankDetails || input.bankAccount || userObj.bankDetails || {}) as Record<string, unknown>;
+
+  const dbId =
+    typeof input.dbId === 'number'
+      ? input.dbId
+      : typeof input.id === 'number'
+        ? input.id
+        : input.id !== undefined && /^\d+$/.test(String(input.id))
+          ? Number(input.id)
+          : undefined;
+
+  const gross = Number(input.amount ?? input.grossAmount ?? 0);
+  const tds = Number(input.tdsDeduction ?? input.tdsAmount ?? 0);
+  const adminFee = Number(input.adminCharge ?? input.adminFee ?? 0);
+  const net = Number(input.netPayable ?? input.netAmount ?? Math.max(0, gross - tds - adminFee));
+
+  const modeRaw = String(input.withdrawalMode || input.payoutMode || input.mode || (bankObj.upi ? 'UPI' : 'NEFT')).toUpperCase();
+  const withdrawalMode: PayoutRequest['withdrawalMode'] =
+    modeRaw === 'UPI' ? 'UPI' : modeRaw === 'IMPS' ? 'IMPS' : 'NEFT';
+
+  const rawDate = input.requestDate || input.requestedAt || input.createdAt;
+  const formattedDate = rawDate
+    ? new Date(String(rawDate)).toLocaleDateString('en-IN', {
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric'
+      })
+    : 'Today';
+
+  const totalPayout =
+    input.totalPayout !== undefined
+      ? Number(input.totalPayout)
+      : gross;
+  const balanceLeft =
+    input.balanceLeft !== undefined
+      ? Number(input.balanceLeft)
+      : Math.max(0, totalPayout - gross);
+  const tdsCutout =
+    input.tdsCutout !== undefined
+      ? Number(input.tdsCutout)
+      : Number((totalPayout * 0.05).toFixed(2));
+
+  return {
+    ...(dbId !== undefined ? { dbId } : {}),
+    id: String(input.withdrawalNo || input.referenceId || input.requestId || input.id || `WTH-${dbId || Date.now()}`),
+    associateId: String(input.associateId || input.memberCode || input.referralCode || userObj.referralCode || input.userId || ''),
+    associateName: String(input.associateName || input.memberName || userObj.fullName || userObj.name || 'Associate'),
+    phone: String(input.phone || input.mobile || userObj.mobile || userObj.phone || ''),
+    bankDetails: {
+      account: String(bankObj.account || bankObj.accountNumber || ''),
+      ifsc: String(bankObj.ifsc || bankObj.ifscCode || ''),
+      bankName: String(bankObj.bankName || ''),
+      holderName: String(bankObj.holderName || bankObj.accountHolderName || userObj.fullName || ''),
+      ...(bankObj.upi || bankObj.upiId ? { upi: String(bankObj.upi || bankObj.upiId) } : {})
+    },
+    pan: String(input.pan || input.panNumber || userObj.panNumber || ''),
+    requestDate: formattedDate === 'Invalid Date' ? String(rawDate || 'Today') : formattedDate,
+    amount: gross,
+    totalPayout,
+    balanceLeft,
+    tdsCutout,
+    tdsDeduction: tds,
+    adminCharge: adminFee,
+    netPayable: net,
+    withdrawalMode,
+    status: mapWithdrawalStatus(input.status),
+    ...(input.utrNumber || input.utr ? { utrNumber: String(input.utrNumber || input.utr) } : {}),
+    ...(input.processedDate || input.paidAt ? { processedDate: String(input.processedDate || input.paidAt) } : {}),
+    ...(input.remarks || input.rejectionReason ? { remarks: String(input.remarks || input.rejectionReason) } : {})
+  };
+};
+
+export interface WithdrawalsListResponse {
+  success: boolean;
+  data?: PayoutRequest[];
+  error?: string;
+}
+
+export interface WithdrawalActionResponse {
+  success: boolean;
+  message?: string;
+  data?: PayoutRequest;
+  error?: string;
+}
+
+export interface WeeklyClosingPreviewData {
+  eligibleCommissionsCount: number;
+  eligibleMembersCount: number;
+  totalPayoutAmount: string | number;
+  breakdown: Array<{
+    userId: number;
+    memberCode: string;
+    fullName: string;
+    amount: string | number;
+  }>;
+}
+
+export interface WeeklyClosingResponse {
+  success: boolean;
+  message?: string;
+  data?: WeeklyClosingPreviewData | Record<string, unknown>;
+  error?: string;
+}
+
+export interface BackendRankTier {
+  id: number;
+  name: string;
+  level: number;
+  teamTarget: number;
+  qualifyingRankId?: number | null;
+  perEntryAmount: string | number;
+  poolAmount: string | number;
+}
+
+/**
+ * Admin Withdrawals, Weekly Closing & Matrix Ranks Service
+ */
+export const withdrawalService = {
+  async getWithdrawals(): Promise<WithdrawalsListResponse> {
+    try {
+      const base = getApiBase();
+      const res = await fetch(`${base}/api/admin/withdrawals`, {
+        method: 'GET',
+        headers: getAuthHeaders(),
+        cache: 'no-store'
+      });
+
+      const body = await res.json().catch(() => null);
+      if (!res.ok) {
+        throw new Error(extractErr(body, res.status));
+      }
+
+      const rawList = Array.isArray(body?.data)
+        ? body.data
+        : Array.isArray(body?.withdrawals)
+          ? body.withdrawals
+          : Array.isArray(body)
+            ? body
+            : [];
+
+      return {
+        success: body?.success !== false,
+        data: rawList.map((w: Record<string, unknown>) => normalizeWithdrawal(w))
+      };
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : String(err);
+      console.warn('[withdrawalService.getWithdrawals] Fetch failed:', msg);
+      return { success: false, error: msg || 'Failed to fetch withdrawals' };
+    }
+  },
+
+  async approveWithdrawal(id: string | number): Promise<WithdrawalActionResponse> {
+    try {
+      const base = getApiBase();
+      const res = await fetch(`${base}/api/admin/withdrawals/${encodeURIComponent(String(id))}/approve`, {
+        method: 'PATCH',
+        headers: getAuthHeaders()
+      });
+
+      const body = await res.json().catch(() => null);
+      if (!res.ok) {
+        throw new Error(extractErr(body, res.status));
+      }
+
+      const raw = body?.data && typeof body.data === 'object' ? body.data : null;
+      return {
+        success: body?.success !== false,
+        message: body?.message || `Withdrawal #${id} approved.`,
+        data: raw ? normalizeWithdrawal(raw) : undefined
+      };
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : String(err);
+      return { success: false, error: msg || 'Failed to approve withdrawal' };
+    }
+  },
+
+  async markWithdrawalPaid(
+    id: string | number,
+    utrNumber: string,
+    remarks?: string
+  ): Promise<WithdrawalActionResponse> {
+    try {
+      const base = getApiBase();
+      const res = await fetch(`${base}/api/admin/withdrawals/${encodeURIComponent(String(id))}/mark-paid`, {
+        method: 'PATCH',
+        headers: getAuthHeaders(),
+        body: JSON.stringify({
+          utrNumber,
+          utr: utrNumber,
+          ...(remarks ? { remarks } : {})
+        })
+      });
+
+      const body = await res.json().catch(() => null);
+      if (!res.ok) {
+        throw new Error(extractErr(body, res.status));
+      }
+
+      const raw = body?.data && typeof body.data === 'object' ? body.data : null;
+      return {
+        success: body?.success !== false,
+        message: body?.message || `Withdrawal #${id} marked as paid (UTR: ${utrNumber}).`,
+        data: raw ? normalizeWithdrawal(raw) : undefined
+      };
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : String(err);
+      return { success: false, error: msg || 'Failed to mark withdrawal paid' };
+    }
+  },
+
+  async rejectWithdrawal(id: string | number, reason: string): Promise<WithdrawalActionResponse> {
+    try {
+      const base = getApiBase();
+      const res = await fetch(`${base}/api/admin/withdrawals/${encodeURIComponent(String(id))}/reject`, {
+        method: 'PATCH',
+        headers: getAuthHeaders(),
+        body: JSON.stringify({ reason, remarks: reason })
+      });
+
+      const body = await res.json().catch(() => null);
+      if (!res.ok) {
+        throw new Error(extractErr(body, res.status));
+      }
+
+      const raw = body?.data && typeof body.data === 'object' ? body.data : null;
+      return {
+        success: body?.success !== false,
+        message: body?.message || `Withdrawal #${id} rejected and refunded to member wallet.`,
+        data: raw ? normalizeWithdrawal(raw) : undefined
+      };
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : String(err);
+      return { success: false, error: msg || 'Failed to reject withdrawal' };
+    }
+  },
+
+  async previewWeeklyClosing(): Promise<{ success: boolean; data?: WeeklyClosingPreviewData; error?: string }> {
+    try {
+      const base = getApiBase();
+      const res = await fetch(`${base}/api/admin/weekly-closing/preview`, {
+        method: 'GET',
+        headers: getAuthHeaders(),
+        cache: 'no-store'
+      });
+
+      const body = await res.json().catch(() => null);
+      if (!res.ok) {
+        throw new Error(extractErr(body, res.status));
+      }
+
+      return {
+        success: body?.success !== false,
+        data: body?.data
+      };
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : String(err);
+      return { success: false, error: msg || 'Failed to preview weekly closing' };
+    }
+  },
+
+  async runWeeklyClosing(): Promise<WeeklyClosingResponse> {
+    try {
+      const base = getApiBase();
+      const res = await fetch(`${base}/api/admin/weekly-closing/run`, {
+        method: 'POST',
+        headers: getAuthHeaders()
+      });
+
+      const body = await res.json().catch(() => null);
+      if (!res.ok) {
+        throw new Error(extractErr(body, res.status));
+      }
+
+      return {
+        success: body?.success !== false,
+        message: body?.message || 'Weekly commission closing executed successfully.',
+        data: body?.data
+      };
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : String(err);
+      return { success: false, error: msg || 'Failed to execute weekly closing' };
+    }
+  },
+
+  async getRanks(): Promise<{ success: boolean; data?: BackendRankTier[]; error?: string }> {
+    try {
+      const base = getApiBase();
+      const res = await fetch(`${base}/api/ranks`, {
+        method: 'GET',
+        headers: getAuthHeaders(),
+        cache: 'no-store'
+      });
+
+      const body = await res.json().catch(() => null);
+      if (!res.ok) {
+        throw new Error(extractErr(body, res.status));
+      }
+
+      return {
+        success: body?.success !== false,
+        data: Array.isArray(body?.data) ? body.data : []
+      };
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : String(err);
+      return { success: false, error: msg || 'Failed to fetch ranks' };
+    }
+  }
+};

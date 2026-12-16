@@ -1,0 +1,321 @@
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400;1,700&display=swap');
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --primary-teal: #086d63;
+    --primary-teal-dark: #044841;
+    --primary-teal-light: #0d9488;
+    --accent-mint: #2dd4bf;
+    --bg-mint-soft: #f0fdf9;
+  }
+
+  .theme-alert-red {
+    --primary-teal: #be123c;
+    --primary-teal-dark: #881337;
+    --primary-teal-light: #e11d48;
+    --accent-mint: #fda4af;
+    --bg-mint-soft: #fff1f2;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  }
+
+  body {
+    background-color: #f8fafc;
+    color: #1e293b;
+    margin: 0;
+    padding: 0;
+    overflow-x: hidden;
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  button, input, select, textarea {
+    font-family: inherit;
+  }
+
+  /* Disable native password reveal and clear buttons in Edge/IE to prevent interference with custom eye toggles */
+  input::-ms-reveal,
+  input::-ms-clear {
+    display: none !important;
+    width: 0 !important;
+    height: 0 !important;
+  }
+
+  #root {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+  }
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f1f5f9;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #0d9488;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #0f766e;
+}
+
+.theme-alert-red ::-webkit-scrollbar-thumb {
+  background: #e11d48;
+}
+
+.theme-alert-red ::-webkit-scrollbar-thumb:hover {
+  background: #be123c;
+}
+
+/* Animations */
+@keyframes pageEnter {
+  0% {
+    opacity: 0.88;
+    transform: translateY(3px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-pageEnter {
+  animation: pageEnter 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  will-change: opacity, transform;
+}
+
+@keyframes pulseGlow {
+
+  0%,
+  100% {
+    box-shadow: 0 0 15px rgba(20, 184, 166, 0.4);
+  }
+
+  50% {
+    box-shadow: 0 0 30px rgba(45, 212, 191, 0.8);
+  }
+}
+
+.glow-teal {
+  animation: pulseGlow 3s infinite;
+}
+
+@keyframes shimmer {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(200%); }
+}
+
+.animate-shimmer {
+  animation: shimmer 2.5s infinite;
+}
+
+@keyframes floatSlow {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+
+.animate-float {
+  animation: floatSlow 3.2s ease-in-out infinite;
+}
+
+@keyframes pulseRing {
+  0% { transform: scale(0.95); opacity: 0.8; }
+  50% { transform: scale(1.08); opacity: 0.3; }
+  100% { transform: scale(0.95); opacity: 0.8; }
+}
+
+.animate-pulse-ring {
+  animation: pulseRing 2.4s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+/* ========================================================================= */
+/* IMPRESSIVE STAR & JEWEL ANIMATIONS                                        */
+/* ========================================================================= */
+@keyframes starBreathe {
+  0%, 100% {
+    transform: scale(1);
+    filter: drop-shadow(0 0 7px var(--star-glow, rgba(255, 176, 32, 0.65)));
+  }
+  50% {
+    transform: scale(1.09);
+    filter: drop-shadow(0 0 18px var(--star-glow, rgba(255, 176, 32, 0.95))) brightness(1.15);
+  }
+}
+
+.animate-star-breathe {
+  animation: starBreathe 2.8s ease-in-out infinite;
+  transform-origin: center center;
+}
+
+@keyframes starTwinkle {
+  0%, 100% {
+    opacity: 0.15;
+    transform: scale(0.55) rotate(0deg);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.25) rotate(90deg);
+  }
+}
+
+.animate-star-twinkle {
+  animation: starTwinkle 2.2s ease-in-out infinite;
+  transform-origin: center center;
+}
+
+@keyframes gradientFlow {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+.animate-gradient-flow {
+  background-size: 200% 200%;
+  animation: gradientFlow 4s ease-in-out infinite;
+}
+
+@keyframes starHaloGlow {
+  0%, 100% {
+    box-shadow: 0 4px 14px -2px var(--star-shadow, rgba(0,0,0,0.1));
+    border-color: var(--star-border, rgba(203, 213, 225, 0.8));
+  }
+  50% {
+    box-shadow: 0 0 24px 6px var(--star-shadow-glow, rgba(255, 176, 32, 0.45));
+    border-color: var(--star-border-glow, rgba(255, 176, 32, 0.85));
+  }
+}
+
+.animate-star-halo {
+  animation: starHaloGlow 2.8s ease-in-out infinite;
+}
+
+@keyframes starSheenSweep {
+  0% {
+    transform: translateX(-130%) rotate(25deg);
+  }
+  45%, 100% {
+    transform: translateX(230%) rotate(25deg);
+  }
+}
+
+.animate-star-sheen {
+  animation: starSheenSweep 3.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+@keyframes timerTick {
+  0% {
+    opacity: 0.35;
+    transform: translateY(-3px) scale(1.08);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-timer-tick {
+  animation: timerTick 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Print specific for invoice generation */
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 10mm 12mm;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    height: auto !important;
+    overflow: visible !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  body:has(#printable-invoice) #root,
+  body.printing-invoice #root {
+    display: none !important;
+  }
+
+  .invoice-print-backdrop {
+    position: static !important;
+    inset: auto !important;
+    display: block !important;
+    background: transparent !important;
+    backdrop-filter: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    overflow: visible !important;
+    height: auto !important;
+  }
+
+  .invoice-print-card {
+    position: static !important;
+    max-width: 100% !important;
+    width: 100% !important;
+    max-height: none !important;
+    margin: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    overflow: visible !important;
+    display: block !important;
+  }
+
+  #printable-invoice {
+    position: static !important;
+    width: 100% !important;
+    overflow: visible !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+    color: #0f172a !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+}
+
+/* Hide Google Translate injected banner & tooltips */
+iframe.goog-te-banner-frame,
+.goog-te-banner-frame.skiptranslate,
+.VIpgJd-ZVi9od-ORHb-OEVmcd,
+.VIpgJd-ZVi9od-aZ2wEe-wOHMyf,
+#goog-gt-tt,
+.goog-tooltip,
+.goog-tooltip:hover {
+  display: none !important;
+  visibility: hidden !important;
+}
+
+.goog-text-highlight {
+  background-color: transparent !important;
+  box-shadow: none !important;
+}
+
+body {
+  top: 0px !important;
+  position: static !important;
+}

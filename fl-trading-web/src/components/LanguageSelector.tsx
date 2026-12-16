@@ -1,0 +1,277 @@
+'use client';
+
+import React, { useState, useEffect, useRef } from 'react';
+import { Globe, ChevronDown, Check } from 'lucide-react';
+
+export type SupportedLanguage = 'en' | 'hi' | 'pa';
+
+interface LanguageOption {
+  code: SupportedLanguage;
+  label: string;
+  nativeLabel: string;
+  shortLabel: string;
+}
+
+export const LANGUAGE_OPTIONS: LanguageOption[] = [
+  { code: 'en', label: 'English', nativeLabel: 'English', shortLabel: 'EN' },
+  { code: 'hi', label: 'Hindi', nativeLabel: 'हिन्दी', shortLabel: 'हि' },
+  { code: 'pa', label: 'Punjabi', nativeLabel: 'ਪੰਜਾਬੀ', shortLabel: 'ਪੰ' },
+];
+
+const STORAGE_KEY = 'ssh_language';
+const EVENT_NAME = 'ssh-language-change';
+
+declare global {
+  interface Window {
+    google?: any;
+    googleTranslateElementInit?: () => void;
+    __sshGoogleTranslateLoaded?: boolean;
+  }
+}
+
+function getCookieLang(): SupportedLanguage | null {
+  if (typeof document === 'undefined') return null;
+  const match = document.cookie.match(/(?:^|;\s*)googtrans=([^;]+)/);
+  if (!match) return null;
+  const val = decodeURIComponent(match[1]);
+  const parts = val.split('/');
+  const target = parts[parts.length - 1];
+  if (target === 'hi' || target === 'pa' || target === 'en') {
+    return target;
+  }
+  return null;
+}
+
+function setGoogTransCookie(lang: SupportedLanguage) {
+  if (typeof document === 'undefined') return;
+  const hostname = window.location.hostname;
+  if (lang === 'en') {
+    document.cookie = 'googtrans=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/';
+    document.cookie = `googtrans=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/; domain=${hostname}`;
+    if (hostname.includes('.')) {
+      document.cookie = `googtrans=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/; domain=.${hostname}`;
+    }
+    return;
+  }
+  const value = `/en/${lang}`;
+  document.cookie = `googtrans=${value}; path=/`;
+  if (hostname && hostname !== 'localhost' && hostname !== '127.0.0.1') {
+    document.cookie = `googtrans=${value}; path=/; domain=.${hostname}`;
+  }
+}
+
+function triggerGoogleTranslateCombo(lang: SupportedLanguage, attemptsLeft = 20) {
+  if (typeof document === 'undefined') return;
+  const select = document.querySelector<HTMLSelectElement>('select.goog-te-combo');
+  if (select) {
+    select.value = lang === 'en' ? '' : lang;
+    select.dispatchEvent(new Event('change', { bubbles: true }));
+    return;
+  }
+  if (attemptsLeft > 0) {
+    setTimeout(() => triggerGoogleTranslateCombo(lang, attemptsLeft - 1), 150);
+  }
+}
+
+export function GoogleTranslateBootstrap() {
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+
+    const saved = (localStorage.getItem(STORAGE_KEY) as SupportedLanguage | null) || getCookieLang() || 'en';
+    if (saved !== 'en') {
+      setGoogTransCookie(saved);
+      document.documentElement.lang = saved;
+    }
+
+    if (window.__sshGoogleTranslateLoaded) return;
+    window.__sshGoogleTranslateLoaded = true;
+
+    window.googleTranslateElementInit = () => {
+      if (!window.google?.translate?.TranslateElement) return;
+      const container = document.getElementById('google_translate_element');
+      if (!container || container.childElementCount > 0) return;
+
+      new window.google.translate.TranslateElement(
+        {
+          pageLanguage: 'en',
+          includedLanguages: 'en,hi,pa',
+          autoDisplay: false,
+        },
+        'google_translate_element'
+      );
+
+      const active = (localStorage.getItem(STORAGE_KEY) as SupportedLanguage | null) || getCookieLang() || 'en';
+      if (active !== 'en') {
+        triggerGoogleTranslateCombo(active);
+      }
+    };
+
+    if (!document.getElementById('google-translate-script')) {
+      const script = document.createElement('script');
+      script.id = 'google-translate-script';
+      script.src = 'https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit';
+      script.async = true;
+      document.body.appendChild(script);
+    }
+  }, []);
+
+  return (
+    <div
+      id="google_translate_element"
+      className="hidden"
+      aria-hidden="true"
+      suppressHydrationWarning
+    />
+  );
+}
+
+interface LanguageSelectorProps {
+  variant?: 'compact' | 'drawer';
+  onSelect?: () => void;
+}
+
+export const LanguageSelector: React.FC<LanguageSelectorProps> = ({
+  variant = 'compact',
+  onSelect,
+}) => {
+  const [currentLang, setCurrentLang] = useState<SupportedLanguage>('en');
+  const [dropdownOpen, setDropdownOpen] = useState(false);
+  const dropdownRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
+        setDropdownOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+
+  useEffect(() => {
+    const initial =
+      getCookieLang() ||
+      (typeof window !== 'undefined'
+        ? (localStorage.getItem(STORAGE_KEY) as SupportedLanguage | null)
+        : null) ||
+      'en';
+    setCurrentLang(initial);
+
+    const handleSync = (e: Event) => {
+      const custom = e as CustomEvent<SupportedLanguage>;
+      if (custom.detail) setCurrentLang(custom.detail);
+    };
+    window.addEventListener(EVENT_NAME, handleSync);
+    return () => window.removeEventListener(EVENT_NAME, handleSync);
+  }, []);
+
+  const handleChangeLanguage = (lang: SupportedLanguage) => {
+    onSelect?.();
+    if (lang === currentLang) return;
+
+    const previousLang = currentLang;
+    setCurrentLang(lang);
+    localStorage.setItem(STORAGE_KEY, lang);
+    setGoogTransCookie(lang);
+    document.documentElement.lang = lang;
+    window.dispatchEvent(new CustomEvent(EVENT_NAME, { detail: lang }));
+
+    if (lang === 'en' && previousLang !== 'en') {
+      // Reload once after clearing googtrans cookie to restore pristine original English DOM
+      window.location.reload();
+      return;
+    }
+
+    triggerGoogleTranslateCombo(lang);
+  };
+
+  if (variant === 'drawer') {
+    return (
+      <div className="notranslate space-y-1.5" translate="no">
+        <div className="px-2 py-1 text-[10px] font-extrabold uppercase tracking-wider text-teal-400/80 flex items-center gap-1.5">
+          <Globe className="w-3.5 h-3.5 text-[#2dd4bf]" />
+          <span>Language / भाषा / ਭਾਸ਼ਾ</span>
+        </div>
+        <div className="grid grid-cols-3 gap-2">
+          {LANGUAGE_OPTIONS.map((opt) => {
+            const isActive = opt.code === currentLang;
+            return (
+              <button
+                key={opt.code}
+                type="button"
+                onClick={() => handleChangeLanguage(opt.code)}
+                className={`px-2.5 py-2.5 rounded-xl text-xs font-bold border transition-all cursor-pointer flex flex-col items-center justify-center gap-0.5 ${
+                  isActive
+                    ? 'bg-[#0d9488] text-white border-[#2dd4bf] shadow-md'
+                    : 'bg-white/5 text-teal-100 border-teal-500/30 hover:bg-white/10'
+                }`}
+              >
+                <span>{opt.nativeLabel}</span>
+                <span className="text-[9px] opacity-75 uppercase">{opt.shortLabel}</span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    );
+  }
+
+  const activeOption = LANGUAGE_OPTIONS.find((opt) => opt.code === currentLang) || LANGUAGE_OPTIONS[0];
+
+  return (
+    <div
+      ref={dropdownRef}
+      className="relative inline-block shrink-0 notranslate"
+      translate="no"
+    >
+      <button
+        type="button"
+        onClick={() => setDropdownOpen((prev) => !prev)}
+        aria-haspopup="listbox"
+        aria-expanded={dropdownOpen}
+        aria-label="Select Language"
+        title="Switch Language (English / हिन्दी / ਪੰਜਾਬੀ)"
+        className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-white/5 hover:bg-white/10 border border-teal-500/30 hover:border-[#2dd4bf]/60 text-teal-100 text-xs font-extrabold transition-all cursor-pointer select-none shadow-sm"
+      >
+        <Globe className="w-3.5 h-3.5 text-[#2dd4bf]" />
+        <span>{activeOption.shortLabel}</span>
+        <ChevronDown className={`w-3.5 h-3.5 text-teal-300 transition-transform duration-200 ${dropdownOpen ? 'rotate-180' : ''}`} />
+      </button>
+
+      {dropdownOpen && (
+        <div
+          role="listbox"
+          aria-label="Language options"
+          className="absolute right-0 mt-2 w-40 rounded-2xl bg-[#032420]/95 backdrop-blur-xl border border-teal-500/30 shadow-2xl py-1.5 z-50 animate-fadeIn"
+        >
+          {LANGUAGE_OPTIONS.map((opt) => {
+            const isActive = opt.code === currentLang;
+            return (
+              <button
+                key={opt.code}
+                type="button"
+                role="option"
+                aria-selected={isActive}
+                onClick={() => {
+                  setDropdownOpen(false);
+                  handleChangeLanguage(opt.code);
+                }}
+                className={`w-full flex items-center justify-between px-3.5 py-2 text-xs font-bold transition-colors cursor-pointer ${
+                  isActive
+                    ? 'bg-[#0d9488]/30 text-[#5eead4]'
+                    : 'text-teal-100/90 hover:bg-white/10 hover:text-white'
+                }`}
+              >
+                <span className="flex items-center gap-2">
+                  <span>{opt.nativeLabel}</span>
+                  <span className="text-[10px] opacity-60 uppercase">{opt.shortLabel}</span>
+                </span>
+                {isActive && <Check className="w-3.5 h-3.5 text-[#2dd4bf]" />}
+              </button>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+};

@@ -1,0 +1,1983 @@
+'use client';
+
+import React, { useState, useEffect, useMemo } from 'react';
+import {
+  X,
+  UserPlus,
+  PackagePlus,
+  CheckCircle2,
+  UploadCloud,
+  Trash2,
+  Eye,
+  EyeOff,
+  KeyRound,
+  AlertTriangle,
+  Loader2,
+  Check,
+  QrCode,
+  Banknote,
+  ShoppingBag,
+  Smartphone,
+  User,
+  Phone,
+  Mail,
+  Lock,
+  CreditCard,
+  ArrowRight
+} from 'lucide-react';
+import { useAdmin } from '../context/AdminContext';
+import { Associate } from '../types';
+import { productService } from '../services/productService';
+import { validateAssociateFields, validateProductForm } from '../utils/validation';
+import { CustomSelect } from './CustomSelect';
+
+// ==================== REGISTER ASSOCIATE MODAL / PAGE ====================
+export const RegisterAssociateModal: React.FC<{ isOpen: boolean; onClose: () => void; asPage?: boolean }> = ({
+  isOpen,
+  onClose,
+  asPage = false
+}) => {
+  const { addAssociate, addOrder, associates, products, t, tr } = useAdmin();
+  const [formData, setFormData] = useState({
+    sponsorId: '',
+    sponsorName: 'SS Healthcare Company Desk (Direct Onboarding)',
+    name: '',
+    phone: '',
+    email: '',
+    password: '',
+    confirmPassword: '',
+    gender: 'Female',
+    city: '',
+    state: 'Delhi NCR',
+    pan: ''
+  });
+  const [buyProduct, setBuyProduct] = useState<boolean>(false);
+  const [offlinePaymentMode, setOfflinePaymentMode] = useState<'CASH' | 'UPI'>('CASH');
+  const [selectedProductId, setSelectedProductId] = useState<string>('');
+  const [orderQty, setOrderQty] = useState<number>(1);
+  const [customAmount, setCustomAmount] = useState<string>('');
+  const [upiRef, setUpiRef] = useState<string>('');
+  const [qrImgFailed, setQrImgFailed] = useState<boolean>(false);
+  const [isGeneratingScanner, setIsGeneratingScanner] = useState<boolean>(false);
+  const [isVerifyingPayment, setIsVerifyingPayment] = useState<boolean>(false);
+  const [scannerError, setScannerError] = useState<string | null>(null);
+  const [razorpayOrder, setRazorpayOrder] = useState<{
+    orderId: string;
+    amount: number;
+    keyId: string;
+    qrId: string | null;
+    qrImageUrl: string | null;
+    paid: boolean;
+    paymentId?: string | null;
+  } | null>(null);
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [formError, setFormError] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+
+  const activationKits = useMemo(
+    () =>
+      products.filter(
+        p => p.isStarterKit || (p.category || '').trim().toLowerCase().includes('starter kit')
+      ),
+    [products]
+  );
+
+  const resetForm = () => {
+    setFormData({
+      sponsorId: '',
+      sponsorName: 'SS Healthcare Company Desk (Direct Onboarding)',
+      name: '',
+      phone: '',
+      email: '',
+      password: '',
+      confirmPassword: '',
+      gender: 'Female',
+      city: '',
+      state: 'Delhi NCR',
+      pan: ''
+    });
+    setBuyProduct(false);
+    setOfflinePaymentMode('CASH');
+    const defaultKit = activationKits[0] || null;
+    setSelectedProductId(defaultKit?.id || '');
+    setOrderQty(1);
+    setCustomAmount(defaultKit ? String(Number(defaultKit.price || 0)) : '');
+    setUpiRef('');
+    setQrImgFailed(false);
+    setRazorpayOrder(null);
+    setScannerError(null);
+    setShowPassword(false);
+    setShowConfirmPassword(false);
+    setFormError(null);
+    setFieldErrors({});
+  };
+
+  const selectedProduct = activationKits[0] || null;
+
+  useEffect(() => {
+    if (!isOpen) return;
+    if (selectedProduct && selectedProductId !== selectedProduct.id) {
+      setSelectedProductId(selectedProduct.id);
+      setCustomAmount(String(Number(selectedProduct.price || 0)));
+    } else if (selectedProduct && customAmount.trim() === '') {
+      setCustomAmount(String(Number(selectedProduct.price || 0)));
+    }
+  }, [isOpen, selectedProduct, selectedProductId, customAmount]);
+  const calculatedProductAmount = selectedProduct ? Number(selectedProduct.price || 0) * Math.max(1, orderQty) : 0;
+  const parsedCustomAmount = Number(customAmount);
+  const offlineOrderAmount =
+    customAmount.trim() !== '' && Number.isFinite(parsedCustomAmount) && parsedCustomAmount > 0
+      ? parsedCustomAmount
+      : calculatedProductAmount;
+  const offlineOrderBv = selectedProduct ? Number(selectedProduct.bv || 0) * Math.max(1, orderQty) : 0;
+
+  const openRazorpayCheckout = async (orderData: {
+    orderId: string;
+    amount: number;
+    keyId: string;
+  }) => {
+    if (typeof window !== 'undefined' && !(window as unknown as { Razorpay?: unknown }).Razorpay) {
+      await new Promise<void>((resolve, reject) => {
+        const script = document.createElement('script');
+        script.src = 'https://checkout.razorpay.com/v1/checkout.js';
+        script.async = true;
+        script.onload = () => resolve();
+        script.onerror = () => reject(new Error('Failed to load Razorpay Checkout script'));
+        document.body.appendChild(script);
+      });
+    }
+    const RazorpayCtor = (window as unknown as { Razorpay: new (opts: Record<string, unknown>) => { open: () => void } }).Razorpay;
+    const rzp = new RazorpayCtor({
+      key: orderData.keyId,
+      amount: Math.round(orderData.amount * 100),
+      currency: 'INR',
+      name: 'SS Healthcare',
+      description: selectedProduct?.name || 'Offline Order Payment',
+      order_id: orderData.orderId,
+      prefill: {
+        name: formData.name.trim(),
+        email: formData.email.trim(),
+        contact: formData.phone.replace(/\D/g, '').slice(-10)
+      },
+      handler: async (response: { razorpay_order_id: string; razorpay_payment_id: string; razorpay_signature: string }) => {
+        const vRes = await fetch('/api/razorpay/verify-payment', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(response)
+        });
+        const vJson = await vRes.json().catch(() => null);
+        if (vRes.ok && vJson?.paid) {
+          setRazorpayOrder(prev => prev ? { ...prev, paid: true, paymentId: response.razorpay_payment_id } : prev);
+          setUpiRef(response.razorpay_payment_id);
+        } else {
+          setScannerError(vJson?.error || 'Payment verification failed');
+        }
+      }
+    });
+    rzp.open();
+  };
+
+  const handleGenerateRazorpayScanner = async () => {
+    const amountToCharge = Number(customAmount);
+    if (!Number.isFinite(amountToCharge) || amountToCharge <= 0) {
+      setScannerError('Please enter a valid amount greater than ₹0.');
+      return;
+    }
+    setScannerError(null);
+    setQrImgFailed(false);
+    setIsGeneratingScanner(true);
+    try {
+      const res = await fetch('/api/razorpay/create-order', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          amount: amountToCharge,
+          productName: selectedProduct?.name || 'Offline Order',
+          customerName: formData.name.trim(),
+          customerPhone: formData.phone.trim()
+        })
+      });
+      const json = await res.json().catch(() => null);
+      if (!res.ok || !json?.success || !json?.data) {
+        throw new Error(json?.error || 'Failed to create Razorpay order');
+      }
+      const orderData = {
+        orderId: json.data.orderId,
+        amount: json.data.amount,
+        keyId: json.data.keyId,
+        qrId: json.data.qrId || null,
+        qrImageUrl: json.data.qrImageUrl || null,
+        paid: false
+      };
+      setRazorpayOrder(orderData);
+      await openRazorpayCheckout(orderData);
+    } catch (err: unknown) {
+      setScannerError(err instanceof Error ? err.message : 'Failed to open Razorpay');
+    } finally {
+      setIsGeneratingScanner(false);
+    }
+  };
+
+  const handleOpenRazorpayCheckout = async () => {
+    if (!razorpayOrder) return;
+    setScannerError(null);
+    try {
+      await openRazorpayCheckout(razorpayOrder);
+    } catch (err: unknown) {
+      setScannerError(err instanceof Error ? err.message : 'Unable to open Razorpay Checkout');
+    }
+  };
+
+  const handleVerifyQrPayment = async () => {
+    if (!razorpayOrder) return;
+    setScannerError(null);
+    setIsVerifyingPayment(true);
+    try {
+      const res = await fetch('/api/razorpay/verify-payment', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          orderId: razorpayOrder.orderId,
+          ...(razorpayOrder.qrId ? { qrId: razorpayOrder.qrId } : {})
+        })
+      });
+      const json = await res.json().catch(() => null);
+      if (res.ok && json?.paid) {
+        setRazorpayOrder(prev => prev ? { ...prev, paid: true, paymentId: json.paymentId || prev.paymentId } : prev);
+        if (json.paymentId) setUpiRef(json.paymentId);
+      } else {
+        setScannerError(json?.error || 'Payment not received yet. Please ask customer to scan & pay.');
+      }
+    } catch (err: unknown) {
+      setScannerError(err instanceof Error ? err.message : 'Failed to verify payment status');
+    } finally {
+      setIsVerifyingPayment(false);
+    }
+  };
+
+  useEffect(() => {
+    if (isOpen) resetForm();
+  }, [isOpen]);
+
+  useEffect(() => {
+    const rawCode = formData.sponsorId.trim().toUpperCase();
+    if (!rawCode || rawCode === 'SSH-10001') {
+      setFormData(prev => ({
+        ...prev,
+        sponsorName: 'SS Healthcare Company Desk (Direct Onboarding)'
+      }));
+      setFieldErrors(prev => {
+        if (!prev.sponsorId) return prev;
+        const next = { ...prev };
+        delete next.sponsorId;
+        return next;
+      });
+      return;
+    }
+
+    const matched = associates.find(
+      a =>
+        a.id.toUpperCase() === rawCode ||
+        (a.referralCode && a.referralCode.toUpperCase() === rawCode)
+    );
+    if (matched) {
+      setFormData(prev => ({ ...prev, sponsorName: matched.name }));
+      setFieldErrors(prev => {
+        if (!prev.sponsorId) return prev;
+        const next = { ...prev };
+        delete next.sponsorId;
+        return next;
+      });
+    } else {
+      setFormData(prev => ({ ...prev, sponsorName: '' }));
+    }
+  }, [formData.sponsorId, associates]);
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !isSubmitting) onClose();
+    };
+    if (isOpen) window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, onClose, isSubmitting]);
+
+  if (!isOpen) return null;
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (isSubmitting) return;
+
+    const cleanPhoneRaw = formData.phone.replace(/\D/g, '');
+    const phoneDigits =
+      cleanPhoneRaw.length > 10 && cleanPhoneRaw.startsWith('91')
+        ? cleanPhoneRaw.slice(-10)
+        : cleanPhoneRaw;
+
+    const errors = validateAssociateFields(
+      {
+        name: formData.name,
+        phone: phoneDigits,
+        email: formData.email,
+        password: formData.password,
+        pan: formData.pan,
+        requireEmail: true,
+        requirePassword: true,
+      },
+      t
+    );
+
+    if (formData.password && formData.confirmPassword !== formData.password) {
+      errors.confirmPassword = 'Passwords do not match.';
+    } else if (!formData.confirmPassword) {
+      errors.confirmPassword = 'Please re-enter your password to confirm.';
+    }
+
+    if (!formData.pan.trim()) {
+      errors.pan = 'PAN Card number is required.';
+    }
+
+    const rawSponsor = formData.sponsorId.trim().toUpperCase();
+    if (rawSponsor && rawSponsor !== 'SSH-10001') {
+      const matchedSponsor = associates.find(
+        a =>
+          a.id.toUpperCase() === rawSponsor ||
+          (a.referralCode && a.referralCode.toUpperCase() === rawSponsor)
+      );
+      if (!matchedSponsor) {
+        errors.sponsorId = 'Sponsor ID not found in active records.';
+      }
+    }
+
+    if (buyProduct) {
+      if (!selectedProduct) {
+        errors.offlineOrder = 'Please select an Activation Kit to complete product purchase.';
+      }
+      if (!Number.isFinite(offlineOrderAmount) || offlineOrderAmount <= 0) {
+        errors.offlineOrder = 'Please enter a valid activation kit amount greater than ₹0.';
+      }
+      if (offlinePaymentMode === 'UPI' && !razorpayOrder) {
+        errors.offlineOrder = 'Please click "Pay via Razorpay" and complete the UPI payment first.';
+      } else if (offlinePaymentMode === 'UPI' && !razorpayOrder?.paid) {
+        errors.offlineOrder = 'Razorpay UPI payment is not completed yet. Please complete payment to activate the kit.';
+      }
+    }
+
+    if (Object.keys(errors).length > 0) {
+      setFieldErrors(errors);
+      setFormError(Object.values(errors)[0]);
+      return;
+    }
+    setFieldErrors({});
+    setFormError(null);
+
+    setIsSubmitting(true);
+    try {
+      const createdUser = await addAssociate({
+        name: formData.name.trim(),
+        phone: phoneDigits,
+        email: formData.email.trim().toLowerCase(),
+        password: formData.password,
+        gender: formData.gender,
+        sponsorCode: rawSponsor && rawSponsor !== 'SSH-10001' ? rawSponsor : undefined,
+        sponsorId: rawSponsor || 'SSH-10001',
+        sponsorName: formData.sponsorName || 'SS Healthcare Company Desk',
+        isActivated: false,
+        status: 'INACTIVE',
+        rank: 'Registered Associate',
+        bvPoints: 0,
+        city: formData.city.trim() || 'Delhi',
+        state: formData.state.trim() || 'Delhi NCR',
+        pan: formData.pan.trim().toUpperCase(),
+        kycStatus: 'Pending'
+      });
+      if (!createdUser) {
+        setFormError('Failed to register user. Please verify the details and try again.');
+        return;
+      }
+
+      if (buyProduct && selectedProduct) {
+        const qty = Math.max(1, orderQty);
+        const refLabel =
+          offlinePaymentMode === 'UPI'
+            ? [
+              razorpayOrder?.orderId ? `RZP Order: ${razorpayOrder.orderId}` : '',
+              razorpayOrder?.paymentId || upiRef.trim() ? `Pay ID: ${razorpayOrder?.paymentId || upiRef.trim()}` : ''
+            ]
+              .filter(Boolean)
+              .join(' • ') || 'Razorpay UPI Counter'
+            : 'Offline Counter Pickup';
+        const orderCreated = await addOrder({
+          userId: createdUser.dbId,
+          orderType: 'ACTIVATION',
+          amount: offlineOrderAmount,
+          bv: offlineOrderBv,
+          paymentMethod: offlinePaymentMode === 'CASH' ? 'Cash (Offline)' : 'Razorpay UPI',
+          courierName: refLabel,
+          items: [
+            {
+              id: selectedProduct.id,
+              name: selectedProduct.name,
+              price: Number(selectedProduct.price || 0),
+              quantity: qty,
+              bv: Number(selectedProduct.bv || 0),
+              packCount: selectedProduct.packCount
+            }
+          ],
+          shippingAddress: {
+            name: createdUser.name,
+            phone: createdUser.phone || phoneDigits,
+            address: 'Offline Counter Registration',
+            city: createdUser.city || formData.city.trim() || 'Delhi',
+            state: createdUser.state || formData.state.trim() || 'Delhi NCR',
+            pincode: '110001'
+          }
+        });
+        if (!orderCreated) {
+          setFormError('User registered, but starter kit order creation failed. Please retry from Orders.');
+          return;
+        }
+      }
+      resetForm();
+      onClose();
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const innerCard = (
+      <div
+        className={`w-full flex flex-col overflow-hidden ${
+          asPage
+            ? 'neu-card bg-white rounded-2xl border border-slate-200/90 shadow-sm'
+            : 'bg-gradient-to-br from-[#022420] via-[#04433d] to-[#022e28] rounded-3xl shadow-2xl border border-[#14b8a6]/30 max-w-5xl max-h-[92vh] animate-in fade-in-50 zoom-in-95'
+        }`}
+        onClick={(e) => e.stopPropagation()}
+      >
+        {/* Header */}
+        {asPage ? (
+          <div className="shrink-0 px-5 sm:px-7 py-4 bg-gradient-to-r from-[#022420] via-[#04433d] to-[#022e28] text-white flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 className="font-black text-white text-base sm:text-lg tracking-tight">
+                {tr('Associate Portal')}{' '}
+                <span className="text-[#2dd4bf]">{tr('Registration')}</span>
+              </h3>
+              <p className="text-[11px] text-teal-100/80 font-medium">
+                SS HEALTHCARE • SKYFEE™
+              </p>
+            </div>
+          </div>
+        ) : (
+          <div className="shrink-0 relative px-5 sm:px-8 pt-5 pb-4 text-center">
+            <button
+              type="button"
+              onClick={() => !isSubmitting && onClose()}
+              className="absolute right-4 top-4 p-2 text-teal-200/80 hover:text-white hover:bg-white/10 rounded-xl cursor-pointer transition-colors"
+              aria-label="Close modal"
+            >
+              <X className="w-5 h-5" />
+            </button>
+            <span className="inline-block px-3 py-1 rounded-full bg-white/10 border border-[#2dd4bf]/30 text-[10px] font-extrabold tracking-widest uppercase text-teal-200 mb-1.5">
+              SS HEALTHCARE • SKYFEE™
+            </span>
+            <h3 className="font-black text-white text-xl sm:text-2xl tracking-tight">
+              {tr('Associate Portal')}{' '}
+              <span className="text-[#2dd4bf]">{tr('Registration')}</span>
+            </h3>
+          </div>
+        )}
+
+        {/* Form Body */}
+        <form
+          onSubmit={handleSubmit}
+          noValidate
+          autoComplete="off"
+          className={
+            asPage
+              ? 'bg-white p-6 sm:p-8 space-y-7 flex-1'
+              : 'mx-3 sm:mx-6 mb-5 bg-white rounded-2xl sm:rounded-3xl border-t-4 border-[#0d9488] shadow-xl p-6 sm:p-8 space-y-7 flex-1 overflow-y-auto'
+          }
+        >
+          {formError && (
+            <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold flex items-center gap-2">
+              <AlertTriangle className="w-4 h-4 shrink-0" />
+              <span>{formError}</span>
+            </div>
+          )}
+
+          {/* Two-Column Layout: Left (1 + 3), Right (2 + 4) so no vertical gap under Sponsor Details */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-x-8 gap-y-5 items-start">
+            {/* LEFT COLUMN: 1. Sponsor Details + 3. Account Security */}
+            <div className="space-y-5">
+              {/* 1. SPONSOR DETAILS */}
+            <div className="space-y-3.5">
+              <div className="flex items-center justify-between gap-2 flex-wrap">
+                <div className="flex items-center gap-2">
+                  <span className="w-5 h-5 rounded-full bg-[#04433d] text-white text-[11px] font-black flex items-center justify-center shrink-0">
+                    1
+                  </span>
+                  <span className="text-xs font-extrabold text-slate-900 uppercase tracking-wider">
+                    {tr('Sponsor Details')}
+                  </span>
+                </div>
+                <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200">
+                  {tr('Leave blank for Direct Company')}
+                </span>
+              </div>
+
+              <div className="p-4 sm:p-5 bg-slate-50/70 rounded-2xl border border-slate-200/80 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="text-xs font-bold text-slate-700 block mb-1.5">{tr('Sponsor Associate ID')}</label>
+                  <input
+                    type="text"
+                    value={formData.sponsorId}
+                    onChange={e => {
+                      setFieldErrors(prev => ({ ...prev, sponsorId: '' }));
+                      setFormData({ ...formData, sponsorId: e.target.value.toUpperCase() });
+                    }}
+                    placeholder={tr('e.g. SSH-10001')}
+                    className={`w-full px-3.5 py-2.5 text-xs font-mono bg-white border rounded-xl focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none uppercase ${fieldErrors.sponsorId ? 'border-rose-500 bg-rose-50/40' : 'border-slate-300'
+                      }`}
+                  />
+                  {fieldErrors.sponsorId && (
+                    <p className="text-[11px] font-semibold text-rose-600 mt-1">{fieldErrors.sponsorId}</p>
+                  )}
+                </div>
+                <div>
+                  <label className="text-xs font-bold text-slate-700 block mb-1.5">{tr('Sponsor Name (Auto-verified)')}</label>
+                  <div className="relative">
+                    <User className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <input
+                      type="text"
+                      readOnly
+                      value={formData.sponsorName || (formData.sponsorId.trim() ? tr('Sponsor ID not found') : '')}
+                      className="w-full pl-8 pr-3 py-2.5 text-xs bg-slate-100 text-slate-700 border border-slate-200 rounded-xl focus:outline-none cursor-default"
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* 3. ACCOUNT SECURITY (CREATE PASSWORD) */}
+            <div className="space-y-3.5">
+              <div className="flex items-center gap-2">
+                <span className="w-5 h-5 rounded-full bg-[#04433d] text-white text-[11px] font-black flex items-center justify-center shrink-0">
+                  3
+                </span>
+                <span className="text-xs font-extrabold text-slate-900 uppercase tracking-wider">
+                  {tr('Account Security (Create Password)')}
+                </span>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="text-xs font-bold text-slate-700 block mb-1.5">{tr('Enter Password *')}</label>
+                  <div className="relative">
+                    <Lock className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <input
+                      type={showPassword ? 'text' : 'password'}
+                      value={formData.password}
+                      onChange={e => {
+                        setFieldErrors(prev => ({ ...prev, password: '' }));
+                        setFormData({ ...formData, password: e.target.value });
+                      }}
+                      placeholder={tr('Minimum 6 characters')}
+                      className={`w-full pl-8 pr-9 py-2.5 text-xs bg-white border rounded-xl focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none ${fieldErrors.password ? 'border-rose-500 bg-rose-50/40' : 'border-slate-300'
+                        }`}
+                      required
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword(p => !p)}
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer"
+                    >
+                      {showPassword ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+                    </button>
+                  </div>
+                  {fieldErrors.password ? (
+                    <p className="text-[11px] font-semibold text-rose-600 mt-1">{fieldErrors.password}</p>
+                  ) : (
+                    <p className="text-[10px] text-slate-400 mt-1">{tr('Must be at least 6 characters long')}</p>
+                  )}
+                </div>
+                <div>
+                  <label className="text-xs font-bold text-slate-700 block mb-1.5">{tr('Confirm Password *')}</label>
+                  <div className="relative">
+                    <Lock className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <input
+                      type={showConfirmPassword ? 'text' : 'password'}
+                      value={formData.confirmPassword}
+                      onChange={e => {
+                        setFieldErrors(prev => ({ ...prev, confirmPassword: '' }));
+                        setFormData({ ...formData, confirmPassword: e.target.value });
+                      }}
+                      placeholder={tr('Re-enter your password')}
+                      className={`w-full pl-8 pr-9 py-2.5 text-xs bg-white border rounded-xl focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none ${fieldErrors.confirmPassword ? 'border-rose-500 bg-rose-50/40' : 'border-slate-300'
+                        }`}
+                      required
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowConfirmPassword(p => !p)}
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer"
+                    >
+                      {showConfirmPassword ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+                    </button>
+                  </div>
+                  {fieldErrors.confirmPassword ? (
+                    <p className="text-[11px] font-semibold text-rose-600 mt-1">{fieldErrors.confirmPassword}</p>
+                  ) : formData.confirmPassword && formData.confirmPassword === formData.password ? (
+                    <p className="text-[11px] font-semibold text-emerald-600 mt-1 flex items-center gap-1">
+                      <Check className="w-3 h-3" /> {tr('Passwords match')}
+                    </p>
+                  ) : null}
+                </div>
+              </div>
+            </div>
+
+            {/* 4. PAN CARD DETAILS */}
+            <div className="space-y-3.5">
+              <div className="flex items-center gap-2">
+                <span className="w-5 h-5 rounded-full bg-[#04433d] text-white text-[11px] font-black flex items-center justify-center shrink-0">
+                  4
+                </span>
+                <span className="text-xs font-extrabold text-slate-900 uppercase tracking-wider">
+                  {tr('PAN Card Details *')}
+                </span>
+              </div>
+
+              <div className="p-4 sm:p-5 bg-slate-50/70 rounded-2xl border border-slate-200/80">
+                <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3">
+                  <label className="text-xs font-bold text-slate-700 flex items-center gap-1.5 whitespace-nowrap">
+                    <CreditCard className="w-4 h-4 text-[#0d9488]" />
+                    <span>{tr('PAN Card Number *')}</span>
+                  </label>
+                  <input
+                    type="text"
+                    maxLength={10}
+                    value={formData.pan}
+                    onChange={e => {
+                      setFieldErrors(prev => ({ ...prev, pan: '' }));
+                      setFormData({ ...formData, pan: e.target.value.toUpperCase() });
+                    }}
+                    placeholder={tr('E.G. ABCDE1234F')}
+                    className={`flex-1 px-3.5 py-2.5 text-xs font-mono bg-white border rounded-xl focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none uppercase ${fieldErrors.pan ? 'border-rose-500 bg-rose-50/40' : 'border-slate-300'
+                      }`}
+                    required
+                  />
+                </div>
+                {fieldErrors.pan ? (
+                  <p className="text-[11px] font-semibold text-rose-600 mt-1.5">{fieldErrors.pan}</p>
+                ) : (
+                  <p className="text-[10px] text-slate-400 mt-1.5">
+                    {tr('10-character alphanumeric PAN issued by Income Tax Dept.')}
+                  </p>
+                )}
+              </div>
+            </div>
+            </div>
+
+            {/* RIGHT COLUMN: 2. Fresher Personal Details + 5. Offline Order */}
+            <div className="space-y-5">
+            {/* 2. FRESHER PERSONAL DETAILS */}
+            <div className="space-y-3.5">
+              <div className="flex items-center gap-2">
+                <span className="w-5 h-5 rounded-full bg-[#04433d] text-white text-[11px] font-black flex items-center justify-center shrink-0">
+                  2
+                </span>
+                <span className="text-xs font-extrabold text-slate-900 uppercase tracking-wider">
+                  {tr('Fresher Personal Details')}
+                </span>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="text-xs font-bold text-slate-700 block mb-1.5">{tr('Full Legal Name *')}</label>
+                  <div className="relative">
+                    <User className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <input
+                      type="text"
+                      value={formData.name}
+                      onChange={e => {
+                        setFieldErrors(prev => ({ ...prev, name: '' }));
+                        setFormData({ ...formData, name: e.target.value });
+                      }}
+                      placeholder={tr('e.g. Ananya Sen')}
+                      className={`w-full pl-8 pr-3 py-2.5 text-xs bg-white border rounded-xl focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none ${fieldErrors.name ? 'border-rose-500 bg-rose-50/40' : 'border-slate-300'
+                        }`}
+                      required
+                    />
+                  </div>
+                  {fieldErrors.name && (
+                    <p className="text-[11px] font-semibold text-rose-600 mt-1">{fieldErrors.name}</p>
+                  )}
+                </div>
+                <div>
+                  <label className="text-xs font-bold text-slate-700 block mb-1.5">{tr('Mobile Phone Number *')}</label>
+                  <div className="relative">
+                    <Phone className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <input
+                      type="text"
+                      inputMode="numeric"
+                      value={formData.phone}
+                      onChange={e => {
+                        setFieldErrors(prev => ({ ...prev, phone: '' }));
+                        setFormData({ ...formData, phone: e.target.value });
+                      }}
+                      placeholder={tr('e.g. 9876543210')}
+                      className={`w-full pl-8 pr-3 py-2.5 text-xs bg-white border rounded-xl focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none ${fieldErrors.phone ? 'border-rose-500 bg-rose-50/40' : 'border-slate-300'
+                        }`}
+                      required
+                    />
+                  </div>
+                  {fieldErrors.phone && (
+                    <p className="text-[11px] font-semibold text-rose-600 mt-1">{fieldErrors.phone}</p>
+                  )}
+                </div>
+                <div>
+                  <label className="text-xs font-bold text-slate-700 block mb-1.5">{tr('Email Address *')}</label>
+                  <div className="relative">
+                    <Mail className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <input
+                      type="email"
+                      value={formData.email}
+                      onChange={e => {
+                        setFieldErrors(prev => ({ ...prev, email: '' }));
+                        setFormData({ ...formData, email: e.target.value });
+                      }}
+                      placeholder={tr('associate@example.com')}
+                      className={`w-full pl-8 pr-3 py-2.5 text-xs bg-white border rounded-xl focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none ${fieldErrors.email ? 'border-rose-500 bg-rose-50/40' : 'border-slate-300'
+                        }`}
+                      required
+                    />
+                  </div>
+                  {fieldErrors.email && (
+                    <p className="text-[11px] font-semibold text-rose-600 mt-1">{fieldErrors.email}</p>
+                  )}
+                </div>
+                <div>
+                  <label className="text-xs font-bold text-slate-700 block mb-1.5">{tr('Gender')}</label>
+                  <CustomSelect
+                    value={formData.gender}
+                    onChange={(val) => setFormData({ ...formData, gender: val })}
+                    buttonClassName="rounded-xl py-2.5 text-xs bg-white font-semibold"
+                    options={[
+                      { value: 'Female', label: tr('Female') },
+                      { value: 'Male', label: tr('Male') },
+                      { value: 'Other', label: tr('Other') }
+                    ]}
+                  />
+                </div>
+                <div>
+                  <label className="text-xs font-bold text-slate-700 block mb-1.5">{tr('City / Town')}</label>
+                  <input
+                    type="text"
+                    value={formData.city}
+                    onChange={e => setFormData({ ...formData, city: e.target.value })}
+                    placeholder={tr('e.g. Pune, Jaipur, Lucknow')}
+                    className="w-full px-3.5 py-2.5 text-xs bg-white border border-slate-300 rounded-xl focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="text-xs font-bold text-slate-700 block mb-1.5">{tr('State / Province')}</label>
+                  <input
+                    type="text"
+                    value={formData.state}
+                    onChange={e => setFormData({ ...formData, state: e.target.value })}
+                    placeholder={tr('Delhi NCR')}
+                    className="w-full px-3.5 py-2.5 text-xs bg-white border border-slate-300 rounded-xl focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none"
+                  />
+                </div>
+              </div>
+            </div>
+
+          {/* 5. PAYMENTS (OPTIONAL BUY PRODUCT) */}
+          <div className="p-4 sm:p-5 bg-slate-50/70 rounded-2xl border border-slate-200/80 space-y-3.5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-extrabold text-slate-900 uppercase tracking-wider flex items-center gap-2">
+                    <span className="w-5 h-5 rounded-full bg-[#04433d] text-white text-[11px] font-black flex items-center justify-center shrink-0">
+                      5
+                    </span>
+                    <span>{tr('Payments')}</span>
+                  </span>
+                  <span className="text-[10px] font-semibold text-slate-500">{tr('Optional Starter Kit')}</span>
+                </div>
+
+                <label
+                  className={`w-full py-2.5 px-4 rounded-xl text-xs font-bold border transition-all cursor-pointer flex items-center justify-between gap-2 select-none ${
+                    buyProduct
+                      ? 'bg-teal-50/80 text-[#04433d] border-[#0d9488] shadow-xs'
+                      : 'bg-white text-slate-700 border-slate-300 hover:bg-teal-50/40 hover:border-teal-300'
+                  }`}
+                >
+                  <span className="flex items-center gap-2.5">
+                    <input
+                      type="checkbox"
+                      checked={buyProduct}
+                      onChange={(e) => {
+                        setBuyProduct(e.target.checked);
+                        setScannerError(null);
+                        setFieldErrors(prev => ({ ...prev, offlineOrder: '' }));
+                      }}
+                      className="w-4 h-4 rounded border-slate-300 accent-[#04433d] cursor-pointer"
+                    />
+                    <ShoppingBag className="w-4 h-4 text-[#0d9488]" />
+                    <span>{tr('Buy Product')}</span>
+                  </span>
+                  <span className={`text-[10px] font-extrabold px-2 py-0.5 rounded-full ${
+                    buyProduct ? 'bg-[#04433d] text-white' : 'bg-slate-100 text-slate-500'
+                  }`}>
+                    {buyProduct ? tr('Selected') : tr('Optional')}
+                  </span>
+                </label>
+
+                {!buyProduct ? (
+                  <p className="text-[11px] text-slate-500 font-medium">
+                    {tr('User account will remain Inactive until the Starter Kit is purchased. Check "Buy Product" above to buy and activate now.')}
+                  </p>
+                ) : (
+                  <>
+                {/* Single Activation Kit Summary */}
+                <div className="p-3 bg-white rounded-xl border border-teal-200/80 flex items-center justify-between gap-3">
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-2">
+                      <p className="text-xs font-bold text-slate-900 truncate">
+                        {selectedProduct ? selectedProduct.name : tr('No activation kit available')}
+                      </p>
+                      <span className="px-2 py-0.5 rounded-full text-[9px] font-extrabold bg-teal-50 text-[#04433d] border border-teal-200 shrink-0">
+                        ACTIVATION KIT
+                      </span>
+                    </div>
+                  </div>
+                  {selectedProduct && (
+                    <strong className="text-sm font-black text-slate-900 font-mono shrink-0">
+                      ₹{offlineOrderAmount.toLocaleString('en-IN')}
+                    </strong>
+                  )}
+                </div>
+
+                <div className="grid grid-cols-2 gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setOfflinePaymentMode('CASH');
+                      setFieldErrors(prev => ({ ...prev, offlineOrder: '' }));
+                    }}
+                    className={`py-2.5 px-3 rounded-xl text-xs font-bold border transition-all cursor-pointer flex items-center justify-center gap-1.5 ${offlinePaymentMode === 'CASH'
+                        ? 'bg-emerald-700 text-white border-emerald-700 shadow-xs'
+                        : 'bg-white text-slate-700 border-slate-300 hover:bg-emerald-50'
+                      }`}
+                  >
+                    <Banknote className="w-3.5 h-3.5" />
+                    <span>{tr('Cash')}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setOfflinePaymentMode('UPI');
+                      setQrImgFailed(false);
+                      setRazorpayOrder(null);
+                      setScannerError(null);
+                      setFieldErrors(prev => ({ ...prev, offlineOrder: '' }));
+                    }}
+                    className={`py-2.5 px-3 rounded-xl text-xs font-bold border transition-all cursor-pointer flex items-center justify-center gap-1.5 ${offlinePaymentMode === 'UPI'
+                        ? 'bg-[#0d9488] text-white border-[#0d9488] shadow-xs'
+                        : 'bg-white text-slate-700 border-slate-300 hover:bg-teal-50'
+                      }`}
+                  >
+                    <QrCode className="w-3.5 h-3.5" />
+                    <span>{tr('Razorpay UPI')}</span>
+                  </button>
+                </div>
+
+                {offlinePaymentMode === 'UPI' && (
+                  <button
+                    type="button"
+                    onClick={handleGenerateRazorpayScanner}
+                    disabled={isGeneratingScanner || !selectedProduct}
+                    className="w-full py-2.5 px-4 rounded-xl text-xs font-bold bg-[#04433d] hover:bg-[#065f56] text-white shadow-xs transition-all cursor-pointer flex items-center justify-center gap-1.5 disabled:opacity-60"
+                  >
+                    {isGeneratingScanner ? (
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    ) : (
+                      <QrCode className="w-3.5 h-3.5" />
+                    )}
+                    <span>{isGeneratingScanner ? tr('Opening Razorpay...') : tr('Pay via Razorpay')}</span>
+                  </button>
+                )}
+
+                {scannerError && (
+                  <div className="p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-[11px] font-semibold flex items-center gap-1.5">
+                    <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
+                    <span>{scannerError}</span>
+                  </div>
+                )}
+
+                {offlinePaymentMode === 'UPI' && razorpayOrder && (
+                  <div className="p-3 bg-white rounded-xl border border-teal-200 flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <div className="space-y-0.5">
+                      <div className="font-bold text-slate-800 flex items-center gap-2">
+                        <span>{tr('Razorpay Order:')} <span className="font-mono">{razorpayOrder.orderId}</span></span>
+                        <span
+                          className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${razorpayOrder.paid
+                              ? 'bg-emerald-100 text-emerald-700'
+                              : 'bg-amber-100 text-amber-800'
+                            }`}
+                        >
+                          {razorpayOrder.paid ? tr('Paid & Verified') : tr('Awaiting Payment')}
+                        </span>
+                      </div>
+                      {razorpayOrder.paymentId && (
+                        <div className="text-[11px] font-mono text-emerald-700">
+                          {tr('Payment ID:')} {razorpayOrder.paymentId}
+                        </div>
+                      )}
+                    </div>
+                    {!razorpayOrder.paid && (
+                      <button
+                        type="button"
+                        onClick={handleOpenRazorpayCheckout}
+                        className="px-3 py-1.5 rounded-lg bg-[#04433d] hover:bg-[#065f56] text-white text-[11px] font-bold cursor-pointer"
+                      >
+                        {tr('Re-open Razorpay')}
+                      </button>
+                    )}
+                  </div>
+                )}
+
+                {fieldErrors.offlineOrder && (
+                  <p className="text-[11px] font-semibold text-rose-600">{fieldErrors.offlineOrder}</p>
+                )}
+                  </>
+                )}
+          </div>
+            </div>
+          </div>
+
+          <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-200">
+            <button
+              type="button"
+              onClick={onClose}
+              disabled={isSubmitting}
+              className="px-5 py-2.5 text-xs font-bold text-slate-600 hover:bg-slate-100 rounded-xl border border-slate-300 cursor-pointer shadow-xs transition-colors disabled:opacity-50"
+            >
+              <span>{tr('Cancel')}</span>
+            </button>
+            <button
+              type="submit"
+              disabled={isSubmitting}
+              className="px-6 py-2.5 text-xs font-bold bg-gradient-to-r from-[#04433d] to-[#0d9488] hover:from-[#032e29] hover:to-[#0f766e] text-white rounded-xl shadow-md transition-all cursor-pointer disabled:opacity-60"
+            >
+              {isSubmitting ? tr('Registering...') : tr('Complete Registration')}
+            </button>
+          </div>
+        </form>
+      </div>
+  );
+
+  if (asPage) {
+    return <div className="w-full min-w-0 max-w-full">{innerCard}</div>;
+  }
+
+  return (
+    <div
+      className="fixed inset-0 bg-[#011815]/80 backdrop-blur-sm flex items-center justify-center z-50 p-3 sm:p-5 overflow-hidden"
+      onClick={(e) => {
+        if (e.target === e.currentTarget && !isSubmitting) onClose();
+      }}
+    >
+      {innerCard}
+    </div>
+  );
+};
+
+// ==================== ADD PRODUCT MODAL ====================
+export const AddProductModal: React.FC<{ isOpen: boolean; onClose: () => void }> = ({
+  isOpen,
+  onClose
+}) => {
+  const { addProduct } = useAdmin();
+  const [name, setName] = useState('');
+  const [tagline, setTagline] = useState('');
+  const category = 'Monthly Repurchase';
+  const [price, setPrice] = useState(250);
+  const [mrp, setMrp] = useState(250);
+  const [packCount, setPackCount] = useState(1);
+  const [padCount, setPadCount] = useState(20);
+  const stockQuantity = 1000;
+  const [image, setImage] = useState<string>('');
+  const [imageError, setImageError] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+  const [isUploadingImage, setIsUploadingImage] = useState<boolean>(false);
+  const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    if (isOpen) window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, onClose]);
+
+  if (!isOpen) return null;
+
+  const handleImageFile = async (file: File) => {
+    if (!file.type.startsWith('image/')) {
+      setImageError('Please select a valid image file (PNG, JPG, WEBP).');
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      setImageError('File size should be less than 5MB.');
+      return;
+    }
+    setImageError(null);
+    setIsUploadingImage(true);
+    const uploadRes = await productService.uploadProductImage(file);
+    setIsUploadingImage(false);
+    if (uploadRes.success && uploadRes.url) {
+      setImage(uploadRes.url);
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      setImage(reader.result as string);
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) handleImageFile(file);
+  };
+
+  const handleDrop = (e: React.DragEvent) => {
+    e.preventDefault();
+    const file = e.dataTransfer.files?.[0];
+    if (file) handleImageFile(file);
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (isSubmitting || isUploadingImage) return;
+    const errors: Record<string, string> = {};
+    if (!name.trim()) {
+      errors.name = 'Product Name is required.';
+    }
+    if (!Number.isFinite(Number(price)) || Number(price) <= 0) {
+      errors.price = 'DP Price must be greater than 0.';
+    }
+    if (!Number.isFinite(Number(mrp)) || Number(mrp) <= 0) {
+      errors.mrp = 'MRP must be greater than 0.';
+    } else if (Number(mrp) < Number(price)) {
+      errors.mrp = 'MRP cannot be less than DP Price.';
+    }
+    if (Object.keys(errors).length > 0) {
+      setFieldErrors(errors);
+      return;
+    }
+    setFieldErrors({});
+    const validationError = validateProductForm({
+      name,
+      price: Number(price),
+      mrp: Number(mrp),
+      bv: 0,
+      packCount: Number(packCount),
+      padCount: Number(padCount),
+      stockQuantity,
+    });
+    if (validationError) {
+      setImageError(validationError);
+      return;
+    }
+    setIsSubmitting(true);
+    try {
+      await addProduct({
+        name,
+        tagline,
+        category,
+        price,
+        mrp,
+        bv: 0,
+        packCount,
+        padCount,
+        stockQuantity,
+        image: image || '/skyfee-product.jpg',
+        inStock: true
+      });
+      setName('');
+      setTagline('');
+      setImage('');
+      setImageError(null);
+      onClose();
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  return (
+    <div
+      className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center z-50 p-3 sm:p-4 overflow-hidden"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
+      <div
+        className="bg-white rounded-3xl max-w-lg w-full max-h-[90vh] flex flex-col p-6 sm:p-7 shadow-2xl border border-slate-200/90 animate-in fade-in-50 zoom-in-95 overflow-hidden"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="shrink-0 flex items-center justify-between pb-4 border-b border-slate-200">
+          <div className="flex items-center gap-2">
+            <PackagePlus className="w-5 h-5 text-[#04433d]" />
+            <h3 className="font-bold text-slate-900 text-lg">Add New Skyfee Product</h3>
+          </div>
+          <button onClick={onClose} className="p-1.5 text-slate-400 hover:text-slate-700 rounded-lg cursor-pointer">
+            <X className="w-5 h-5" />
+          </button>
+        </div>
+
+        <form onSubmit={handleSubmit} noValidate className="mt-4 space-y-4 overflow-y-auto flex-1 pr-1">
+          <div>
+            <label className="text-xs font-bold text-slate-700 block mb-1">Product Name *</label>
+            <input
+              type="text"
+              value={name}
+              onChange={e => { setName(e.target.value); setFieldErrors(prev => ({ ...prev, name: '' })); }}
+              placeholder="e.g. Skyfee™ Overnight Heavy Flow (10 Packs)"
+              className={`w-full px-3.5 py-2 text-xs border rounded-xl focus:bg-white focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none transition-all shadow-xs ${fieldErrors.name ? 'border-rose-500 bg-rose-50/40' : 'border-slate-300 bg-slate-50'}`}
+            />
+            {fieldErrors.name && <p className="text-[11px] font-semibold text-rose-600 mt-1">{fieldErrors.name}</p>}
+          </div>
+
+          <div>
+            <label className="text-xs font-bold text-slate-700 block mb-1">Tagline / Brief</label>
+            <input
+              type="text"
+              value={tagline}
+              onChange={e => setTagline(e.target.value)}
+              placeholder="e.g. 200 Total XL Pads"
+              className="w-full px-3.5 py-2 text-xs bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none transition-all shadow-xs"
+            />
+          </div>
+
+          {/* Product Image Upload Section */}
+          <div>
+            <label className="text-xs font-bold text-slate-700 block mb-1">
+              Product Image
+            </label>
+
+            {image ? (
+              <div className="relative flex items-center gap-4 p-3 bg-teal-50/50 border border-teal-200 rounded-xl">
+                <div className="w-16 h-16 bg-white rounded-lg border border-teal-100 flex items-center justify-center p-1 overflow-hidden shrink-0 shadow-xs">
+                  <img
+                    src={image}
+                    alt="Product Preview"
+                    className="w-full h-full object-contain rounded"
+                  />
+                </div>
+                <div className="flex-1 min-w-0">
+                  <p className="text-xs font-bold text-slate-800 truncate flex items-center gap-1.5">
+                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                    Image uploaded successfully
+                  </p>
+                  <p className="text-[11px] text-teal-600 font-medium">Ready for catalog and invoice display</p>
+                  <div className="flex items-center gap-2 mt-2">
+                    <label className="text-[11px] font-bold text-teal-700 bg-white px-2.5 py-1 rounded-lg border border-teal-300 hover:bg-teal-50 cursor-pointer shadow-2xs transition-colors">
+                      Change Image
+                      <input
+                        type="file"
+                        accept="image/*"
+                        onChange={handleFileChange}
+                        className="hidden"
+                      />
+                    </label>
+                    <button
+                      type="button"
+                      onClick={() => setImage('')}
+                      className="text-[11px] font-bold text-rose-600 hover:text-rose-700 flex items-center gap-1 cursor-pointer transition-colors"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                      Remove
+                    </button>
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <div
+                onDragOver={(e) => e.preventDefault()}
+                onDrop={handleDrop}
+                className="border-2 border-dashed border-slate-300 hover:border-teal-500 rounded-xl p-4 text-center transition-colors bg-slate-50/60 hover:bg-teal-50/20 group"
+              >
+                <div className="flex flex-col items-center justify-center gap-1.5">
+                  <div className="w-10 h-10 rounded-full bg-teal-50 text-teal-600 flex items-center justify-center group-hover:scale-105 transition-transform">
+                    <UploadCloud className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <label className="text-xs font-bold text-teal-700 hover:underline cursor-pointer">
+                      Click to upload product image
+                      <input
+                        type="file"
+                        accept="image/*"
+                        onChange={handleFileChange}
+                        className="hidden"
+                      />
+                    </label>
+                    <span className="text-xs text-slate-500"> or drag and drop</span>
+                  </div>
+                  <p className="text-[10px] text-slate-400">PNG, JPG, WEBP up to 5MB</p>
+                </div>
+              </div>
+            )}
+
+            {imageError && (
+              <p className="text-[11px] text-rose-600 font-medium mt-1">{imageError}</p>
+            )}
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="text-xs font-bold text-slate-700 block mb-1">DP Price (₹) *</label>
+              <input
+                type="number"
+                min={1}
+                value={price}
+                onChange={e => { setPrice(Number(e.target.value)); setFieldErrors(prev => ({ ...prev, price: '' })); }}
+                className={`w-full px-3.5 py-2 text-xs border rounded-xl focus:bg-white focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none transition-all shadow-xs ${fieldErrors.price ? 'border-rose-500 bg-rose-50/40' : 'border-slate-300 bg-slate-50'}`}
+              />
+              {fieldErrors.price && <p className="text-[11px] font-semibold text-rose-600 mt-1">{fieldErrors.price}</p>}
+            </div>
+            <div>
+              <label className="text-xs font-bold text-slate-700 block mb-1">MRP (₹) *</label>
+              <input
+                type="number"
+                min={1}
+                value={mrp}
+                onChange={e => { setMrp(Number(e.target.value)); setFieldErrors(prev => ({ ...prev, mrp: '' })); }}
+                className={`w-full px-3.5 py-2 text-xs border rounded-xl focus:bg-white focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none transition-all shadow-xs ${fieldErrors.mrp ? 'border-rose-500 bg-rose-50/40' : 'border-slate-300 bg-slate-50'}`}
+              />
+              {fieldErrors.mrp && <p className="text-[11px] font-semibold text-rose-600 mt-1">{fieldErrors.mrp}</p>}
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="text-xs font-bold text-slate-700 block mb-1">Pack Count:</label>
+              <input
+                type="number"
+                value={packCount}
+                onChange={e => setPackCount(Number(e.target.value))}
+                className="w-full px-3.5 py-2 text-xs bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none transition-all shadow-xs"
+              />
+            </div>
+            <div>
+              <label className="text-xs font-bold text-slate-700 block mb-1">Pad Count:</label>
+              <input
+                type="number"
+                value={padCount}
+                onChange={e => setPadCount(Number(e.target.value))}
+                className="w-full px-3.5 py-2 text-xs bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none transition-all shadow-xs"
+              />
+            </div>
+          </div>
+
+          <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-200">
+            <button
+              type="button"
+              onClick={onClose}
+              className="px-4 py-2 text-xs font-bold text-slate-600 hover:bg-slate-100 rounded-xl border border-slate-300 cursor-pointer shadow-xs transition-colors"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              disabled={isUploadingImage || isSubmitting}
+              className="inline-flex items-center gap-2 px-5 py-2.5 text-xs font-bold bg-gradient-to-r from-[#04433d] to-[#0d9488] hover:from-[#032e29] hover:to-[#0f766e] text-white rounded-xl shadow-md transition-all cursor-pointer disabled:opacity-60"
+            >
+              {(isUploadingImage || isSubmitting) && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+              <span>
+                {isUploadingImage
+                  ? 'Uploading Image...'
+                  : isSubmitting
+                    ? 'Saving Product...'
+                    : 'Save Product to Catalog'}
+              </span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+};
+
+// ==================== ASSOCIATE DETAIL MODAL ====================
+export const AssociateDetailModal: React.FC<{
+  associate: Associate | null;
+  onClose: () => void;
+}> = ({ associate, onClose }) => {
+  const {
+    getAssociateById,
+    updateAssociate,
+    updateAssociateStatus,
+    toggleAssociateActivation,
+    isAssociateEditMode,
+    setIsAssociateEditMode,
+    t
+  } = useAdmin();
+
+  const [isEditing, setIsEditing] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
+  const [isFetchingProfile, setIsFetchingProfile] = useState(false);
+  const [showEditPassword, setShowEditPassword] = useState(true);
+  const [editError, setEditError] = useState<string | null>(null);
+  const [editFieldErrors, setEditFieldErrors] = useState<Record<string, string>>({});
+
+  const [editForm, setEditForm] = useState({
+    name: '',
+    phone: '',
+    email: '',
+    password: '',
+    city: '',
+    state: '',
+    gender: 'Female',
+    pan: '',
+    bankName: '',
+    account: '',
+    ifsc: '',
+    upi: ''
+  });
+
+  useEffect(() => {
+    setIsEditing(isAssociateEditMode);
+    setShowEditPassword(true);
+    setEditFieldErrors({});
+    setEditError(null);
+    if (!associate) return;
+
+    setEditForm({
+      name: associate.name || '',
+      phone: associate.phone || '',
+      email: associate.email || '',
+      password: associate.password || '',
+      city: associate.city || '',
+      state: associate.state || '',
+      gender: associate.gender || 'Female',
+      pan: associate.pan || '',
+      bankName: associate.bankDetails?.bankName || '',
+      account: associate.bankDetails?.account || '',
+      ifsc: associate.bankDetails?.ifsc || '',
+      upi: associate.bankDetails?.upi || ''
+    });
+
+    // Hydrate single user profile from GET /api/admin/members/:id
+    let cancelled = false;
+    setIsFetchingProfile(true);
+    getAssociateById(associate.dbId ?? associate.referralCode ?? associate.id)
+      .then(fresh => {
+        if (!cancelled && fresh) {
+          setEditForm({
+            name: fresh.name || '',
+            phone: fresh.phone || '',
+            email: fresh.email || '',
+            password: fresh.password || associate.password || '',
+            city: fresh.city || '',
+            state: fresh.state || '',
+            gender: fresh.gender || 'Female',
+            pan: fresh.pan || '',
+            bankName: fresh.bankDetails?.bankName || '',
+            account: fresh.bankDetails?.account || '',
+            ifsc: fresh.bankDetails?.ifsc || '',
+            upi: fresh.bankDetails?.upi || ''
+          });
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setIsFetchingProfile(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [associate?.id, isAssociateEditMode]);
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !isSaving) onClose();
+    };
+    if (associate) window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [associate, onClose, isSaving]);
+
+  if (!associate) return null;
+
+  const handleSaveProfile = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (isSaving) return;
+    const validationError = validateAssociateFields(
+      {
+        name: editForm.name,
+        phone: editForm.phone,
+        email: editForm.email,
+        password: editForm.password,
+        pan: editForm.pan,
+        ifsc: editForm.ifsc,
+        requireEmail: false,
+        requirePassword: false,
+      },
+      t
+    );
+    const firstErr = Object.values(validationError)[0];
+    if (firstErr) {
+      setEditFieldErrors(validationError);
+      setEditError(null);
+      return;
+    }
+    setEditFieldErrors({});
+    setEditError(null);
+    setIsSaving(true);
+    try {
+      const ok = await updateAssociate(associate.id, {
+        name: editForm.name.trim(),
+        phone: editForm.phone.trim(),
+        email: editForm.email.trim(),
+        ...(editForm.password.trim() ? { password: editForm.password.trim() } : {}),
+        city: editForm.city.trim(),
+        state: editForm.state.trim(),
+        gender: editForm.gender,
+        pan: editForm.pan.trim().toUpperCase(),
+        bankDetails: {
+          bankName: editForm.bankName.trim(),
+          account: editForm.account.trim(),
+          ifsc: editForm.ifsc.trim().toUpperCase(),
+          holderName: editForm.name.trim(),
+          ...(editForm.upi.trim() ? { upi: editForm.upi.trim() } : {})
+        }
+      });
+      if (ok) {
+        onClose();
+      }
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  const currentAccountStatus =
+    (associate.status || (associate.isActivated ? 'ACTIVE' : 'INACTIVE')).toUpperCase();
+
+  return (
+    <div
+      className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center z-50 p-3 sm:p-4 overflow-hidden"
+      onClick={(e) => {
+        if (e.target === e.currentTarget && !isSaving) onClose();
+      }}
+    >
+      <div
+        className="bg-white rounded-3xl w-full max-w-5xl max-h-[92vh] flex flex-col shadow-2xl border border-slate-200/90 animate-in fade-in-50 zoom-in-95 overflow-hidden"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="shrink-0 px-5 sm:px-7 py-4 bg-gradient-to-r from-[#022420] via-[#04433d] to-[#022e28] text-white flex items-center justify-between gap-3">
+          <div>
+            <div className="flex items-center gap-2.5 flex-wrap">
+              <h3 className="font-black text-white text-base sm:text-lg tracking-tight">
+                {associate.name}
+              </h3>
+              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-white/15 text-teal-100 border border-white/25">
+                {((associate.directCount || 0) === 0 && (associate.teamSize || 0) === 0) ||
+                !associate.rank ||
+                associate.rank === 'Registered Associate'
+                  ? 'Unranked'
+                  : associate.rank}
+              </span>
+              {isFetchingProfile && (
+                <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-teal-200">
+                  <Loader2 className="w-3 h-3 animate-spin" />
+                  Syncing...
+                </span>
+              )}
+            </div>
+            <p className="text-[11px] text-teal-100/80 font-medium mt-0.5">
+              {isEditing ? 'Edit Associate Profile' : 'Associate Information'} • SS HEALTHCARE • SKYFEE™
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => !isSaving && onClose()}
+            className="p-2 text-teal-200/80 hover:text-white hover:bg-white/10 rounded-xl cursor-pointer transition-colors"
+            aria-label="Close modal"
+          >
+            <X className="w-5 h-5" />
+          </button>
+        </div>
+
+        <div className="overflow-y-auto flex-1">
+          {isEditing ? (
+            <form onSubmit={handleSaveProfile} noValidate className="bg-white p-6 sm:p-8 space-y-6">
+              {editError && (
+                <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold flex items-center gap-2">
+                  <AlertTriangle className="w-4 h-4 shrink-0" />
+                  <span>{editError}</span>
+                </div>
+              )}
+
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-x-8 gap-y-5 items-start">
+                {/* LEFT COLUMN: 1. Personal Details + 2. Account Security */}
+                <div className="space-y-5">
+                  {/* 1. PERSONAL DETAILS */}
+                  <div className="space-y-3.5">
+                    <div className="flex items-center gap-2">
+                      <span className="w-5 h-5 rounded-full bg-[#04433d] text-white text-[11px] font-black flex items-center justify-center shrink-0">
+                        1
+                      </span>
+                      <span className="text-xs font-extrabold text-slate-900 uppercase tracking-wider">
+                        Personal Details
+                      </span>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <div>
+                        <label className="text-xs font-bold text-slate-700 block mb-1.5">Full Name *</label>
+                        <div className="relative">
+                          <User className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                          <input
+                            type="text"
+                            value={editForm.name}
+                            onChange={e => { setEditForm({ ...editForm, name: e.target.value }); setEditFieldErrors(prev => ({ ...prev, name: '' })); }}
+                            placeholder="e.g. Ananya Sen"
+                            className={`w-full pl-8 pr-3 py-2.5 text-xs border rounded-xl focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none ${editFieldErrors.name ? 'border-rose-500 bg-rose-50/40' : 'border-slate-300 bg-white'}`}
+                          />
+                        </div>
+                        {editFieldErrors.name && <p className="text-[11px] font-semibold text-rose-600 mt-1">{editFieldErrors.name}</p>}
+                      </div>
+                      <div>
+                        <label className="text-xs font-bold text-slate-700 block mb-1.5">Phone *</label>
+                        <div className="relative">
+                          <Phone className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                          <input
+                            type="text"
+                            value={editForm.phone}
+                            onChange={e => { setEditForm({ ...editForm, phone: e.target.value }); setEditFieldErrors(prev => ({ ...prev, phone: '' })); }}
+                            placeholder="e.g. 9876543210"
+                            className={`w-full pl-8 pr-3 py-2.5 text-xs border rounded-xl focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none ${editFieldErrors.phone ? 'border-rose-500 bg-rose-50/40' : 'border-slate-300 bg-white'}`}
+                          />
+                        </div>
+                        {editFieldErrors.phone && <p className="text-[11px] font-semibold text-rose-600 mt-1">{editFieldErrors.phone}</p>}
+                      </div>
+                      <div>
+                        <label className="text-xs font-bold text-slate-700 block mb-1.5">Email</label>
+                        <div className="relative">
+                          <Mail className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                          <input
+                            type="email"
+                            value={editForm.email}
+                            onChange={e => { setEditForm({ ...editForm, email: e.target.value }); setEditFieldErrors(prev => ({ ...prev, email: '' })); }}
+                            placeholder="e.g. associate@example.com"
+                            className={`w-full pl-8 pr-3 py-2.5 text-xs border rounded-xl focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none ${editFieldErrors.email ? 'border-rose-500 bg-rose-50/40' : 'border-slate-300 bg-white'}`}
+                          />
+                        </div>
+                        {editFieldErrors.email && <p className="text-[11px] font-semibold text-rose-600 mt-1">{editFieldErrors.email}</p>}
+                      </div>
+                      <div>
+                        <label className="text-xs font-bold text-slate-700 block mb-1.5">Gender</label>
+                        <select
+                          value={editForm.gender}
+                          onChange={e => setEditForm({ ...editForm, gender: e.target.value })}
+                          className="w-full px-3.5 py-2.5 text-xs font-semibold bg-white border border-slate-300 rounded-xl focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none cursor-pointer"
+                        >
+                          <option value="Female">Female</option>
+                          <option value="Male">Male</option>
+                          <option value="Other">Other</option>
+                        </select>
+                      </div>
+                      <div>
+                        <label className="text-xs font-bold text-slate-700 block mb-1.5">City</label>
+                        <input
+                          type="text"
+                          value={editForm.city}
+                          onChange={e => setEditForm({ ...editForm, city: e.target.value })}
+                          placeholder="e.g. New Delhi"
+                          className="w-full px-3.5 py-2.5 text-xs bg-white border border-slate-300 rounded-xl focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none"
+                        />
+                      </div>
+                      <div>
+                        <label className="text-xs font-bold text-slate-700 block mb-1.5">State</label>
+                        <input
+                          type="text"
+                          value={editForm.state}
+                          onChange={e => setEditForm({ ...editForm, state: e.target.value })}
+                          placeholder="e.g. Delhi NCR"
+                          className="w-full px-3.5 py-2.5 text-xs bg-white border border-slate-300 rounded-xl focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none"
+                        />
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* 2. ACCOUNT SECURITY (PASSWORD) */}
+                  <div className="space-y-3.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-2">
+                        <span className="w-5 h-5 rounded-full bg-[#04433d] text-white text-[11px] font-black flex items-center justify-center shrink-0">
+                          2
+                        </span>
+                        <span className="text-xs font-extrabold text-slate-900 uppercase tracking-wider">
+                          Account Security (Update Password)
+                        </span>
+                      </div>
+                      <span className="font-mono text-[10px] font-bold text-[#04433d] bg-teal-50 px-2.5 py-0.5 rounded-full border border-teal-200">
+                        ID: {associate.id}
+                      </span>
+                    </div>
+
+                    <div className="p-4 sm:p-5 bg-slate-50/70 rounded-2xl border border-slate-200/80 space-y-2">
+                      <label className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+                        <KeyRound className="w-3.5 h-3.5 text-[#0d9488]" />
+                        <span>Password</span>
+                      </label>
+                      <div className="relative">
+                        <Lock className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                        <input
+                          type={showEditPassword ? 'text' : 'password'}
+                          value={editForm.password}
+                          onChange={e => { setEditForm({ ...editForm, password: e.target.value }); setEditFieldErrors(prev => ({ ...prev, password: '' })); }}
+                          placeholder="Enter new password to change (leave blank to keep current)"
+                          className={`w-full pl-8 pr-9 py-2.5 text-xs border rounded-xl focus:outline-none focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 ${editFieldErrors.password ? 'border-rose-500 bg-rose-50/40' : 'border-slate-300 bg-white'}`}
+                        />
+                        <button
+                          type="button"
+                          onClick={() => setShowEditPassword(prev => !prev)}
+                          className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer"
+                          title={showEditPassword ? 'Hide password' : 'Show password'}
+                        >
+                          {showEditPassword ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+                        </button>
+                      </div>
+                      {editFieldErrors.password && <p className="text-[11px] font-semibold text-rose-600 mt-1">{editFieldErrors.password}</p>}
+                    </div>
+                  </div>
+                </div>
+
+                {/* RIGHT COLUMN: 3. PAN Card Details + 4. Bank & Payout Details */}
+                <div className="space-y-5">
+                  {/* 3. PAN CARD DETAILS */}
+                  <div className="space-y-3.5">
+                    <div className="flex items-center gap-2">
+                      <span className="w-5 h-5 rounded-full bg-[#04433d] text-white text-[11px] font-black flex items-center justify-center shrink-0">
+                        3
+                      </span>
+                      <span className="text-xs font-extrabold text-slate-900 uppercase tracking-wider">
+                        PAN Card Details
+                      </span>
+                    </div>
+
+                    <div className="p-4 sm:p-5 bg-slate-50/70 rounded-2xl border border-slate-200/80">
+                      <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3">
+                        <label className="text-xs font-bold text-slate-700 flex items-center gap-1.5 whitespace-nowrap">
+                          <CreditCard className="w-4 h-4 text-[#0d9488]" />
+                          <span>PAN Number</span>
+                        </label>
+                        <input
+                          type="text"
+                          value={editForm.pan}
+                          onChange={e => { setEditForm({ ...editForm, pan: e.target.value.toUpperCase() }); setEditFieldErrors(prev => ({ ...prev, pan: '' })); }}
+                          placeholder="e.g. ABCDE1234F"
+                          className={`flex-1 px-3.5 py-2.5 text-xs font-mono border rounded-xl focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none uppercase ${editFieldErrors.pan ? 'border-rose-500 bg-rose-50/40' : 'border-slate-300 bg-white'}`}
+                        />
+                      </div>
+                      {editFieldErrors.pan && <p className="text-[11px] font-semibold text-rose-600 mt-1">{editFieldErrors.pan}</p>}
+                    </div>
+                  </div>
+
+                  {/* 4. BANK & PAYOUT DETAILS */}
+                  <div className="space-y-3.5">
+                    <div className="flex items-center gap-2">
+                      <span className="w-5 h-5 rounded-full bg-[#04433d] text-white text-[11px] font-black flex items-center justify-center shrink-0">
+                        4
+                      </span>
+                      <span className="text-xs font-extrabold text-slate-900 uppercase tracking-wider">
+                        Bank &amp; Payout Details
+                      </span>
+                    </div>
+
+                    <div className="p-4 sm:p-5 bg-slate-50/70 rounded-2xl border border-slate-200/80 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <div>
+                        <label className="text-xs font-bold text-slate-700 block mb-1.5">Bank Name</label>
+                        <input
+                          type="text"
+                          value={editForm.bankName}
+                          onChange={e => setEditForm({ ...editForm, bankName: e.target.value })}
+                          placeholder="e.g. State Bank of India"
+                          className="w-full px-3.5 py-2.5 text-xs bg-white border border-slate-300 rounded-xl focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none"
+                        />
+                      </div>
+                      <div>
+                        <label className="text-xs font-bold text-slate-700 block mb-1.5">Account Number</label>
+                        <input
+                          type="text"
+                          value={editForm.account}
+                          onChange={e => setEditForm({ ...editForm, account: e.target.value })}
+                          placeholder="e.g. 123456789012"
+                          className="w-full px-3.5 py-2.5 text-xs font-mono bg-white border border-slate-300 rounded-xl focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none"
+                        />
+                      </div>
+                      <div>
+                        <label className="text-xs font-bold text-slate-700 block mb-1.5">IFSC Code</label>
+                        <input
+                          type="text"
+                          value={editForm.ifsc}
+                          onChange={e => { setEditForm({ ...editForm, ifsc: e.target.value.toUpperCase() }); setEditFieldErrors(prev => ({ ...prev, ifsc: '' })); }}
+                          placeholder="e.g. SBIN0001234"
+                          className={`w-full px-3.5 py-2.5 text-xs font-mono border rounded-xl focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none uppercase ${editFieldErrors.ifsc ? 'border-rose-500 bg-rose-50/40' : 'border-slate-300 bg-white'}`}
+                        />
+                        {editFieldErrors.ifsc && <p className="text-[11px] font-semibold text-rose-600 mt-1">{editFieldErrors.ifsc}</p>}
+                      </div>
+                      <div>
+                        <label className="text-xs font-bold text-slate-700 block mb-1.5">UPI ID</label>
+                        <input
+                          type="text"
+                          value={editForm.upi}
+                          onChange={e => setEditForm({ ...editForm, upi: e.target.value })}
+                          placeholder="e.g. name@upi"
+                          className="w-full px-3.5 py-2.5 text-xs font-mono bg-white border border-slate-300 rounded-xl focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none"
+                        />
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* 5. ACCOUNT STATUS */}
+                  <div className="space-y-3.5">
+                    <div className="flex items-center gap-2">
+                      <span className="w-5 h-5 rounded-full bg-[#04433d] text-white text-[11px] font-black flex items-center justify-center shrink-0">
+                        5
+                      </span>
+                      <span className="text-xs font-extrabold text-slate-900 uppercase tracking-wider">
+                        Account Status
+                      </span>
+                    </div>
+
+                    <div className="p-4 sm:p-5 bg-slate-50/70 rounded-2xl border border-slate-200/80 flex items-center justify-between gap-3">
+                      <span className="text-xs font-bold text-slate-700">Account Status:</span>
+                      {(() => {
+                        const isActive = Boolean(associate.isActivated || currentAccountStatus === 'ACTIVE');
+                        return (
+                          <button
+                            type="button"
+                            role="switch"
+                            aria-checked={isActive}
+                            onClick={() => toggleAssociateActivation(associate.id)}
+                            className="inline-flex items-center gap-2.5 cursor-pointer group"
+                          >
+                            <span
+                              className={`text-xs font-extrabold ${
+                                isActive ? 'text-emerald-700' : 'text-rose-600'
+                              }`}
+                            >
+                              {isActive ? 'Active' : 'Inactive'}
+                            </span>
+                            <span
+                              className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors ${
+                                isActive ? 'bg-emerald-600' : 'bg-slate-300'
+                              }`}
+                            >
+                              <span
+                                className={`inline-block h-4 w-4 transform rounded-full bg-white shadow-xs transition-transform ${
+                                  isActive ? 'translate-x-6' : 'translate-x-1'
+                                }`}
+                              />
+                            </span>
+                          </button>
+                        );
+                      })()}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-200">
+                <button
+                  type="button"
+                  onClick={() => !isSaving && onClose()}
+                  disabled={isSaving}
+                  className="px-5 py-2.5 text-xs font-bold text-slate-600 hover:bg-slate-100 rounded-xl border border-slate-300 cursor-pointer shadow-xs transition-colors disabled:opacity-50"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={isSaving}
+                  className="px-6 py-2.5 text-xs font-bold bg-gradient-to-r from-[#04433d] to-[#0d9488] hover:from-[#032e29] hover:to-[#0f766e] text-white rounded-xl shadow-md transition-all cursor-pointer disabled:opacity-60"
+                >
+                  {isSaving ? 'Saving...' : 'Save Changes'}
+                </button>
+              </div>
+            </form>
+          ) : (
+            <div className="bg-white p-6 sm:p-8 text-xs">
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-x-8 gap-y-5 items-start">
+                {/* LEFT COLUMN: 1. Personal Details + 2. Account Security */}
+                <div className="space-y-5">
+                  {/* 1. Personal Details */}
+                  <div className="space-y-3">
+                    <div className="flex items-center gap-2">
+                      <span className="w-5 h-5 rounded-full bg-[#04433d] text-white text-[11px] font-black flex items-center justify-center shrink-0">
+                        1
+                      </span>
+                      <span className="text-xs font-extrabold text-slate-900 uppercase tracking-wider">
+                        Personal Details
+                      </span>
+                    </div>
+                    <div className="p-4 sm:p-5 bg-slate-50/70 rounded-2xl border border-slate-200/80 space-y-2">
+                      <div className="flex justify-between">
+                        <span className="text-slate-500">Full Name:</span>
+                        <strong className="text-slate-800">{associate.name || 'N/A'}</strong>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-slate-500">Phone:</span>
+                        <strong className="text-slate-800 font-mono">{associate.phone || 'N/A'}</strong>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-slate-500">Email:</span>
+                        <strong className="text-slate-800">{associate.email || 'N/A'}</strong>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-slate-500">Gender:</span>
+                        <strong className="text-slate-800">{associate.gender || 'N/A'}</strong>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-slate-500">City:</span>
+                        <strong className="text-slate-800">{associate.city || 'N/A'}</strong>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-slate-500">State:</span>
+                        <strong className="text-slate-800">{associate.state || 'N/A'}</strong>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-slate-500">Joined Date:</span>
+                        <strong className="text-slate-800">{associate.joinedDate || 'N/A'}</strong>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-slate-500">Sponsor:</span>
+                        <strong className="text-slate-800">
+                          {associate.sponsorName || 'N/A'}{associate.sponsorId ? ` (${associate.sponsorId})` : ''}
+                        </strong>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* 2. Account Security */}
+                  <div className="space-y-3">
+                    <div className="flex items-center gap-2">
+                      <span className="w-5 h-5 rounded-full bg-[#04433d] text-white text-[11px] font-black flex items-center justify-center shrink-0">
+                        2
+                      </span>
+                      <span className="text-xs font-extrabold text-slate-900 uppercase tracking-wider">
+                        Account Security
+                      </span>
+                    </div>
+                    <div className="p-4 sm:p-5 bg-slate-50/70 rounded-2xl border border-slate-200/80 space-y-2">
+                      <div className="flex justify-between">
+                        <span className="text-slate-500">User ID:</span>
+                        <strong className="font-mono text-[#04433d]">{associate.id}</strong>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-slate-500">Password:</span>
+                        <strong className="font-mono text-slate-800">{associate.password || '••••••••'}</strong>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* RIGHT COLUMN: 3. PAN Card Details + 4. Bank & Payout Details + 5. Account Status */}
+                <div className="space-y-5">
+                  {/* 3. PAN Card Details */}
+                  <div className="space-y-3">
+                    <div className="flex items-center gap-2">
+                      <span className="w-5 h-5 rounded-full bg-[#04433d] text-white text-[11px] font-black flex items-center justify-center shrink-0">
+                        3
+                      </span>
+                      <span className="text-xs font-extrabold text-slate-900 uppercase tracking-wider">
+                        PAN Card Details
+                      </span>
+                    </div>
+                    <div className="p-4 sm:p-5 bg-slate-50/70 rounded-2xl border border-slate-200/80">
+                      <div className="flex justify-between">
+                        <span className="text-slate-500">PAN Number:</span>
+                        <strong className="font-mono text-slate-800">{associate.pan || 'N/A'}</strong>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* 4. Bank & Payout Details */}
+                  <div className="space-y-3">
+                    <div className="flex items-center gap-2">
+                      <span className="w-5 h-5 rounded-full bg-[#04433d] text-white text-[11px] font-black flex items-center justify-center shrink-0">
+                        4
+                      </span>
+                      <span className="text-xs font-extrabold text-slate-900 uppercase tracking-wider">
+                        Bank &amp; Payout Details
+                      </span>
+                    </div>
+                    <div className="p-4 sm:p-5 bg-slate-50/70 rounded-2xl border border-slate-200/80 space-y-2">
+                      <div className="flex justify-between">
+                        <span className="text-slate-500">Bank Name:</span>
+                        <strong className="text-slate-800">{associate.bankDetails?.bankName || 'N/A'}</strong>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-slate-500">Account Number:</span>
+                        <strong className="font-mono text-slate-800">{associate.bankDetails?.account || 'N/A'}</strong>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-slate-500">IFSC Code:</span>
+                        <strong className="font-mono text-slate-800">{associate.bankDetails?.ifsc || 'N/A'}</strong>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-slate-500">UPI ID:</span>
+                        <strong className="font-mono text-teal-700">{associate.bankDetails?.upi || 'N/A'}</strong>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* 5. Account Status */}
+                  <div className="space-y-3">
+                    <div className="flex items-center gap-2">
+                      <span className="w-5 h-5 rounded-full bg-[#04433d] text-white text-[11px] font-black flex items-center justify-center shrink-0">
+                        5
+                      </span>
+                      <span className="text-xs font-extrabold text-slate-900 uppercase tracking-wider">
+                        Account Status
+                      </span>
+                    </div>
+                    <div className="p-4 sm:p-5 bg-slate-50/70 rounded-2xl border border-slate-200/80 flex items-center justify-between">
+                      <span className="text-slate-500">Account Status:</span>
+                      {Boolean(associate.isActivated || currentAccountStatus === 'ACTIVE') ? (
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                          Active
+                        </span>
+                      ) : (
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-rose-50 text-rose-700 border border-rose-200">
+                          <span className="w-1.5 h-1.5 rounded-full bg-rose-500" />
+                          Inactive
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+
+        {!isEditing && (
+          <div className="shrink-0 px-6 sm:px-8 py-4 border-t border-slate-200 bg-white flex justify-end">
+            <button
+              type="button"
+              onClick={onClose}
+              className="px-5 py-2.5 text-xs font-bold bg-white hover:bg-slate-50 text-slate-700 rounded-xl border border-slate-300 cursor-pointer shadow-xs transition-colors"
+            >
+              Close
+            </button>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
