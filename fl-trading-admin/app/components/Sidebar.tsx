@@ -158,7 +158,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-1.5">
                   <span className="font-black text-white text-sm tracking-tight truncate">
-                    SS HEALTHCARE
+                    FL TRADING.CO
                   </span>
                   <span className="bg-[#14b8a6]/20 text-[#2dd4bf] text-[9px] font-extrabold px-1.5 py-0.5 rounded-full border border-[#2dd4bf]/40 shrink-0">
                     ADMIN
