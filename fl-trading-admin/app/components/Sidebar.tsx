@@ -135,17 +135,25 @@ export const Sidebar: React.FC<SidebarProps> = ({
           {isCollapsed ? (
             /* Collapsed Brand Emblem */
             <div
-              className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-[#14b8a6] to-[#04433d] flex items-center justify-center text-white shadow-lg shadow-teal-950/60 font-black text-lg tracking-wider border border-[#2dd4bf]/40 cursor-pointer"
-              title="SS Healthcare Admin"
+              className="w-10 h-10 rounded-2xl bg-white overflow-hidden flex items-center justify-center shadow-lg shadow-teal-950/60 border border-[#2dd4bf]/40 cursor-pointer"
+              title="Future Live Trading Admin"
               onClick={() => setIsCollapsed(false)}
             >
-              SS
+              <img
+                src="/flt-logo.jpg"
+                alt="Future Live Trading"
+                className="w-full h-full object-contain p-0.5"
+              />
             </div>
           ) : (
             /* Expanded Brand Header */
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-[#14b8a6] to-[#04433d] flex items-center justify-center text-white shadow-lg shadow-teal-950/60 font-black text-lg tracking-wider border border-[#2dd4bf]/40 shrink-0">
-                SS
+              <div className="w-10 h-10 rounded-2xl bg-white overflow-hidden flex items-center justify-center shadow-lg shadow-teal-950/60 border border-[#2dd4bf]/40 shrink-0">
+                <img
+                  src="/flt-logo.jpg"
+                  alt="Future Live Trading"
+                  className="w-full h-full object-contain p-0.5"
+                />
               </div>
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-1.5">

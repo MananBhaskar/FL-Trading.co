@@ -224,21 +224,17 @@ export const Navbar = () => {
                 }`}
               >
                 <div
-                  className={`w-full h-full rounded-[14px] flex items-center justify-center border ${
+                  className={`w-full h-full rounded-[14px] overflow-hidden flex items-center justify-center border bg-white ${
                     isAlertTheme
-                      ? 'bg-[#2a070b] border-rose-400/40'
-                      : 'bg-[#032420] border-[#2dd4bf]/40'
+                      ? 'border-rose-400/40'
+                      : 'border-[#2dd4bf]/40'
                   }`}
                 >
-                  <span
-                    className={`text-xs sm:text-sm font-black tracking-tighter bg-clip-text text-transparent ${
-                      isAlertTheme
-                        ? 'bg-gradient-to-tr from-white via-rose-200 to-rose-400'
-                        : 'bg-gradient-to-tr from-white via-[#99f6e4] to-[#2dd4bf]'
-                    }`}
-                  >
-                    {(companyInfo.name || 'SS').trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase()}
-                  </span>
+                  <img
+                    src="/flt-logo.jpg"
+                    alt={companyInfo.name || 'Future Live Trading'}
+                    className="w-full h-full object-contain p-0.5"
+                  />
                 </div>
               </div>
               

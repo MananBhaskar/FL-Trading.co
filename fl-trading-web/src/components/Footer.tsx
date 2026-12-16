@@ -66,11 +66,13 @@ export const Footer = () => {
               prefetch={false}
               className="inline-flex items-center gap-2.5 cursor-pointer select-none"
             >
-              <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-[#2dd4bf] to-[#044841] p-0.5 flex items-center justify-center">
-                <div className="w-full h-full bg-[#032420] rounded-[6px] flex items-center justify-center">
-                  <span className="text-xs font-black text-[#5eead4]">
-                    {(companyInfo.name || 'SS').trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase()}
-                  </span>
+              <div className="w-9 h-9 rounded-lg bg-gradient-to-br from-[#2dd4bf] to-[#044841] p-0.5 flex items-center justify-center shrink-0">
+                <div className="w-full h-full bg-white rounded-[6px] overflow-hidden flex items-center justify-center">
+                  <img
+                    src="/flt-logo.jpg"
+                    alt={companyInfo.name || 'Future Live Trading'}
+                    className="w-full h-full object-contain p-0.5"
+                  />
                 </div>
               </div>
               <div className="flex items-center gap-2">
