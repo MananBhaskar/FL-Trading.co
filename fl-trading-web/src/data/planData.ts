@@ -1,7 +1,7 @@
 // Official Business Opportunity Plan Data for SS HEALTHCARE
 
 export const COMPANY_INFO = {
-  name: "SS Healthcare",
+  name: "FL Trading.co",
   tagline: "Empowering Freshers • Elevating Hygiene",
   productBrand: "Skyfee™",
   productSubtitle: "Pure comfort for your sensitive days",
