@@ -148,11 +148,11 @@ export const Sidebar: React.FC<SidebarProps> = ({
           ) : (
             /* Expanded Brand Header */
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-2xl bg-white overflow-hidden flex items-center justify-center shadow-lg shadow-teal-950/60 border border-[#2dd4bf]/40 shrink-0">
+              <div className="w-12 h-12 rounded-2xl bg-white overflow-hidden flex items-center justify-center shadow-lg shadow-teal-950/60 border border-[#2dd4bf]/40 shrink-0">
                 <img
                   src="/flt-logo.jpg"
                   alt="Future Live Trading"
-                  className="w-full h-full object-contain p-0.5"
+                  className="w-full h-full object-contain"
                 />
               </div>
               <div className="min-w-0 flex-1">

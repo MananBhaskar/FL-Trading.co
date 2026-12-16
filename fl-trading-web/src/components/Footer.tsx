@@ -66,12 +66,12 @@ export const Footer = () => {
               prefetch={false}
               className="inline-flex items-center gap-2.5 cursor-pointer select-none"
             >
-              <div className="w-9 h-9 rounded-lg bg-gradient-to-br from-[#2dd4bf] to-[#044841] p-0.5 flex items-center justify-center shrink-0">
-                <div className="w-full h-full bg-white rounded-[6px] overflow-hidden flex items-center justify-center">
+              <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-[#2dd4bf] to-[#044841] p-0.5 flex items-center justify-center shrink-0">
+                <div className="w-full h-full bg-white rounded-[10px] overflow-hidden flex items-center justify-center">
                   <img
                     src="/flt-logo.jpg"
                     alt={companyInfo.name || 'Future Live Trading'}
-                    className="w-full h-full object-contain p-0.5"
+                    className="w-full h-full object-contain"
                   />
                 </div>
               </div>

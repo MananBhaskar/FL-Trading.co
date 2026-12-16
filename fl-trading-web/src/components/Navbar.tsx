@@ -217,7 +217,7 @@ export const Navbar = () => {
               title={`${companyInfo.name} Home`}
             >
               <div
-                className={`w-10 h-10 sm:w-11 sm:h-11 rounded-2xl p-0.5 shadow-lg group-hover:scale-105 transition-all shrink-0 ${
+                className={`w-12 h-12 sm:w-13 sm:h-13 rounded-2xl p-0.5 shadow-lg group-hover:scale-105 transition-all shrink-0 ${
                   isAlertTheme
                     ? 'bg-gradient-to-br from-rose-400 via-rose-600 to-red-900 shadow-rose-950/60'
                     : 'bg-gradient-to-br from-[#2dd4bf] via-[#0d9488] to-[#044841] shadow-teal-950/60'
