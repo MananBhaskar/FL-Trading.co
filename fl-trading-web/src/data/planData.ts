@@ -5,14 +5,12 @@ export const COMPANY_INFO = {
   tagline: "Empowering Freshers • Elevating Hygiene",
   productBrand: "Skyfee™",
   productSubtitle: "Pure comfort for your sensitive days",
-  gstNumber: "07AAGCS1982Q1Z5",
-  cin: "U85100DL2024PTC392811",
   isoNumber: "IS 5405:2019 Certified",
-  supportEmail: "support@sshealthcare.in",
-  supportPhone: "+91 98765 43210",
-  address: "SS Healthcare Towers, Plot 42, Cyber Park, Sector 62, Noida, NCR, India - 201309",
-  closingSchedule: "Every Sunday at 12:00 AM (Midnight) IST (Asia/Kolkata, UTC+05:30)",
-  withdrawalWindow: "Anytime Claims 24/7 (Admin Approval • Direct Bank NEFT/IMPS/UPI)"
+  supportEmail: "support@fltrading.in",
+  supportPhone: "+91 6284834343",
+  address: "New Delhi, India",
+  closingSchedule: "Every Sunday at 12:00 AM (Midnight)",
+  withdrawalWindow: "Anytime Claims 24/7 (Direct Bank NEFT/IMPS/UPI)"
 };
 
 export const RANKS_DATA = [
@@ -134,95 +132,73 @@ export const FAST_TRACK_REWARDS = [
   {
     month: "Month 1",
     milestone: "5 Direct Joinings (Star)",
-    reward: "1 Sanitary Pad Pack (First-Time 5 Directs Bonus Stock)",
-    secondaryBonus: "+ 14-Pack Fresher Milestone Bonus",
+    reward: "1 Sanitary Pad Pack",
     category: "Product Stock",
     image: "/skyfee-product.jpg",
-    value: "₹250",
-    status: "Achieved",
-    badge: "Completed"
+    status: "Locked",
+    badge: "Level 1 Unlock"
   },
   {
     month: "Month 2",
     milestone: "5 Star Leaders (Silver)",
-    reward: "2 Sanitary Pad Packs Bonus Stock",
-    secondaryBonus: "Official Silver Associate Certificate",
+    reward: "2 Sanitary Pad Packs",
     category: "Product Stock",
     image: "/skyfee-product.jpg",
-    value: "₹500",
-    status: "Unlocked",
-    badge: "Claimed"
+    status: "Locked",
+    badge: "Level 2 Unlock"
   },
   {
     month: "Month 3",
     milestone: "5 Silver Leaders (Gold)",
-    reward: "Premium Dinner Set (Opale 32-Piece Collection)",
-    secondaryBonus: "Stage Recognition at Regional Summit",
+    reward: "Premium Dinner Set",
     category: "Home & Living",
     image: "/dinner-set.jpg",
-    value: "₹4,999",
-    status: "In Progress",
-    progress: 72,
-    badge: "90/125 Active"
+    status: "Locked",
+    badge: "Level 3 Unlock"
   },
   {
     month: "Month 4",
     milestone: "5 Gold Leaders (Ruby)",
-    reward: "Convection Microwave Oven (28L Digital)",
-    secondaryBonus: "Plus Kasauli & Shimla Luxury Tour",
+    reward: "Convection Microwave Oven",
     category: "Home Appliances",
-    image: "https://images.unsplash.com/photo-1574269909862-7e1d70bb8078?auto=format&fit=crop&w=600&q=80",
-    value: "₹14,990",
+    image: "/microwave.jpg",
     status: "Locked",
-    progress: 25,
     badge: "Level 4 Unlock"
   },
   {
     month: "Month 5",
     milestone: "5 Ruby Leaders (Platinum)",
-    reward: "Brand-New Smartphone (5G Dual Camera 128GB)",
-    secondaryBonus: "Plus Manali 2N/3D Tour",
+    reward: "Brand-New Smartphone",
     category: "Electronics",
-    image: "https://images.unsplash.com/photo-1598327105666-5b89351aff97?auto=format&fit=crop&w=600&q=80",
-    value: "₹24,999",
+    image: "/smartphone.jpg",
     status: "Locked",
-    progress: 10,
     badge: "Level 5 Unlock"
   },
   {
     month: "Month 6",
     milestone: "5 Platinum Leaders (Diamond)",
-    reward: "Honda Activa Scooter (Brand New On-Road)",
-    secondaryBonus: "Plus Goa 6N/7D Holiday",
+    reward: "Honda Activa Scooter",
     category: "Two-Wheeler",
-    image: "https://images.unsplash.com/photo-1558981403-c5f9899a28bc?auto=format&fit=crop&w=600&q=80",
-    value: "₹88,000",
+    image: "activa.png",
     status: "Locked",
-    progress: 0,
     badge: "Level 6 Unlock"
   },
   {
     month: "Month 7",
     milestone: "5 Diamond Leaders (Crown)",
-    reward: "Maruti Suzuki Swift Car (LXi/VXi Model)",
-    secondaryBonus: "Plus Singapore & Malaysia 6N/7D International Trip",
+    reward: "Maruti Suzuki Swift Car",
     category: "Four-Wheeler Car",
-    image: "https://images.unsplash.com/photo-1549399542-7e3f8b79c341?auto=format&fit=crop&w=600&q=80",
-    value: "₹6,80,000",
+    image: "/swift.jpg",
     status: "Locked",
-    progress: 0,
     badge: "Level 7 Unlock"
   },
   {
     month: "Month 8",
     milestone: "5 Crown Leaders (King)",
-    reward: "BMW Luxury Sedan Car (Fully Company Sponsored)",
-    secondaryBonus: "Plus Grand Europe 30-Day Extravaganza",
+    reward: "BMW Luxury Sedan Car",
     category: "Luxury Automobile",
-    image: "https://images.unsplash.com/photo-1555215695-3004980ad54e?auto=format&fit=crop&w=600&q=80",
-    value: "₹55,00,000",
+    image: "/bmw.jpg",
     status: "Locked",
-    progress: 0,
     badge: "Ultimate Crown"
   }
 ];
@@ -289,7 +265,6 @@ export const PRODUCTS = [
     price: 1500,
     mrp: 1500,
     retailMargin: 0,
-    bv: 0,
     packCount: 6,
     padCount: 120,
     size: "XL with Wings (290mm)",
@@ -317,7 +292,6 @@ export const PRODUCTS = [
     price: 250,
     mrp: 250,
     retailMargin: 0,
-    bv: 25,
     packCount: 1,
     padCount: 20,
     size: "XL with Wings (290mm)",
