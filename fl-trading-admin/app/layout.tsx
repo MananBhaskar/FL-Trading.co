@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "SS Healthcare - Admin & Network Operations Portal",
+  title: "FL Trading.co - Admin & Network Operations Portal",
   description: "Skyfee™ Official Enterprise Management: 5x5 Matrix MLM, Downline Genealogy, Order Fulfillment & Banking Settlements",
   icons: {
     icon: "/favicon.svg",

@@ -4,9 +4,9 @@ import './globals.css';
 import { Providers } from './providers';
 
 export const metadata: Metadata = {
-  title: 'SS Healthcare • Skyfee™ Anion Sanitary Pads | 5×5 Matrix Plan',
+  title: 'FL Trading.co • Future Live Trading | 5×5 Matrix Plan',
   description:
-    'SS Healthcare Official Business Opportunity Plan. Zero-Fee Fresher Onboarding Model, 5x5 Matrix Duplication, 8 Leadership Ranks, Lifetime Rewards, and Skyfee™ Anion Sanitary Pads.',
+    'FL Trading.co Official Business Opportunity Plan. Zero-Fee Fresher Onboarding Model, 5x5 Matrix Duplication, 8 Leadership Ranks, and Lifetime Rewards.',
   icons: {
     icon: '/skyfee-product.jpg',
   },
