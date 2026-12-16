@@ -84,18 +84,24 @@ export const DashboardView: React.FC = () => {
     }
   };
 
-  // Rank Counts
+  // Rank Counts (aligned with Users table: users without directs/team are Unranked)
+  const getEffectiveRank = (a: { rank: RankType; directCount?: number; teamSize?: number }): RankType => {
+    const hasTeam = (a.directCount || 0) > 0 || (a.teamSize || 0) > 0;
+    return hasTeam ? a.rank : 'Registered Associate';
+  };
+
+  const hasAssociates = associates.length > 0;
   const rankDistribution = RANK_STYLES.map(meta => ({
     ...meta,
-    count:
-      dashboardSummary?.rankDistribution && dashboardSummary.rankDistribution[meta.rank] !== undefined
+    count: hasAssociates
+      ? associates.filter(a => getEffectiveRank(a) === meta.rank).length
+      : dashboardSummary?.rankDistribution && dashboardSummary.rankDistribution[meta.rank] !== undefined
         ? Number(dashboardSummary.rankDistribution[meta.rank])
-        : associates.filter(a => a.rank === meta.rank).length
+        : 0
   }));
-  const qualifiedLeadersCount =
-    dashboardSummary?.qualifiedLeadersCount ??
-    associates.filter(a => a.rank !== 'Registered Associate').length;
-  const totalRanked = rankDistribution.reduce((s, r) => s + r.count, 0);
+  const qualifiedLeadersCount = hasAssociates
+    ? associates.filter(a => getEffectiveRank(a) !== 'Registered Associate').length
+    : (dashboardSummary?.qualifiedLeadersCount ?? 0);
 
   // Live Order Pipeline
   const urgentOrders = orders.filter(
@@ -271,7 +277,7 @@ export const DashboardView: React.FC = () => {
           <Award className="w-4 h-4" />
         </div>
         <div className="flex-1 min-w-0">
-          <div className="flex items-center justify-between gap-2 mb-2">
+          <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2 flex-wrap">
               <span className="text-xs font-bold text-slate-800">{tr('5×5 Matrix Leadership')}</span>
               <span className="text-[10px] font-extrabold text-purple-700 bg-purple-50 px-2 py-0.5 rounded-full border border-purple-200">
@@ -286,26 +292,6 @@ export const DashboardView: React.FC = () => {
               <span>{tr('View Matrix')}</span>
               <ChevronRight className="w-3.5 h-3.5" />
             </span>
-          </div>
-          {/* Mini rank bar */}
-          <div className="flex items-center gap-0.5 h-2 rounded-full overflow-hidden bg-slate-100">
-            {rankDistribution.map(item => {
-              const pct = totalRanked > 0 ? (item.count / Math.max(1, stats.totalAssociates)) * 100 : 0;
-              return pct > 0 ? (
-                <div
-                  key={item.rank}
-                  className="h-full first:rounded-l-full last:rounded-r-full transition-all duration-500"
-                  style={{ width: `${Math.max(pct, 2)}%`, backgroundColor: item.dotColor }}
-                  title={`${item.rank}: ${item.count}`}
-                />
-              ) : null;
-            })}
-            {/* Unranked portion */}
-            <div
-              className="h-full bg-slate-200 rounded-r-full"
-              style={{ flex: 1 }}
-              title={`Unranked: ${Math.max(0, stats.totalAssociates - qualifiedLeadersCount)}`}
-            />
           </div>
         </div>
       </button>
@@ -520,10 +506,7 @@ export const DashboardView: React.FC = () => {
             {/* Modal Body — rank cards */}
             <div className="p-6">
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                {rankDistribution.map(item => {
-                  const totalMembers = Math.max(1, stats.totalAssociates);
-                  const pct = Math.round((item.count / totalMembers) * 100);
-                  return (
+                {rankDistribution.map(item => (
                     <div
                       key={item.rank}
                       className={`relative rounded-2xl border border-slate-200/90 bg-white p-4 ${item.borderHover} transition-all hover:shadow-md group`}
@@ -543,25 +526,8 @@ export const DashboardView: React.FC = () => {
                       <p className="text-3xl font-black text-slate-900 tabular-nums mt-1 leading-none">
                         {item.count}
                       </p>
-
-                      {/* Percentage bar */}
-                      <div className="mt-3">
-                        <div className="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
-                          <div
-                            className="h-full rounded-full transition-all duration-700"
-                            style={{
-                              width: `${Math.max(pct, item.count > 0 ? 5 : 0)}%`,
-                              backgroundColor: item.dotColor
-                            }}
-                          />
-                        </div>
-                        <p className="text-[10px] font-bold text-slate-400 mt-1 tabular-nums">
-                          {pct}% of network
-                        </p>
-                      </div>
                     </div>
-                  );
-                })}
+                ))}
               </div>
 
               {/* Unranked members row */}

@@ -6,23 +6,9 @@ import {
   RankType
 } from '../types';
 import { getApiBase } from './tourService';
+import { adminFetch, getAdminAuthHeaders } from './apiClient';
 
-const getAuthHeaders = (isJson = true): Record<string, string> => {
-  const headers: Record<string, string> = {};
-  if (isJson) {
-    headers['Content-Type'] = 'application/json';
-  }
-  if (typeof window !== 'undefined') {
-    const token =
-      localStorage.getItem('ssh_admin_token') ||
-      localStorage.getItem('ssh_token') ||
-      localStorage.getItem('token');
-    if (token) {
-      headers['Authorization'] = `Bearer ${token}`;
-    }
-  }
-  return headers;
-};
+const getAuthHeaders = (isJson = true): Record<string, string> => getAdminAuthHeaders(isJson);
 
 const VALID_RANKS: RankType[] = [
   'Registered Associate',
@@ -373,7 +359,7 @@ export const memberService = {
 
       const qs = sp.toString();
       const base = getApiBase();
-      const res = await fetch(`${base}/api/admin/members${qs ? `?${qs}` : ''}`, {
+      const res = await adminFetch(`${base}/api/admin/members${qs ? `?${qs}` : ''}`, {
         method: 'GET',
         headers: getAuthHeaders(true),
         cache: 'no-store'
@@ -411,7 +397,7 @@ export const memberService = {
   async getMemberById(idOrCode: string | number): Promise<SingleMemberResponse> {
     try {
       const base = getApiBase();
-      const res = await fetch(`${base}/api/admin/members/${encodeURIComponent(String(idOrCode))}`, {
+      const res = await adminFetch(`${base}/api/admin/members/${encodeURIComponent(String(idOrCode))}`, {
         method: 'GET',
         headers: getAuthHeaders(true),
         cache: 'no-store'
@@ -463,7 +449,7 @@ export const memberService = {
           : {})
       };
 
-      const res = await fetch(`${base}/api/admin/members`, {
+      const res = await adminFetch(`${base}/api/admin/members`, {
         method: 'POST',
         headers: getAuthHeaders(true),
         body: JSON.stringify(requestBody)
@@ -509,7 +495,7 @@ export const memberService = {
       if (payload.kycStatus !== undefined) requestBody.kycStatus = payload.kycStatus;
       if (payload.bankDetails !== undefined) requestBody.bankDetails = payload.bankDetails;
 
-      const res = await fetch(`${base}/api/admin/members/${encodeURIComponent(String(idOrCode))}`, {
+      const res = await adminFetch(`${base}/api/admin/members/${encodeURIComponent(String(idOrCode))}`, {
         method: 'PUT',
         headers: getAuthHeaders(true),
         body: JSON.stringify(requestBody)
@@ -542,7 +528,7 @@ export const memberService = {
   ): Promise<SingleMemberResponse> {
     try {
       const base = getApiBase();
-      const res = await fetch(`${base}/api/admin/members/${encodeURIComponent(String(idOrCode))}/status`, {
+      const res = await adminFetch(`${base}/api/admin/members/${encodeURIComponent(String(idOrCode))}/status`, {
         method: 'PUT',
         headers: getAuthHeaders(true),
         body: JSON.stringify(payload)
@@ -572,7 +558,7 @@ export const memberService = {
   async deleteMember(idOrCode: string | number): Promise<DeleteMemberResponse> {
     try {
       const base = getApiBase();
-      const res = await fetch(`${base}/api/admin/members/${encodeURIComponent(String(idOrCode))}`, {
+      const res = await adminFetch(`${base}/api/admin/members/${encodeURIComponent(String(idOrCode))}`, {
         method: 'DELETE',
         headers: getAuthHeaders(true)
       });
@@ -603,7 +589,7 @@ export const memberService = {
   ): Promise<{ success: boolean; bvPoints?: number; message?: string; statusCode?: number; error?: string }> {
     try {
       const base = getApiBase();
-      const res = await fetch(`${base}/api/admin/members/${encodeURIComponent(String(idOrCode))}/bv-adjust`, {
+      const res = await adminFetch(`${base}/api/admin/members/${encodeURIComponent(String(idOrCode))}/bv-adjust`, {
         method: 'POST',
         headers: getAuthHeaders(true),
         body: JSON.stringify({
@@ -653,7 +639,7 @@ export const kycService = {
       }
       const qs = sp.toString();
       const base = getApiBase();
-      const res = await fetch(`${base}/api/admin/kyc${qs ? `?${qs}` : ''}`, {
+      const res = await adminFetch(`${base}/api/admin/kyc${qs ? `?${qs}` : ''}`, {
         method: 'GET',
         headers: getAuthHeaders(true),
         cache: 'no-store'
@@ -689,7 +675,7 @@ export const kycService = {
   async getPendingKyc(): Promise<KycListResponse> {
     try {
       const base = getApiBase();
-      const res = await fetch(`${base}/api/admin/kyc/pending`, {
+      const res = await adminFetch(`${base}/api/admin/kyc/pending`, {
         method: 'GET',
         headers: getAuthHeaders(true),
         cache: 'no-store'
@@ -725,7 +711,7 @@ export const kycService = {
   async approveKyc(kycId: string | number): Promise<KycActionResponse> {
     try {
       const base = getApiBase();
-      const res = await fetch(`${base}/api/admin/kyc/${encodeURIComponent(String(kycId))}/approve`, {
+      const res = await adminFetch(`${base}/api/admin/kyc/${encodeURIComponent(String(kycId))}/approve`, {
         method: 'PATCH',
         headers: getAuthHeaders(true)
       });
@@ -754,7 +740,7 @@ export const kycService = {
   async rejectKyc(kycId: string | number, reason?: string): Promise<KycActionResponse> {
     try {
       const base = getApiBase();
-      const res = await fetch(`${base}/api/admin/kyc/${encodeURIComponent(String(kycId))}/reject`, {
+      const res = await adminFetch(`${base}/api/admin/kyc/${encodeURIComponent(String(kycId))}/reject`, {
         method: 'PATCH',
         headers: getAuthHeaders(true),
         body: JSON.stringify(reason ? { reason } : {})

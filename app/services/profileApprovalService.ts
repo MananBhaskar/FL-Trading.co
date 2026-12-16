@@ -6,23 +6,9 @@ import {
   ProfileDataSnapshot
 } from '../types';
 import { getApiBase } from './tourService';
+import { adminFetch, getAdminAuthHeaders } from './apiClient';
 
-const getAuthHeaders = (isJson = true): Record<string, string> => {
-  const headers: Record<string, string> = {};
-  if (isJson) {
-    headers['Content-Type'] = 'application/json';
-  }
-  if (typeof window !== 'undefined') {
-    const token =
-      localStorage.getItem('ssh_admin_token') ||
-      localStorage.getItem('ssh_token') ||
-      localStorage.getItem('token');
-    if (token) {
-      headers['Authorization'] = `Bearer ${token}`;
-    }
-  }
-  return headers;
-};
+const getAuthHeaders = (isJson = true): Record<string, string> => getAdminAuthHeaders(isJson);
 
 const normalizeAddress = (rawAddr: unknown): ProfileAddressSnapshot => {
   const addr = (rawAddr && typeof rawAddr === 'object' ? rawAddr : {}) as Record<string, unknown>;
@@ -245,7 +231,7 @@ export const profileApprovalService = {
   async getDashboardSummary(): Promise<DashboardSummaryResponse> {
     try {
       const base = getApiBase();
-      const res = await fetch(`${base}/api/admin/dashboard`, {
+      const res = await adminFetch(`${base}/api/admin/dashboard`, {
         method: 'GET',
         headers: getAuthHeaders(true),
         cache: 'no-store'
@@ -278,7 +264,7 @@ export const profileApprovalService = {
       }
       const qs = sp.toString();
       const base = getApiBase();
-      const res = await fetch(`${base}/api/admin/profile-requests${qs ? `?${qs}` : ''}`, {
+      const res = await adminFetch(`${base}/api/admin/profile-requests${qs ? `?${qs}` : ''}`, {
         method: 'GET',
         headers: getAuthHeaders(true),
         cache: 'no-store'
@@ -318,7 +304,7 @@ export const profileApprovalService = {
   async processProfileRequest(payload: ProcessProfileRequestPayload): Promise<ProcessProfileRequestResponse> {
     try {
       const base = getApiBase();
-      const res = await fetch(`${base}/api/admin/profile-requests/process`, {
+      const res = await adminFetch(`${base}/api/admin/profile-requests/process`, {
         method: 'POST',
         headers: getAuthHeaders(true),
         body: JSON.stringify({

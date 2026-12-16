@@ -1,5 +1,6 @@
 import { ProductItem } from '../types';
 import { tourService, resolveTourImageUrl, UploadTourImageResponse, getApiBase } from './tourService';
+import { adminFetch } from './apiClient';
 
 export interface ProductsFilterParams {
   category?: string;
@@ -164,17 +165,14 @@ export const productService = {
         features: Array.isArray(product.features) ? product.features : [],
       };
 
-      const res = await fetch(url, {
+      const res = await adminFetch(url, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
         body: JSON.stringify(payload),
       });
 
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        throw new Error(data.error || `Server responded with status ${res.status}`);
+        throw new Error(data.error || data.message || `Server responded with status ${res.status}`);
       }
 
       return data;
@@ -197,17 +195,14 @@ export const productService = {
       const base = getApiBase();
       const url = `${base}/api/admin/products/${encodeURIComponent(id)}`;
 
-      const res = await fetch(url, {
+      const res = await adminFetch(url, {
         method: 'PUT',
-        headers: {
-          'Content-Type': 'application/json',
-        },
         body: JSON.stringify(updates),
       });
 
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        throw new Error(data.error || `Server responded with status ${res.status}`);
+        throw new Error(data.error || data.message || `Server responded with status ${res.status}`);
       }
 
       return data;
@@ -230,16 +225,13 @@ export const productService = {
       const base = getApiBase();
       const url = `${base}/api/admin/products/${encodeURIComponent(id)}`;
 
-      const res = await fetch(url, {
+      const res = await adminFetch(url, {
         method: 'DELETE',
-        headers: {
-          'Content-Type': 'application/json',
-        },
       });
 
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        throw new Error(data.error || `Server responded with status ${res.status}`);
+        throw new Error(data.error || data.message || `Server responded with status ${res.status}`);
       }
 
       return data;

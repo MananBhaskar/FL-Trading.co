@@ -1093,7 +1093,7 @@ export const AddProductModal: React.FC<{ isOpen: boolean; onClose: () => void }>
     }
     setIsSubmitting(true);
     try {
-      await addProduct({
+      const ok = await addProduct({
         name,
         tagline,
         category,
@@ -1106,11 +1106,13 @@ export const AddProductModal: React.FC<{ isOpen: boolean; onClose: () => void }>
         image: image || '/skyfee-product.jpg',
         inStock: true
       });
-      setName('');
-      setTagline('');
-      setImage('');
-      setImageError(null);
-      onClose();
+      if (ok) {
+        setName('');
+        setTagline('');
+        setImage('');
+        setImageError(null);
+        onClose();
+      }
     } finally {
       setIsSubmitting(false);
     }

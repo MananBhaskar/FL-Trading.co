@@ -244,7 +244,7 @@ export const CreateRewardView: React.FC<CreateRewardViewProps> = ({ onBack }) =>
     setIsSubmitting(true);
     try {
       if (editingRewardId) {
-        await updateRewardMilestone(editingRewardId, {
+        const ok = await updateRewardMilestone(editingRewardId, {
           month: month.trim(),
           monthNumber: monthNum,
           reward: rewardTitle.trim(),
@@ -254,6 +254,7 @@ export const CreateRewardView: React.FC<CreateRewardViewProps> = ({ onBack }) =>
           teamTarget: teamTarget.trim(),
           image: image.trim()
         });
+        if (!ok) return;
         await updateReward(editingRewardId, {
           milestone: formattedMilestone,
           reward: rewardTitle.trim(),
@@ -263,13 +264,12 @@ export const CreateRewardView: React.FC<CreateRewardViewProps> = ({ onBack }) =>
           teamTarget: teamTarget.trim(),
           image: image.trim()
         });
-        showToast(`Reward "${rewardTitle.trim()}" updated successfully!`, 'success');
         setSelectedMilestone(null);
         setSelectedReward(null);
         resetForm();
         onBack();
       } else {
-        await addRewardMilestone({
+        const ok = await addRewardMilestone({
           month: month.trim(),
           monthNumber: monthNum,
           reward: rewardTitle.trim(),
@@ -279,6 +279,7 @@ export const CreateRewardView: React.FC<CreateRewardViewProps> = ({ onBack }) =>
           teamTarget: teamTarget.trim(),
           image: image.trim()
         });
+        if (!ok) return;
         await addReward({
           associateId: 'ALL-MEMBERS',
           associateName: 'All Qualified Associates',
@@ -292,7 +293,6 @@ export const CreateRewardView: React.FC<CreateRewardViewProps> = ({ onBack }) =>
           image: image.trim(),
           courierDetails: 'Ready for warehouse dispatch'
         });
-        showToast(`Physical reward "${rewardTitle.trim()}" published successfully!`, 'success');
         resetForm();
         onBack();
       }

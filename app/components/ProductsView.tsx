@@ -128,13 +128,13 @@ export const ProductsView: React.FC<ProductsViewProps> = ({ onOpenProductModal }
     setEditError(null);
     setIsSavingEdit(true);
     try {
-      await updateProduct(editingProduct.id, {
+      const ok = await updateProduct(editingProduct.id, {
         ...editingProduct,
         name: editingProduct.name.trim(),
         tagline: (editingProduct.tagline || '').trim(),
         retailMargin: Math.max(0, Number(editingProduct.mrp) - Number(editingProduct.price)),
       });
-      setEditingProduct(null);
+      if (ok) setEditingProduct(null);
     } finally {
       setIsSavingEdit(false);
     }
@@ -163,12 +163,6 @@ export const ProductsView: React.FC<ProductsViewProps> = ({ onOpenProductModal }
               <Package className="w-5 h-5 text-[#0d9488]" />
               {t('products.title')}
             </h2>
-            {isApiConnected && (
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                Live API Synced
-              </span>
-            )}
           </div>
         </div>
 
