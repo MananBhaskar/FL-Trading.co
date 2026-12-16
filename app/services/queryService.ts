@@ -1,21 +1,8 @@
 import { ContactQuery } from '../types';
 import { getApiBase } from './tourService';
+import { adminFetch, getAdminAuthHeaders } from './apiClient';
 
-const getAuthHeaders = (): Record<string, string> => {
-  const headers: Record<string, string> = {
-    'Content-Type': 'application/json'
-  };
-  if (typeof window !== 'undefined') {
-    const token =
-      localStorage.getItem('ssh_admin_token') ||
-      localStorage.getItem('ssh_token') ||
-      localStorage.getItem('token');
-    if (token) {
-      headers['Authorization'] = `Bearer ${token}`;
-    }
-  }
-  return headers;
-};
+const getAuthHeaders = (): Record<string, string> => getAdminAuthHeaders(true);
 
 const formatQueryDate = (val?: unknown): string | undefined => {
   if (!val) return undefined;
@@ -85,7 +72,7 @@ export const queryService = {
 
     for (const path of QUERY_ENDPOINTS) {
       try {
-        const res = await fetch(`${base}${path}`, {
+        const res = await adminFetch(`${base}${path}`, {
           method: 'GET',
           headers: getAuthHeaders(),
           cache: 'no-store'
@@ -152,7 +139,7 @@ export const queryService = {
 
     for (const path of QUERY_ENDPOINTS) {
       try {
-        const res = await fetch(`${base}${path}/${encodeURIComponent(id)}`, {
+        const res = await adminFetch(`${base}${path}/${encodeURIComponent(id)}`, {
           method: 'PATCH',
           headers: getAuthHeaders(),
           body: JSON.stringify({
@@ -197,7 +184,7 @@ export const queryService = {
 
     for (const path of QUERY_ENDPOINTS) {
       try {
-        const res = await fetch(`${base}${path}/${encodeURIComponent(id)}`, {
+        const res = await adminFetch(`${base}${path}/${encodeURIComponent(id)}`, {
           method: 'DELETE',
           headers: getAuthHeaders()
         });

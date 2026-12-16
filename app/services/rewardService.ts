@@ -1,22 +1,8 @@
 import { FastTrackRewardClaim, PhysicalRewardMilestone } from '../types';
 import { getApiBase } from './tourService';
+import { adminFetch, getAdminAuthHeaders } from './apiClient';
 
-const getAuthHeaders = (isJson = true): Record<string, string> => {
-  const headers: Record<string, string> = {};
-  if (isJson) {
-    headers['Content-Type'] = 'application/json';
-  }
-  if (typeof window !== 'undefined') {
-    const token =
-      localStorage.getItem('ssh_admin_token') ||
-      localStorage.getItem('ssh_token') ||
-      localStorage.getItem('token');
-    if (token) {
-      headers['Authorization'] = `Bearer ${token}`;
-    }
-  }
-  return headers;
-};
+const getAuthHeaders = (isJson = true): Record<string, string> => getAdminAuthHeaders(isJson);
 
 const normalizeClaimStatus = (rawStatus?: unknown): FastTrackRewardClaim['status'] => {
   const s = String(rawStatus || '').trim().toUpperCase();
@@ -52,8 +38,8 @@ export const normalizeRewardClaim = (raw: any): FastTrackRewardClaim => {
       ? `REW-${String(rawClaimCode).trim().padStart(4, '0')}`
       : String(rawClaimCode)
     : /^\d+$/.test(id.trim())
-    ? `REW-${id.trim().padStart(4, '0')}`
-    : undefined;
+      ? `REW-${id.trim().padStart(4, '0')}`
+      : undefined;
   const associateId = String(
     raw?.associateId ??
     raw?.memberId ??
@@ -210,7 +196,7 @@ export const rewardService = {
   async getRewardClaims(): Promise<RewardClaimsResponse> {
     try {
       const base = getApiBase();
-      const res = await fetch(`${base}/api/admin/rewards/claims`, {
+      const res = await adminFetch(`${base}/api/admin/rewards/claims`, {
         method: 'GET',
         headers: getAuthHeaders(),
         cache: 'no-store'
@@ -224,14 +210,14 @@ export const rewardService = {
       const rawList = Array.isArray(data?.data?.claims)
         ? data.data.claims
         : Array.isArray(data?.data?.rewards)
-        ? data.data.rewards
-        : Array.isArray(data?.claims)
-        ? data.claims
-        : Array.isArray(data?.data)
-        ? data.data
-        : Array.isArray(data)
-        ? data
-        : [];
+          ? data.data.rewards
+          : Array.isArray(data?.claims)
+            ? data.claims
+            : Array.isArray(data?.data)
+              ? data.data
+              : Array.isArray(data)
+                ? data
+                : [];
 
       const claims = rawList.map(normalizeRewardClaim);
       return {
@@ -259,7 +245,7 @@ export const rewardService = {
   ): Promise<SingleRewardResponse> {
     try {
       const base = getApiBase();
-      const res = await fetch(`${base}/api/admin/rewards/claims/${encodeURIComponent(id)}/approve`, {
+      const res = await adminFetch(`${base}/api/admin/rewards/claims/${encodeURIComponent(id)}/approve`, {
         method: 'PATCH',
         headers: getAuthHeaders(),
         body: JSON.stringify(payload || {})
@@ -291,7 +277,7 @@ export const rewardService = {
   async createReward(reward: Partial<PhysicalRewardMilestone & FastTrackRewardClaim>): Promise<SingleRewardResponse> {
     try {
       const base = getApiBase();
-      const res = await fetch(`${base}/api/admin/rewards`, {
+      const res = await adminFetch(`${base}/api/admin/rewards`, {
         method: 'POST',
         headers: getAuthHeaders(),
         body: JSON.stringify(reward)
@@ -319,7 +305,7 @@ export const rewardService = {
   async updateReward(id: string, updates: Partial<PhysicalRewardMilestone & FastTrackRewardClaim>): Promise<SingleRewardResponse> {
     try {
       const base = getApiBase();
-      const res = await fetch(`${base}/api/admin/rewards/${encodeURIComponent(id)}`, {
+      const res = await adminFetch(`${base}/api/admin/rewards/${encodeURIComponent(id)}`, {
         method: 'PUT',
         headers: getAuthHeaders(),
         body: JSON.stringify(updates)
@@ -347,7 +333,7 @@ export const rewardService = {
   async updateDispatch(id: string, courierDetails: string, status: FastTrackRewardClaim['status'] = 'Dispatched'): Promise<SingleRewardResponse> {
     try {
       const base = getApiBase();
-      const res = await fetch(`${base}/api/admin/rewards/${encodeURIComponent(id)}`, {
+      const res = await adminFetch(`${base}/api/admin/rewards/${encodeURIComponent(id)}`, {
         method: 'PUT',
         headers: getAuthHeaders(),
         body: JSON.stringify({
@@ -378,14 +364,14 @@ export const rewardService = {
   async deleteReward(id: string): Promise<DeleteRewardResponse> {
     try {
       const base = getApiBase();
-      const res = await fetch(`${base}/api/admin/rewards/${encodeURIComponent(id)}`, {
+      const res = await adminFetch(`${base}/api/admin/rewards/${encodeURIComponent(id)}`, {
         method: 'DELETE',
-        headers: { 'Content-Type': 'application/json' }
+        headers: getAuthHeaders()
       });
 
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        throw new Error(data.error || `Server responded with status ${res.status}`);
+        throw new Error(data.error || data.message || `Server responded with status ${res.status}`);
       }
       return data;
     } catch (err: unknown) {

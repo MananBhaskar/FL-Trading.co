@@ -720,30 +720,38 @@ export const OrdersView: React.FC = () => {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="text-xs font-bold text-slate-700 block mb-1">{tr('Order Payment Status:')}</label>
-                  <select
+                  <CustomSelect
                     value={editStatus}
-                    onChange={(e) => setEditStatus(e.target.value as BackendOrderStatus)}
-                    className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl font-semibold focus:outline-hidden focus:border-[#0d9488]"
-                  >
-                    <option value="PENDING">{tr('Pending')}</option>
-                    <option value="PAID">{tr('Paid')}</option>
-                    <option value="CANCELLED">{tr('Cancelled')}</option>
-                    <option value="FAILED">{tr('Failed')}</option>
-                  </select>
+                    onChange={(val) => setEditStatus(val as BackendOrderStatus)}
+                    align="left"
+                    className="w-full"
+                    buttonClassName="!rounded-xl !py-2 !px-3 !text-xs !font-semibold !bg-slate-50 !border-slate-200"
+                    menuClassName="!w-full !max-w-none"
+                    options={[
+                      { value: 'PENDING', label: tr('Pending') },
+                      { value: 'PAID', label: tr('Paid') },
+                      { value: 'CANCELLED', label: tr('Cancelled') },
+                      { value: 'FAILED', label: tr('Failed') }
+                    ]}
+                  />
                 </div>
 
                 <div>
                   <label className="text-xs font-bold text-slate-700 block mb-1">{tr('Dispatch Status:')}</label>
-                  <select
+                  <CustomSelect
                     value={editDispatchStatus}
-                    onChange={(e) => setEditDispatchStatus(e.target.value as BackendDispatchStatus)}
-                    className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl font-semibold focus:outline-hidden focus:border-[#0d9488]"
-                  >
-                    <option value="PENDING">{tr('Confirmed')}</option>
-                    <option value="SHIPPED">{tr('Shipped')}</option>
-                    <option value="DELIVERED">{tr('Delivered')}</option>
-                    <option value="CANCELLED">{tr('Cancelled')}</option>
-                  </select>
+                    onChange={(val) => setEditDispatchStatus(val as BackendDispatchStatus)}
+                    align="left"
+                    className="w-full"
+                    buttonClassName="!rounded-xl !py-2 !px-3 !text-xs !font-semibold !bg-slate-50 !border-slate-200"
+                    menuClassName="!w-full !max-w-none"
+                    options={[
+                      { value: 'PENDING', label: tr('Confirmed') },
+                      { value: 'SHIPPED', label: tr('Shipped') },
+                      { value: 'DELIVERED', label: tr('Delivered') },
+                      { value: 'CANCELLED', label: tr('Cancelled') }
+                    ]}
+                  />
                 </div>
               </div>
 
@@ -827,16 +835,20 @@ export const OrdersView: React.FC = () => {
                 <label className="text-xs font-bold text-slate-700 block mb-1">
                   Courier Partner Name:
                 </label>
-                <select
+                <CustomSelect
                   value={courierInput}
-                  onChange={e => setCourierInput(e.target.value)}
-                  className="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl font-medium focus:outline-hidden focus:border-[#0d9488]"
-                >
-                  <option value="DTDC Express">DTDC Express Logistics</option>
-                  <option value="Delhivery Surface">Delhivery Surface</option>
-                  <option value="BlueDart Express">BlueDart Express Air</option>
-                  <option value="India Post Speed Post">India Post Speed Post</option>
-                </select>
+                  onChange={(val) => setCourierInput(val)}
+                  align="left"
+                  className="w-full"
+                  buttonClassName="!rounded-xl !py-2 !px-3 !text-sm !font-medium !bg-slate-50 !border-slate-200"
+                  menuClassName="!w-full !max-w-none"
+                  options={[
+                    { value: 'DTDC Express', label: 'DTDC Express Logistics' },
+                    { value: 'Delhivery Surface', label: 'Delhivery Surface' },
+                    { value: 'BlueDart Express', label: 'BlueDart Express Air' },
+                    { value: 'India Post Speed Post', label: 'India Post Speed Post' }
+                  ]}
+                />
               </div>
 
               <div>

@@ -1,22 +1,8 @@
 import { BackendDispatchStatus, BackendOrderStatus, Order, OrderItem, ShippingAddress } from '../types';
 import { getApiBase } from './tourService';
+import { adminFetch, getAdminAuthHeaders } from './apiClient';
 
-const getAuthHeaders = (isJson = true): Record<string, string> => {
-  const headers: Record<string, string> = {};
-  if (isJson) {
-    headers['Content-Type'] = 'application/json';
-  }
-  if (typeof window !== 'undefined') {
-    const token =
-      localStorage.getItem('ssh_admin_token') ||
-      localStorage.getItem('ssh_token') ||
-      localStorage.getItem('token');
-    if (token) {
-      headers['Authorization'] = `Bearer ${token}`;
-    }
-  }
-  return headers;
-};
+const getAuthHeaders = (isJson = true): Record<string, string> => getAdminAuthHeaders(isJson);
 
 export interface OrdersFilterParams {
   status?: string;
@@ -317,7 +303,7 @@ export const orderService = {
   async getOrderById(id: string | number): Promise<SingleOrderResponse> {
     try {
       const base = getApiBase();
-      const res = await fetch(`${base}/api/admin/orders/${encodeURIComponent(String(id))}`, {
+      const res = await adminFetch(`${base}/api/admin/orders/${encodeURIComponent(String(id))}`, {
         method: 'GET',
         headers: getAuthHeaders(true),
         cache: 'no-store'
@@ -370,7 +356,7 @@ export const orderService = {
         ...(payload.shippingAddress ? { shippingAddress: payload.shippingAddress } : {})
       };
 
-      const res = await fetch(`${base}/api/admin/orders`, {
+      const res = await adminFetch(`${base}/api/admin/orders`, {
         method: 'POST',
         headers: getAuthHeaders(true),
         body: JSON.stringify(requestBody)
@@ -410,7 +396,7 @@ export const orderService = {
       if (payload.trackingNumber !== undefined) requestBody.trackingNumber = payload.trackingNumber;
       if (payload.dispatchNotes !== undefined) requestBody.dispatchNotes = payload.dispatchNotes;
 
-      const res = await fetch(`${base}/api/admin/orders/${encodeURIComponent(String(id))}`, {
+      const res = await adminFetch(`${base}/api/admin/orders/${encodeURIComponent(String(id))}`, {
         method: 'PUT',
         headers: getAuthHeaders(true),
         body: JSON.stringify(requestBody)
@@ -444,7 +430,7 @@ export const orderService = {
   async dispatchOrder(id: string | number, payload: DispatchOrderPayload): Promise<DispatchOrderResponse> {
     try {
       const base = getApiBase();
-      const res = await fetch(`${base}/api/admin/orders/${encodeURIComponent(String(id))}/dispatch`, {
+      const res = await adminFetch(`${base}/api/admin/orders/${encodeURIComponent(String(id))}/dispatch`, {
         method: 'PATCH',
         headers: getAuthHeaders(true),
         body: JSON.stringify({
@@ -481,7 +467,7 @@ export const orderService = {
   async deleteOrder(id: string | number): Promise<DeleteOrderResponse> {
     try {
       const base = getApiBase();
-      const res = await fetch(`${base}/api/admin/orders/${encodeURIComponent(String(id))}`, {
+      const res = await adminFetch(`${base}/api/admin/orders/${encodeURIComponent(String(id))}`, {
         method: 'DELETE',
         headers: getAuthHeaders(true)
       });

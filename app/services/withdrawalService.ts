@@ -1,21 +1,8 @@
 import { PayoutRequest } from '../types';
 import { getApiBase } from './tourService';
+import { adminFetch, getAdminAuthHeaders } from './apiClient';
 
-const getAuthHeaders = (): Record<string, string> => {
-  const headers: Record<string, string> = {
-    'Content-Type': 'application/json'
-  };
-  if (typeof window !== 'undefined') {
-    const token =
-      localStorage.getItem('ssh_admin_token') ||
-      localStorage.getItem('ssh_token') ||
-      localStorage.getItem('token');
-    if (token) {
-      headers['Authorization'] = `Bearer ${token}`;
-    }
-  }
-  return headers;
-};
+const getAuthHeaders = (): Record<string, string> => getAdminAuthHeaders(true);
 
 const extractErr = (body: Record<string, unknown> | null, status: number) => {
   if (body) {
@@ -157,7 +144,7 @@ export const withdrawalService = {
   async getWithdrawals(): Promise<WithdrawalsListResponse> {
     try {
       const base = getApiBase();
-      const res = await fetch(`${base}/api/admin/withdrawals`, {
+      const res = await adminFetch(`${base}/api/admin/withdrawals`, {
         method: 'GET',
         headers: getAuthHeaders(),
         cache: 'no-store'
@@ -190,7 +177,7 @@ export const withdrawalService = {
   async approveWithdrawal(id: string | number): Promise<WithdrawalActionResponse> {
     try {
       const base = getApiBase();
-      const res = await fetch(`${base}/api/admin/withdrawals/${encodeURIComponent(String(id))}/approve`, {
+      const res = await adminFetch(`${base}/api/admin/withdrawals/${encodeURIComponent(String(id))}/approve`, {
         method: 'PATCH',
         headers: getAuthHeaders()
       });
@@ -219,7 +206,7 @@ export const withdrawalService = {
   ): Promise<WithdrawalActionResponse> {
     try {
       const base = getApiBase();
-      const res = await fetch(`${base}/api/admin/withdrawals/${encodeURIComponent(String(id))}/mark-paid`, {
+      const res = await adminFetch(`${base}/api/admin/withdrawals/${encodeURIComponent(String(id))}/mark-paid`, {
         method: 'PATCH',
         headers: getAuthHeaders(),
         body: JSON.stringify({
@@ -249,7 +236,7 @@ export const withdrawalService = {
   async rejectWithdrawal(id: string | number, reason: string): Promise<WithdrawalActionResponse> {
     try {
       const base = getApiBase();
-      const res = await fetch(`${base}/api/admin/withdrawals/${encodeURIComponent(String(id))}/reject`, {
+      const res = await adminFetch(`${base}/api/admin/withdrawals/${encodeURIComponent(String(id))}/reject`, {
         method: 'PATCH',
         headers: getAuthHeaders(),
         body: JSON.stringify({ reason, remarks: reason })
@@ -275,7 +262,7 @@ export const withdrawalService = {
   async previewWeeklyClosing(): Promise<{ success: boolean; data?: WeeklyClosingPreviewData; error?: string }> {
     try {
       const base = getApiBase();
-      const res = await fetch(`${base}/api/admin/weekly-closing/preview`, {
+      const res = await adminFetch(`${base}/api/admin/weekly-closing/preview`, {
         method: 'GET',
         headers: getAuthHeaders(),
         cache: 'no-store'
@@ -299,7 +286,7 @@ export const withdrawalService = {
   async runWeeklyClosing(): Promise<WeeklyClosingResponse> {
     try {
       const base = getApiBase();
-      const res = await fetch(`${base}/api/admin/weekly-closing/run`, {
+      const res = await adminFetch(`${base}/api/admin/weekly-closing/run`, {
         method: 'POST',
         headers: getAuthHeaders()
       });

@@ -274,7 +274,8 @@ export const CreateTourView: React.FC<CreateTourViewProps> = ({ onBack }) => {
           notes: `${tourType.trim()} • Criteria: ${teamNeeded.trim()}`
         };
         // Update tour package in catalog and qualifications list
-        await updateTourPackage(editingTourId, payload);
+        const ok = await updateTourPackage(editingTourId, payload);
+        if (!ok) return;
         if (selectedTour) {
           updateTour(editingTourId, payload);
         }
@@ -284,7 +285,7 @@ export const CreateTourView: React.FC<CreateTourViewProps> = ({ onBack }) => {
         onBack();
       } else {
         // Create new tour package via POST /api/admin/tours
-        await addTourPackage({
+        const ok = await addTourPackage({
           rank,
           destination: destination.trim(),
           duration: duration.trim(),
@@ -294,6 +295,7 @@ export const CreateTourView: React.FC<CreateTourViewProps> = ({ onBack }) => {
           highlights: parsedHighlights,
           notes: `${tourType.trim()} • Criteria: ${teamNeeded.trim()}`
         });
+        if (!ok) return;
         resetForm();
         onBack();
       }
