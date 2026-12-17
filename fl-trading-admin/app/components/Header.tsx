@@ -91,7 +91,7 @@ export const Header: React.FC<HeaderProps> = ({
         {/* Desktop Sidebar Toggle Button matching reference screenshot */}
         <button
           onClick={onToggleCollapse}
-          className="hidden lg:flex items-center justify-center w-9 h-9 rounded-xl border border-slate-200 text-slate-700 hover:text-teal-900 hover:bg-slate-100 hover:border-slate-300 transition-all shadow-xs cursor-pointer"
+          className="hidden lg:flex items-center justify-center w-9 h-9 rounded-xl border border-slate-200 text-slate-700 hover:text-sky-900 hover:bg-slate-100 hover:border-slate-300 transition-all shadow-xs cursor-pointer"
           title={isSidebarCollapsed ? 'Expand Sidebar' : 'Collapse Sidebar'}
           aria-label="Toggle sidebar collapse"
         >
@@ -126,9 +126,9 @@ export const Header: React.FC<HeaderProps> = ({
             }}
             aria-label="Select language"
             aria-expanded={langMenuOpen}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-50 hover:bg-teal-50/70 border border-slate-200/90 hover:border-teal-300 text-xs font-extrabold text-slate-800 shadow-2xs transition-all cursor-pointer"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-50 hover:bg-sky-50/70 border border-slate-200/90 hover:border-sky-300 text-xs font-extrabold text-slate-800 shadow-2xs transition-all cursor-pointer"
           >
-            <Globe className="w-3.5 h-3.5 text-[#0d9488] shrink-0" />
+            <Globe className="w-3.5 h-3.5 text-[#0c4a6e] shrink-0" />
             <span className="uppercase tracking-wide">
               {activeLangOption.code === 'en' ? 'EN' : activeLangOption.shortLabel}
             </span>
@@ -154,7 +154,7 @@ export const Header: React.FC<HeaderProps> = ({
                     }}
                     className={`w-full px-3.5 py-2 text-left flex items-center justify-between text-xs transition-colors cursor-pointer ${
                       isSelected
-                        ? 'bg-teal-50 text-[#04433d] font-bold'
+                        ? 'bg-sky-50 text-[#0c4a6e] font-bold'
                         : 'text-slate-700 hover:bg-slate-50 hover:text-slate-900 font-medium'
                     }`}
                   >
@@ -162,13 +162,13 @@ export const Header: React.FC<HeaderProps> = ({
                       <span>{opt.label}</span>
                       <span
                         className={`text-[10px] font-semibold uppercase ${
-                          isSelected ? 'text-[#0d9488]' : 'text-slate-400'
+                          isSelected ? 'text-[#0c4a6e]' : 'text-slate-400'
                         }`}
                       >
                         {badge}
                       </span>
                     </span>
-                    {isSelected && <Check className="w-3.5 h-3.5 text-[#0d9488] shrink-0" />}
+                    {isSelected && <Check className="w-3.5 h-3.5 text-[#0c4a6e] shrink-0" />}
                   </button>
                 );
               })}
@@ -182,10 +182,10 @@ export const Header: React.FC<HeaderProps> = ({
             onClick={() => {
               setProfileMenuOpen(prev => !prev);
             }}
-            className="flex items-center gap-2.5 pl-1.5 pr-3 py-1 rounded-2xl border border-slate-200 hover:border-teal-500/50 hover:bg-slate-50 transition-all cursor-pointer shadow-xs"
+            className="flex items-center gap-2.5 pl-1.5 pr-3 py-1 rounded-2xl border border-slate-200 hover:border-sky-500/50 hover:bg-slate-50 transition-all cursor-pointer shadow-xs"
             aria-label="Admin Profile Menu"
           >
-            <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-[#0d9488] to-[#2dd4bf] text-white flex items-center justify-center font-bold text-xs shadow-xs overflow-hidden">
+            <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-[#0c4a6e] to-[#38bdf8] text-white flex items-center justify-center font-bold text-xs shadow-xs overflow-hidden">
               {adminUser?.avatar ? (
                 <img src={adminUser.avatar} alt={displayName} className="w-full h-full object-cover" />
               ) : (
@@ -205,7 +205,7 @@ export const Header: React.FC<HeaderProps> = ({
               {/* Profile Header Details */}
               <div className="px-4 py-2.5 border-b border-slate-100">
                 <div className="flex items-center gap-2.5">
-                  <div className="w-10 h-10 rounded-full bg-teal-700 text-white flex items-center justify-center font-bold text-sm shadow-xs overflow-hidden shrink-0">
+                  <div className="w-10 h-10 rounded-full bg-sky-700 text-white flex items-center justify-center font-bold text-sm shadow-xs overflow-hidden shrink-0">
                     {adminUser?.avatar ? (
                       <img src={adminUser.avatar} alt={displayName} className="w-full h-full object-cover" />
                     ) : (
@@ -215,7 +215,7 @@ export const Header: React.FC<HeaderProps> = ({
                   <div className="min-w-0">
                     <h4 className="text-xs font-bold text-slate-900 flex items-center gap-1 truncate">
                       <span className="truncate">{displayName}</span>
-                      <ShieldCheck className="w-3.5 h-3.5 text-teal-600 shrink-0" />
+                      <ShieldCheck className="w-3.5 h-3.5 text-sky-600 shrink-0" />
                     </h4>
                     <p className="text-[11px] text-slate-500">{adminUser?.id || 'SSH-10001'}</p>
                   </div>
@@ -231,7 +231,7 @@ export const Header: React.FC<HeaderProps> = ({
                   }}
                   className="w-full flex items-center gap-2.5 px-4 py-2 text-xs text-slate-700 hover:bg-slate-50 font-medium text-left cursor-pointer"
                 >
-                  <User className="w-4 h-4 text-teal-600" />
+                  <User className="w-4 h-4 text-sky-600" />
                   <span>{t('header.myProfile')}</span>
                 </button>
 

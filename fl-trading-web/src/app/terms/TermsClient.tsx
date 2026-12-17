@@ -4,15 +4,20 @@ import React from 'react';
 import { Scale } from 'lucide-react';
 import { COMPANY_INFO } from '@/data/planData';
 import { LegalPageShell } from '@/components/LegalPageShell';
+import { useApp } from '@/context/AppContext';
 
 const TermsPage = () => {
+  const { companyInfo } = useApp();
+  const brandName = companyInfo.name || COMPANY_INFO.name;
+  const supportEmail = companyInfo.supportEmail || COMPANY_INFO.supportEmail;
+
   return (
     <LegalPageShell
       activePage="terms"
-      badgeIcon={<Scale className="w-4 h-4 text-[#2dd4bf]" />}
+      badgeIcon={<Scale className="w-4 h-4 text-[#38bdf8]" />}
       badgeText="Consumer Protection (Direct Selling) Rules, 2021"
       title="Terms & Conditions"
-      subtitle="Official Direct Selling Associate Agreement and operating guidelines for SS Healthcare & Skyfee™."
+      subtitle={`Official Direct Selling Associate Agreement and operating guidelines for ${brandName} & Skyfee™.`}
       ctaTitle="Questions about our Terms?"
       ctaDescription="Our compliance desk is available Monday to Saturday (10:00 AM – 6:30 PM)."
       ctaButtonLabel="Contact Grievance Desk"
@@ -21,13 +26,13 @@ const TermsPage = () => {
       {/* Section 1 */}
       <section className="space-y-3 pb-7">
         <h2 className="text-lg sm:text-xl font-black text-slate-900 flex items-center gap-2.5">
-          <span className="w-7 h-7 rounded-xl bg-[#04433d] text-[#2dd4bf] flex items-center justify-center text-xs shrink-0">
+          <span className="w-7 h-7 rounded-xl bg-[#0c4a6e] text-[#38bdf8] flex items-center justify-center text-xs shrink-0">
             1
           </span>
           Associate Status & Registration
         </h2>
         <p>
-          Registration as an Associate with SS Healthcare is 100% free with <strong>₹0 joining fee</strong>, zero administration surcharges, and zero mandatory annual renewal fees. By enrolling, you become an Independent Direct Selling Associate and not an employee, agent, or partner of the company.
+          Registration as an Associate with {brandName} is 100% free with <strong>₹0 joining fee</strong>, zero administration surcharges, and zero mandatory annual renewal fees. By enrolling, you become an Independent Direct Selling Associate and not an employee, agent, or partner of the company.
         </p>
         <p>
           All associates must be at least 18 years of age, legally capable of entering contracts under the Indian Contract Act, 1872, and hold valid identity and tax credentials (Aadhaar & PAN).
@@ -37,7 +42,7 @@ const TermsPage = () => {
       {/* Section 2 */}
       <section className="space-y-3 py-7 last:pb-0">
         <h2 className="text-lg sm:text-xl font-black text-slate-900 flex items-center gap-2.5">
-          <span className="w-7 h-7 rounded-xl bg-[#04433d] text-[#2dd4bf] flex items-center justify-center text-xs shrink-0">
+          <span className="w-7 h-7 rounded-xl bg-[#0c4a6e] text-[#38bdf8] flex items-center justify-center text-xs shrink-0">
             2
           </span>
           Product Activation &amp; Repurchase Business Volume (BV)
@@ -53,7 +58,7 @@ const TermsPage = () => {
       {/* Section 3 */}
       <section className="space-y-3 py-7 last:pb-0">
         <h2 className="text-lg sm:text-xl font-black text-slate-900 flex items-center gap-2.5">
-          <span className="w-7 h-7 rounded-xl bg-[#04433d] text-[#2dd4bf] flex items-center justify-center text-xs shrink-0">
+          <span className="w-7 h-7 rounded-xl bg-[#0c4a6e] text-[#38bdf8] flex items-center justify-center text-xs shrink-0">
             3
           </span>
           Commission Calculation & Settlement Schedule
@@ -69,7 +74,7 @@ const TermsPage = () => {
       {/* Section 4 */}
       <section className="space-y-3 py-7 last:pb-0">
         <h2 className="text-lg sm:text-xl font-black text-slate-900 flex items-center gap-2.5">
-          <span className="w-7 h-7 rounded-xl bg-[#04433d] text-[#2dd4bf] flex items-center justify-center text-xs shrink-0">
+          <span className="w-7 h-7 rounded-xl bg-[#0c4a6e] text-[#38bdf8] flex items-center justify-center text-xs shrink-0">
             4
           </span>
           Code of Ethics & Non-Disparagement
@@ -84,13 +89,13 @@ const TermsPage = () => {
       {/* Section 5 */}
       <section className="space-y-3 py-7 last:pb-0">
         <h2 className="text-lg sm:text-xl font-black text-slate-900 flex items-center gap-2.5">
-          <span className="w-7 h-7 rounded-xl bg-[#04433d] text-[#2dd4bf] flex items-center justify-center text-xs shrink-0">
+          <span className="w-7 h-7 rounded-xl bg-[#0c4a6e] text-[#38bdf8] flex items-center justify-center text-xs shrink-0">
             5
           </span>
           Governing Law & Grievance Redressal
         </h2>
         <p>
-          This agreement is governed by the laws of India. Any unresolved dispute is subject to the exclusive jurisdiction of the competent courts in Noida, Uttar Pradesh or Delhi NCR. For grievances, associates may contact our dedicated officer at <strong className="text-slate-900">{COMPANY_INFO.supportEmail}</strong>.
+          This agreement is governed by the laws of India. Any unresolved dispute is subject to the exclusive jurisdiction of the competent courts in Delhi NCR. For grievances, associates may contact our dedicated officer at <strong className="text-slate-900">{supportEmail}</strong>.
         </p>
       </section>
     </LegalPageShell>

@@ -160,7 +160,7 @@ export const ProductsView: React.FC<ProductsViewProps> = ({ onOpenProductModal }
         <div>
           <div className="flex items-center gap-2 flex-wrap">
             <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2">
-              <Package className="w-5 h-5 text-[#0d9488]" />
+              <Package className="w-5 h-5 text-[#0c4a6e]" />
               {t('products.title')}
             </h2>
           </div>
@@ -172,7 +172,7 @@ export const ProductsView: React.FC<ProductsViewProps> = ({ onOpenProductModal }
               if (onOpenProductModal) onOpenProductModal();
               else setCurrentTab('create-product');
             }}
-            className="flex items-center gap-2 bg-gradient-to-r from-[#04433d] to-[#0d9488] hover:from-[#032e29] hover:to-[#0f766e] text-white px-5 py-2.5 rounded-xl text-xs font-bold shadow-md transition-all cursor-pointer shrink-0"
+            className="flex items-center gap-2 bg-gradient-to-r from-[#0c4a6e] to-[#0c4a6e] hover:from-[#0c4a6e] hover:to-[#0c4a6e] text-white px-5 py-2.5 rounded-xl text-xs font-bold shadow-md transition-all cursor-pointer shrink-0"
           >
             <Plus className="w-4 h-4" />
             <span>{t('products.addNew')}</span>
@@ -187,7 +187,7 @@ export const ProductsView: React.FC<ProductsViewProps> = ({ onOpenProductModal }
             <span className="text-[11px] font-bold text-slate-500 uppercase">{t('products.totalSkus')}</span>
             <p className="text-xl font-black text-slate-900 mt-0.5">{products.length} Products</p>
           </div>
-          <div className="w-10 h-10 rounded-xl bg-teal-50 border border-teal-200 text-teal-700 flex items-center justify-center font-bold">
+          <div className="w-10 h-10 rounded-xl bg-sky-50 border border-sky-200 text-sky-700 flex items-center justify-center font-bold">
             <Boxes className="w-5 h-5" />
           </div>
         </div>
@@ -235,7 +235,7 @@ export const ProductsView: React.FC<ProductsViewProps> = ({ onOpenProductModal }
                   setSearchTerm(e.target.value);
                   setCurrentPage(1);
                 }}
-                className="w-full pl-9 pr-8 py-2 text-xs bg-slate-50 border border-slate-300 rounded-xl font-medium placeholder-slate-400 focus:bg-white focus:outline-none focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 transition-all shadow-xs"
+                className="w-full pl-9 pr-8 py-2 text-xs bg-slate-50 border border-slate-300 rounded-xl font-medium placeholder-slate-400 focus:bg-white focus:outline-none focus:border-[#0c4a6e] focus:ring-2 focus:ring-[#0c4a6e]/20 transition-all shadow-xs"
               />
               {searchTerm && (
                 <button
@@ -258,7 +258,7 @@ export const ProductsView: React.FC<ProductsViewProps> = ({ onOpenProductModal }
         <div className="rounded-[10px] border border-slate-200/80 shadow-sm overflow-hidden bg-white w-full min-w-0 max-w-full">
           <div ref={tableContainerRef} className="table-responsive-sliding w-full min-w-0">
             <table className="admin-table w-full min-w-[700px]">
-              <thead className="bg-[#04433d] text-white uppercase text-[11px] font-bold tracking-wider">
+              <thead className="bg-[#0c4a6e] text-white uppercase text-[11px] font-bold tracking-wider">
                 <tr>
                   <th className="w-12 text-center whitespace-nowrap">{tr('SR. NO')}</th>
                   <th className="w-[35%] text-left whitespace-nowrap">{t('products.colDetails')}</th>
@@ -274,7 +274,7 @@ export const ProductsView: React.FC<ProductsViewProps> = ({ onOpenProductModal }
                 {isProductsLoading ? (
                   <tr>
                     <td colSpan={7} className="p-12 text-center text-charcoal-400">
-                      <Loader2 className="w-8 h-8 mx-auto mb-2 text-[#0d9488] animate-spin" />
+                      <Loader2 className="w-8 h-8 mx-auto mb-2 text-[#0c4a6e] animate-spin" />
                       <p className="font-bold text-charcoal-700">Connecting to Backend Products API...</p>
                       <p className="text-[11px] text-charcoal-400 mt-0.5">Fetching latest catalog records from /api/member/products</p>
                     </td>
@@ -319,7 +319,7 @@ export const ProductsView: React.FC<ProductsViewProps> = ({ onOpenProductModal }
                                 />
                               ) : null}
                               <Package
-                                className={`w-4 h-4 text-teal-600 fallback-pkg-icon ${prod.image ? 'hidden' : 'block'
+                                className={`w-4 h-4 text-sky-600 fallback-pkg-icon ${prod.image ? 'hidden' : 'block'
                                   }`}
                               />
                             </div>
@@ -372,7 +372,7 @@ export const ProductsView: React.FC<ProductsViewProps> = ({ onOpenProductModal }
                           <div className="flex items-center justify-center gap-1">
                             <button
                               onClick={() => setEditingProduct({ ...prod })}
-                              className="px-2 py-1 rounded-xl text-[11px] font-bold text-[#04433d] hover:text-[#0d9488] bg-teal-50 hover:bg-teal-100 border border-teal-200 cursor-pointer flex items-center gap-1 shadow-xs transition-all"
+                              className="px-2 py-1 rounded-xl text-[11px] font-bold text-[#0c4a6e] hover:text-[#0c4a6e] bg-sky-50 hover:bg-sky-100 border border-sky-200 cursor-pointer flex items-center gap-1 shadow-xs transition-all"
                               title="Edit Product Details via API"
                             >
                               <Edit2 className="w-3 h-3" />
@@ -418,7 +418,7 @@ export const ProductsView: React.FC<ProductsViewProps> = ({ onOpenProductModal }
         <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center z-50 p-4">
           <div className="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl border border-slate-200/90 animate-in fade-in-50 zoom-in-95 max-h-[90vh] overflow-y-auto">
             <h3 className="text-lg font-bold text-slate-900 flex items-center gap-2">
-              <Edit2 className="w-5 h-5 text-[#0d9488]" />
+              <Edit2 className="w-5 h-5 text-[#0c4a6e]" />
               Edit {editingProduct.name}
             </h3>
 
@@ -442,7 +442,7 @@ export const ProductsView: React.FC<ProductsViewProps> = ({ onOpenProductModal }
                     setEditingProduct({ ...editingProduct, name: e.target.value });
                   }}
                   placeholder="e.g. Skyfee™ Fresher Activation Starter Kit"
-                  className={`w-full px-3 py-2 text-sm bg-slate-50 border rounded-xl focus:border-[#0d9488] ${editFieldErrors.name ? 'border-rose-500 bg-rose-50/40' : 'border-slate-200'
+                  className={`w-full px-3 py-2 text-sm bg-slate-50 border rounded-xl focus:border-[#0c4a6e] ${editFieldErrors.name ? 'border-rose-500 bg-rose-50/40' : 'border-slate-200'
                     }`}
                   required
                 />
@@ -459,7 +459,7 @@ export const ProductsView: React.FC<ProductsViewProps> = ({ onOpenProductModal }
                   onChange={(e) =>
                     setEditingProduct({ ...editingProduct, tagline: e.target.value })
                   }
-                  className="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:border-[#0d9488]"
+                  className="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:border-[#0c4a6e]"
                 />
               </div>
 
@@ -482,7 +482,7 @@ export const ProductsView: React.FC<ProductsViewProps> = ({ onOpenProductModal }
                   <div className="flex-1 min-w-0">
                     <p className="text-xs font-semibold text-slate-700">Change product photo</p>
                     <p className="text-[10px] text-slate-400">PNG, JPG, WEBP up to 5MB</p>
-                    <label className={`inline-flex items-center gap-1.5 mt-1.5 text-[11px] font-bold text-teal-700 bg-white px-2.5 py-1 rounded-lg border border-teal-300 hover:bg-teal-50 shadow-2xs transition-colors ${isUploadingEditImage ? 'opacity-60 cursor-wait' : 'cursor-pointer'}`}>
+                    <label className={`inline-flex items-center gap-1.5 mt-1.5 text-[11px] font-bold text-sky-700 bg-white px-2.5 py-1 rounded-lg border border-sky-300 hover:bg-sky-50 shadow-2xs transition-colors ${isUploadingEditImage ? 'opacity-60 cursor-wait' : 'cursor-pointer'}`}>
                       {isUploadingEditImage && <Loader2 className="w-3 h-3 animate-spin" />}
                       <span>{isUploadingEditImage ? 'Uploading Photo...' : 'Upload New Photo'}</span>
                       <input
@@ -540,7 +540,7 @@ export const ProductsView: React.FC<ProductsViewProps> = ({ onOpenProductModal }
                         price: Number(e.target.value)
                       });
                     }}
-                    className={`w-full px-3 py-2 text-sm bg-slate-50 border rounded-xl focus:border-[#0d9488] ${editFieldErrors.price ? 'border-rose-500 bg-rose-50/40' : 'border-slate-200'
+                    className={`w-full px-3 py-2 text-sm bg-slate-50 border rounded-xl focus:border-[#0c4a6e] ${editFieldErrors.price ? 'border-rose-500 bg-rose-50/40' : 'border-slate-200'
                       }`}
                     required
                   />
@@ -564,7 +564,7 @@ export const ProductsView: React.FC<ProductsViewProps> = ({ onOpenProductModal }
                         mrp: Number(e.target.value)
                       });
                     }}
-                    className={`w-full px-3 py-2 text-sm bg-slate-50 border rounded-xl focus:border-[#0d9488] ${editFieldErrors.mrp || Number(editingProduct.mrp) < Number(editingProduct.price)
+                    className={`w-full px-3 py-2 text-sm bg-slate-50 border rounded-xl focus:border-[#0c4a6e] ${editFieldErrors.mrp || Number(editingProduct.mrp) < Number(editingProduct.price)
                       ? 'border-rose-400 bg-rose-50/40'
                       : 'border-slate-200'
                       }`}
@@ -596,7 +596,7 @@ export const ProductsView: React.FC<ProductsViewProps> = ({ onOpenProductModal }
                         stockQuantity: Number(e.target.value)
                       })
                     }
-                    className="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:border-[#0d9488]"
+                    className="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:border-[#0c4a6e]"
                   />
                 </div>
                 <div>
@@ -611,7 +611,7 @@ export const ProductsView: React.FC<ProductsViewProps> = ({ onOpenProductModal }
                         packCount: Math.max(1, Number(e.target.value) || 1)
                       })
                     }
-                    className="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:border-[#0d9488]"
+                    className="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:border-[#0c4a6e]"
                   />
                 </div>
                 <div>
@@ -625,7 +625,7 @@ export const ProductsView: React.FC<ProductsViewProps> = ({ onOpenProductModal }
                         padCount: Number(e.target.value)
                       })
                     }
-                    className="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:border-[#0d9488]"
+                    className="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:border-[#0c4a6e]"
                   />
                 </div>
               </div>
@@ -642,7 +642,7 @@ export const ProductsView: React.FC<ProductsViewProps> = ({ onOpenProductModal }
                     })
                   }
                   placeholder="e.g. XL with Wings (290mm)"
-                  className="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:border-[#0d9488] focus:outline-none"
+                  className="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:border-[#0c4a6e] focus:outline-none"
                 />
               </div>
 
@@ -657,7 +657,7 @@ export const ProductsView: React.FC<ProductsViewProps> = ({ onOpenProductModal }
                 <button
                   type="submit"
                   disabled={isSavingEdit || isUploadingEditImage}
-                  className="flex items-center gap-2 px-5 py-2 text-xs font-bold bg-[#0d9488] hover:bg-[#0f766e] text-white rounded-xl shadow-md cursor-pointer disabled:opacity-50"
+                  className="flex items-center gap-2 px-5 py-2 text-xs font-bold bg-[#0c4a6e] hover:bg-[#0c4a6e] text-white rounded-xl shadow-md cursor-pointer disabled:opacity-50"
                 >
                   {(isSavingEdit || isUploadingEditImage) && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
                   <span>

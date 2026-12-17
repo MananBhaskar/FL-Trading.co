@@ -57,7 +57,7 @@ const RegisterPage = () => {
   const [submitting, setSubmitting] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
 
-  // Auto-fill sponsor code from URL query params (e.g. ?ref=SSH-10001 or ?sponsor=SSH-10001)
+  // Auto-fill sponsor code from URL query params (e.g. ?ref=FLT-10001 or ?sponsor=FLT-10001)
   useEffect(() => {
     if (typeof window !== 'undefined') {
       const params = new URLSearchParams(window.location.search);
@@ -98,7 +98,7 @@ const RegisterPage = () => {
           }
         } else {
           setSponsorVerified(false);
-          const errMsg = extractErrorMessage(res, `Sponsor ID not found. Need a sponsor? Call ${COMPANY_INFO.supportPhone}`);
+          const errMsg = extractErrorMessage(res, `Sponsor ID not found. Need a sponsor? Call ${companyInfo.supportPhone || COMPANY_INFO.supportPhone}`);
           setSponsorError(errMsg);
           setErrors(prev => ({ ...prev, sponsorId: errMsg }));
         }
@@ -113,13 +113,13 @@ const RegisterPage = () => {
     }, 400);
 
     return () => clearTimeout(timer);
-  }, [formData.sponsorId]);
+  }, [formData.sponsorId, companyInfo.supportPhone]);
 
   // Validation logic per field
   const validateField = (name: string, value: any): string => {
     switch (name) {
       case 'sponsorId':
-        if (!value || !value.trim()) return `Sponsor ID is required. Don't have one? Call ${COMPANY_INFO.supportPhone}.`;
+        if (!value || !value.trim()) return `Sponsor ID is required. Don't have one? Call ${companyInfo.supportPhone || COMPANY_INFO.supportPhone}.`;
         return '';
 
       case 'fullName':
@@ -262,7 +262,7 @@ const RegisterPage = () => {
         email: formData.email.trim().toLowerCase(),
         password: formData.password,
         confirmPassword: formData.confirmPassword,
-        sponsorId: formData.sponsorId.trim() || 'SSH-10001',
+        sponsorId: formData.sponsorId.trim() || 'FLT-10001',
         sponsorName: formData.sponsorName,
         gender: formData.gender,
         city: formData.city.trim() || 'Delhi',
@@ -287,26 +287,26 @@ const RegisterPage = () => {
   };
 
   return (
-    <div className="w-full min-h-screen flex items-center justify-center bg-[radial-gradient(ellipse_at_top_left,_#0d9488_0%,_#03342e_40%,_#011a18_85%)] py-3 sm:py-4 lg:py-2.5 2xl:py-6 px-4 sm:px-6 lg:px-8 relative overflow-hidden overscroll-none">
+    <div className="w-full min-h-screen flex items-center justify-center bg-[radial-gradient(ellipse_at_top_left,_#0c4a6e_0%,_#0c4a6e_40%,_#0c4a6e_85%)] py-3 sm:py-4 lg:py-2.5 2xl:py-6 px-4 sm:px-6 lg:px-8 relative overflow-hidden overscroll-none">
       {/* Flowy Ambient Teal Glow Orbs */}
-      <div className="pointer-events-none absolute -top-32 -left-32 w-[28rem] h-[28rem] rounded-full bg-[#2dd4bf]/20 blur-3xl animate-pulse" />
-      <div className="pointer-events-none absolute top-1/3 -right-32 w-[26rem] h-[26rem] rounded-full bg-[#14b8a6]/15 blur-3xl" />
-      <div className="pointer-events-none absolute -bottom-32 left-1/4 w-[28rem] h-[28rem] rounded-full bg-[#0d9488]/20 blur-3xl animate-pulse" />
+      <div className="pointer-events-none absolute -top-32 -left-32 w-[28rem] h-[28rem] rounded-full bg-[#38bdf8]/20 blur-3xl animate-pulse" />
+      <div className="pointer-events-none absolute top-1/3 -right-32 w-[26rem] h-[26rem] rounded-full bg-[#0c4a6e]/15 blur-3xl" />
+      <div className="pointer-events-none absolute -bottom-32 left-1/4 w-[28rem] h-[28rem] rounded-full bg-[#0c4a6e]/20 blur-3xl animate-pulse" />
 
       <div className="w-full max-w-[1440px] lg:max-w-[1040px] xl:max-w-[1140px] 2xl:max-w-[1560px] mx-auto space-y-2.5 lg:space-y-2 2xl:space-y-4 relative z-10">
       {/* Registration Header */}
       <div className="text-center space-y-1.5 lg:space-y-1 2xl:space-y-2 pb-1.5 2xl:pb-2 -mt-4 lg:-mt-6 2xl:-mt-8">
-        <span className="inline-block px-3 py-0.5 2xl:py-1 rounded-full bg-white/10 border border-[#2dd4bf]/30 text-[#2dd4bf] text-[10px] 2xl:text-xs font-extrabold uppercase tracking-widest">
+        <span className="inline-block px-3 py-0.5 2xl:py-1 rounded-full bg-white/10 border border-[#38bdf8]/30 text-[#38bdf8] text-[10px] 2xl:text-xs font-extrabold uppercase tracking-widest">
           {companyInfo.name} • Skyfee™
         </span>
         <h1 className="text-2xl sm:text-3xl lg:text-3xl 2xl:text-4xl font-black text-white tracking-tight">
-          Associate Portal <span className="text-[#2dd4bf]">Registration</span>
+          Associate Portal <span className="text-[#38bdf8]">Registration</span>
         </h1>
       </div>
 
       {/* Main Registration Card */}
-      <div className="bg-white/95 backdrop-blur-xl rounded-3xl lg:rounded-2xl 2xl:rounded-3xl border border-[#2dd4bf]/40 shadow-[0_25px_70px_rgba(0,0,0,0.5)] overflow-hidden">
-        <div className="h-1.5 lg:h-1 2xl:h-1.5 w-full bg-gradient-to-r from-[#2dd4bf] via-[#0d9488] to-[#04433d]" />
+      <div className="bg-white/95 backdrop-blur-xl rounded-3xl lg:rounded-2xl 2xl:rounded-3xl border border-[#38bdf8]/40 shadow-[0_25px_70px_rgba(0,0,0,0.5)] overflow-hidden">
+        <div className="h-1.5 lg:h-1 2xl:h-1.5 w-full bg-gradient-to-r from-[#38bdf8] via-[#0c4a6e] to-[#0c4a6e]" />
         <div className="p-4 sm:p-5 lg:p-5 2xl:p-10 space-y-3 lg:space-y-2.5 2xl:space-y-6">
         
         {/* Error Alert Banner */}
@@ -333,7 +333,7 @@ const RegisterPage = () => {
           <div className="space-y-3 lg:space-y-2">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-1.5 border-b border-slate-100">
               <h3 className="text-xs sm:text-sm lg:text-xs font-extrabold text-slate-900 uppercase tracking-wider flex items-center gap-2">
-                <span className="w-5 h-5 rounded-full bg-[#04433d] text-white flex items-center justify-center text-[11px]">1</span>
+                <span className="w-5 h-5 rounded-full bg-[#0c4a6e] text-white flex items-center justify-center text-[11px]">1</span>
                 Sponsor Details <span className="text-rose-500 font-bold">*</span>
               </h3>
 
@@ -362,7 +362,7 @@ const RegisterPage = () => {
                 <Phone className="w-4 h-4 lg:w-3.5 lg:h-3.5 text-amber-700 shrink-0 mt-0.5" />
                 <p className="leading-snug">
                   <strong>Don&apos;t have a Sponsor ID?</strong> Call our helpline at{' '}
-                  <a href={`tel:${COMPANY_INFO.supportPhone.replace(/\s+/g, '')}`} className="font-bold text-[#04433d] underline hover:text-[#0d9488]">
+                  <a href={`tel:${COMPANY_INFO.supportPhone.replace(/\s+/g, '')}`} className="font-bold text-[#0c4a6e] underline hover:text-white">
                     {COMPANY_INFO.supportPhone}
                   </a>
                   {' '}and our team will assist you with onboarding.
@@ -370,7 +370,7 @@ const RegisterPage = () => {
               </div>
               <a
                 href={`tel:${COMPANY_INFO.supportPhone.replace(/\s+/g, '')}`}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 lg:py-1 rounded-xl bg-[#04433d] text-white font-bold text-[11px] hover:bg-[#0d9488] transition-colors shrink-0 self-start sm:self-auto shadow-sm"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 lg:py-1 rounded-xl bg-[#0c4a6e] text-white font-bold text-[11px] hover:bg-[#0c4a6e] transition-colors shrink-0 self-start sm:self-auto shadow-sm"
               >
                 <Phone className="w-3 h-3" />
                 Call {COMPANY_INFO.supportPhone}
@@ -406,7 +406,7 @@ const RegisterPage = () => {
                       value={formData.sponsorId}
                       onChange={handleChange}
                       onBlur={() => handleBlur('sponsorId')}
-                      placeholder="e.g. SSH-10001 (Required)"
+                      placeholder="e.g. FLT-10001 (Required)"
                       required
                       className={`w-full px-3 py-2 lg:py-1.5 text-xs border rounded-xl bg-white font-mono font-bold transition-colors ${
                         !formData.sponsorId.trim()
@@ -416,7 +416,7 @@ const RegisterPage = () => {
                           : sponsorVerified
                           ? 'border-emerald-400 text-slate-900 ring-1 ring-emerald-300/40'
                           : 'border-rose-400 text-rose-800 ring-1 ring-rose-300/40'
-                      } focus:outline-none focus:ring-2 focus:ring-[#0d9488]`}
+                      } focus:outline-none focus:ring-2 focus:ring-[#0c4a6e]`}
                     />
                     {sponsorVerifying && (
                       <RefreshCw className="w-4 h-4 text-amber-500 animate-spin absolute right-3.5 top-3" />
@@ -491,7 +491,7 @@ const RegisterPage = () => {
           <div className="space-y-3 lg:space-y-2">
             <div className="pb-1.5 border-b border-slate-100">
               <h3 className="text-xs sm:text-sm lg:text-xs font-extrabold text-slate-900 uppercase tracking-wider flex items-center gap-2">
-                <span className="w-5 h-5 rounded-full bg-[#04433d] text-white flex items-center justify-center text-[11px]">2</span>
+                <span className="w-5 h-5 rounded-full bg-[#0c4a6e] text-white flex items-center justify-center text-[11px]">2</span>
                 Fresher Personal Details
               </h3>
             </div>
@@ -514,8 +514,8 @@ const RegisterPage = () => {
                     className={`w-full pl-9 pr-3 py-2 lg:py-1.5 text-xs border rounded-xl transition-colors ${
                       touched.fullName && errors.fullName
                         ? 'border-rose-400 bg-rose-50/30 ring-1 ring-rose-300'
-                        : 'border-slate-300 focus:border-[#0d9488]'
-                    } focus:outline-none focus:ring-2 focus:ring-[#0d9488]`}
+                        : 'border-slate-300 focus:border-[#0c4a6e]'
+                    } focus:outline-none focus:ring-2 focus:ring-[#0c4a6e]`}
                   />
                 </div>
                 {touched.fullName && errors.fullName && (
@@ -543,8 +543,8 @@ const RegisterPage = () => {
                     className={`w-full pl-9 pr-3 py-2 lg:py-1.5 text-xs border rounded-xl font-mono transition-colors ${
                       touched.phone && errors.phone
                         ? 'border-rose-400 bg-rose-50/30 ring-1 ring-rose-300'
-                        : 'border-slate-300 focus:border-[#0d9488]'
-                    } focus:outline-none focus:ring-2 focus:ring-[#0d9488]`}
+                        : 'border-slate-300 focus:border-[#0c4a6e]'
+                    } focus:outline-none focus:ring-2 focus:ring-[#0c4a6e]`}
                   />
                 </div>
                 {touched.phone && errors.phone && (
@@ -571,8 +571,8 @@ const RegisterPage = () => {
                     className={`w-full pl-9 pr-3 py-2 lg:py-1.5 text-xs border rounded-xl transition-colors ${
                       touched.email && errors.email
                         ? 'border-rose-400 bg-rose-50/30 ring-1 ring-rose-300'
-                        : 'border-slate-300 focus:border-[#0d9488]'
-                    } focus:outline-none focus:ring-2 focus:ring-[#0d9488]`}
+                        : 'border-slate-300 focus:border-[#0c4a6e]'
+                    } focus:outline-none focus:ring-2 focus:ring-[#0c4a6e]`}
                   />
                 </div>
                 {touched.email && errors.email && (
@@ -589,7 +589,7 @@ const RegisterPage = () => {
                   name="gender"
                   value={formData.gender}
                   onChange={handleChange}
-                  className="w-full px-3 py-2 lg:py-1.5 text-xs border border-slate-300 rounded-xl bg-white focus:outline-none focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]"
+                  className="w-full px-3 py-2 lg:py-1.5 text-xs border border-slate-300 rounded-xl bg-white focus:outline-none focus:border-[#0c4a6e] focus:ring-2 focus:ring-[#0c4a6e]"
                 >
                   <option value="Female">Female</option>
                   <option value="Male">Male</option>
@@ -606,7 +606,7 @@ const RegisterPage = () => {
                   placeholder="e.g. Pune, Jaipur, Lucknow"
                   value={formData.city}
                   onChange={handleChange}
-                  className="w-full px-3 py-2 lg:py-1.5 text-xs border border-slate-300 rounded-xl focus:outline-none focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]"
+                  className="w-full px-3 py-2 lg:py-1.5 text-xs border border-slate-300 rounded-xl focus:outline-none focus:border-[#0c4a6e] focus:ring-2 focus:ring-[#0c4a6e]"
                 />
               </div>
 
@@ -619,7 +619,7 @@ const RegisterPage = () => {
                   placeholder="e.g. Maharashtra, Rajasthan, UP"
                   value={formData.state}
                   onChange={handleChange}
-                  className="w-full px-3 py-2 lg:py-1.5 text-xs border border-slate-300 rounded-xl focus:outline-none focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]"
+                  className="w-full px-3 py-2 lg:py-1.5 text-xs border border-slate-300 rounded-xl focus:outline-none focus:border-[#0c4a6e] focus:ring-2 focus:ring-[#0c4a6e]"
                 />
               </div>
             </div>
@@ -631,7 +631,7 @@ const RegisterPage = () => {
           <div className="space-y-3 lg:space-y-2">
             <div className="pb-1.5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <h3 className="text-xs sm:text-sm lg:text-xs font-extrabold text-slate-900 uppercase tracking-wider flex items-center gap-2">
-                <span className="w-5 h-5 rounded-full bg-[#04433d] text-white flex items-center justify-center text-[11px] shrink-0">3</span>
+                <span className="w-5 h-5 rounded-full bg-[#0c4a6e] text-white flex items-center justify-center text-[11px] shrink-0">3</span>
                 Account Security (Create Password)
               </h3>
 
@@ -655,8 +655,8 @@ const RegisterPage = () => {
                     className={`w-full pl-9 pr-10 py-2 lg:py-1.5 text-xs border rounded-xl transition-colors ${
                       touched.password && errors.password
                         ? 'border-rose-400 bg-rose-50/30 ring-1 ring-rose-300'
-                        : 'border-slate-300 focus:border-[#0d9488]'
-                    } focus:outline-none focus:ring-2 focus:ring-[#0d9488]`}
+                        : 'border-slate-300 focus:border-[#0c4a6e]'
+                    } focus:outline-none focus:ring-2 focus:ring-[#0c4a6e]`}
                   />
                   <button
                     type="button"
@@ -696,8 +696,8 @@ const RegisterPage = () => {
                     className={`w-full pl-9 pr-10 py-2 lg:py-1.5 text-xs border rounded-xl transition-colors ${
                       touched.confirmPassword && errors.confirmPassword
                         ? 'border-rose-400 bg-rose-50/30 ring-1 ring-rose-300'
-                        : 'border-slate-300 focus:border-[#0d9488]'
-                    } focus:outline-none focus:ring-2 focus:ring-[#0d9488]`}
+                        : 'border-slate-300 focus:border-[#0c4a6e]'
+                    } focus:outline-none focus:ring-2 focus:ring-[#0c4a6e]`}
                   />
                   <button
                     type="button"
@@ -728,7 +728,7 @@ const RegisterPage = () => {
           <div className="space-y-3 lg:space-y-2">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-1.5 border-b border-slate-100">
               <h3 className="text-xs sm:text-sm lg:text-xs font-extrabold text-slate-900 uppercase tracking-wider flex items-center gap-2">
-                <span className="w-5 h-5 rounded-full bg-[#04433d] text-white flex items-center justify-center text-[11px]">4</span>
+                <span className="w-5 h-5 rounded-full bg-[#0c4a6e] text-white flex items-center justify-center text-[11px]">4</span>
                 PAN Card Details <span className="text-rose-500">*</span>
               </h3>
 
@@ -737,7 +737,7 @@ const RegisterPage = () => {
             <div className="p-3 lg:p-2.5 2xl:p-4 rounded-2xl lg:rounded-xl 2xl:rounded-2xl border border-slate-200 bg-slate-50/70 space-y-1.5 2xl:space-y-2">
               <div className="flex flex-col sm:flex-row sm:items-center justify-start gap-4">
                 <div className="flex items-center gap-2 shrink-0">
-                  <CreditCard className="w-4 h-4 text-[#0d9488]" />
+                  <CreditCard className="w-4 h-4 text-[#0c4a6e]" />
                   <label className="text-xs font-bold text-slate-800">
                     PAN Card Number <span className="text-rose-500">*</span>
                   </label>
@@ -754,8 +754,8 @@ const RegisterPage = () => {
                   className={`w-full sm:flex-1 px-3 py-1.5 text-xs border rounded-xl uppercase font-mono font-bold bg-white text-slate-800 tracking-wider transition-colors ${
                     touched.pan && errors.pan
                       ? 'border-rose-400 ring-1 ring-rose-300'
-                      : 'border-slate-300 focus:border-[#0d9488]'
-                  } focus:outline-none focus:ring-2 focus:ring-[#0d9488]`}
+                      : 'border-slate-300 focus:border-[#0c4a6e]'
+                  } focus:outline-none focus:ring-2 focus:ring-[#0c4a6e]`}
                 />
               </div>
 
@@ -782,7 +782,7 @@ const RegisterPage = () => {
                 name="termsAccepted"
                 checked={formData.termsAccepted}
                 onChange={handleChange}
-                className="mt-0.5 w-4 h-4 accent-[#0d9488] text-[#0d9488] border-slate-300 rounded focus:ring-[#0d9488] cursor-pointer"
+                className="mt-0.5 w-4 h-4 accent-[#0c4a6e] text-[#0c4a6e] border-slate-300 rounded focus:ring-[#0c4a6e] cursor-pointer"
               />
               <label htmlFor="termsAccepted" className="text-[11px] sm:text-xs lg:text-[11px] text-slate-600 leading-snug cursor-pointer select-none">
                 I accept the <strong className="text-slate-800">{companyInfo.name} Direct Associate Terms & Conditions</strong>, <strong className="text-slate-800">Code of Ethics</strong>, and <strong className="text-slate-800">Privacy Policy</strong>. I understand that registration is 100% free with zero joining fee.
@@ -800,7 +800,7 @@ const RegisterPage = () => {
               className={`w-full sm:w-1/2 mx-auto py-2.5 lg:py-2 2xl:py-3.5 px-8 rounded-full font-black text-xs sm:text-sm lg:text-xs 2xl:text-sm uppercase tracking-wider transition-all flex items-center justify-center gap-2 ${
                 submitting || sponsorVerifying || !formData.sponsorId.trim() || !sponsorVerified
                   ? 'bg-slate-300 text-slate-500 cursor-not-allowed'
-                  : 'bg-gradient-to-r from-[#14b8a6] via-[#0d9488] to-[#044841] text-white hover:from-[#2dd4bf] hover:to-[#14b8a6] hover:text-[#032e2a] shadow-xl shadow-teal-950/40 cursor-pointer active:scale-[0.99]'
+                  : 'bg-gradient-to-r from-[#0284c7] via-[#0ea5e9] to-[#0284c7] text-white hover:from-[#38bdf8] hover:via-[#38bdf8] hover:to-[#38bdf8] hover:text-white shadow-xl shadow-sky-950/40 cursor-pointer active:scale-[0.99]'
               }`}
             >
               {submitting ? (
@@ -829,18 +829,18 @@ const RegisterPage = () => {
             <button
               type="button"
               onClick={() => setCurrentPage('home')}
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 2xl:px-5 py-2 lg:py-1.5 2xl:py-2.5 rounded-full bg-teal-50 hover:bg-teal-100 border border-teal-200 text-[#04433d] text-[11px] 2xl:text-xs font-bold uppercase tracking-wider transition-all cursor-pointer shadow-sm"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 2xl:px-5 py-2 lg:py-1.5 2xl:py-2.5 rounded-full bg-sky-50 hover:bg-sky-200 border border-sky-200 text-[#0c4a6e] text-[11px] 2xl:text-xs font-bold uppercase tracking-wider transition-all cursor-pointer shadow-sm"
             >
               <span>Back to Website</span>
             </button>
             <button
               type="button"
               onClick={() => setCurrentPage('login')}
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 max-w-full px-5 2xl:px-6 py-2 lg:py-1.5 2xl:py-2.5 rounded-full bg-[#04433d] hover:bg-[#0d9488] border border-[#04433d] text-white text-[11px] 2xl:text-xs font-black uppercase tracking-wider transition-all cursor-pointer shadow-sm"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 max-w-full px-5 2xl:px-6 py-2 lg:py-1.5 2xl:py-2.5 rounded-full bg-[#0c4a6e] hover:bg-[#0284c7] border border-[#0c4a6e] text-white text-[11px] 2xl:text-xs font-black uppercase tracking-wider transition-all cursor-pointer shadow-sm"
             >
-              <Lock className="w-4 h-4 text-[#2dd4bf]" />
+              <Lock className="w-4 h-4 text-[#38bdf8]" />
               <span>Login to Associate Portal</span>
-              <ArrowRight className="w-4 h-4 text-teal-200" />
+              <ArrowRight className="w-4 h-4 text-sky-200" />
             </button>
           </div>
         </div>

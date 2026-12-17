@@ -3,17 +3,17 @@
 
 @layer base {
   :root {
-    --primary-teal: #086d63;
-    --primary-teal-dark: #044841;
-    --primary-teal-light: #0d9488;
-    --accent-mint: #2dd4bf;
-    --bg-mint-soft: #f0fdf9;
+    --primary-teal: #0c4a6e;
+    --primary-sky-dark: #0c4a6e;
+    --primary-sky-light: #0c4a6e;
+    --accent-mint: #38bdf8;
+    --bg-mint-soft: #f0f9ff;
   }
 
   .theme-alert-red {
     --primary-teal: #be123c;
-    --primary-teal-dark: #881337;
-    --primary-teal-light: #e11d48;
+    --primary-sky-dark: #881337;
+    --primary-sky-light: #e11d48;
     --accent-mint: #fda4af;
     --bg-mint-soft: #fff1f2;
   }
@@ -65,12 +65,12 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #0d9488;
+  background: #0c4a6e;
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #0f766e;
+  background: #0c4a6e;
 }
 
 .theme-alert-red ::-webkit-scrollbar-thumb {

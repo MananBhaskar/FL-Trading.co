@@ -104,9 +104,9 @@ export async function GET(request: Request) {
           teamBV: currentTeamBV,
         },
         referral: {
-          link: `https://sshealthcare.in/join?ref=${member.id}`,
+          link: `https://fltrading.in/register?ref=${member.id}`,
           code: member.id,
-          whatsappShareText: `Join SS Healthcare Skyfee™ Sanitary Pads Business with me! Sponsoring ID: ${member.id}. Register for ₹0 Free Registration and unlock 8-Level Generation earnings: https://sshealthcare.in/join?ref=${member.id}`,
+          whatsappShareText: `Join FL Trading.co Skyfee™ Sanitary Pads Business with me! Sponsoring ID: ${member.id}. Register for ₹0 Free Registration and unlock 8-Level Generation earnings: https://fltrading.in/register?ref=${member.id}`,
         },
         rankProgress: {
           currentRank: currentRankInfo,

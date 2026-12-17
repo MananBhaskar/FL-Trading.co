@@ -52,7 +52,7 @@ const MONTH_RANKS: Record<number, string> = {
 
 export default function FastTrackAndToursPage({ defaultTab = 'fast-track' }: { defaultTab?: 'fast-track' | 'tours' | 'history' } = {}) {
   const router = useRouter();
-  const { user, setUser, accountStatus, isLoggedIn, authLoading, triggerConfetti, showToast } = useApp();
+  const { user, setUser, accountStatus, isLoggedIn, authLoading, triggerConfetti, showToast, companyInfo } = useApp();
 
   const [activeTab, setActiveTab] = useState<'fast-track' | 'tours' | 'history'>(defaultTab);
   const [loading, setLoading] = useState<boolean>(true);
@@ -577,17 +577,17 @@ export default function FastTrackAndToursPage({ defaultTab = 'fast-track' }: { d
     return (
       <span
         className={`relative z-10 inline-flex items-center gap-1.5 font-mono text-[11px] font-black px-2 py-0.5 rounded-lg border tabular-nums whitespace-nowrap ${isActiveVariant
-            ? 'text-[#04433d] bg-white/90 border-teal-200/90 shadow-2xs'
+            ? 'text-[#0c4a6e] bg-white/90 border-sky-200/90 shadow-2xs'
             : 'text-slate-700 bg-white border-slate-200/90 shadow-2xs'
           }`}
       >
         <span className="relative flex h-1.5 w-1.5 shrink-0">
           <span
-            className={`animate-ping absolute inline-flex h-full w-full rounded-full opacity-75 ${isActiveVariant ? 'bg-[#14b8a6]' : 'bg-amber-400'
+            className={`animate-ping absolute inline-flex h-full w-full rounded-full opacity-75 ${isActiveVariant ? 'bg-[#0c4a6e]' : 'bg-amber-400'
               }`}
           />
           <span
-            className={`relative inline-flex rounded-full h-1.5 w-1.5 ${isActiveVariant ? 'bg-[#0d9488]' : 'bg-amber-500'
+            className={`relative inline-flex rounded-full h-1.5 w-1.5 ${isActiveVariant ? 'bg-[#0c4a6e]' : 'bg-amber-500'
               }`}
           />
         </span>
@@ -595,7 +595,7 @@ export default function FastTrackAndToursPage({ defaultTab = 'fast-track' }: { d
           {d}d {h}h {mins}m{' '}
           <span
             key={secs}
-            className={`inline-block animate-timer-tick ${isActiveVariant ? 'text-[#0d9488]' : 'text-amber-700'
+            className={`inline-block animate-timer-tick ${isActiveVariant ? 'text-[#0c4a6e]' : 'text-amber-700'
               }`}
           >
             {secs}s
@@ -615,8 +615,8 @@ export default function FastTrackAndToursPage({ defaultTab = 'fast-track' }: { d
       <div className="-mt-3 space-y-6 animate-fadeIn pb-12">
 
         {/* Top Summary Banner (Minimal) */}
-        <div className="bg-gradient-to-r from-[#01221f] via-[#04433d] to-[#087f75] rounded-2xl p-4 sm:p-6 border border-[#14b8a6]/40 text-white shadow-xl relative overflow-hidden">
-          <div className="absolute top-0 right-0 -mt-10 -mr-10 w-80 h-80 bg-radial from-[#14b8a6]/20 to-transparent rounded-full blur-3xl pointer-events-none" />
+        <div className="bg-gradient-to-r from-[#082f49] via-[#0c4a6e] to-[#0284c7] rounded-2xl p-4 sm:p-6 border border-[#0c4a6e]/40 text-white shadow-xl relative overflow-hidden">
+          <div className="absolute top-0 right-0 -mt-10 -mr-10 w-80 h-80 bg-radial from-[#0c4a6e]/20 to-transparent rounded-full blur-3xl pointer-events-none" />
 
           <div className="relative z-10 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-5">
             <div className="space-y-1.5">
@@ -624,29 +624,29 @@ export default function FastTrackAndToursPage({ defaultTab = 'fast-track' }: { d
                 <h1 className="text-2xl sm:text-3xl font-black text-white tracking-tight">
                   {currentRank}
                 </h1>
-                <span className={`text-xs font-extrabold px-3 py-0.5 rounded-full text-white shadow ${isInactive ? 'bg-amber-500' : 'bg-[#14b8a6]'}`}>
+                <span className={`text-xs font-extrabold px-3 py-0.5 rounded-full text-white shadow ${isInactive ? 'bg-amber-500' : 'bg-[#0c4a6e]'}`}>
                   {isInactive ? 'Not Active' : `Level ${currentLevel}`}
                 </span>
               </div>
-              <p className="text-teal-100/90 text-xs sm:text-sm max-w-lg">
+              <p className="text-sky-100/90 text-xs sm:text-sm max-w-lg">
                 Earn gifts and lifetime tours as your team grows.
               </p>
             </div>
 
             {/* Important Metrics Only */}
             <div className="grid grid-cols-3 gap-2 sm:gap-2.5 w-full lg:w-auto">
-              <div className="bg-white/10 backdrop-blur-md rounded-xl px-2.5 sm:px-4 py-2.5 sm:py-3 border border-teal-500/30 text-center">
-                <span className="text-[10px] uppercase font-bold text-teal-200 block">Direct Joins</span>
+              <div className="bg-white/10 backdrop-blur-md rounded-xl px-2.5 sm:px-4 py-2.5 sm:py-3 border border-sky-500/30 text-center">
+                <span className="text-[10px] uppercase font-bold text-sky-200 block">Direct Joins</span>
                 <span className="text-lg sm:text-xl font-black text-white">{directCount}</span>
               </div>
 
-              <div className="bg-white/10 backdrop-blur-md rounded-xl px-2.5 sm:px-4 py-2.5 sm:py-3 border border-teal-500/30 text-center">
-                <span className="text-[10px] uppercase font-bold text-teal-200 block">Total Team</span>
+              <div className="bg-white/10 backdrop-blur-md rounded-xl px-2.5 sm:px-4 py-2.5 sm:py-3 border border-sky-500/30 text-center">
+                <span className="text-[10px] uppercase font-bold text-sky-200 block">Total Team</span>
                 <span className="text-lg sm:text-xl font-black text-white">{teamSize}</span>
               </div>
 
-              <div className="bg-white/10 backdrop-blur-md rounded-xl px-2.5 sm:px-4 py-2.5 sm:py-3 border border-teal-500/30 text-center">
-                <span className="text-[10px] uppercase font-bold text-teal-200 block">Rewards Won</span>
+              <div className="bg-white/10 backdrop-blur-md rounded-xl px-2.5 sm:px-4 py-2.5 sm:py-3 border border-sky-500/30 text-center">
+                <span className="text-[10px] uppercase font-bold text-sky-200 block">Rewards Won</span>
                 <span className="text-lg sm:text-xl font-black text-white">{rewardsWonCount}</span>
               </div>
             </div>
@@ -659,7 +659,7 @@ export default function FastTrackAndToursPage({ defaultTab = 'fast-track' }: { d
             <button
               onClick={() => setActiveTab('fast-track')}
               className={`flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition-all cursor-pointer ${activeTab === 'fast-track'
-                  ? 'bg-gradient-to-r from-[#04433d] to-[#0d9488] text-white shadow-md'
+                  ? 'bg-gradient-to-r from-[#0c4a6e] to-[#0c4a6e] text-white shadow-md'
                   : 'text-slate-600 hover:text-slate-900 hover:bg-white/60'
                 }`}
             >
@@ -670,7 +670,7 @@ export default function FastTrackAndToursPage({ defaultTab = 'fast-track' }: { d
             <button
               onClick={() => setActiveTab('tours')}
               className={`flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition-all cursor-pointer ${activeTab === 'tours'
-                  ? 'bg-gradient-to-r from-[#04433d] to-[#0d9488] text-white shadow-md'
+                  ? 'bg-gradient-to-r from-[#0c4a6e] to-[#0c4a6e] text-white shadow-md'
                   : 'text-slate-600 hover:text-slate-900 hover:bg-white/60'
                 }`}
             >
@@ -681,7 +681,7 @@ export default function FastTrackAndToursPage({ defaultTab = 'fast-track' }: { d
             <button
               onClick={() => setActiveTab('history')}
               className={`flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition-all cursor-pointer ${activeTab === 'history'
-                  ? 'bg-gradient-to-r from-[#04433d] to-[#0d9488] text-white shadow-md'
+                  ? 'bg-gradient-to-r from-[#0c4a6e] to-[#0c4a6e] text-white shadow-md'
                   : 'text-slate-600 hover:text-slate-900 hover:bg-white/60'
                 }`}
             >
@@ -695,7 +695,7 @@ export default function FastTrackAndToursPage({ defaultTab = 'fast-track' }: { d
             disabled={loading}
             className="flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 transition-all shadow-sm cursor-pointer disabled:opacity-50"
           >
-            <RefreshCw className={`w-3.5 h-3.5 text-[#0d9488] ${loading ? 'animate-spin' : ''}`} />
+            <RefreshCw className={`w-3.5 h-3.5 text-[#0c4a6e] ${loading ? 'animate-spin' : ''}`} />
             <span>Refresh Ledger</span>
           </button>
         </div>
@@ -805,7 +805,7 @@ export default function FastTrackAndToursPage({ defaultTab = 'fast-track' }: { d
                           className={`bg-white rounded-2xl border border-t-4 transition-all duration-300 flex flex-col justify-between overflow-hidden shadow-md hover:shadow-xl hover:-translate-y-1 ${isAchieved
                               ? 'border-emerald-200 border-t-emerald-500 ring-1 ring-emerald-400/20'
                               : isCurrentMonth
-                                ? 'border-teal-200 border-t-[#0d9488] ring-2 ring-[#14b8a6]/30 shadow-teal-900/10'
+                                ? 'border-sky-200 border-t-[#0c4a6e] ring-2 ring-[#0c4a6e]/30 shadow-sky-900/10'
                                 : 'border-slate-200/90 border-t-slate-300 hover:border-slate-300'
                             }`}
                         >
@@ -838,7 +838,7 @@ export default function FastTrackAndToursPage({ defaultTab = 'fast-track' }: { d
 
                             {/* Bottom Tag */}
                             <div className="absolute bottom-3 left-3 right-3">
-                              <span className="text-[10px] font-bold text-teal-300 block uppercase tracking-wider">
+                              <span className="text-[10px] font-bold text-sky-300 block uppercase tracking-wider">
                                 {m.category}
                               </span>
                               <h4 className="text-sm font-extrabold text-white leading-tight line-clamp-1">
@@ -854,7 +854,7 @@ export default function FastTrackAndToursPage({ defaultTab = 'fast-track' }: { d
                               <div className="space-y-2 py-1">
                                 <div className="flex items-center justify-between text-xs">
                                   <span className="text-slate-500 font-bold">Need Level:</span>
-                                  <span className="font-extrabold text-[#0d9488] bg-teal-50 px-2.5 py-1 rounded-xl border border-teal-200/80">
+                                  <span className="font-extrabold text-[#0c4a6e] bg-sky-50 px-2.5 py-1 rounded-xl border border-sky-200/80">
                                     {m.requiredRank || MONTH_RANKS[m.monthNumber] || 'Star Leader'}
                                   </span>
                                 </div>
@@ -865,7 +865,7 @@ export default function FastTrackAndToursPage({ defaultTab = 'fast-track' }: { d
                                 <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-[11px] space-y-1">
                                   {m.dispatchDetails.courier && (
                                     <div className="flex items-center gap-1.5 text-slate-700 font-extrabold">
-                                      <Truck className="w-3.5 h-3.5 text-[#0d9488]" />
+                                      <Truck className="w-3.5 h-3.5 text-[#0c4a6e]" />
                                       <span>{m.dispatchDetails.courier}</span>
                                     </div>
                                   )}
@@ -909,16 +909,16 @@ export default function FastTrackAndToursPage({ defaultTab = 'fast-track' }: { d
                                 <button
                                   type="button"
                                   onClick={() => handleOpenClaimModal(m.id, m.reward, 'FAST_TRACK', m.value)}
-                                  className="w-full py-2.5 px-3 bg-gradient-to-r from-[#0d9488] to-[#14b8a6] hover:from-[#04433d] hover:to-[#0d9488] text-white rounded-xl text-xs font-black text-center flex items-center justify-center gap-1.5 shadow-md shadow-teal-900/15 transition-all cursor-pointer"
+                                  className="w-full py-2.5 px-3 bg-gradient-to-r from-[#0c4a6e] to-[#0c4a6e] hover:from-[#0c4a6e] hover:to-[#0c4a6e] text-white rounded-xl text-xs font-black text-center flex items-center justify-center gap-1.5 shadow-md shadow-sky-900/15 transition-all cursor-pointer"
                                 >
                                   <Gift className="w-4 h-4" />
                                   <span>Claim Now</span>
                                 </button>
                               ) : isCurrentMonth ? (
-                                <div className="relative overflow-hidden w-full py-2.5 px-3 bg-teal-50 text-teal-800 border border-teal-200 rounded-xl text-xs font-bold flex items-center justify-between gap-2 ring-1 ring-teal-400/30">
-                                  <span className="pointer-events-none absolute inset-y-0 w-1/2 bg-gradient-to-r from-transparent via-teal-200/40 to-transparent animate-shimmer" />
+                                <div className="relative overflow-hidden w-full py-2.5 px-3 bg-sky-50 text-sky-800 border border-sky-200 rounded-xl text-xs font-bold flex items-center justify-between gap-2 ring-1 ring-sky-400/30">
+                                  <span className="pointer-events-none absolute inset-y-0 w-1/2 bg-gradient-to-r from-transparent via-sky-200/40 to-transparent animate-shimmer" />
                                   <span className="relative z-10 flex items-center gap-1.5 shrink-0">
-                                    <Clock className="w-4 h-4 text-[#0d9488] animate-pulse" />
+                                    <Clock className="w-4 h-4 text-[#0c4a6e] animate-pulse" />
                                     <span>In Progress</span>
                                   </span>
                                   {renderCountdownBadge(m, 'active')}
@@ -1038,13 +1038,13 @@ export default function FastTrackAndToursPage({ defaultTab = 'fast-track' }: { d
                     return (
                       <div
                         key={tour.id}
-                        className={`group/card bg-white rounded-3xl border shadow-sm hover:-translate-y-1.5 hover:shadow-xl hover:shadow-teal-900/10 transition-all duration-300 flex flex-col justify-between overflow-hidden ${isTourApproved
+                        className={`group/card bg-white rounded-3xl border shadow-sm hover:-translate-y-1.5 hover:shadow-xl hover:shadow-sky-900/10 transition-all duration-300 flex flex-col justify-between overflow-hidden ${isTourApproved
                             ? 'border-emerald-300 ring-1 ring-emerald-400/30'
                             : isTourPendingApproval
                               ? 'border-amber-300 ring-1 ring-amber-400/30'
                               : isTourQualified || isTourInProgress
-                                ? 'border-[#14b8a6] ring-2 ring-[#14b8a6]/25'
-                                : 'border-slate-200/90 hover:border-teal-200'
+                                ? 'border-[#0c4a6e] ring-2 ring-[#0c4a6e]/25'
+                                : 'border-slate-200/90 hover:border-sky-200'
                           }`}
                       >
                         {/* Tour Image Banner */}
@@ -1065,21 +1065,21 @@ export default function FastTrackAndToursPage({ defaultTab = 'fast-track' }: { d
                                 : isTourPendingApproval
                                   ? 'bg-amber-600/90 border-amber-300/40 backdrop-blur-md'
                                   : isTourQualified || isTourInProgress
-                                    ? 'bg-teal-700/90 border-teal-300/40 backdrop-blur-md'
+                                    ? 'bg-sky-700/90 border-sky-300/40 backdrop-blur-md'
                                     : 'bg-slate-950/65 backdrop-blur-md border-white/20'
                               }`}>
                               {isTourLocked ? <Lock className="w-3 h-3 text-slate-300" /> : <Trophy className="w-3 h-3 text-amber-300" />}
                               <span>{tour.rank}</span>
                             </span>
-                            <span className="px-3 py-1.5 rounded-full bg-gradient-to-r from-[#0d9488] to-teal-500 text-white font-extrabold text-xs shadow-md shadow-teal-950/30 flex items-center gap-1.5">
-                              <Clock className="w-3 h-3 text-teal-100" />
+                            <span className="px-3 py-1.5 rounded-full bg-gradient-to-r from-[#0c4a6e] to-sky-500 text-white font-extrabold text-xs shadow-md shadow-sky-950/30 flex items-center gap-1.5">
+                              <Clock className="w-3 h-3 text-sky-100" />
                               <span>{tour.duration}</span>
                             </span>
                           </div>
 
                           {/* Bottom Destination Title */}
                           <div className="absolute bottom-4 left-4 right-4 space-y-1.5">
-                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-white/15 backdrop-blur-md border border-white/20 text-[10px] font-extrabold text-[#5eead4] uppercase tracking-wider">
+                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-white/15 backdrop-blur-md border border-white/20 text-[10px] font-extrabold text-[#7dd3fc] uppercase tracking-wider">
                               <Plane className="w-3 h-3" />
                               <span>{tour.type}</span>
                             </span>
@@ -1093,16 +1093,16 @@ export default function FastTrackAndToursPage({ defaultTab = 'fast-track' }: { d
                         <div className="p-5 sm:p-6 space-y-4 flex-1 flex flex-col justify-between">
                           <div className="space-y-4">
                             {/* Criteria Badge - Rank Based */}
-                            <div className="p-3.5 bg-gradient-to-r from-teal-50 via-emerald-50/60 to-teal-50 rounded-2xl border border-teal-200/80 flex items-center justify-between gap-2">
+                            <div className="p-3.5 bg-gradient-to-r from-sky-50 via-emerald-50/60 to-sky-50 rounded-2xl border border-sky-200/80 flex items-center justify-between gap-2">
                               <div className="flex items-center gap-2">
-                                <div className="w-7 h-7 rounded-xl bg-white border border-teal-200/80 flex items-center justify-center shadow-2xs">
-                                  <Award className="w-4 h-4 text-[#0d9488]" />
+                                <div className="w-7 h-7 rounded-xl bg-white border border-sky-200/80 flex items-center justify-center shadow-2xs">
+                                  <Award className="w-4 h-4 text-[#0c4a6e]" />
                                 </div>
                                 <span className="font-bold text-slate-600 text-[11px] uppercase tracking-wide">
                                   Rank Needed
                                 </span>
                               </div>
-                              <span className="font-black text-[#0d9488] text-sm">
+                              <span className="font-black text-[#0c4a6e] text-sm">
                                 {tour.rank}
                               </span>
                             </div>
@@ -1115,8 +1115,8 @@ export default function FastTrackAndToursPage({ defaultTab = 'fast-track' }: { d
                               <ul className="space-y-2">
                                 {tour.highlights.map((h, i) => (
                                   <li key={i} className="text-xs font-medium text-slate-700 flex items-start gap-2.5">
-                                    <span className="w-4 h-4 rounded-full bg-teal-50 border border-teal-200 flex items-center justify-center shrink-0 mt-0.5">
-                                      <Check className="w-2.5 h-2.5 text-[#0d9488]" />
+                                    <span className="w-4 h-4 rounded-full bg-sky-50 border border-sky-200 flex items-center justify-center shrink-0 mt-0.5">
+                                      <Check className="w-2.5 h-2.5 text-[#0c4a6e]" />
                                     </span>
                                     <span>{h}</span>
                                   </li>
@@ -1173,18 +1173,18 @@ export default function FastTrackAndToursPage({ defaultTab = 'fast-track' }: { d
                               <button
                                 type="button"
                                 onClick={() => handleOpenClaimModal(tour.rewardId || tour.id, tour.destination, 'LIFETIME_TOUR', tour.duration)}
-                                className="w-full py-2.5 px-3 bg-gradient-to-r from-[#0d9488] to-[#14b8a6] hover:from-[#04433d] hover:to-[#0d9488] text-white rounded-2xl text-xs font-black text-center flex items-center justify-center gap-1.5 shadow-md shadow-teal-900/15 transition-all cursor-pointer"
+                                className="w-full py-2.5 px-3 bg-gradient-to-r from-[#0c4a6e] to-[#0c4a6e] hover:from-[#0c4a6e] hover:to-[#0c4a6e] text-white rounded-2xl text-xs font-black text-center flex items-center justify-center gap-1.5 shadow-md shadow-sky-900/15 transition-all cursor-pointer"
                               >
                                 <Gift className="w-4 h-4" />
                                 <span>{isTourRejected ? 'Re-submit Tour Claim' : 'Claim Now'}</span>
                               </button>
                             ) : isTourInProgress ? (
-                              <div className="w-full py-2.5 bg-teal-50 text-[#0d9488] border border-teal-300 rounded-2xl text-xs font-extrabold text-center flex items-center justify-center gap-1.5 ring-1 ring-teal-400/20">
-                                <Sparkles className="w-4 h-4 text-[#0d9488]" />
+                              <div className="w-full py-2.5 bg-sky-50 text-[#0c4a6e] border border-sky-300 rounded-2xl text-xs font-extrabold text-center flex items-center justify-center gap-1.5 ring-1 ring-sky-400/20">
+                                <Sparkles className="w-4 h-4 text-[#0c4a6e]" />
                                 <span>Next Up • In Progress</span>
                               </div>
                             ) : (
-                              <div className="w-full py-2.5 bg-slate-100/90 group-hover/card:bg-teal-50/70 text-slate-600 group-hover/card:text-[#0d9488] border border-slate-200 group-hover/card:border-teal-200 rounded-2xl text-xs font-bold text-center flex items-center justify-center gap-1.5 transition-colors">
+                              <div className="w-full py-2.5 bg-slate-100/90 group-hover/card:bg-sky-50/70 text-slate-600 group-hover/card:text-[#0c4a6e] border border-slate-200 group-hover/card:border-sky-200 rounded-2xl text-xs font-bold text-center flex items-center justify-center gap-1.5 transition-colors">
                                 <Lock className="w-3.5 h-3.5 opacity-70" />
                                 <span>Unlock at {rankShortName}</span>
                               </div>
@@ -1225,7 +1225,7 @@ export default function FastTrackAndToursPage({ defaultTab = 'fast-track' }: { d
                       onClick={() => setHistoryGroupFilter(pill.id)}
                       className={`px-3.5 py-1.5 rounded-xl text-xs font-extrabold transition-all cursor-pointer ${
                         historyGroupFilter === pill.id
-                          ? 'bg-[#04433d] text-white shadow-sm'
+                          ? 'bg-[#0c4a6e] text-white shadow-sm'
                           : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
                       }`}
                     >
@@ -1241,7 +1241,7 @@ export default function FastTrackAndToursPage({ defaultTab = 'fast-track' }: { d
                 <Lock className="w-12 h-12 text-amber-500 mx-auto" />
                 <h4 className="text-base font-extrabold text-slate-800">Rewards Earned Locked • Activation Required</h4>
                 <p className="text-xs text-slate-500 max-w-sm mx-auto">
-                  Complete your ₹1,500 Starter Kit purchase to participate in SS Healthcare Fast-Track and Lifetime Tours programs.
+                  Complete your ₹1,500 Starter Kit purchase to participate in {companyInfo.name || 'FL Trading.co'} Fast-Track and Lifetime Tours programs.
                 </p>
                 <button
                   onClick={() => router.push('/activation')}
@@ -1265,7 +1265,7 @@ export default function FastTrackAndToursPage({ defaultTab = 'fast-track' }: { d
                   <div className="space-y-4">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2.5">
-                        <div className="p-2 rounded-xl bg-teal-50 border border-teal-200 text-[#0d9488]">
+                        <div className="p-2 rounded-xl bg-sky-50 border border-sky-200 text-[#0c4a6e]">
                           <Gift className="w-5 h-5" />
                         </div>
                         <div>
@@ -1277,7 +1277,7 @@ export default function FastTrackAndToursPage({ defaultTab = 'fast-track' }: { d
                           </p>
                         </div>
                       </div>
-                      <span className="px-3 py-1 rounded-full bg-teal-50 border border-teal-200 text-[#04433d] text-xs font-extrabold">
+                      <span className="px-3 py-1 rounded-full bg-sky-50 border border-sky-200 text-[#0c4a6e] text-xs font-extrabold">
                         {monthlyEarnedHistory.length} Earned
                       </span>
                     </div>
@@ -1305,7 +1305,7 @@ export default function FastTrackAndToursPage({ defaultTab = 'fast-track' }: { d
                                     <h4 className="text-lg font-black text-slate-900 leading-snug">
                                       {item.rewardName}
                                     </h4>
-                                    <span className="text-xs font-mono font-bold text-[#0d9488]">
+                                    <span className="text-xs font-mono font-bold text-[#0c4a6e]">
                                       Ref: {item.referenceNo || item.id}
                                     </span>
                                   </div>
@@ -1332,8 +1332,8 @@ export default function FastTrackAndToursPage({ defaultTab = 'fast-track' }: { d
                                 </p>
 
                                 {item.details.dispatchTracking && (
-                                  <div className="flex items-center gap-2 text-xs text-slate-700 font-bold bg-teal-50/60 p-2.5 rounded-xl border border-teal-100">
-                                    <Truck className="w-4 h-4 text-[#0d9488] shrink-0" />
+                                  <div className="flex items-center gap-2 text-xs text-slate-700 font-bold bg-sky-50/60 p-2.5 rounded-xl border border-sky-100">
+                                    <Truck className="w-4 h-4 text-[#0c4a6e] shrink-0" />
                                     <span className="truncate">{item.details.dispatchTracking}</span>
                                   </div>
                                 )}
@@ -1356,7 +1356,7 @@ export default function FastTrackAndToursPage({ defaultTab = 'fast-track' }: { d
                                       setClaimNotes('');
                                       setClaimModalOpen(true);
                                     }}
-                                    className="px-3.5 py-1.5 rounded-xl bg-[#0d9488] hover:bg-[#04433d] text-white font-extrabold transition-all cursor-pointer flex items-center gap-1"
+                                    className="px-3.5 py-1.5 rounded-xl bg-[#0c4a6e] hover:bg-[#0c4a6e] text-white font-extrabold transition-all cursor-pointer flex items-center gap-1"
                                   >
                                     <span>Claim Now</span>
                                     <ChevronRight className="w-3.5 h-3.5" />
@@ -1367,7 +1367,7 @@ export default function FastTrackAndToursPage({ defaultTab = 'fast-track' }: { d
                                       setSelectedHistoryItem(item);
                                       setDetailModalOpen(true);
                                     }}
-                                    className="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-[#0d9488] hover:text-white text-slate-700 font-extrabold transition-all cursor-pointer flex items-center gap-1"
+                                    className="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-[#0c4a6e] hover:text-white text-slate-700 font-extrabold transition-all cursor-pointer flex items-center gap-1"
                                   >
                                     <span>View Details</span>
                                     <ChevronRight className="w-3.5 h-3.5" />
@@ -1494,7 +1494,7 @@ export default function FastTrackAndToursPage({ defaultTab = 'fast-track' }: { d
                                       setSelectedHistoryItem(item);
                                       setDetailModalOpen(true);
                                     }}
-                                    className="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-[#0d9488] hover:text-white text-slate-700 font-extrabold transition-all cursor-pointer flex items-center gap-1"
+                                    className="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-[#0c4a6e] hover:text-white text-slate-700 font-extrabold transition-all cursor-pointer flex items-center gap-1"
                                   >
                                     <span>View Details</span>
                                     <ChevronRight className="w-3.5 h-3.5" />
@@ -1527,7 +1527,7 @@ export default function FastTrackAndToursPage({ defaultTab = 'fast-track' }: { d
             </button>
 
             <div className="space-y-2">
-              <div className="w-12 h-12 rounded-2xl bg-teal-100 text-[#0d9488] flex items-center justify-center font-bold">
+              <div className="w-12 h-12 rounded-2xl bg-sky-100 text-[#0c4a6e] flex items-center justify-center font-bold">
                 <Gift className="w-6 h-6" />
               </div>
               <h3 className="text-xl font-black text-slate-900">
@@ -1567,7 +1567,7 @@ export default function FastTrackAndToursPage({ defaultTab = 'fast-track' }: { d
                   onChange={(e) => setClaimNotes(e.target.value)}
                   placeholder="e.g. Please dispatch to primary address, or preferred month for tour travel..."
                   rows={3}
-                  className="w-full p-3 rounded-xl border border-slate-200 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#0d9488]"
+                  className="w-full p-3 rounded-xl border border-slate-200 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#0c4a6e]"
                 />
               </div>
 
@@ -1582,7 +1582,7 @@ export default function FastTrackAndToursPage({ defaultTab = 'fast-track' }: { d
                 <button
                   type="submit"
                   disabled={claiming}
-                  className="flex-1 py-3 rounded-xl bg-gradient-to-r from-[#0d9488] to-[#14b8a6] hover:from-[#04433d] hover:to-[#0d9488] text-white text-xs font-extrabold transition-all shadow-md cursor-pointer disabled:opacity-50"
+                  className="flex-1 py-3 rounded-xl bg-gradient-to-r from-[#0c4a6e] to-[#0c4a6e] hover:from-[#0c4a6e] hover:to-[#0c4a6e] text-white text-xs font-extrabold transition-all shadow-md cursor-pointer disabled:opacity-50"
                 >
                   {claiming ? 'Submitting...' : 'Confirm & Submit Claim'}
                 </button>
@@ -1604,7 +1604,7 @@ export default function FastTrackAndToursPage({ defaultTab = 'fast-track' }: { d
             </button>
 
             <div className="space-y-1">
-              <span className="text-[10px] font-black uppercase text-teal-600 tracking-wider block">
+              <span className="text-[10px] font-black uppercase text-sky-600 tracking-wider block">
                 {selectedHistoryItem.category}
               </span>
               <h3 className="text-xl font-black text-slate-900">
@@ -1627,7 +1627,7 @@ export default function FastTrackAndToursPage({ defaultTab = 'fast-track' }: { d
                 </div>
                 <div className="flex justify-between">
                   <span className="text-slate-500 font-bold">Fulfillment Status:</span>
-                  <span className="font-extrabold text-[#0d9488]">{selectedHistoryItem.status}</span>
+                  <span className="font-extrabold text-[#0c4a6e]">{selectedHistoryItem.status}</span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-slate-500 font-bold">Achieved Benchmark:</span>
@@ -1636,8 +1636,8 @@ export default function FastTrackAndToursPage({ defaultTab = 'fast-track' }: { d
               </div>
 
               {selectedHistoryItem.details.dispatchTracking && (
-                <div className="p-4 rounded-2xl bg-teal-50 border border-teal-200 text-teal-900 space-y-1">
-                  <span className="font-bold block text-[11px] text-teal-700">Dispatch & Delivery Tracking:</span>
+                <div className="p-4 rounded-2xl bg-sky-50 border border-sky-200 text-sky-900 space-y-1">
+                  <span className="font-bold block text-[11px] text-sky-700">Dispatch & Delivery Tracking:</span>
                   <p className="font-mono text-xs font-bold">{selectedHistoryItem.details.dispatchTracking}</p>
                 </div>
               )}
@@ -1727,15 +1727,15 @@ export default function FastTrackAndToursPage({ defaultTab = 'fast-track' }: { d
             </div>
 
             {selectedTourAccess.dispatchNotes && (
-              <div className="p-3.5 rounded-2xl bg-teal-50 border border-teal-200 text-xs text-teal-900 space-y-1">
-                <span className="font-bold text-[11px] text-teal-700 block">Admin / Travel Desk Notes:</span>
+              <div className="p-3.5 rounded-2xl bg-sky-50 border border-sky-200 text-xs text-sky-900 space-y-1">
+                <span className="font-bold text-[11px] text-sky-700 block">Admin / Travel Desk Notes:</span>
                 <p className="font-medium leading-relaxed">{selectedTourAccess.dispatchNotes}</p>
               </div>
             )}
 
             <button
               onClick={() => setSelectedTourAccess(null)}
-              className="w-full py-3 rounded-xl bg-gradient-to-r from-[#0d9488] to-[#14b8a6] hover:from-[#04433d] hover:to-[#0d9488] text-white text-xs font-extrabold transition-all shadow-md cursor-pointer"
+              className="w-full py-3 rounded-xl bg-gradient-to-r from-[#0c4a6e] to-[#0c4a6e] hover:from-[#0c4a6e] hover:to-[#0c4a6e] text-white text-xs font-extrabold transition-all shadow-md cursor-pointer"
             >
               Done
             </button>
@@ -1795,15 +1795,15 @@ export default function FastTrackAndToursPage({ defaultTab = 'fast-track' }: { d
             </div>
 
             {selectedRewardApproval.dispatchDetails?.deliveryStatus && (
-              <div className="p-3.5 rounded-2xl bg-teal-50 border border-teal-200 text-xs text-teal-900 space-y-1">
-                <span className="font-bold text-[11px] text-teal-700 block">Admin / Dispatch Notes:</span>
+              <div className="p-3.5 rounded-2xl bg-sky-50 border border-sky-200 text-xs text-sky-900 space-y-1">
+                <span className="font-bold text-[11px] text-sky-700 block">Admin / Dispatch Notes:</span>
                 <p className="font-medium leading-relaxed">{selectedRewardApproval.dispatchDetails.deliveryStatus}</p>
               </div>
             )}
 
             <button
               onClick={() => setSelectedRewardApproval(null)}
-              className="w-full py-3 rounded-xl bg-gradient-to-r from-[#0d9488] to-[#14b8a6] hover:from-[#04433d] hover:to-[#0d9488] text-white text-xs font-extrabold transition-all shadow-md cursor-pointer"
+              className="w-full py-3 rounded-xl bg-gradient-to-r from-[#0c4a6e] to-[#0c4a6e] hover:from-[#0c4a6e] hover:to-[#0c4a6e] text-white text-xs font-extrabold transition-all shadow-md cursor-pointer"
             >
               Done
             </button>
@@ -1894,7 +1894,7 @@ export default function FastTrackAndToursPage({ defaultTab = 'fast-track' }: { d
                   setSelectedRewardApproval(first.milestone);
                 }
               }}
-              className="w-full py-3 rounded-xl bg-gradient-to-r from-[#0d9488] to-[#14b8a6] hover:from-[#04433d] hover:to-[#0d9488] text-white text-xs font-extrabold transition-all shadow-md cursor-pointer"
+              className="w-full py-3 rounded-xl bg-gradient-to-r from-[#0c4a6e] to-[#0c4a6e] hover:from-[#0c4a6e] hover:to-[#0c4a6e] text-white text-xs font-extrabold transition-all shadow-md cursor-pointer"
             >
               View Approval Details
             </button>

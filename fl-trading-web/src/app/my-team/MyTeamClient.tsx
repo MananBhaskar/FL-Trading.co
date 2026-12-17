@@ -52,7 +52,8 @@ import {
 
 export default function MemberMyTeamPage() {
   const router = useRouter();
-  const { user, setUser, accountStatus, authLoading, showToast } = useApp();
+  const { user, setUser, accountStatus, authLoading, showToast, companyInfo } = useApp();
+  const brandName = companyInfo.name || 'FL Trading.co';
   const isInactive = accountStatus !== 'ACTIVE';
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -144,7 +145,7 @@ export default function MemberMyTeamPage() {
       showToast('Associate ID not loaded yet.', 'warning');
       return;
     }
-    const link = `https://sshealthcare.in/join?ref=${user.id}`;
+    const link = `https://fltrading.in/register?ref=${user.id}`;
     navigator.clipboard.writeText(link);
     showToast(`Referral link copied: ${link}`, 'success');
   };
@@ -207,8 +208,8 @@ export default function MemberMyTeamPage() {
       showToast('Associate ID not loaded yet.', 'warning');
       return;
     }
-    const link = `https://sshealthcare.in/join?ref=${user.id}`;
-    const text = encodeURIComponent(`Join my SS Healthcare team using this link: ${link}`);
+    const link = `https://fltrading.in/register?ref=${user.id}`;
+    const text = encodeURIComponent(`Join my ${brandName} team using this link: ${link}`);
     window.open(`https://api.whatsapp.com/send?text=${text}`, '_blank');
     showToast('Opening WhatsApp to share invitation...', 'info');
   };
@@ -269,7 +270,7 @@ export default function MemberMyTeamPage() {
       {/* Loading state */}
       {loading && (
         <div className="p-8 rounded-2xl bg-white border border-slate-200 shadow-sm flex items-center justify-center gap-3 text-slate-600">
-          <RefreshCw className="w-5 h-5 text-[#0d9488] animate-spin" />
+          <RefreshCw className="w-5 h-5 text-[#0c4a6e] animate-spin" />
           <span className="text-sm font-semibold">Synchronizing Downline Matrix Hierarchy...</span>
         </div>
       )}
@@ -345,7 +346,7 @@ export default function MemberMyTeamPage() {
           <div>
             <div className="flex items-center justify-between">
               <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Total Team</span>
-              <div className="p-2 rounded-xl bg-teal-50 text-teal-700 border border-teal-200/80 group-hover:bg-[#0d9488] group-hover:text-white transition-colors">
+              <div className="p-2 rounded-xl bg-sky-50 text-sky-700 border border-sky-200/80 group-hover:bg-[#0c4a6e] group-hover:text-white transition-colors">
                 <Users className="w-4 h-4" />
               </div>
             </div>
@@ -363,7 +364,7 @@ export default function MemberMyTeamPage() {
           </div>
           <div className="pt-2.5 border-t border-slate-100 flex items-center justify-between text-xs">
             <span className="text-slate-500 font-medium">Levels:</span>
-            <strong className="text-teal-700 font-bold">Up to 8 Levels</strong>
+            <strong className="text-sky-700 font-bold">Up to 8 Levels</strong>
           </div>
         </div>
 
@@ -501,7 +502,7 @@ export default function MemberMyTeamPage() {
             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 pb-3 border-b border-slate-100">
               <div>
                 <h4 className="text-base font-extrabold text-slate-900 flex items-center gap-2">
-                  <Layers className="w-4 h-4 text-[#0d9488]" />
+                  <Layers className="w-4 h-4 text-[#0c4a6e]" />
                   Team Members by Level
                 </h4>
                 <p className="text-xs text-slate-500 mt-0.5">
@@ -530,10 +531,10 @@ export default function MemberMyTeamPage() {
                     onClick={() => setSelectedTabLevel(lvl.level)}
                     className={`px-2.5 sm:px-4 py-2 rounded-xl text-[11px] sm:text-xs font-bold transition-all whitespace-nowrap cursor-pointer flex items-center justify-between sm:justify-start gap-1.5 sm:gap-2 border shadow-sm min-w-0 ${
                       isSelected
-                        ? 'bg-[#04433d] text-white border-[#04433d] shadow-md ring-2 ring-[#0d9488]/40'
+                        ? 'bg-[#0c4a6e] text-white border-[#0c4a6e] shadow-md ring-2 ring-[#0c4a6e]/40'
                         : isCurrent
                         ? 'bg-amber-50/80 text-slate-900 border-amber-300 hover:bg-amber-100/70 shadow-xs'
-                        : 'bg-white text-slate-700 border-slate-200 hover:border-[#0d9488] hover:bg-slate-50'
+                        : 'bg-white text-slate-700 border-slate-200 hover:border-[#0c4a6e] hover:bg-slate-50'
                     }`}
                   >
                     <span className="flex items-center gap-1.5 min-w-0 truncate">
@@ -570,7 +571,7 @@ export default function MemberMyTeamPage() {
                 {/* Directory Header Bar */}
                 <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-slate-50 p-3.5 rounded-xl border border-slate-200/80">
                   <div className="flex items-center gap-3">
-                    <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#0d9488] to-[#04433d] text-white flex items-center justify-center font-black text-xs shadow-sm shrink-0">
+                    <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#0c4a6e] to-[#0c4a6e] text-white flex items-center justify-center font-black text-xs shadow-sm shrink-0">
                       L{activeLevelConfig.level}
                     </div>
                     <div>
@@ -595,7 +596,7 @@ export default function MemberMyTeamPage() {
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
                       placeholder="Search by name, ID or phone..."
-                      className="w-full pl-9 pr-4 py-2 rounded-xl border border-slate-200 text-xs text-slate-800 bg-white focus:outline-none focus:border-[#0d9488] shadow-sm"
+                      className="w-full pl-9 pr-4 py-2 rounded-xl border border-slate-200 text-xs text-slate-800 bg-white focus:outline-none focus:border-[#0c4a6e] shadow-sm"
                     />
                   </div>
                 </div>
@@ -619,7 +620,7 @@ export default function MemberMyTeamPage() {
                           <div className="flex items-start justify-between gap-2">
                             <div className="min-w-0">
                               <p className="font-bold text-slate-900 text-xs truncate">{member.name}</p>
-                              <p className="text-[11px] font-mono font-semibold text-[#04433d]">
+                              <p className="text-[11px] font-mono font-semibold text-[#0c4a6e]">
                                 {member.id} {member.phone ? `• ${member.phone}` : ''}
                               </p>
                             </div>

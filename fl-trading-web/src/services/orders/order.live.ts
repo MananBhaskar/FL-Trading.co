@@ -55,7 +55,7 @@ function normalizeOrderRecord(raw: any): OrderRecord {
   const orderIdStr = String(raw?.orderId || raw?.orderNumber || raw?.orderNo || idStr || '—');
   const fallbackInvoice = idStr
     ? `INV-${new Date().getFullYear()}-${idStr.padStart(5, '0')}`
-    : 'INV-SSH-2026';
+    : 'INV-FLT-2026';
 
   return {
     id: idStr,

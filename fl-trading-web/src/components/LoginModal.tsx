@@ -48,28 +48,28 @@ export const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onClose }) => {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md p-4 overflow-y-auto animate-fadeIn">
-      <div className="relative w-full max-w-md bg-[#022421] border border-[#14b8a6]/40 rounded-3xl shadow-2xl text-white overflow-hidden my-8">
+      <div className="relative w-full max-w-md bg-[#0c4a6e] border border-[#0c4a6e]/40 rounded-3xl shadow-2xl text-white overflow-hidden my-8">
         {/* Top Accent Gradient Bar */}
-        <div className="h-1.5 bg-gradient-to-r from-[#2dd4bf] via-[#14b8a6] to-[#044841]" />
+        <div className="h-1.5 bg-gradient-to-r from-[#38bdf8] via-[#0c4a6e] to-[#0c4a6e]" />
 
         {/* Modal Header */}
-        <div className="p-6 pb-4 border-b border-[#0d9488]/30 flex items-center justify-between">
+        <div className="p-6 pb-4 border-b border-[#0c4a6e]/30 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-[#0d9488]/20 border border-[#2dd4bf]/40 flex items-center justify-center text-[#2dd4bf]">
+            <div className="w-10 h-10 rounded-2xl bg-[#0c4a6e]/20 border border-[#38bdf8]/40 flex items-center justify-center text-[#38bdf8]">
               <Lock className="w-5 h-5" />
             </div>
             <div>
               <h3 className="text-lg font-black text-white tracking-tight flex items-center gap-2">
                 Associate Portal Login
               </h3>
-              <p className="text-[11px] text-teal-300/80">
+              <p className="text-[11px] text-sky-300/80">
                 {companyInfo.name} 5×5 Matrix Member Desk
               </p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 rounded-full text-teal-300 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+            className="p-1.5 rounded-full text-sky-300 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
             aria-label="Close Login Modal"
           >
             <X className="w-5 h-5" />
@@ -93,7 +93,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onClose }) => {
 
           <form onSubmit={handleSubmit} autoComplete="off" className="space-y-4">
             <div>
-              <label className="block text-[11px] font-bold uppercase tracking-wider text-teal-200 mb-1.5">
+              <label className="block text-[11px] font-bold uppercase tracking-wider text-sky-200 mb-1.5">
                 Associate ID / Mobile / Email
               </label>
               <div className="relative">
@@ -108,21 +108,21 @@ export const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onClose }) => {
                   readOnly={preventAutofill}
                   autoComplete="off"
                   placeholder="Enter ID / Mobile / Email"
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#011d1a] border border-[#0d9488]/40 text-white placeholder-teal-600 focus:outline-none focus:border-[#2dd4bf] text-xs font-mono placeholder:font-sans"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#082f49] border border-[#0c4a6e]/40 text-white placeholder-sky-600 focus:outline-none focus:border-[#38bdf8] text-xs font-mono placeholder:font-sans"
                 />
-                <UserCheck className="w-4 h-4 text-teal-400 absolute right-3 top-3 pointer-events-none" />
+                <UserCheck className="w-4 h-4 text-sky-400 absolute right-3 top-3 pointer-events-none" />
               </div>
             </div>
 
             <div>
               <div className="flex items-center justify-between mb-1.5">
-                <label className="text-[11px] font-bold uppercase tracking-wider text-teal-200">
+                <label className="text-[11px] font-bold uppercase tracking-wider text-sky-200">
                   Account Password
                 </label>
                 <button
                   type="button"
                   onClick={() => showToast('Password reset link sent to registered mobile/email.', 'info')}
-                  className="text-[10px] text-[#5eead4] hover:underline"
+                  className="text-[10px] text-[#7dd3fc] hover:underline"
                 >
                   Forgot?
                 </button>
@@ -139,14 +139,14 @@ export const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onClose }) => {
                   readOnly={preventAutofill}
                   autoComplete="new-password"
                   placeholder="Enter Password"
-                  className="w-full pl-3.5 pr-11 py-2.5 rounded-xl bg-[#011d1a] border border-[#0d9488]/40 text-white placeholder-teal-600 focus:outline-none focus:border-[#2dd4bf] text-xs font-mono placeholder:font-sans"
+                  className="w-full pl-3.5 pr-11 py-2.5 rounded-xl bg-[#082f49] border border-[#0c4a6e]/40 text-white placeholder-sky-600 focus:outline-none focus:border-[#38bdf8] text-xs font-mono placeholder:font-sans"
                 />
                 <button
                   type="button"
                   tabIndex={-1}
                   onMouseDown={(e) => e.preventDefault()}
                   onClick={() => setShowPassword((prev) => !prev)}
-                  className="absolute inset-y-0 right-0 pr-3.5 pl-3 flex items-center justify-center text-teal-400 hover:text-teal-200 focus:outline-none cursor-pointer z-10 select-none"
+                  className="absolute inset-y-0 right-0 pr-3.5 pl-3 flex items-center justify-center text-sky-400 hover:text-sky-200 focus:outline-none cursor-pointer z-10 select-none"
                   aria-label={showPassword ? 'Hide password' : 'Show password'}
                 >
                   {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -168,8 +168,8 @@ export const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onClose }) => {
           </form>
 
           {/* New Member Registration Prompt */}
-          <div className="p-3.5 rounded-xl bg-[#011816] border border-[#14b8a6]/20 text-center space-y-1.5">
-            <p className="text-xs text-teal-200">
+          <div className="p-3.5 rounded-xl bg-[#082f49] border border-[#0c4a6e]/20 text-center space-y-1.5">
+            <p className="text-xs text-sky-200">
               New to {companyInfo.name}?
             </p>
             <button
@@ -178,16 +178,16 @@ export const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onClose }) => {
                 onClose();
                 setCurrentPage('register');
               }}
-              className="inline-flex items-center gap-1.5 text-xs font-black text-[#5eead4] hover:text-white uppercase tracking-wider underline cursor-pointer"
+              className="inline-flex items-center gap-1.5 text-xs font-black text-[#7dd3fc] hover:text-white uppercase tracking-wider underline cursor-pointer"
             >
-              <Sparkles className="w-3.5 h-3.5 text-[#2dd4bf]" />
+              <Sparkles className="w-3.5 h-3.5 text-[#38bdf8]" />
               <span>Start ₹0 Free Registration Now</span>
             </button>
           </div>
         </div>
 
         {/* Modal Footer / Trust Note */}
-        <div className="px-6 py-3 bg-[#011a18] border-t border-[#0d9488]/30 flex items-center justify-between text-[10px] text-teal-300/70">
+        <div className="px-6 py-3 bg-[#0c4a6e] border-t border-[#0c4a6e]/30 flex items-center justify-between text-[10px] text-sky-300/70">
           <span className="flex items-center gap-1">
             <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
             256-Bit SSL Encrypted

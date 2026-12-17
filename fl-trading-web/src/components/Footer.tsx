@@ -50,7 +50,7 @@ export const Footer = () => {
     <footer
       className={`text-slate-400 border-t pt-7 pb-6 sm:pt-9 sm:pb-7 mt-auto transition-colors duration-300 ${isAlertTheme
         ? 'bg-[#2a070b] border-rose-500/25'
-        : 'bg-[#011a18] border-[#14b8a6]/20'
+        : 'bg-[#082f49] border-[#38bdf8]/25'
         }`}
     >
       <div
@@ -66,7 +66,7 @@ export const Footer = () => {
               prefetch={false}
               className="inline-flex items-center gap-2.5 cursor-pointer select-none"
             >
-              <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-[#2dd4bf] to-[#044841] p-0.5 flex items-center justify-center shrink-0">
+              <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-[#38bdf8] to-[#0c4a6e] p-0.5 flex items-center justify-center shrink-0">
                 <div className="w-full h-full bg-white rounded-[14px] overflow-hidden flex items-center justify-center">
                   <img
                     src="/flt-logo.jpg"
@@ -77,7 +77,7 @@ export const Footer = () => {
               </div>
               <div className="flex items-center gap-2">
                 <span className="text-sm font-black tracking-tight text-white uppercase">{companyInfo.name}</span>
-                <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#14b8a6]/15 text-[#5eead4]">
+                <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#0c4a6e]/15 text-[#7dd3fc]">
                   Skyfee™
                 </span>
               </div>
@@ -154,23 +154,23 @@ export const Footer = () => {
                 href={`tel:${companyInfo.supportPhone.replace(/\s+/g, '')}`}
                 className="flex items-center gap-2 hover:text-white transition-colors w-fit"
               >
-                <Phone className="w-3.5 h-3.5 text-[#2dd4bf]/80 shrink-0" />
+                <Phone className="w-3.5 h-3.5 text-[#38bdf8]/80 shrink-0" />
                 <span className="text-slate-300 font-medium">{companyInfo.supportPhone}</span>
               </a>
               <a
                 href={`mailto:${companyInfo.supportEmail}`}
                 className="flex items-center gap-2 hover:text-white transition-colors w-fit"
               >
-                <Mail className="w-3.5 h-3.5 text-[#2dd4bf]/80 shrink-0" />
+                <Mail className="w-3.5 h-3.5 text-[#38bdf8]/80 shrink-0" />
                 <span>{companyInfo.supportEmail}</span>
               </a>
               <div className="flex items-start gap-2 text-slate-400 max-w-xs">
-                <MapPin className="w-3.5 h-3.5 text-[#2dd4bf]/80 shrink-0 mt-0.5" />
+                <MapPin className="w-3.5 h-3.5 text-[#38bdf8]/80 shrink-0 mt-0.5" />
                 <span className="leading-snug">{companyInfo.address}</span>
               </div>
               <p className="text-[11px] text-slate-500 pt-0.5">
                 Weekly closing every Sunday midnight IST •{' '}
-                <Link href="/contact" prefetch={false} className="text-[#5eead4]/90 hover:text-white transition-colors">
+                <Link href="/contact" prefetch={false} className="text-[#7dd3fc]/90 hover:text-white transition-colors">
                   Help Desk
                 </Link>
               </p>

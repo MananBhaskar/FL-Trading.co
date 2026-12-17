@@ -54,7 +54,7 @@ export const HeroCardSlider: React.FC = () => {
             id: `tour-${t.id}`,
             badge: t.tier || t.category ? `${t.tier || t.category} Tour Program` : 'Leadership Travel Program',
             badgeIcon: Palmtree,
-            badgeColor: 'text-emerald-400',
+            badgeColor: 'text-sky-400',
             image: t.image && !t.image.includes('skyfee-product') ? t.image.trim() : '',
             imageAlt: t.destination || 'Leadership Tour',
             imageFit: 'cover',
@@ -164,7 +164,7 @@ export const HeroCardSlider: React.FC = () => {
       id: 'lifetime-tours',
       badge: 'Leadership Travel Program',
       badgeIcon: Palmtree,
-      badgeColor: 'text-emerald-400',
+      badgeColor: 'text-sky-400',
       image: '',
       imageAlt: 'Travel & Retreat Opportunities',
       imageFit: 'cover',
@@ -294,7 +294,7 @@ export const HeroCardSlider: React.FC = () => {
 
   if (!isCatalogLoaded) {
     return (
-      <div className="w-full max-w-md lg:max-w-lg xl:max-w-xl 2xl:max-w-[540px] bg-gradient-to-b from-[#032f29]/90 via-[#022420]/95 to-[#011816]/98 backdrop-blur-2xl border border-teal-500/30 rounded-3xl p-5 sm:p-7 xl:p-8 shadow-[0_25px_60px_rgba(0,0,0,0.5)] relative overflow-hidden animate-pulse">
+      <div className="w-full max-w-md lg:max-w-lg xl:max-w-xl 2xl:max-w-[540px] bg-gradient-to-b from-[#082f49]/90 via-[#082f49]/95 to-[#082f49]/98 backdrop-blur-2xl border border-sky-500/30 rounded-3xl p-5 sm:p-7 xl:p-8 shadow-[0_25px_60px_rgba(0,0,0,0.5)] relative overflow-hidden animate-pulse">
         <div className="flex items-center justify-between pb-3.5 border-b border-white/10">
           <div className="h-4 w-44 bg-white/10 rounded" />
           <div className="flex items-center gap-1.5">
@@ -314,7 +314,7 @@ export const HeroCardSlider: React.FC = () => {
             <div className="h-6 bg-white/10 rounded w-3/4" />
             <div className="h-3.5 bg-white/10 rounded w-1/2" />
           </div>
-          <div className="h-10 w-28 bg-teal-500/20 rounded-full shrink-0" />
+          <div className="h-10 w-28 bg-sky-500/20 rounded-full shrink-0" />
         </div>
       </div>
     );
@@ -322,7 +322,7 @@ export const HeroCardSlider: React.FC = () => {
 
   if (!isCatalogLoaded) {
     return (
-      <div className="w-full max-w-md lg:max-w-lg xl:max-w-xl 2xl:max-w-[540px] bg-gradient-to-b from-[#032f29]/90 via-[#022420]/95 to-[#011816]/98 backdrop-blur-2xl border border-teal-500/30 rounded-3xl p-5 sm:p-7 xl:p-8 shadow-[0_25px_60px_rgba(0,0,0,0.5)] relative overflow-hidden animate-pulse">
+      <div className="w-full max-w-md lg:max-w-lg xl:max-w-xl 2xl:max-w-[540px] bg-gradient-to-b from-[#082f49]/90 via-[#082f49]/95 to-[#082f49]/98 backdrop-blur-2xl border border-sky-500/30 rounded-3xl p-5 sm:p-7 xl:p-8 shadow-[0_25px_60px_rgba(0,0,0,0.5)] relative overflow-hidden animate-pulse">
         <div className="flex items-center justify-between pb-3.5 border-b border-white/10">
           <div className="h-4 w-44 bg-white/10 rounded" />
           <div className="flex items-center gap-1.5">
@@ -342,7 +342,7 @@ export const HeroCardSlider: React.FC = () => {
             <div className="h-6 bg-white/10 rounded w-3/4" />
             <div className="h-3.5 bg-white/10 rounded w-1/2" />
           </div>
-          <div className="h-10 w-28 bg-teal-500/20 rounded-full shrink-0" />
+          <div className="h-10 w-28 bg-sky-500/20 rounded-full shrink-0" />
         </div>
       </div>
     );
@@ -350,13 +350,13 @@ export const HeroCardSlider: React.FC = () => {
 
   return (
     <div
-      className="w-full max-w-md lg:max-w-lg xl:max-w-xl 2xl:max-w-[540px] bg-gradient-to-b from-[#032f29]/90 via-[#022420]/95 to-[#011816]/98 backdrop-blur-2xl border border-teal-500/30 rounded-3xl p-5 sm:p-7 xl:p-8 shadow-[0_25px_60px_rgba(0,0,0,0.5)] relative overflow-hidden group select-none transition-all duration-300"
+      className="w-full max-w-md lg:max-w-lg xl:max-w-xl 2xl:max-w-[540px] bg-gradient-to-b from-[#082f49]/95 via-[#06243a]/98 to-[#041828] backdrop-blur-2xl border border-[#38bdf8]/45 rounded-3xl p-5 sm:p-7 xl:p-8 shadow-[0_25px_60px_rgba(2,132,199,0.28)] relative overflow-hidden group select-none transition-all duration-300"
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
     >
       {/* Ambient Glow */}
-      <div className="w-64 h-64 bg-[#14b8a6]/20 rounded-full blur-3xl absolute -top-10 -right-10 pointer-events-none" />
-      <div className="w-48 h-48 bg-[#2dd4bf]/10 rounded-full blur-2xl absolute -bottom-10 -left-10 pointer-events-none" />
+      <div className="w-64 h-64 bg-[#0c4a6e]/20 rounded-full blur-3xl absolute -top-10 -right-10 pointer-events-none" />
+      <div className="w-48 h-48 bg-[#38bdf8]/10 rounded-full blur-2xl absolute -bottom-10 -left-10 pointer-events-none" />
 
       {/* Card Top Header: Badge + Slide Navigation Arrows & Dots */}
       <div className="flex items-center justify-between pb-3.5 border-b border-white/10 relative z-10 gap-2">
@@ -375,7 +375,7 @@ export const HeroCardSlider: React.FC = () => {
                 onClick={() => goToSlide(idx)}
                 aria-label={`Go to slide ${idx + 1}`}
                 className={`h-1.5 rounded-full transition-all cursor-pointer ${currentIndex === idx
-                  ? 'w-5 bg-gradient-to-r from-[#14b8a6] to-[#2dd4bf]'
+                  ? 'w-5 bg-gradient-to-r from-[#0c4a6e] to-[#38bdf8]'
                   : 'w-1.5 bg-white/20 hover:bg-white/40'
                   }`}
               />
@@ -386,7 +386,7 @@ export const HeroCardSlider: React.FC = () => {
           <button
             onClick={handlePrev}
             aria-label="Previous slide"
-            className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-white/10 hover:bg-teal-500/30 border border-white/10 hover:border-teal-400/40 text-teal-200 hover:text-white flex items-center justify-center transition-all cursor-pointer"
+            className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-white/10 hover:bg-sky-500/30 border border-white/10 hover:border-sky-400/40 text-sky-200 hover:text-white flex items-center justify-center transition-all cursor-pointer"
           >
             <ChevronLeft className="w-4 h-4" />
           </button>
@@ -395,7 +395,7 @@ export const HeroCardSlider: React.FC = () => {
           <button
             onClick={handleNext}
             aria-label="Next slide"
-            className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-white/10 hover:bg-teal-500/30 border border-white/10 hover:border-teal-400/40 text-teal-200 hover:text-white flex items-center justify-center transition-all cursor-pointer"
+            className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-white/10 hover:bg-sky-500/30 border border-white/10 hover:border-sky-400/40 text-sky-200 hover:text-white flex items-center justify-center transition-all cursor-pointer"
           >
             <ChevronRight className="w-4 h-4" />
           </button>
@@ -432,7 +432,7 @@ export const HeroCardSlider: React.FC = () => {
                       />
                       {/* Subtle Gradient Overlay for non-contain images */}
                       {slide.imageFit === 'cover' && (
-                        <div className="absolute inset-0 bg-gradient-to-t from-[#021f1b]/80 via-transparent to-transparent pointer-events-none" />
+                        <div className="absolute inset-0 bg-gradient-to-t from-[#082f49]/80 via-transparent to-transparent pointer-events-none" />
                       )}
                     </>
                   ) : (
@@ -444,10 +444,10 @@ export const HeroCardSlider: React.FC = () => {
               </div>
 
               {/* Specs / Highlights Checklist (fully visible, no text truncation) */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-3 gap-y-1.5 sm:gap-y-2 text-xs sm:text-[13px] text-teal-100 py-3 sm:py-3.5 border-t border-white/10 relative z-10 min-h-[76px]">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-3 gap-y-1.5 sm:gap-y-2 text-xs sm:text-[13px] text-sky-100 py-3 sm:py-3.5 border-t border-white/10 relative z-10 min-h-[76px]">
                 {slide.specs.map((spec, i) => (
                   <div key={i} className="flex items-start gap-2">
-                    <Check className="w-3.5 h-3.5 text-[#2dd4bf] shrink-0 mt-0.5" />
+                    <Check className="w-3.5 h-3.5 text-[#38bdf8] shrink-0 mt-0.5" />
                     <span className="leading-snug text-slate-100">{spec}</span>
                   </div>
                 ))}
@@ -459,14 +459,14 @@ export const HeroCardSlider: React.FC = () => {
                   <span className="text-lg sm:text-xl lg:text-lg xl:text-2xl font-black text-white block leading-tight line-clamp-2">
                     {slide.priceHighlight}
                   </span>
-                  <span className="text-xs text-teal-300 font-bold block mt-0.5 leading-snug">
+                  <span className="text-xs text-sky-300 font-bold block mt-0.5 leading-snug">
                     {slide.priceSub}
                   </span>
                 </div>
 
                 <button
                   onClick={handleCtaClick}
-                  className="w-full sm:w-auto justify-center px-4 sm:px-5 py-2.5 sm:py-3 rounded-full bg-gradient-to-r from-[#14b8a6] to-[#0d9488] hover:from-[#2dd4bf] hover:to-[#14b8a6] text-white hover:text-[#022421] text-xs sm:text-sm font-black uppercase tracking-wider shadow-lg transition-all cursor-pointer flex items-center gap-1.5 shrink-0 whitespace-nowrap"
+                  className="w-full sm:w-auto justify-center px-4 sm:px-5 py-2.5 sm:py-3 rounded-full bg-gradient-to-r from-[#0c4a6e] to-[#0c4a6e] hover:from-[#38bdf8] hover:via-[#38bdf8] hover:to-[#38bdf8] text-white hover:text-white text-xs sm:text-sm font-black uppercase tracking-wider shadow-lg transition-all cursor-pointer flex items-center gap-1.5 shrink-0 whitespace-nowrap"
                 >
                   <span>{slide.ctaText}</span>
                   <ArrowRight className="w-3.5 h-3.5 shrink-0" />
@@ -485,7 +485,7 @@ export const HeroCardSlider: React.FC = () => {
             onClick={() => goToSlide(idx)}
             aria-label={`Go to slide ${idx + 1}`}
             className={`h-1.5 rounded-full transition-all cursor-pointer ${currentIndex === idx
-              ? 'w-6 bg-[#2dd4bf]'
+              ? 'w-6 bg-[#38bdf8]'
               : 'w-2 bg-white/20'
               }`}
           />

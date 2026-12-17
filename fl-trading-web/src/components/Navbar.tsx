@@ -200,7 +200,7 @@ export const Navbar = () => {
         className={`sticky top-0 z-50 backdrop-blur-xl text-white shadow-xl transition-colors duration-300 ${
           isAlertTheme
             ? 'bg-[#450a0a]/95 border-b border-rose-500/40'
-            : 'bg-[#022421]/95 border-b border-[#0d9488]/30'
+            : 'bg-[#082f49]/95 border-b border-[#38bdf8]/25'
         }`}
       >
         {/* Main Navbar Bar - Compact, Breathable, No Horizontal Overflow */}
@@ -220,14 +220,14 @@ export const Navbar = () => {
                 className={`w-12 h-12 sm:w-13 sm:h-13 rounded-2xl p-0.5 shadow-lg group-hover:scale-105 transition-all shrink-0 ${
                   isAlertTheme
                     ? 'bg-gradient-to-br from-rose-400 via-rose-600 to-red-900 shadow-rose-950/60'
-                    : 'bg-gradient-to-br from-[#2dd4bf] via-[#0d9488] to-[#044841] shadow-teal-950/60'
+                    : 'bg-gradient-to-br from-[#38bdf8] via-[#0c4a6e] to-[#0c4a6e] shadow-sky-950/60'
                 }`}
               >
                 <div
                   className={`w-full h-full rounded-[14px] overflow-hidden flex items-center justify-center border bg-white ${
                     isAlertTheme
                       ? 'border-rose-400/40'
-                      : 'border-[#2dd4bf]/40'
+                      : 'border-[#38bdf8]/40'
                   }`}
                 >
                   <img
@@ -242,7 +242,7 @@ export const Navbar = () => {
                 <div className="flex items-center gap-1.5">
                   <span
                     className={`text-sm sm:text-base font-black tracking-tight text-white transition-colors leading-none whitespace-nowrap ${
-                      isAlertTheme ? 'group-hover:text-rose-200' : 'group-hover:text-[#5eead4]'
+                      isAlertTheme ? 'group-hover:text-rose-200' : 'group-hover:text-[#7dd3fc]'
                     }`}
                   >
                     {(companyInfo.name || '').toUpperCase()}
@@ -251,7 +251,7 @@ export const Navbar = () => {
                     className={`text-[9px] uppercase font-extrabold tracking-wider px-1.5 py-0.5 rounded-full border hidden md:inline-block ${
                       isAlertTheme
                         ? 'bg-rose-500/25 text-rose-200 border-rose-400/40'
-                        : 'bg-[#14b8a6]/25 text-[#2dd4bf] border-[#2dd4bf]/40'
+                        : 'bg-[#0c4a6e]/25 text-[#38bdf8] border-[#38bdf8]/40'
                     }`}
                   >
                     Skyfee™
@@ -259,7 +259,7 @@ export const Navbar = () => {
                 </div>
                 <span
                   className={`text-[10px] font-medium leading-tight mt-0.5 whitespace-nowrap hidden 2xl:block ${
-                    isAlertTheme ? 'text-rose-200/80' : 'text-teal-300/80'
+                    isAlertTheme ? 'text-rose-200/80' : 'text-sky-300/80'
                   }`}
                 >
                   Future Live Trading Network
@@ -282,17 +282,17 @@ export const Navbar = () => {
                       isActive
                         ? isAlertTheme
                           ? 'bg-rose-500/25 text-rose-100 border border-rose-400/50 shadow-sm'
-                          : 'bg-[#14b8a6]/20 text-[#5eead4] border border-[#2dd4bf]/40 shadow-sm'
+                          : 'bg-[#0c4a6e]/20 text-[#7dd3fc] border border-[#38bdf8]/40 shadow-sm'
                         : isAlertTheme
                           ? 'text-rose-100/85 hover:text-white hover:bg-white/10 border border-transparent'
-                          : 'text-teal-100/85 hover:text-white hover:bg-white/5 border border-transparent'
+                          : 'text-sky-100/85 hover:text-white hover:bg-white/5 border border-transparent'
                     }`}
                   >
                     <Icon
                       className={`w-3.5 h-3.5 shrink-0 hidden 2xl:inline-block ${
                         isActive
-                          ? isAlertTheme ? 'text-rose-200' : 'text-[#5eead4]'
-                          : isAlertTheme ? 'text-rose-300/80' : 'text-teal-400/80'
+                          ? isAlertTheme ? 'text-rose-200' : 'text-[#7dd3fc]'
+                          : isAlertTheme ? 'text-rose-300/80' : 'text-sky-400/80'
                       }`}
                     />
                     <span className="hidden xl:inline">{link.label}</span>
@@ -337,14 +337,14 @@ export const Navbar = () => {
                   className={`relative w-8 h-8 rounded-full bg-white/5 hover:bg-white/10 border transition-all cursor-pointer flex items-center justify-center group select-none shadow-sm shrink-0 ${
                     isAlertTheme
                       ? 'border-rose-400/40 text-rose-200 hover:text-white'
-                      : 'border-teal-500/30 text-teal-200 hover:text-white'
+                      : 'border-sky-500/30 text-sky-200 hover:text-white'
                   }`}
                   aria-label="View Shopping Cart"
                   title="View Cart"
                 >
-                  <ShoppingBag className={`w-3.5 h-3.5 group-hover:scale-110 transition-transform ${isAlertTheme ? 'text-rose-300' : 'text-[#5eead4]'}`} />
+                  <ShoppingBag className={`w-3.5 h-3.5 group-hover:scale-110 transition-transform ${isAlertTheme ? 'text-rose-300' : 'text-[#7dd3fc]'}`} />
                   {displayCartCount > 0 && (
-                    <span className="absolute -top-1 -right-1 min-w-[16px] h-[16px] px-1 bg-gradient-to-r from-rose-500 to-amber-500 text-white rounded-full text-[9px] font-black flex items-center justify-center shadow-lg border border-[#022421]">
+                    <span className="absolute -top-1 -right-1 min-w-[16px] h-[16px] px-1 bg-gradient-to-r from-rose-500 to-amber-500 text-white rounded-full text-[9px] font-black flex items-center justify-center shadow-lg border border-[#0c4a6e]">
                       {displayCartCount}
                     </span>
                   )}
@@ -360,10 +360,10 @@ export const Navbar = () => {
                       isProfileActive || profileDropdownOpen
                         ? isAlertTheme
                           ? 'bg-rose-600/40 border-rose-300 text-white shadow-rose-950/40 ring-1 ring-rose-300/30'
-                          : 'bg-[#0d9488]/30 border-[#2dd4bf] text-white shadow-teal-950/40 ring-1 ring-[#2dd4bf]/30'
+                          : 'bg-[#0c4a6e]/30 border-[#38bdf8] text-white shadow-sky-950/40 ring-1 ring-[#38bdf8]/30'
                         : isAlertTheme
                           ? 'bg-[#5c0b13] hover:bg-[#75101b] border-rose-400/40 text-rose-100 hover:text-white'
-                          : 'bg-[#032e29] hover:bg-[#064a42] border-[#14b8a6]/40 text-teal-100 hover:text-white'
+                          : 'bg-[#0c4a6e] hover:bg-[#0c4a6e] border-[#0c4a6e]/40 text-sky-100 hover:text-white'
                     }`}
                     title="Profile, Orders, Invoices & Account"
                   >
@@ -371,7 +371,7 @@ export const Navbar = () => {
                       className={`w-6.5 h-6.5 sm:w-7 sm:h-7 rounded-full text-white font-black text-xs flex items-center justify-center border shadow-sm shrink-0 ${
                         isAlertTheme
                           ? 'bg-gradient-to-tr from-rose-500 via-red-600 to-rose-900 border-rose-300/50'
-                          : 'bg-gradient-to-tr from-[#14b8a6] via-[#0d9488] to-[#044841] border-[#2dd4bf]/50'
+                          : 'bg-gradient-to-tr from-[#0284c7] via-[#0ea5e9] to-[#0284c7] border-[#38bdf8]/50'
                       }`}
                     >
                       {user?.name ? user.name.charAt(0) : 'A'}
@@ -381,15 +381,15 @@ export const Navbar = () => {
                       <span className="text-white font-bold text-xs max-w-[70px] xl:max-w-[95px] truncate">
                         {user?.name || 'Associate'}
                       </span>
-                      <span className={`text-[9px] font-mono font-semibold ${isAlertTheme ? 'text-rose-200' : 'text-[#2dd4bf]'}`}>
+                      <span className={`text-[9px] font-mono font-semibold ${isAlertTheme ? 'text-rose-200' : 'text-[#38bdf8]'}`}>
                         {user?.id || '—'}
                       </span>
                     </div>
 
                     <ChevronDown
                       className={`w-3.5 h-3.5 transition-transform duration-200 shrink-0 ${
-                        isAlertTheme ? 'text-rose-200' : 'text-teal-300'
-                      } ${profileDropdownOpen ? (isAlertTheme ? 'rotate-180 text-white' : 'rotate-180 text-[#5eead4]') : ''}`}
+                        isAlertTheme ? 'text-rose-200' : 'text-sky-300'
+                      } ${profileDropdownOpen ? (isAlertTheme ? 'rotate-180 text-white' : 'rotate-180 text-[#7dd3fc]') : ''}`}
                     />
                   </button>
 
@@ -399,7 +399,7 @@ export const Navbar = () => {
                       className={`absolute right-0 mt-2.5 w-76 rounded-2xl shadow-2xl p-2.5 z-50 text-left backdrop-blur-2xl animate-fadeIn border ${
                         isAlertTheme
                           ? 'bg-[#35070c] border-rose-400/50'
-                          : 'bg-[#022420] border-[#14b8a6]/50'
+                          : 'bg-[#082f49] border-[#0c4a6e]/50'
                       }`}
                     >
                       
@@ -408,7 +408,7 @@ export const Navbar = () => {
                         className={`p-3 rounded-xl border mb-2 space-y-2 ${
                           isAlertTheme
                             ? 'bg-gradient-to-br from-[#4f0b12] to-[#2d0509] border-rose-500/40'
-                            : 'bg-gradient-to-br from-[#032e29] to-[#021f1c] border-[#0d9488]/40'
+                            : 'bg-gradient-to-br from-[#0c4a6e] to-[#082f49] border-[#0c4a6e]/40'
                         }`}
                       >
                         <div className="flex items-center gap-2.5">
@@ -416,19 +416,19 @@ export const Navbar = () => {
                             className={`w-10 h-10 rounded-xl text-white font-black text-sm flex items-center justify-center border ${
                               isAlertTheme
                                 ? 'bg-gradient-to-tr from-rose-500 to-red-900 border-rose-300'
-                                : 'bg-gradient-to-tr from-[#14b8a6] to-[#044841] border-[#2dd4bf]'
+                                : 'bg-gradient-to-tr from-[#0c4a6e] to-[#0c4a6e] border-[#38bdf8]'
                             }`}
                           >
                             {user?.name ? user.name.charAt(0) : 'A'}
                           </div>
                           <div className="min-w-0 flex-1">
                             <h4 className="text-xs font-black text-white truncate">{user?.name}</h4>
-                            <p className={`text-[10px] font-mono font-bold ${isAlertTheme ? 'text-rose-300' : 'text-[#2dd4bf]'}`}>{user?.id}</p>
+                            <p className={`text-[10px] font-mono font-bold ${isAlertTheme ? 'text-rose-300' : 'text-[#38bdf8]'}`}>{user?.id}</p>
                           </div>
                         </div>
 
-                        <div className={`flex items-center justify-between text-[10px] pt-2 border-t ${isAlertTheme ? 'border-rose-500/30' : 'border-[#0d9488]/30'}`}>
-                          <span className={isAlertTheme ? 'text-rose-200' : 'text-teal-200'}>
+                        <div className={`flex items-center justify-between text-[10px] pt-2 border-t ${isAlertTheme ? 'border-rose-500/30' : 'border-[#0c4a6e]/30'}`}>
+                          <span className={isAlertTheme ? 'text-rose-200' : 'text-sky-200'}>
                             Rank: <strong className="text-amber-300">{getDisplayRank(user?.rank)}</strong>
                           </span>
                           {isAccountActive ? (
@@ -445,7 +445,7 @@ export const Navbar = () => {
                         </div>
 
                         {/* Dropdown Closing Notice */}
-                        <div className={`flex items-center justify-between text-[9px] pt-1.5 border-t ${isAlertTheme ? 'border-rose-500/20 text-rose-200/80' : 'border-[#0d9488]/20 text-teal-300/80'}`}>
+                        <div className={`flex items-center justify-between text-[9px] pt-1.5 border-t ${isAlertTheme ? 'border-rose-500/20 text-rose-200/80' : 'border-[#0c4a6e]/20 text-sky-300/80'}`}>
                           <span className="flex items-center gap-1">
                             <Clock className="w-3 h-3 text-amber-400" />
                             Next Sunday Closing:
@@ -478,7 +478,7 @@ export const Navbar = () => {
 
                       {/* Profile Tab Navigation Links (Prompt SCR-07 Requirement: My Profile, My Orders, My Invoices) */}
                       <div className="space-y-1">
-                        <div className={`px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wider ${isAlertTheme ? 'text-rose-300/80' : 'text-teal-400/80'}`}>
+                        <div className={`px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wider ${isAlertTheme ? 'text-rose-300/80' : 'text-sky-400/80'}`}>
                           Account & Orders
                         </div>
 
@@ -491,21 +491,21 @@ export const Navbar = () => {
                               prefetch={false}
                               onClick={() => handleNav(item.id)}
                               className={`w-full flex items-center gap-3 px-3 py-2 rounded-xl text-left transition-all cursor-pointer hover:text-white hover:bg-white/5 ${
-                                isAlertTheme ? 'text-rose-100' : 'text-teal-100'
+                                isAlertTheme ? 'text-rose-100' : 'text-sky-100'
                               }`}
                             >
                               <div
                                 className={`p-1.5 rounded-lg border ${
                                   isAlertTheme
                                     ? 'bg-[#4f0b12] text-rose-300 border-rose-500/30'
-                                    : 'bg-[#032e2a] text-[#2dd4bf] border-teal-500/30'
+                                    : 'bg-[#082f49] text-[#38bdf8] border-sky-500/30'
                                 }`}
                               >
                                 <Icon className="w-4 h-4" />
                               </div>
                               <div className="min-w-0 flex-1">
                                 <span className="text-xs font-bold block">{item.label}</span>
-                                <span className={`text-[10px] block leading-tight truncate ${isAlertTheme ? 'text-rose-200/70' : 'text-teal-300/70'}`}>{item.desc}</span>
+                                <span className={`text-[10px] block leading-tight truncate ${isAlertTheme ? 'text-rose-200/70' : 'text-sky-300/70'}`}>{item.desc}</span>
                               </div>
                             </Link>
                           );
@@ -513,7 +513,7 @@ export const Navbar = () => {
                       </div>
 
                       {/* Logout Action Button */}
-                      <div className={`mt-2 pt-2 border-t ${isAlertTheme ? 'border-rose-500/30' : 'border-[#0d9488]/30'}`}>
+                      <div className={`mt-2 pt-2 border-t ${isAlertTheme ? 'border-rose-500/30' : 'border-[#0c4a6e]/30'}`}>
                         <button
                           onClick={handleLogout}
                           className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl bg-rose-950/40 hover:bg-rose-900/60 border border-rose-500/30 text-rose-300 hover:text-white text-xs font-bold transition-all cursor-pointer"
@@ -532,10 +532,10 @@ export const Navbar = () => {
                   href="/login"
                   prefetch={false}
                   onClick={() => handleNav('login')}
-                  className="hidden sm:flex items-center gap-1.5 px-3.5 sm:px-4 py-2 rounded-full text-xs font-bold text-teal-200 hover:text-white bg-white/5 hover:bg-white/10 border border-teal-500/30 hover:border-[#2dd4bf] transition-all cursor-pointer select-none shrink-0"
+                  className="hidden sm:flex items-center gap-1.5 px-3.5 sm:px-4 py-2 rounded-full text-xs font-bold text-sky-200 hover:text-white bg-white/5 hover:bg-white/10 border border-sky-500/30 hover:border-[#38bdf8] transition-all cursor-pointer select-none shrink-0"
                   aria-label="Member Login"
                 >
-                  <Lock className="w-3.5 h-3.5 text-[#2dd4bf]" />
+                  <Lock className="w-3.5 h-3.5 text-[#38bdf8]" />
                   <span>Login</span>
                 </Link>
               )}
@@ -546,7 +546,7 @@ export const Navbar = () => {
                   href="/register"
                   prefetch={false}
                   onClick={() => handleNav('register')}
-                  className="inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4.5 py-1.5 sm:py-2 rounded-full bg-gradient-to-r from-[#14b8a6] via-[#0d9488] to-[#045048] hover:from-[#2dd4bf] hover:to-[#14b8a6] text-white hover:text-[#022421] font-black text-[11px] sm:text-xs uppercase tracking-wider shadow-lg shadow-teal-950/60 transition-all cursor-pointer whitespace-nowrap border border-[#2dd4bf]/40 shrink-0"
+                  className="inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4.5 py-1.5 sm:py-2 rounded-full bg-gradient-to-r from-[#0284c7] via-[#0ea5e9] to-[#0284c7] hover:from-[#38bdf8] hover:via-[#38bdf8] hover:to-[#38bdf8] text-white hover:text-white font-black text-[11px] sm:text-xs uppercase tracking-wider shadow-lg shadow-sky-950/60 transition-all cursor-pointer whitespace-nowrap border border-[#38bdf8]/40 shrink-0"
                   title="Free Associate Registration"
                 >
                   <Sparkles className="w-3.5 h-3.5 shrink-0" />
@@ -560,7 +560,7 @@ export const Navbar = () => {
                 className={`xl:hidden p-2 rounded-full bg-white/5 hover:bg-white/10 border transition-colors cursor-pointer shrink-0 ${
                   isAlertTheme
                     ? 'border-rose-400/40 text-rose-200 hover:text-white'
-                    : 'border-teal-500/30 text-teal-200 hover:text-white'
+                    : 'border-sky-500/30 text-sky-200 hover:text-white'
                 }`}
                 aria-label="Toggle Navigation Menu"
               >
@@ -576,13 +576,13 @@ export const Navbar = () => {
             className={`xl:hidden absolute top-full left-0 right-0 z-50 backdrop-blur-2xl border-b px-4 sm:px-6 pt-4 pb-8 space-y-3 animate-fadeIn shadow-2xl max-h-[calc(100vh-4rem)] overflow-y-auto overscroll-contain ${
               isAlertTheme
                 ? 'bg-[#35070c]/98 border-rose-500/40'
-                : 'bg-[#021f1c]/98 border-[#0d9488]/40'
+                : 'bg-[#082f49]/98 border-[#0c4a6e]/40'
             }`}
           >
             
             {/* Mobile Sunday Closing Banner */}
             {isUserLoggedIn && (
-              <div className="flex items-center justify-between p-3 rounded-xl bg-[#011a18] border border-amber-500/30 text-xs">
+              <div className="flex items-center justify-between p-3 rounded-xl bg-[#0c4a6e] border border-amber-500/30 text-xs">
                 <div className="flex items-center gap-2 text-amber-300 font-bold">
                   <Clock className="w-4 h-4 text-amber-400 animate-pulse" />
                   <span>Sunday Closing:</span>
@@ -613,7 +613,7 @@ export const Navbar = () => {
 
             {/* Primary Business Pages */}
             <div className="space-y-1">
-              <div className={`px-2 py-1 text-[10px] font-extrabold uppercase tracking-wider ${isAlertTheme ? 'text-rose-300/80' : 'text-teal-400/80'}`}>
+              <div className={`px-2 py-1 text-[10px] font-extrabold uppercase tracking-wider ${isAlertTheme ? 'text-rose-300/80' : 'text-sky-400/80'}`}>
                 {isUserLoggedIn ? 'Member Business Menu' : 'Navigation'}
               </div>
               {currentNavLinks.map((link) => {
@@ -629,14 +629,14 @@ export const Navbar = () => {
                       isActive
                         ? isAlertTheme
                           ? 'bg-rose-600 text-white border border-rose-300/40 shadow-md'
-                          : 'bg-[#0d9488] text-white border border-[#2dd4bf]/40 shadow-md'
+                          : 'bg-[#0c4a6e] text-white border border-[#38bdf8]/40 shadow-md'
                         : isAlertTheme
                           ? 'text-rose-100 hover:bg-rose-950/60'
-                          : 'text-teal-100 hover:bg-[#04332e]'
+                          : 'text-sky-100 hover:bg-[#0c4a6e]'
                     }`}
                   >
                     <div className="flex items-center gap-3">
-                      <Icon className={`w-5 h-5 ${isActive ? 'text-white' : isAlertTheme ? 'text-rose-300' : 'text-teal-400'}`} />
+                      <Icon className={`w-5 h-5 ${isActive ? 'text-white' : isAlertTheme ? 'text-rose-300' : 'text-sky-400'}`} />
                       <span>{link.label}</span>
                     </div>
                     <ArrowRight className="w-4 h-4 opacity-60" />
@@ -647,8 +647,8 @@ export const Navbar = () => {
 
             {/* Profile & Account Section in Mobile Menu (When logged in) */}
             {isUserLoggedIn && (
-              <div className={`space-y-1 pt-2 border-t ${isAlertTheme ? 'border-rose-500/30' : 'border-[#0d9488]/30'}`}>
-                <div className={`px-2 py-1 text-[10px] font-extrabold uppercase tracking-wider ${isAlertTheme ? 'text-rose-300/80' : 'text-teal-400/80'}`}>
+              <div className={`space-y-1 pt-2 border-t ${isAlertTheme ? 'border-rose-500/30' : 'border-[#0c4a6e]/30'}`}>
+                <div className={`px-2 py-1 text-[10px] font-extrabold uppercase tracking-wider ${isAlertTheme ? 'text-rose-300/80' : 'text-sky-400/80'}`}>
                   Account & Orders
                 </div>
                 {profileDropdownLinks.map((item) => {
@@ -662,11 +662,11 @@ export const Navbar = () => {
                       className={`w-full flex items-center justify-between px-4 py-3 rounded-2xl text-sm font-bold transition-all cursor-pointer ${
                         isAlertTheme
                           ? 'text-rose-100 hover:bg-rose-950/60'
-                          : 'text-teal-100 hover:bg-[#04332e]'
+                          : 'text-sky-100 hover:bg-[#0c4a6e]'
                       }`}
                     >
                       <div className="flex items-center gap-3">
-                        <Icon className={`w-5 h-5 ${isAlertTheme ? 'text-rose-300' : 'text-teal-400'}`} />
+                        <Icon className={`w-5 h-5 ${isAlertTheme ? 'text-rose-300' : 'text-sky-400'}`} />
                         <span>{item.label}</span>
                       </div>
                       <ArrowRight className="w-4 h-4 opacity-60" />
@@ -677,21 +677,21 @@ export const Navbar = () => {
             )}
 
             {/* Mobile Language Selector */}
-            <div className={`pt-3 border-t ${isAlertTheme ? 'border-rose-500/30' : 'border-[#0d9488]/30'}`}>
+            <div className={`pt-3 border-t ${isAlertTheme ? 'border-rose-500/30' : 'border-[#0c4a6e]/30'}`}>
               <LanguageSelector variant="drawer" onSelect={() => setMobileMenuOpen(false)} />
             </div>
 
             {/* Mobile Actions */}
-            <div className={`pt-3 border-t flex flex-col gap-2.5 ${isAlertTheme ? 'border-rose-500/30' : 'border-[#0d9488]/30'}`}>
+            <div className={`pt-3 border-t flex flex-col gap-2.5 ${isAlertTheme ? 'border-rose-500/30' : 'border-[#0c4a6e]/30'}`}>
               {!isUserLoggedIn ? (
                 <>
                   <Link
                     href="/login"
                     prefetch={false}
                     onClick={() => handleNav('login')}
-                    className="w-full py-3 rounded-2xl bg-white/5 border border-teal-500/30 hover:border-teal-400 text-white font-bold text-xs text-center uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer"
+                    className="w-full py-3 rounded-2xl bg-white/5 border border-sky-500/30 hover:border-sky-400 text-white font-bold text-xs text-center uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer"
                   >
-                    <Lock className="w-4 h-4 text-[#2dd4bf]" />
+                    <Lock className="w-4 h-4 text-[#38bdf8]" />
                     <span>Member Login</span>
                   </Link>
 
@@ -699,9 +699,9 @@ export const Navbar = () => {
                     href="/register"
                     prefetch={false}
                     onClick={() => handleNav('register')}
-                    className="w-full py-3.5 rounded-2xl bg-gradient-to-r from-[#14b8a6] via-[#0d9488] to-[#045048] text-white font-black text-xs text-center uppercase tracking-wider shadow-lg flex items-center justify-center gap-2 border border-[#2dd4bf]/40"
+                    className="w-full py-3.5 rounded-2xl bg-gradient-to-r from-[#0284c7] via-[#0ea5e9] to-[#0284c7] text-white font-black text-xs text-center uppercase tracking-wider shadow-lg flex items-center justify-center gap-2 border border-[#38bdf8]/40"
                   >
-                    <Sparkles className="w-4 h-4 text-[#a7f3d0]" />
+                    <Sparkles className="w-4 h-4 text-[#bae6fd]" />
                     <span>Join Now (₹0 Free Registration)</span>
                   </Link>
                 </>
@@ -730,7 +730,7 @@ export const Navbar = () => {
           href="/contact"
           aria-label="Contact Support"
           style={{ bottom: `${floatingBottom}px` }}
-          className="fixed right-5 z-40 inline-flex items-center gap-2 p-3 sm:px-4 sm:py-2.5 rounded-full bg-[#0d9488] hover:bg-[#14b8a6] text-white text-xs font-extrabold shadow-xl shadow-slate-900/25 border-2 border-white animate-bounce hover:animate-none transition-transform transition-colors hover:scale-105"
+          className="fixed right-5 z-40 inline-flex items-center gap-2 p-3 sm:px-4 sm:py-2.5 rounded-full bg-[#0c4a6e] hover:bg-[#0c4a6e] text-white text-xs font-extrabold shadow-xl shadow-slate-900/25 border-2 border-white animate-bounce hover:animate-none transition-transform transition-colors hover:scale-105"
         >
           <Headphones className="w-4 h-4 text-white" />
           <span className="hidden sm:inline">Contact Us</span>

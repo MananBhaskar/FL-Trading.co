@@ -56,7 +56,7 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({ order, onClose }) =>
           <div className="flex items-center gap-2">
             <button
               onClick={handlePrint}
-              className="flex items-center gap-1.5 bg-[#04433d] hover:bg-[#033631] text-white font-bold text-xs px-3.5 py-1.5 sm:py-2 rounded-xl shadow-xs transition-colors cursor-pointer"
+              className="flex items-center gap-1.5 bg-[#0c4a6e] hover:bg-[#082f49] text-white font-bold text-xs px-3.5 py-1.5 sm:py-2 rounded-xl shadow-xs transition-colors cursor-pointer"
             >
               <Printer className="w-3.5 h-3.5" />
               <span>Print Invoice</span>
@@ -77,12 +77,12 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({ order, onClose }) =>
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between pb-5 border-b-2 border-slate-900 gap-4">
             <div>
               <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-xl bg-[#04433d] text-white flex items-center justify-center font-black text-lg shadow-xs">
+                <div className="w-9 h-9 rounded-xl bg-[#0c4a6e] text-white flex items-center justify-center font-black text-lg shadow-xs">
                   SS
                 </div>
                 <div>
                   <h1 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">SS HEALTHCARE</h1>
-                  <p className="text-[10px] sm:text-[11px] text-teal-800 font-bold uppercase tracking-wider">
+                  <p className="text-[10px] sm:text-[11px] text-sky-800 font-bold uppercase tracking-wider">
                     {companyConfig.tagline}
                   </p>
                 </div>
@@ -96,7 +96,7 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({ order, onClose }) =>
             </div>
 
             <div className="text-left sm:text-right space-y-1">
-              <span className="inline-block bg-[#04433d] text-teal-300 font-extrabold text-xs px-3 py-1 rounded-lg">
+              <span className="inline-block bg-[#0c4a6e] text-sky-300 font-extrabold text-xs px-3 py-1 rounded-lg">
                 TAX INVOICE
               </span>
               <p className="font-mono text-xs text-slate-700 mt-1">
@@ -167,12 +167,12 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({ order, onClose }) =>
           <div className="mt-5 border border-slate-200 rounded-[10px] overflow-hidden shadow-2xs">
             <table className="w-full text-left text-xs border-collapse">
               <thead>
-                <tr className="bg-[#04433d] text-white font-bold uppercase text-[10px] tracking-wider">
-                  <th className="py-2.5 px-2 text-center border-r border-[#0d9488]/40 w-12">SR. NO</th>
-                  <th className="py-2.5 px-3 border-r border-[#0d9488]/40">Item & Description</th>
-                  <th className="py-2.5 px-2 text-center border-r border-[#0d9488]/40">HSN</th>
-                  <th className="py-2.5 px-2 text-center border-r border-[#0d9488]/40">Qty</th>
-                  <th className="py-2.5 px-3 text-right border-r border-[#0d9488]/40">Price (₹)</th>
+                <tr className="bg-[#0c4a6e] text-white font-bold uppercase text-[10px] tracking-wider">
+                  <th className="py-2.5 px-2 text-center border-r border-[#0c4a6e]/40 w-12">SR. NO</th>
+                  <th className="py-2.5 px-3 border-r border-[#0c4a6e]/40">Item & Description</th>
+                  <th className="py-2.5 px-2 text-center border-r border-[#0c4a6e]/40">HSN</th>
+                  <th className="py-2.5 px-2 text-center border-r border-[#0c4a6e]/40">Qty</th>
+                  <th className="py-2.5 px-3 text-right border-r border-[#0c4a6e]/40">Price (₹)</th>
                   <th className="py-2.5 px-3 text-right">Total (₹)</th>
                 </tr>
               </thead>
@@ -184,7 +184,7 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({ order, onClose }) =>
                       <td className="py-2.5 px-2 text-center font-mono border-r border-slate-200">{idx + 1}</td>
                       <td className="py-2.5 px-3 border-r border-slate-200">
                         <strong className="text-slate-900 block">{item.name}</strong>
-                        <span className="text-[10px] text-teal-700 font-semibold">
+                        <span className="text-[10px] text-sky-700 font-semibold">
                           Premium Sanitary Hygiene Product • IS 5405:2019 Certified
                         </span>
                       </td>
@@ -227,7 +227,7 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({ order, onClose }) =>
               </div>
               <div className="flex justify-between pt-2 border-t-2 border-slate-900 text-sm font-black text-slate-900">
                 <span>Grand Total:</span>
-                <span className="text-base text-teal-800">₹{order.amount.toLocaleString('en-IN')}</span>
+                <span className="text-base text-sky-800">₹{order.amount.toLocaleString('en-IN')}</span>
               </div>
             </div>
           </div>

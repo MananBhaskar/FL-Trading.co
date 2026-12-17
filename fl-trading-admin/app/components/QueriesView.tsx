@@ -110,7 +110,7 @@ export const QueriesView: React.FC = () => {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h3 className="text-base font-black text-charcoal-900 tracking-tight flex items-center gap-2">
-              <MessageSquare className="w-5 h-5 text-teal-600 shrink-0" />
+              <MessageSquare className="w-5 h-5 text-sky-600 shrink-0" />
               <span>{tr('Website Contact & Support Queries')}</span>
             </h3>
             <p className="text-[11px] text-charcoal-500 font-medium mt-0.5">
@@ -140,7 +140,7 @@ export const QueriesView: React.FC = () => {
                 setPage(1);
               }}
               placeholder={tr('Search by name, phone, email, category, or message...')}
-              className="w-full pl-9 pr-8 py-2 text-xs bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 outline-none transition-all shadow-xs"
+              className="w-full pl-9 pr-8 py-2 text-xs bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:border-[#0c4a6e] focus:ring-2 focus:ring-[#0c4a6e]/20 outline-none transition-all shadow-xs"
             />
             {search && (
               <button
@@ -176,7 +176,7 @@ export const QueriesView: React.FC = () => {
         <div className="rounded-[10px] border border-slate-200/80 shadow-sm overflow-hidden bg-white w-full min-w-0 max-w-full">
           <div className="table-responsive-clean w-full min-w-0">
             <table className="admin-table w-full min-w-[820px]">
-              <thead className="bg-[#04433d] text-white uppercase text-[11px] font-bold tracking-wider">
+              <thead className="bg-[#0c4a6e] text-white uppercase text-[11px] font-bold tracking-wider">
                 <tr>
                   <th className="w-12 text-center whitespace-nowrap">{tr('SR. NO')}</th>
                   <th className="w-[20%] text-left whitespace-nowrap">{tr('Sender')}</th>
@@ -221,7 +221,7 @@ export const QueriesView: React.FC = () => {
                       <td className="py-2.5 px-3 text-left">
                         {q.phone && (
                           <p className="text-[11px] text-charcoal-800 flex items-center gap-1 font-mono">
-                            <Phone className="w-3 h-3 text-teal-600 shrink-0" />
+                            <Phone className="w-3 h-3 text-sky-600 shrink-0" />
                             <span>{q.phone}</span>
                           </p>
                         )}
@@ -234,7 +234,7 @@ export const QueriesView: React.FC = () => {
                       </td>
 
                       <td className="py-2.5 px-3 text-left whitespace-nowrap">
-                        <span className="inline-block text-[10px] font-bold text-teal-800 bg-teal-50 border border-teal-200 px-2.5 py-0.5 rounded-full">
+                        <span className="inline-block text-[10px] font-bold text-sky-800 bg-sky-50 border border-sky-200 px-2.5 py-0.5 rounded-full">
                           {q.category}
                         </span>
                       </td>
@@ -244,7 +244,7 @@ export const QueriesView: React.FC = () => {
                           {q.message || '—'}
                         </p>
                         {q.adminNotes && (
-                          <p className="text-[10px] text-teal-700 mt-0.5 truncate max-w-[280px]" title={q.adminNotes}>
+                          <p className="text-[10px] text-sky-700 mt-0.5 truncate max-w-[280px]" title={q.adminNotes}>
                             Note: {q.adminNotes}
                           </p>
                         )}
@@ -273,7 +273,7 @@ export const QueriesView: React.FC = () => {
                           <button
                             type="button"
                             onClick={() => openDetailModal(q)}
-                            className="px-2 py-1 rounded-xl text-[11px] font-bold text-teal-700 hover:text-teal-900 bg-teal-50 border border-teal-200/80 cursor-pointer flex items-center gap-1 shadow-2xs transition-all"
+                            className="px-2 py-1 rounded-xl text-[11px] font-bold text-sky-700 hover:text-sky-900 bg-sky-50 border border-sky-200/80 cursor-pointer flex items-center gap-1 shadow-2xs transition-all"
                             title="View & Update Query"
                           >
                             <Eye className="w-3 h-3" />
@@ -318,7 +318,7 @@ export const QueriesView: React.FC = () => {
           <div className="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl border border-slate-200/90 animate-in fade-in-50 zoom-in-95 space-y-4">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
-                <MessageSquare className="w-5 h-5 text-[#0d9488]" />
+                <MessageSquare className="w-5 h-5 text-[#0c4a6e]" />
                 <span>Query Details</span>
               </h3>
               <button
@@ -333,7 +333,7 @@ export const QueriesView: React.FC = () => {
             <div className="bg-slate-50 rounded-2xl p-4 border border-slate-200 space-y-2 text-xs">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="font-bold text-slate-900 text-sm">{selectedQuery.name}</span>
-                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-teal-50 text-teal-800 border border-teal-200">
+                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-sky-50 text-sky-800 border border-sky-200">
                   {selectedQuery.category}
                 </span>
               </div>
@@ -354,7 +354,7 @@ export const QueriesView: React.FC = () => {
                 <select
                   value={nextStatus}
                   onChange={(e) => setNextStatus(e.target.value as ContactQuery['status'])}
-                  className="w-full px-3.5 py-2 text-xs bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:border-[#0d9488] outline-none font-bold text-slate-700"
+                  className="w-full px-3.5 py-2 text-xs bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:border-[#0c4a6e] outline-none font-bold text-slate-700"
                 >
                   <option value="PENDING">Pending</option>
                   <option value="IN_PROGRESS">In Progress</option>
@@ -369,7 +369,7 @@ export const QueriesView: React.FC = () => {
                   value={notesInput}
                   onChange={(e) => setNotesInput(e.target.value)}
                   placeholder="Add resolution notes or callback details..."
-                  className="w-full px-3.5 py-2.5 text-xs bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 outline-none"
+                  className="w-full px-3.5 py-2.5 text-xs bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:border-[#0c4a6e] focus:ring-2 focus:ring-[#0c4a6e]/20 outline-none"
                 />
               </div>
 
@@ -384,7 +384,7 @@ export const QueriesView: React.FC = () => {
                 <button
                   type="submit"
                   disabled={isUpdating}
-                  className="px-5 py-2.5 text-xs font-bold bg-gradient-to-r from-[#04433d] to-[#0d9488] hover:from-[#032e29] hover:to-[#0f766e] text-white rounded-xl shadow-md cursor-pointer disabled:opacity-60 flex items-center gap-1.5"
+                  className="px-5 py-2.5 text-xs font-bold bg-gradient-to-r from-[#0c4a6e] to-[#0c4a6e] hover:from-[#0c4a6e] hover:to-[#0c4a6e] text-white rounded-xl shadow-md cursor-pointer disabled:opacity-60 flex items-center gap-1.5"
                 >
                   {isUpdating && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
                   <span>Save Update</span>

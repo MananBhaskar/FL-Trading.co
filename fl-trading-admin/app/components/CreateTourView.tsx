@@ -322,7 +322,7 @@ export const CreateTourView: React.FC<CreateTourViewProps> = ({ onBack }) => {
           </button>
           <div>
             <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2">
-              <Palmtree className="w-5 h-5 text-[#0d9488]" />
+              <Palmtree className="w-5 h-5 text-[#0c4a6e]" />
               {editingTourId ? tr('Edit Tour Package') : tr('Create Lifetime Tour Package')}
             </h2>
             <p className="text-xs text-slate-500 mt-0.5">
@@ -345,7 +345,7 @@ export const CreateTourView: React.FC<CreateTourViewProps> = ({ onBack }) => {
             type="button"
             onClick={handleSubmit}
             disabled={isSubmitting}
-            className="flex items-center gap-1.5 bg-gradient-to-r from-[#04433d] to-[#0d9488] hover:from-[#032e29] hover:to-[#0f766e] text-white px-5 py-2.5 rounded-xl text-xs font-bold shadow-md transition-all cursor-pointer disabled:opacity-50"
+            className="flex items-center gap-1.5 bg-gradient-to-r from-[#0c4a6e] to-[#0c4a6e] hover:from-[#0c4a6e] hover:to-[#0c4a6e] text-white px-5 py-2.5 rounded-xl text-xs font-bold shadow-md transition-all cursor-pointer disabled:opacity-50"
           >
             {isSubmitting ? (
               <Loader2 className="w-4 h-4 animate-spin" />
@@ -373,7 +373,7 @@ export const CreateTourView: React.FC<CreateTourViewProps> = ({ onBack }) => {
           <div className="bg-white p-6 sm:p-7 rounded-3xl border border-slate-200/80 shadow-sm space-y-5">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <div className="flex items-center gap-2">
-                <Layers className="w-4 h-4 text-[#0d9488]" />
+                <Layers className="w-4 h-4 text-[#0c4a6e]" />
                 <h3 className="text-sm font-bold text-slate-900">
                   {editingTourId ? tr('Edit Tour Specifications') : tr('Tour Specifications & Inclusions')}
                 </h3>
@@ -395,7 +395,7 @@ export const CreateTourView: React.FC<CreateTourViewProps> = ({ onBack }) => {
                     setFieldErrors(prev => ({ ...prev, rankDisplay: '' }));
                     handleRankChange(e.target.value);
                   }}
-                  className={`w-full px-3.5 py-2.5 text-xs font-bold bg-white border rounded-xl focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none transition-all shadow-xs cursor-pointer ${fieldErrors.rankDisplay ? 'border-rose-500 bg-rose-50/40' : 'border-slate-300'}`}
+                  className={`w-full px-3.5 py-2.5 text-xs font-bold bg-white border rounded-xl focus:border-[#0c4a6e] focus:ring-2 focus:ring-[#0c4a6e]/20 focus:outline-none transition-all shadow-xs cursor-pointer ${fieldErrors.rankDisplay ? 'border-rose-500 bg-rose-50/40' : 'border-slate-300'}`}
                   required
                 >
                   <option value="">{tr('Select Rank / Level *')}</option>
@@ -427,7 +427,7 @@ export const CreateTourView: React.FC<CreateTourViewProps> = ({ onBack }) => {
                     setDuration(e.target.value);
                   }}
                   placeholder={tr('e.g. 2 Nights / 3 Days')}
-                  className={`w-full px-3.5 py-2.5 text-xs bg-white border rounded-xl focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none transition-all shadow-xs ${fieldErrors.duration ? 'border-rose-500 bg-rose-50/40' : 'border-slate-300'}`}
+                  className={`w-full px-3.5 py-2.5 text-xs bg-white border rounded-xl focus:border-[#0c4a6e] focus:ring-2 focus:ring-[#0c4a6e]/20 focus:outline-none transition-all shadow-xs ${fieldErrors.duration ? 'border-rose-500 bg-rose-50/40' : 'border-slate-300'}`}
                   required
                 />
                 {fieldErrors.duration ? (
@@ -452,7 +452,7 @@ export const CreateTourView: React.FC<CreateTourViewProps> = ({ onBack }) => {
                     setTourType(e.target.value);
                   }}
                   placeholder={tr('e.g. NATIONAL HILL RETREAT or TROPICAL BEACH RESORT')}
-                  className={`w-full px-3.5 py-2.5 text-xs bg-white border rounded-xl focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none transition-all shadow-xs uppercase font-semibold ${fieldErrors.tourType ? 'border-rose-500 bg-rose-50/40' : 'border-slate-300'}`}
+                  className={`w-full px-3.5 py-2.5 text-xs bg-white border rounded-xl focus:border-[#0c4a6e] focus:ring-2 focus:ring-[#0c4a6e]/20 focus:outline-none transition-all shadow-xs uppercase font-semibold ${fieldErrors.tourType ? 'border-rose-500 bg-rose-50/40' : 'border-slate-300'}`}
                   required
                 />
                 {fieldErrors.tourType ? (
@@ -474,7 +474,7 @@ export const CreateTourView: React.FC<CreateTourViewProps> = ({ onBack }) => {
                     setDestination(e.target.value);
                   }}
                   placeholder={tr('e.g. Kasauli & Shimla or Goa Beachfront')}
-                  className={`w-full px-3.5 py-2.5 text-xs font-bold bg-white border rounded-xl focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none transition-all shadow-xs ${fieldErrors.destination ? 'border-rose-500 bg-rose-50/40' : 'border-slate-300'}`}
+                  className={`w-full px-3.5 py-2.5 text-xs font-bold bg-white border rounded-xl focus:border-[#0c4a6e] focus:ring-2 focus:ring-[#0c4a6e]/20 focus:outline-none transition-all shadow-xs ${fieldErrors.destination ? 'border-rose-500 bg-rose-50/40' : 'border-slate-300'}`}
                   required
                 />
                 {fieldErrors.destination ? (
@@ -510,7 +510,7 @@ export const CreateTourView: React.FC<CreateTourViewProps> = ({ onBack }) => {
                       High-resolution image rendered on the website preview card.
                     </p>
                     <div className="flex items-center justify-center sm:justify-start gap-3 pt-1">
-                      <label className="text-xs font-bold text-teal-700 bg-white px-3 py-1.5 rounded-xl border border-teal-300 hover:bg-teal-50 cursor-pointer shadow-2xs transition-colors">
+                      <label className="text-xs font-bold text-sky-700 bg-white px-3 py-1.5 rounded-xl border border-sky-300 hover:bg-sky-50 cursor-pointer shadow-2xs transition-colors">
                         Change Image
                         <input
                           type="file"
@@ -540,8 +540,8 @@ export const CreateTourView: React.FC<CreateTourViewProps> = ({ onBack }) => {
                   onDragLeave={handleDragLeave}
                   onDrop={handleDrop}
                   className={`border-2 border-dashed rounded-2xl p-7 text-center transition-all cursor-pointer ${isDragging
-                    ? 'border-[#0d9488] bg-teal-50/60'
-                    : 'border-slate-300 hover:border-teal-500 bg-slate-50/50 hover:bg-teal-50/20'
+                    ? 'border-[#0c4a6e] bg-sky-50/60'
+                    : 'border-slate-300 hover:border-sky-500 bg-slate-50/50 hover:bg-sky-50/20'
                     }`}
                   onClick={() => document.getElementById('tour-file-input')?.click()}
                 >
@@ -556,13 +556,13 @@ export const CreateTourView: React.FC<CreateTourViewProps> = ({ onBack }) => {
                     className="hidden"
                   />
                   <div className="flex flex-col items-center justify-center gap-2">
-                    <div className="w-12 h-12 rounded-2xl bg-teal-50 text-[#0d9488] flex items-center justify-center shadow-xs border border-teal-200">
+                    <div className="w-12 h-12 rounded-2xl bg-sky-50 text-[#0c4a6e] flex items-center justify-center shadow-xs border border-sky-200">
                       <UploadCloud className="w-6 h-6" />
                     </div>
                     <div>
                       <p className="text-xs font-bold text-slate-700">
                         {tr('Drag & Drop destination image here, or')}{' '}
-                        <span className="text-[#0d9488] underline">{tr('browse files')}</span>
+                        <span className="text-[#0c4a6e] underline">{tr('browse files')}</span>
                       </p>
                       <p className="text-[10px] text-slate-400 mt-0.5">
                         {tr('Supports PNG, JPG, JPEG, WEBP up to 5MB')}
@@ -593,7 +593,7 @@ export const CreateTourView: React.FC<CreateTourViewProps> = ({ onBack }) => {
                   setTeamNeeded(e.target.value);
                 }}
                 placeholder={tr('e.g. 5 Gold Leaders or 5 Ruby Leaders or 5 Platinum Leaders')}
-                className={`w-full px-3.5 py-2.5 text-xs bg-white border rounded-xl focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none transition-all shadow-xs ${fieldErrors.teamNeeded ? 'border-rose-500 bg-rose-50/40' : 'border-slate-300'}`}
+                className={`w-full px-3.5 py-2.5 text-xs bg-white border rounded-xl focus:border-[#0c4a6e] focus:ring-2 focus:ring-[#0c4a6e]/20 focus:outline-none transition-all shadow-xs ${fieldErrors.teamNeeded ? 'border-rose-500 bg-rose-50/40' : 'border-slate-300'}`}
                 required
               />
               {fieldErrors.teamNeeded ? (
@@ -618,7 +618,7 @@ export const CreateTourView: React.FC<CreateTourViewProps> = ({ onBack }) => {
                 value={highlightsText}
                 onChange={e => setHighlightsText(e.target.value)}
                 placeholder={tr("4-Star Luxury Resort Stay\nPrivate Sunset Yacht Cruise\nAll Inclusive Gourmet Dining\nGrand Leadership Felicitation")}
-                className="w-full px-3.5 py-2.5 text-xs bg-white border border-slate-300 rounded-xl focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none transition-all shadow-xs font-mono resize-y"
+                className="w-full px-3.5 py-2.5 text-xs bg-white border border-slate-300 rounded-xl focus:border-[#0c4a6e] focus:ring-2 focus:ring-[#0c4a6e]/20 focus:outline-none transition-all shadow-xs font-mono resize-y"
               />
               <p className="text-[10px] text-slate-400 mt-1">{tr('Each line is rendered with a green checkmark on the card')}</p>
             </div>
@@ -630,7 +630,7 @@ export const CreateTourView: React.FC<CreateTourViewProps> = ({ onBack }) => {
           <div className="sticky top-6 space-y-4">
             <div className="flex items-center justify-between px-1">
               <span className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
-                <Globe className="w-4 h-4 text-[#0d9488]" />
+                <Globe className="w-4 h-4 text-[#0c4a6e]" />
                 {tr('Live Website Trip Card Preview')}
               </span>
             </div>
@@ -647,7 +647,7 @@ export const CreateTourView: React.FC<CreateTourViewProps> = ({ onBack }) => {
                   />
                 ) : (
                   <div className="w-full h-full flex flex-col items-center justify-center text-slate-500 bg-gradient-to-br from-slate-900 to-slate-800">
-                    <Palmtree className="w-10 h-10 text-teal-400 mb-2 opacity-60" />
+                    <Palmtree className="w-10 h-10 text-sky-400 mb-2 opacity-60" />
                     <span className="text-xs font-semibold text-slate-400">Drag & Drop Image to Preview</span>
                   </div>
                 )}
@@ -658,14 +658,14 @@ export const CreateTourView: React.FC<CreateTourViewProps> = ({ onBack }) => {
                   <span className="px-3 py-1 rounded-full bg-black/70 backdrop-blur-md text-white font-black text-xs border border-white/20">
                     {rankDisplay || 'Rank Badge'}
                   </span>
-                  <span className="px-3 py-1 rounded-full bg-[#0d9488] text-white font-extrabold text-xs shadow">
+                  <span className="px-3 py-1 rounded-full bg-[#0c4a6e] text-white font-extrabold text-xs shadow">
                     {duration || 'Duration of Stay'}
                   </span>
                 </div>
 
                 {/* Bottom Destination Title */}
                 <div className="absolute bottom-4 left-4 right-4 space-y-1">
-                  <span className="text-xs font-bold text-[#5eead4] uppercase tracking-wider block">
+                  <span className="text-xs font-bold text-[#7dd3fc] uppercase tracking-wider block">
                     {tourType || 'TOUR CATEGORY'}
                   </span>
                   <h4 className="text-2xl font-black text-white leading-tight">
@@ -698,7 +698,7 @@ export const CreateTourView: React.FC<CreateTourViewProps> = ({ onBack }) => {
                       ) : (
                         parsedHighlights.map((h, i) => (
                           <li key={i} className="text-xs text-slate-600 flex items-start gap-2">
-                            <Check className="w-3.5 h-3.5 text-[#0d9488] shrink-0 mt-0.5" />
+                            <Check className="w-3.5 h-3.5 text-[#0c4a6e] shrink-0 mt-0.5" />
                             <span>{h}</span>
                           </li>
                         ))
@@ -714,7 +714,7 @@ export const CreateTourView: React.FC<CreateTourViewProps> = ({ onBack }) => {
                     </div>
                     <div className="w-full h-2 bg-slate-100 rounded-full overflow-hidden border border-slate-200">
                       <div
-                        className="h-full rounded-full bg-[#0d9488] transition-all duration-700"
+                        className="h-full rounded-full bg-[#0c4a6e] transition-all duration-700"
                         style={{ width: '100%' }}
                       />
                     </div>
@@ -723,8 +723,8 @@ export const CreateTourView: React.FC<CreateTourViewProps> = ({ onBack }) => {
 
                 {/* Tour Action Button */}
                 <div className="pt-4 border-t border-slate-100">
-                  <div className="w-full py-2.5 bg-teal-50 text-[#0d9488] border border-teal-200/80 rounded-2xl text-xs font-bold text-center flex items-center justify-center gap-1.5">
-                    <CheckCircle2 className="w-3.5 h-3.5 text-[#0d9488]" />
+                  <div className="w-full py-2.5 bg-sky-50 text-[#0c4a6e] border border-sky-200/80 rounded-2xl text-xs font-bold text-center flex items-center justify-center gap-1.5">
+                    <CheckCircle2 className="w-3.5 h-3.5 text-[#0c4a6e]" />
                     <span>In Progress (Website View)</span>
                   </div>
                 </div>

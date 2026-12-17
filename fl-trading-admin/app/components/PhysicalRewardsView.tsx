@@ -223,9 +223,9 @@ export const PhysicalRewardsView: React.FC<PhysicalRewardsViewProps> = ({ onOpen
             <p className="text-2xl font-black text-charcoal-900 mt-1">
               {rewardMilestones.length}
             </p>
-            <span className="text-[10px] text-teal-700 font-bold">Month 1 to 8 Catalog</span>
+            <span className="text-[10px] text-sky-700 font-bold">Month 1 to 8 Catalog</span>
           </div>
-          <div className="w-11 h-11 rounded-2xl bg-teal-50 text-teal-600 flex items-center justify-center">
+          <div className="w-11 h-11 rounded-2xl bg-sky-50 text-sky-600 flex items-center justify-center">
             <Gift className="w-6 h-6" />
           </div>
         </div>
@@ -282,7 +282,7 @@ export const PhysicalRewardsView: React.FC<PhysicalRewardsViewProps> = ({ onOpen
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
           <div>
             <h3 className="text-base font-black text-charcoal-900 tracking-tight flex items-center gap-2">
-              <Gift className="w-5 h-5 text-teal-600 shrink-0" />
+              <Gift className="w-5 h-5 text-sky-600 shrink-0" />
               <span>{tr('Physical Milestone Rewards & Winners Ledger')}</span>
             </h3>
             <p className="text-[11px] text-charcoal-500 font-medium mt-0.5">
@@ -297,7 +297,7 @@ export const PhysicalRewardsView: React.FC<PhysicalRewardsViewProps> = ({ onOpen
                 type="button"
                 onClick={() => { setActiveTab('rewards'); setRewardPage(1); }}
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap shrink-0 ${activeTab === 'rewards'
-                  ? 'bg-[#04433d] text-white shadow-2xs'
+                  ? 'bg-[#0c4a6e] text-white shadow-2xs'
                   : 'text-slate-600 hover:text-slate-900'
                   }`}
               >
@@ -309,7 +309,7 @@ export const PhysicalRewardsView: React.FC<PhysicalRewardsViewProps> = ({ onOpen
                 type="button"
                 onClick={() => { setActiveTab('winners'); setWinnerPage(1); }}
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap shrink-0 ${activeTab === 'winners'
-                  ? 'bg-[#04433d] text-white shadow-2xs'
+                  ? 'bg-[#0c4a6e] text-white shadow-2xs'
                   : 'text-slate-600 hover:text-slate-900'
                   }`}
               >
@@ -344,7 +344,7 @@ export const PhysicalRewardsView: React.FC<PhysicalRewardsViewProps> = ({ onOpen
                   value={rewardSearch}
                   onChange={e => { setRewardSearch(e.target.value); setRewardPage(1); }}
                   placeholder={tr('Search reward by title, category, or month...')}
-                  className="w-full pl-9 pr-3 py-2 text-xs bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 outline-none transition-all shadow-xs"
+                  className="w-full pl-9 pr-3 py-2 text-xs bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:border-[#0c4a6e] focus:ring-2 focus:ring-[#0c4a6e]/20 outline-none transition-all shadow-xs"
                 />
               </div>
 
@@ -354,7 +354,7 @@ export const PhysicalRewardsView: React.FC<PhysicalRewardsViewProps> = ({ onOpen
             <div className="rounded-[10px] border border-slate-200/80 shadow-sm overflow-hidden bg-white w-full min-w-0 max-w-full">
               <div className="table-responsive-clean w-full min-w-0">
                 <table className="admin-table w-full min-w-[750px]">
-                  <thead className="bg-[#04433d] text-white uppercase text-[11px] font-bold tracking-wider">
+                  <thead className="bg-[#0c4a6e] text-white uppercase text-[11px] font-bold tracking-wider">
                     <tr>
                       <th className="w-12 text-center whitespace-nowrap">{tr('SR. NO')}</th>
                       <th className="w-[38%] text-left whitespace-nowrap">{tr('Reward Title & Category')}</th>
@@ -382,7 +382,7 @@ export const PhysicalRewardsView: React.FC<PhysicalRewardsViewProps> = ({ onOpen
                                   }}
                                 />
                               ) : (
-                                <Gift className="w-4 h-4 text-[#0d9488]" />
+                                <Gift className="w-4 h-4 text-[#0c4a6e]" />
                               )}
                             </div>
                             <div className="min-w-0">
@@ -392,7 +392,7 @@ export const PhysicalRewardsView: React.FC<PhysicalRewardsViewProps> = ({ onOpen
                           </div>
                         </td>
                         <td className="py-2.5 px-2 text-center whitespace-nowrap">
-                          <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-teal-50 text-[#0d9488] border border-teal-200">
+                          <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-sky-50 text-[#0c4a6e] border border-sky-200">
                             {m.month}
                           </span>
                         </td>
@@ -403,10 +403,10 @@ export const PhysicalRewardsView: React.FC<PhysicalRewardsViewProps> = ({ onOpen
                           <div className="flex items-center justify-center gap-1">
                             <button
                               onClick={() => handleEditMilestone(m)}
-                              className="px-2 py-1 rounded-xl text-[11px] font-bold text-teal-700 hover:text-teal-900 bg-teal-50 border border-teal-200/80 cursor-pointer flex items-center gap-1 shadow-2xs transition-all"
+                              className="px-2 py-1 rounded-xl text-[11px] font-bold text-sky-700 hover:text-sky-900 bg-sky-50 border border-sky-200/80 cursor-pointer flex items-center gap-1 shadow-2xs transition-all"
                               title="Edit Reward"
                             >
-                              <Edit2 className="w-3 h-3 text-teal-600" />
+                              <Edit2 className="w-3 h-3 text-sky-600" />
                               <span>Edit</span>
                             </button>
                             <button
@@ -452,7 +452,7 @@ export const PhysicalRewardsView: React.FC<PhysicalRewardsViewProps> = ({ onOpen
                   value={winnerSearch}
                   onChange={e => { setWinnerSearch(e.target.value); setWinnerPage(1); }}
                   placeholder={tr('Search winner by associate name, ID, or claim ID...')}
-                  className="w-full pl-9 pr-8 py-2 text-xs bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 outline-none transition-all shadow-xs"
+                  className="w-full pl-9 pr-8 py-2 text-xs bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:border-[#0c4a6e] focus:ring-2 focus:ring-[#0c4a6e]/20 outline-none transition-all shadow-xs"
                 />
                 {winnerSearch && (
                   <button
@@ -490,7 +490,7 @@ export const PhysicalRewardsView: React.FC<PhysicalRewardsViewProps> = ({ onOpen
             <div className="rounded-[10px] border border-slate-200/80 shadow-sm overflow-hidden bg-white w-full min-w-0 max-w-full">
               <div className="table-responsive-clean w-full min-w-0">
                 <table className="admin-table w-full min-w-[750px]">
-                  <thead className="bg-[#04433d] text-white uppercase text-[11px] font-bold tracking-wider">
+                  <thead className="bg-[#0c4a6e] text-white uppercase text-[11px] font-bold tracking-wider">
                     <tr>
                       <th className="w-12 text-center whitespace-nowrap">{tr('SR. NO')}</th>
                       <th className="w-[12%] text-center whitespace-nowrap">{tr('Claim ID')}</th>
@@ -525,7 +525,7 @@ export const PhysicalRewardsView: React.FC<PhysicalRewardsViewProps> = ({ onOpen
 
                           <td className="py-2.5 px-2.5 text-left">
                             <div className="flex items-center justify-start gap-2">
-                              <div className="w-7 h-7 rounded-full bg-gradient-to-tr from-teal-600 to-teal-400 text-white flex items-center justify-center font-bold text-[11px] shadow-xs shrink-0">
+                              <div className="w-7 h-7 rounded-full bg-gradient-to-tr from-sky-600 to-sky-400 text-white flex items-center justify-center font-bold text-[11px] shadow-xs shrink-0">
                                 {(rew.associateName || 'A').charAt(0).toUpperCase()}
                               </div>
                               <div className="text-left">
@@ -683,7 +683,7 @@ export const PhysicalRewardsView: React.FC<PhysicalRewardsViewProps> = ({ onOpen
                 <button
                   type="submit"
                   disabled={approvingClaimId === approvingReward.id}
-                  className="px-5 py-2.5 text-xs font-bold bg-gradient-to-r from-[#04433d] to-[#0d9488] hover:from-[#032e29] hover:to-[#0f766e] text-white rounded-xl shadow-md cursor-pointer transition-all disabled:opacity-60"
+                  className="px-5 py-2.5 text-xs font-bold bg-gradient-to-r from-[#0c4a6e] to-[#0c4a6e] hover:from-[#0c4a6e] hover:to-[#0c4a6e] text-white rounded-xl shadow-md cursor-pointer transition-all disabled:opacity-60"
                 >
                   {approvingClaimId === approvingReward.id ? 'Approving...' : 'Approve & Mark Given'}
                 </button>
@@ -716,7 +716,7 @@ export const PhysicalRewardsView: React.FC<PhysicalRewardsViewProps> = ({ onOpen
                   value={courierInput}
                   onChange={e => { setCourierInput(e.target.value); setCourierError(''); }}
                   placeholder="e.g. DTDC Express (DTDC892019IN)"
-                  className={`w-full px-3.5 py-2.5 text-xs border rounded-xl focus:bg-white focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none transition-all shadow-xs ${courierError ? 'border-rose-500 bg-rose-50/40' : 'border-slate-300 bg-slate-50'}`}
+                  className={`w-full px-3.5 py-2.5 text-xs border rounded-xl focus:bg-white focus:border-[#0c4a6e] focus:ring-2 focus:ring-[#0c4a6e]/20 focus:outline-none transition-all shadow-xs ${courierError ? 'border-rose-500 bg-rose-50/40' : 'border-slate-300 bg-slate-50'}`}
                 />
                 {courierError && <p className="text-[11px] font-semibold text-rose-600 mt-1">{courierError}</p>}
               </div>

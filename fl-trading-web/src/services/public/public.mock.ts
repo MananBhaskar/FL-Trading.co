@@ -27,7 +27,7 @@ export class PublicMockService implements IPublicService {
     }
     return {
       success: true,
-      message: 'Thank you for subscribing to SS Healthcare official updates!',
+      message: 'Thank you for subscribing to FL Trading.co official updates!',
     };
   }
 }

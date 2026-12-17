@@ -78,7 +78,7 @@ export function NavigationProgressBar() {
       }}
     >
       <div
-        className="h-full bg-gradient-to-r from-[#2dd4bf] via-[#14b8a6] to-[#044841] shadow-[0_0_10px_#2dd4bf,0_0_5px_#14b8a6]"
+        className="h-full bg-gradient-to-r from-[#38bdf8] via-[#0c4a6e] to-[#0c4a6e] shadow-[0_0_10px_#38bdf8,0_0_5px_#0c4a6e]"
         style={{
           width: `${progress}%`,
           transition: progress === 100 ? 'width 150ms ease-out' : 'width 300ms cubic-bezier(0.4, 0, 0.2, 1)',

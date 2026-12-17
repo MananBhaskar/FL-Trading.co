@@ -81,7 +81,7 @@ const LEVEL_EXPLANATIONS: Record<number, {
     rewardDetail: "Brand-New Maruti Suzuki Swift Car + Singapore & Malaysia International Holiday (6N/7D with 100% Lifetime Validity)."
   },
   8: {
-    summary: "The highest rank at SS Healthcare. Become a King Leader when your 5 direct members reach Crown Leader.",
+    summary: "The highest rank at FL Trading.co. Become a King Leader when your 5 direct members reach Crown Leader.",
     duplicationRule: "Help 5 direct members reach Crown Leader to unlock the top level bonus and a luxury car.",
     payoutDetail: "₹2,00,00,000 (₹2.00 Crore) Level Income is added to your wallet when you complete the King level.",
     rewardDetail: "BMW Luxury Sedan + 30-Day Grand Europe Tour (100% Lifetime Validity, all travel and luxury stay paid by the company)."
@@ -105,9 +105,9 @@ export default function BusinessPlanPage() {
       {/* ========================================================= */}
       {/* 1. BUSINESS PLAN OVERVIEW                                 */}
       {/* ========================================================= */}
-      <section className="relative overflow-hidden bg-gradient-to-b from-[#011a18] via-[#04332e] to-[#011614] text-white pt-10 sm:pt-14 lg:pt-16 pb-14 sm:pb-20 border-b border-[#14b8a6]/30 shadow-2xl">
+      <section className="relative overflow-hidden bg-gradient-to-b from-[#082f49] via-[#0c4a6e] to-[#075985] text-white pt-10 sm:pt-14 lg:pt-16 pb-14 sm:pb-20 border-b border-[#0c4a6e]/30 shadow-2xl">
         {/* Ambient Glows */}
-        <div className="absolute top-0 left-1/4 w-96 h-96 bg-[#14b8a6]/20 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute top-0 left-1/4 w-96 h-96 bg-[#0c4a6e]/20 rounded-full blur-3xl pointer-events-none" />
         <div className="absolute bottom-0 right-10 w-96 h-96 bg-[#1e1b4b]/40 rounded-full blur-3xl pointer-events-none" />
 
         <div className="w-full max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-12 2xl:px-16 relative z-10">
@@ -118,34 +118,34 @@ export default function BusinessPlanPage() {
 
               <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black text-white tracking-tight leading-[1.12]">
                 Sanitary Pads Income &amp;{' '}
-                <span className="bg-gradient-to-r from-[#2dd4bf] via-[#5eead4] to-[#fef08a] bg-clip-text text-transparent">
+                <span className="bg-gradient-to-r from-[#38bdf8] via-[#7dd3fc] to-[#fef08a] bg-clip-text text-transparent">
                   Rank Plan
                 </span>
               </h1>
 
-              <p className="text-sm sm:text-base lg:text-lg text-teal-100/90 leading-relaxed max-w-2xl mx-auto lg:mx-0">
+              <p className="text-sm sm:text-base lg:text-lg text-sky-100/90 leading-relaxed max-w-2xl mx-auto lg:mx-0">
                 A simple, product-based direct-selling plan made for anyone who wants to earn—homemakers, students, or first-time earners. Built around everyday personal hygiene pads with <strong>₹0 Free Joining</strong>, an easy <strong>5×5 team step</strong>, and <strong>8 leadership levels</strong> with lifetime trip rewards.
               </p>
 
               {/* 4 Key Plan Pillars */}
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-1 text-xs">
-                <div className="bg-[#02211e]/90 p-3 rounded-xl border border-[#14b8a6]/30 text-teal-100">
-                  <span className="text-[10px] text-teal-300 font-bold block uppercase tracking-wider">Joining Cost</span>
+                <div className="bg-[#082f49]/90 p-3 rounded-xl border border-[#0c4a6e]/30 text-sky-100">
+                  <span className="text-[10px] text-sky-300 font-bold block uppercase tracking-wider">Joining Cost</span>
                   <span className="text-sm font-black text-white block mt-0.5">₹0 Free Joining</span>
                   <span className="text-[10px] text-emerald-400">No Renewal Fees</span>
                 </div>
-                <div className="bg-[#02211e]/90 p-3 rounded-xl border border-[#14b8a6]/30 text-teal-100">
-                  <span className="text-[10px] text-teal-300 font-bold block uppercase tracking-wider">Starter Kit</span>
+                <div className="bg-[#082f49]/90 p-3 rounded-xl border border-[#0c4a6e]/30 text-sky-100">
+                  <span className="text-[10px] text-sky-300 font-bold block uppercase tracking-wider">Starter Kit</span>
                   <span className="text-sm font-black text-white block mt-0.5">₹{kitPrice.toLocaleString('en-IN')}</span>
-                  <span className="text-[10px] text-teal-300">{kitPacks} Packs ({kitPads} Pads)</span>
+                  <span className="text-[10px] text-sky-300">{kitPacks} Packs ({kitPads} Pads)</span>
                 </div>
-                <div className="bg-[#02211e]/90 p-3 rounded-xl border border-[#14b8a6]/30 text-teal-100">
-                  <span className="text-[10px] text-teal-300 font-bold block uppercase tracking-wider">Team Rule</span>
+                <div className="bg-[#082f49]/90 p-3 rounded-xl border border-[#0c4a6e]/30 text-sky-100">
+                  <span className="text-[10px] text-sky-300 font-bold block uppercase tracking-wider">Team Rule</span>
                   <span className="text-sm font-black text-white block mt-0.5">5×5 Step-by-Step</span>
-                  <span className="text-[10px] text-teal-300">8 Leadership Levels</span>
+                  <span className="text-[10px] text-sky-300">8 Leadership Levels</span>
                 </div>
-                <div className="bg-[#02211e]/90 p-3 rounded-xl border border-[#14b8a6]/30 text-teal-100">
-                  <span className="text-[10px] text-teal-300 font-bold block uppercase tracking-wider">Weekly Closing</span>
+                <div className="bg-[#082f49]/90 p-3 rounded-xl border border-[#0c4a6e]/30 text-sky-100">
+                  <span className="text-[10px] text-sky-300 font-bold block uppercase tracking-wider">Weekly Closing</span>
                   <span className="text-sm font-black text-white block mt-0.5">Sunday Midnight</span>
                   <span className="text-[10px] text-amber-300">Anytime Bank Payout</span>
                 </div>
@@ -155,7 +155,7 @@ export default function BusinessPlanPage() {
               <div className="pt-3 flex flex-col sm:flex-row flex-wrap items-center justify-center lg:justify-start gap-2.5 sm:gap-3">
                 <button
                   onClick={() => setCurrentPage('register')}
-                  className="w-full sm:w-auto justify-center px-7 py-3.5 rounded-xl bg-gradient-to-r from-[#14b8a6] via-[#0d9488] to-[#044841] hover:from-[#2dd4bf] hover:to-[#14b8a6] text-white hover:text-[#022421] font-black text-xs uppercase tracking-wider shadow-lg transition-all cursor-pointer flex items-center gap-2"
+                  className="w-full sm:w-auto justify-center px-7 py-3.5 rounded-xl bg-gradient-to-r from-[#0284c7] via-[#0ea5e9] to-[#0284c7] hover:from-[#38bdf8] hover:via-[#38bdf8] hover:to-[#38bdf8] text-white hover:text-white font-black text-xs uppercase tracking-wider shadow-lg transition-all cursor-pointer flex items-center gap-2"
                 >
                   <Sparkles className="w-4 h-4 shrink-0" />
                   <span>Join Free Now (₹0)</span>
@@ -163,9 +163,9 @@ export default function BusinessPlanPage() {
 
                 <a
                   href="#how-it-works"
-                  className="w-full sm:w-auto justify-center px-6 py-3.5 rounded-xl bg-white/5 hover:bg-white/10 text-teal-100 hover:text-white font-bold text-xs uppercase tracking-wider border border-teal-500/30 transition-all cursor-pointer flex items-center gap-2"
+                  className="w-full sm:w-auto justify-center px-6 py-3.5 rounded-xl bg-white/5 hover:bg-white/10 text-sky-100 hover:text-white font-bold text-xs uppercase tracking-wider border border-sky-500/30 transition-all cursor-pointer flex items-center gap-2"
                 >
-                  <TrendingUp className="w-4 h-4 text-[#2dd4bf] shrink-0" />
+                  <TrendingUp className="w-4 h-4 text-[#38bdf8] shrink-0" />
                   <span>View 5×5 Team Plan</span>
                 </a>
               </div>
@@ -174,46 +174,46 @@ export default function BusinessPlanPage() {
 
             {/* Right Column: Architectural Parameter Summary Card */}
             <div className="lg:col-span-5 flex justify-center">
-              <div className="w-full max-w-md bg-gradient-to-b from-[#032f29]/95 via-[#022420]/90 to-[#011a18]/95 border border-[#2dd4bf]/40 rounded-2xl p-6 shadow-2xl relative overflow-hidden backdrop-blur-xl space-y-4">
+              <div className="w-full max-w-md bg-gradient-to-b from-[#082f49]/95 via-[#082f49]/90 to-[#0c4a6e]/95 border border-[#38bdf8]/40 rounded-2xl p-6 shadow-2xl relative overflow-hidden backdrop-blur-xl space-y-4">
 
-                <div className="flex items-center justify-between pb-3 border-b border-teal-500/20">
+                <div className="flex items-center justify-between pb-3 border-b border-sky-500/20">
                   <span className="text-xs font-black uppercase tracking-wider text-amber-400 flex items-center gap-1.5">
                     <ShieldCheck className="w-4 h-4" /> Direct Selling Guidelines 2021
                   </span>
-                  <span className="text-[10px] font-mono font-bold bg-[#04433d] text-[#5eead4] px-2 py-0.5 rounded-full border border-[#14b8a6]/40">
+                  <span className="text-[10px] font-mono font-bold bg-[#0c4a6e] text-[#7dd3fc] px-2 py-0.5 rounded-full border border-[#0c4a6e]/40">
                     Compliant
                   </span>
                 </div>
 
                 <div className="space-y-2.5 text-xs">
-                  <div className="bg-[#02211e]/90 p-3 rounded-xl border border-teal-500/20 flex items-start justify-between gap-3">
-                    <span className="text-teal-300 font-semibold">Who Can Join</span>
+                  <div className="bg-[#082f49]/90 p-3 rounded-xl border border-sky-500/20 flex items-start justify-between gap-3">
+                    <span className="text-sky-300 font-semibold">Who Can Join</span>
                     <span className="text-white font-bold text-right">Anyone Ready to Earn</span>
                   </div>
 
-                  <div className="bg-[#02211e]/90 p-3 rounded-xl border border-teal-500/20 flex items-start justify-between gap-3">
-                    <span className="text-teal-300 font-semibold">Joining Fee</span>
+                  <div className="bg-[#082f49]/90 p-3 rounded-xl border border-sky-500/20 flex items-start justify-between gap-3">
+                    <span className="text-sky-300 font-semibold">Joining Fee</span>
                     <span className="text-emerald-400 font-bold text-right">₹0 (No Joining or Renewal Fee)</span>
                   </div>
 
-                  <div className="bg-[#02211e]/90 p-3 rounded-xl border border-teal-500/20 flex items-start justify-between gap-3">
-                    <span className="text-teal-300 font-semibold">Starter Kit</span>
+                  <div className="bg-[#082f49]/90 p-3 rounded-xl border border-sky-500/20 flex items-start justify-between gap-3">
+                    <span className="text-sky-300 font-semibold">Starter Kit</span>
                     <span className="text-white font-bold text-right">₹{kitPrice.toLocaleString('en-IN')} ({kitPacks} Packs = {kitPads} XL Pads)</span>
                   </div>
 
-                  <div className="bg-[#02211e]/90 p-3 rounded-xl border border-teal-500/20 flex items-start justify-between gap-3">
-                    <span className="text-teal-300 font-semibold">Rank Progression</span>
+                  <div className="bg-[#082f49]/90 p-3 rounded-xl border border-sky-500/20 flex items-start justify-between gap-3">
+                    <span className="text-sky-300 font-semibold">Rank Progression</span>
                     <span className="text-white font-bold text-right">8 Ranks (Star to King)</span>
                   </div>
 
-                  <div className="bg-[#02211e]/90 p-3 rounded-xl border border-teal-500/20 flex items-start justify-between gap-3">
-                    <span className="text-teal-300 font-semibold">Monthly Reorder Bonus</span>
+                  <div className="bg-[#082f49]/90 p-3 rounded-xl border border-sky-500/20 flex items-start justify-between gap-3">
+                    <span className="text-sky-300 font-semibold">Monthly Reorder Bonus</span>
                     <span className="text-amber-300 font-bold text-right">Flat 8% across 8 Levels</span>
                   </div>
                 </div>
 
-                <div className="pt-2 text-[11px] text-teal-200/80 text-center flex items-center justify-center gap-1.5">
-                  <Award className="w-3.5 h-3.5 text-[#2dd4bf]" />
+                <div className="pt-2 text-[11px] text-sky-200/80 text-center flex items-center justify-center gap-1.5">
+                  <Award className="w-3.5 h-3.5 text-[#38bdf8]" />
                   <span>IS 5405:2019 Certified Quality • GST Registered</span>
                 </div>
 
@@ -230,7 +230,7 @@ export default function BusinessPlanPage() {
       <section className="w-full max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-12 2xl:px-16 space-y-8">
 
         <div className="text-center max-w-3xl mx-auto space-y-2">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-teal-50 border border-teal-200 text-[#0d9488] text-xs font-bold uppercase tracking-wider mb-2.5 sm:mb-3.5">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-sky-50 border border-sky-200 text-[#0c4a6e] text-xs font-bold uppercase tracking-wider mb-2.5 sm:mb-3.5">
             <Zap className="w-3.5 h-3.5" />
             <span>Simple 4-Step Guide</span>
           </div>
@@ -247,12 +247,12 @@ export default function BusinessPlanPage() {
           {/* Step 1: Free Registration */}
           <div className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-7 shadow-sm hover:shadow-lg transition-all space-y-4 flex flex-col justify-between">
             <div className="space-y-3">
-              <div className="w-12 h-12 rounded-xl bg-teal-50 border border-teal-200 text-[#04433d] flex items-center justify-center font-black text-lg">
+              <div className="w-12 h-12 rounded-xl bg-sky-50 border border-sky-200 text-[#0c4a6e] flex items-center justify-center font-black text-lg">
                 01
               </div>
               <h3 className="text-lg font-black text-slate-900">Free Sign-Up (₹0)</h3>
               <p className="text-xs text-slate-600 leading-relaxed">
-                Create your account 100% free using a sponsor ID and complete a quick KYC check (PAN & Aadhaar). You get your official SS Healthcare ID and dashboard access right away.
+                Create your account 100% free using a sponsor ID and complete a quick KYC check (PAN & Aadhaar). You get your official {companyInfo.name} ID and dashboard access right away.
               </p>
             </div>
             <div className="pt-3 border-t border-slate-100 text-xs font-bold text-emerald-700 flex items-center gap-1.5">
@@ -321,18 +321,18 @@ export default function BusinessPlanPage() {
       {/* ========================================================= */}
       <section id="how-it-works" className="w-full max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-12 2xl:px-16 space-y-8 scroll-mt-24">
 
-        <div className="bg-gradient-to-br from-[#011a18] via-[#03342e] to-[#1e1b4b] rounded-3xl border border-[#2dd4bf]/40 p-6 sm:p-10 lg:p-12 text-white shadow-2xl relative overflow-hidden space-y-8">
+        <div className="bg-gradient-to-br from-[#0c4a6e] via-[#0c4a6e] to-[#1e1b4b] rounded-3xl border border-[#38bdf8]/40 p-6 sm:p-10 lg:p-12 text-white shadow-2xl relative overflow-hidden space-y-8">
 
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 border-b border-teal-500/30 pb-6">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 border-b border-sky-500/30 pb-6">
             <div className="space-y-2">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-teal-500/20 text-[#2dd4bf] text-xs font-bold uppercase tracking-wider mb-2 sm:mb-3">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-500/20 text-[#38bdf8] text-xs font-bold uppercase tracking-wider mb-2 sm:mb-3">
                 <Users className="w-3.5 h-3.5" />
                 <span>How Your Team Grows</span>
               </div>
               <h2 className="text-2xl sm:text-4xl font-black text-white tracking-tight">
                 The Power of 5: Simple Team Plan
               </h2>
-              <p className="text-teal-100/90 text-sm max-w-2xl leading-relaxed">
+              <p className="text-sky-100/90 text-sm max-w-2xl leading-relaxed">
                 You never need to bring in hundreds of people yourself. Activate your ID with the ₹{kitPrice.toLocaleString('en-IN')} Starter Kit, invite <strong>5 active people</strong>, and repeat the same step across 8 levels.
               </p>
             </div>
@@ -341,7 +341,7 @@ export default function BusinessPlanPage() {
           {/* Compounding Multiplier Flow Cards (Interactive Selection for Level Explanation) */}
           <div className="space-y-6">
             <div className="space-y-5">
-              <div className="flex items-center justify-between text-xs text-teal-200/80 px-1">
+              <div className="flex items-center justify-between text-xs text-sky-200/80 px-1">
                 <span className="font-bold flex items-center gap-1.5">
                   <Sparkles className="w-3.5 h-3.5 text-amber-400" />
                   <span>Click any Level card below to see how it works and what you earn:</span>
@@ -360,19 +360,19 @@ export default function BusinessPlanPage() {
                       type="button"
                       onClick={() => setDuplicationLevel(r.level)}
                       className={`p-3 sm:p-3.5 rounded-2xl border text-center flex flex-col justify-between transition-all cursor-pointer relative group text-left select-none ${isSelected
-                        ? 'bg-[#04433d] border-amber-400 shadow-xl shadow-teal-950/80 ring-2 ring-amber-400/50 scale-[1.03]'
-                        : 'bg-[#02211e]/90 hover:bg-[#032e29] border-teal-500/30 hover:border-teal-300'
+                        ? 'bg-[#0c4a6e] border-amber-400 shadow-xl shadow-sky-950/80 ring-2 ring-amber-400/50 scale-[1.03]'
+                        : 'bg-[#082f49]/90 hover:bg-[#0c4a6e] border-sky-500/30 hover:border-sky-300'
                         }`}
                     >
                       <div>
-                        <span className={`text-[10px] font-bold block ${isSelected ? 'text-amber-300' : 'text-teal-300'}`}>
+                        <span className={`text-[10px] font-bold block ${isSelected ? 'text-amber-300' : 'text-sky-300'}`}>
                           Level {r.level}
                         </span>
                         <span className="text-xs font-black text-white block mt-0.5">{r.rank}</span>
                       </div>
 
                       <div className="my-2 min-h-[44px] flex flex-col justify-center">
-                        <span className={`text-xs sm:text-sm font-black block leading-snug ${isSelected ? 'text-white' : 'text-[#5eead4]'}`}>
+                        <span className={`text-xs sm:text-sm font-black block leading-snug ${isSelected ? 'text-white' : 'text-[#7dd3fc]'}`}>
                           {r.qualification}
                         </span>
                       </div>
@@ -386,8 +386,8 @@ export default function BusinessPlanPage() {
               </div>
 
               {/* Active Level Detailed Explanation Box */}
-              <div className="mt-4 p-5 sm:p-7 rounded-2xl bg-[#02211e] border border-amber-400/40 shadow-2xl relative animate-fadeIn space-y-5">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-teal-500/30">
+              <div className="mt-4 p-5 sm:p-7 rounded-2xl bg-[#082f49] border border-amber-400/40 shadow-2xl relative animate-fadeIn space-y-5">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-sky-500/30">
                   <div className="flex items-start sm:items-center gap-3">
                     <div className="w-11 h-11 rounded-2xl bg-gradient-to-tr from-amber-400 to-amber-600 text-slate-950 font-black text-lg flex items-center justify-center shadow-md shrink-0">
                       L{activeDupRank.level}
@@ -401,14 +401,14 @@ export default function BusinessPlanPage() {
                           5×5 Step-by-Step
                         </span>
                       </div>
-                      <p className="text-xs text-teal-200/90 mt-0.5">
+                      <p className="text-xs text-sky-200/90 mt-0.5">
                         {LEVEL_EXPLANATIONS[activeDupRank.level]?.summary}
                       </p>
                     </div>
                   </div>
 
                   <div className="flex items-center gap-2 shrink-0">
-                    <span className="text-xs text-teal-300/80 font-medium hidden md:inline">Inspect Level:</span>
+                    <span className="text-xs text-sky-300/80 font-medium hidden md:inline">Inspect Level:</span>
                     <div className="flex items-center gap-1">
                       {[1, 2, 3, 4, 5, 6, 7, 8].map((lvl) => (
                         <button
@@ -417,7 +417,7 @@ export default function BusinessPlanPage() {
                           onClick={() => setDuplicationLevel(lvl)}
                           className={`w-7 h-7 rounded-lg text-xs font-bold transition-all cursor-pointer ${duplicationLevel === lvl
                             ? 'bg-amber-400 text-slate-950 font-black shadow'
-                            : 'bg-white/10 text-teal-200 hover:bg-white/20'
+                            : 'bg-white/10 text-sky-200 hover:bg-white/20'
                             }`}
                           title={`Switch to Level ${lvl}`}
                         >
@@ -430,34 +430,34 @@ export default function BusinessPlanPage() {
 
                 {/* 2 Key Level Metrics */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                  <div className="bg-[#032e29] p-4 rounded-xl border border-teal-500/30 space-y-1">
-                    <span className="text-[10px] uppercase font-bold text-teal-300 block">What You Need</span>
+                  <div className="bg-[#0c4a6e] p-4 rounded-xl border border-sky-500/30 space-y-1">
+                    <span className="text-[10px] uppercase font-bold text-sky-300 block">What You Need</span>
                     <span className="text-base sm:text-lg font-black text-white block">
                       {activeDupRank.qualification}
                     </span>
-                    <span className="text-[10px] text-teal-200/70 block">Direct Team Goal</span>
+                    <span className="text-[10px] text-sky-200/70 block">Direct Team Goal</span>
                   </div>
 
-                  <div className="bg-[#032e29] p-4 rounded-xl border border-teal-500/30 space-y-1">
-                    <span className="text-[10px] uppercase font-bold text-teal-300 block">Income at This Level</span>
+                  <div className="bg-[#0c4a6e] p-4 rounded-xl border border-sky-500/30 space-y-1">
+                    <span className="text-[10px] uppercase font-bold text-sky-300 block">Income at This Level</span>
                     <span className="text-lg sm:text-xl font-black text-emerald-400 block">
                       ₹{activeDupRank.generationIncome.toLocaleString('en-IN')}
                     </span>
-                    <span className="text-[10px] text-teal-200/70 block">Added to Your Income Wallet</span>
+                    <span className="text-[10px] text-sky-200/70 block">Added to Your Income Wallet</span>
                   </div>
                 </div>
 
                 {/* Detailed Duplication & Earnings Walkthrough */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1">
-                  <div className="p-4 rounded-xl bg-black/30 border border-teal-500/30 space-y-1.5">
-                    <div className="flex items-center gap-2 text-xs font-black uppercase tracking-wider text-[#5eead4]">
-                      <Users className="w-4 h-4 text-[#2dd4bf]" />
+                  <div className="p-4 rounded-xl bg-black/30 border border-sky-500/30 space-y-1.5">
+                    <div className="flex items-center gap-2 text-xs font-black uppercase tracking-wider text-[#7dd3fc]">
+                      <Users className="w-4 h-4 text-[#38bdf8]" />
                       <span>How Level {activeDupRank.level} Works</span>
                     </div>
-                    <p className="text-xs text-teal-100/90 leading-relaxed">
+                    <p className="text-xs text-sky-100/90 leading-relaxed">
                       {LEVEL_EXPLANATIONS[activeDupRank.level]?.duplicationRule}
                     </p>
-                    <div className="text-[11px] font-bold text-teal-300/80 pt-1">
+                    <div className="text-[11px] font-bold text-sky-300/80 pt-1">
                       To Qualify: <strong className="text-white">{activeDupRank.qualification}</strong>
                     </div>
                   </div>
@@ -467,7 +467,7 @@ export default function BusinessPlanPage() {
                       <Gift className="w-4 h-4 text-amber-400" />
                       <span>Level Income &amp; Bonus Rewards</span>
                     </div>
-                    <p className="text-xs text-teal-100/90 leading-relaxed">
+                    <p className="text-xs text-sky-100/90 leading-relaxed">
                       {LEVEL_EXPLANATIONS[activeDupRank.level]?.rewardDetail}
                     </p>
                     <div className="text-[11px] font-bold text-emerald-400 pt-1">
@@ -490,7 +490,7 @@ export default function BusinessPlanPage() {
       <section className="w-full max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-12 2xl:px-16 space-y-8">
 
         <div className="text-center max-w-3xl mx-auto space-y-2">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-teal-50 border border-teal-200 text-[#0d9488] text-xs font-bold uppercase tracking-wider mb-2.5 sm:mb-3.5">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-sky-50 border border-sky-200 text-[#0c4a6e] text-xs font-bold uppercase tracking-wider mb-2.5 sm:mb-3.5">
             <Coins className="w-3.5 h-3.5" />
             <span>8-Level Income Breakdown</span>
           </div>
@@ -506,7 +506,7 @@ export default function BusinessPlanPage() {
         <div className="bg-white rounded-3xl border border-slate-200/80 shadow-xl overflow-hidden">
           {/* Mobile Card List (No Horizontal Scroll) */}
           <div className="sm:hidden">
-            <div className="bg-[#04433d] text-white px-4 py-3 flex items-center justify-between text-xs font-bold uppercase tracking-wider">
+            <div className="bg-[#0c4a6e] text-white px-4 py-3 flex items-center justify-between text-xs font-bold uppercase tracking-wider">
               <span>Level &amp; Qualification</span>
               <span>Level Income</span>
             </div>
@@ -515,7 +515,7 @@ export default function BusinessPlanPage() {
                 <div key={row.level} className="px-4 py-3.5 even:bg-slate-50/60 flex items-center justify-between gap-3">
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">
-                      <span className="text-xs font-black text-[#04433d] bg-teal-50 px-2 py-0.5 rounded-md border border-teal-200">
+                      <span className="text-xs font-black text-[#0c4a6e] bg-sky-50 px-2 py-0.5 rounded-md border border-sky-200">
                         L{row.level}
                       </span>
                       <span className="text-sm font-extrabold text-slate-900">{row.rank}</span>
@@ -532,7 +532,7 @@ export default function BusinessPlanPage() {
 
           <div className="hidden sm:block overflow-x-auto">
             <table className="w-full min-w-[640px] table-fixed text-left text-sm sm:text-base">
-              <thead className="bg-[#04433d] text-white">
+              <thead className="bg-[#0c4a6e] text-white">
                 <tr>
                   <th className="w-[15%] py-4 px-5 sm:px-6 lg:px-8 font-bold whitespace-nowrap">Level</th>
                   <th className="w-[25%] py-4 px-5 sm:px-6 lg:px-8 font-bold whitespace-nowrap">Rank Name</th>
@@ -542,8 +542,8 @@ export default function BusinessPlanPage() {
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {RANKS_DATA.map((row) => (
-                  <tr key={row.level} className="even:bg-slate-50/60 hover:bg-teal-50/60 transition-colors">
-                    <td className="py-4 px-5 sm:px-6 lg:px-8 font-bold text-[#04433d] whitespace-nowrap">L{row.level}</td>
+                  <tr key={row.level} className="even:bg-slate-50/60 hover:bg-sky-50/60 transition-colors">
+                    <td className="py-4 px-5 sm:px-6 lg:px-8 font-bold text-[#0c4a6e] whitespace-nowrap">L{row.level}</td>
                     <td className="py-4 px-5 sm:px-6 lg:px-8 whitespace-nowrap">
                       <span className="font-extrabold text-slate-900">{row.rank}</span>
                     </td>
@@ -559,16 +559,16 @@ export default function BusinessPlanPage() {
         </div>
 
         {/* Recurring Repurchase BV Model Card */}
-        <div className="bg-gradient-to-br from-[#022421] via-[#04433d] to-[#065f46] rounded-3xl p-6 sm:p-10 border border-[#2dd4bf]/40 shadow-xl space-y-4 text-white">
-          <div className="flex items-center gap-2 text-[#2dd4bf] font-bold text-xs uppercase tracking-wider">
-            <Repeat className="w-4 h-4 text-[#2dd4bf]" />
+        <div className="bg-gradient-to-br from-[#082f49] via-[#0c4a6e] to-[#075985] rounded-3xl p-6 sm:p-10 border border-[#38bdf8]/40 shadow-xl space-y-4 text-white">
+          <div className="flex items-center gap-2 text-[#38bdf8] font-bold text-xs uppercase tracking-wider">
+            <Repeat className="w-4 h-4 text-[#38bdf8]" />
             <span>Monthly Reorder Bonus</span>
           </div>
           <h3 className="text-xl sm:text-2xl font-black text-white">
             Earn Steady Monthly Income with a Flat 8% Reorder Bonus
           </h3>
-          <p className="text-xs sm:text-sm text-teal-100/90 leading-relaxed max-w-4xl">
-            Sanitary pads are needed every month. Once you activate your ID with the ₹{kitPrice.toLocaleString('en-IN')} Starter Kit, every time your team reorders Skyfee™ single packs, you earn a <strong className="text-[#2dd4bf]">flat 8% bonus</strong> across all 8 levels.
+          <p className="text-xs sm:text-sm text-sky-100/90 leading-relaxed max-w-4xl">
+            Sanitary pads are needed every month. Once you activate your ID with the ₹{kitPrice.toLocaleString('en-IN')} Starter Kit, every time your team reorders Skyfee™ single packs, you earn a <strong className="text-[#38bdf8]">flat 8% bonus</strong> across all 8 levels.
           </p>
         </div>
 
@@ -580,7 +580,7 @@ export default function BusinessPlanPage() {
       <section className="w-full max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-12 2xl:px-16 space-y-8">
 
         <div className="text-center max-w-3xl mx-auto space-y-2">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-teal-50 border border-teal-200 text-[#0d9488] text-xs font-bold uppercase tracking-wider mb-2.5 sm:mb-3.5">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-sky-50 border border-sky-200 text-[#0c4a6e] text-xs font-bold uppercase tracking-wider mb-2.5 sm:mb-3.5">
             <ShieldCheck className="w-3.5 h-3.5" />
             <span>Simple Rules</span>
           </div>
@@ -595,7 +595,7 @@ export default function BusinessPlanPage() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
 
           <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-3">
-            <div className="w-10 h-10 rounded-xl bg-teal-50 text-[#04433d] flex items-center justify-center font-bold">
+            <div className="w-10 h-10 rounded-xl bg-sky-50 text-[#0c4a6e] flex items-center justify-center font-bold">
               01
             </div>
             <h4 className="font-black text-slate-900 text-base">How to Activate Your Account</h4>
@@ -605,7 +605,7 @@ export default function BusinessPlanPage() {
           </div>
 
           <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-3">
-            <div className="w-10 h-10 rounded-xl bg-teal-50 text-[#04433d] flex items-center justify-center font-bold">
+            <div className="w-10 h-10 rounded-xl bg-sky-50 text-[#0c4a6e] flex items-center justify-center font-bold">
               02
             </div>
             <h4 className="font-black text-slate-900 text-base">Your First 5 Direct Members</h4>
@@ -615,7 +615,7 @@ export default function BusinessPlanPage() {
           </div>
 
           <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-3">
-            <div className="w-10 h-10 rounded-xl bg-teal-50 text-[#04433d] flex items-center justify-center font-bold">
+            <div className="w-10 h-10 rounded-xl bg-sky-50 text-[#0c4a6e] flex items-center justify-center font-bold">
               03
             </div>
             <h4 className="font-black text-slate-900 text-base">How to Reach Higher Ranks</h4>
@@ -625,7 +625,7 @@ export default function BusinessPlanPage() {
           </div>
 
           <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-3">
-            <div className="w-10 h-10 rounded-xl bg-teal-50 text-[#04433d] flex items-center justify-center font-bold">
+            <div className="w-10 h-10 rounded-xl bg-sky-50 text-[#0c4a6e] flex items-center justify-center font-bold">
               04
             </div>
             <h4 className="font-black text-slate-900 text-base">Lifetime Trip Rewards</h4>
@@ -635,7 +635,7 @@ export default function BusinessPlanPage() {
           </div>
 
           <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-3">
-            <div className="w-10 h-10 rounded-xl bg-teal-50 text-[#04433d] flex items-center justify-center font-bold">
+            <div className="w-10 h-10 rounded-xl bg-sky-50 text-[#0c4a6e] flex items-center justify-center font-bold">
               05
             </div>
             <h4 className="font-black text-slate-900 text-base">Weekly Closing &amp; Withdrawals</h4>
@@ -645,7 +645,7 @@ export default function BusinessPlanPage() {
           </div>
 
           <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-3">
-            <div className="w-10 h-10 rounded-xl bg-teal-50 text-[#04433d] flex items-center justify-center font-bold">
+            <div className="w-10 h-10 rounded-xl bg-sky-50 text-[#0c4a6e] flex items-center justify-center font-bold">
               06
             </div>
             <h4 className="font-black text-slate-900 text-base">100% Legal &amp; Product-Based</h4>
@@ -663,12 +663,12 @@ export default function BusinessPlanPage() {
       {/* ========================================================= */}
       <section className="w-full max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-12 2xl:px-16">
 
-        <div className="bg-gradient-to-br from-[#011a18] via-[#03342e] to-[#1e1b4b] rounded-3xl border border-[#2dd4bf]/40 p-6 sm:p-8 lg:p-10 text-white shadow-2xl relative overflow-hidden">
-          <div className="absolute top-0 right-0 w-96 h-96 bg-[#2dd4bf]/15 rounded-full blur-3xl pointer-events-none" />
+        <div className="bg-gradient-to-br from-[#0c4a6e] via-[#0c4a6e] to-[#1e1b4b] rounded-3xl border border-[#38bdf8]/40 p-6 sm:p-8 lg:p-10 text-white shadow-2xl relative overflow-hidden">
+          <div className="absolute top-0 right-0 w-96 h-96 bg-[#38bdf8]/15 rounded-full blur-3xl pointer-events-none" />
 
           <div className="relative z-10 max-w-3xl mx-auto space-y-4 text-center">
 
-            <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-teal-500/20 text-[#2dd4bf] text-xs font-bold uppercase tracking-wider mb-1 sm:mb-2">
+            <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-sky-500/20 text-[#38bdf8] text-xs font-bold uppercase tracking-wider mb-1 sm:mb-2">
               <Sparkles className="w-3.5 h-3.5" />
               <span>Start Today</span>
             </div>
@@ -677,14 +677,14 @@ export default function BusinessPlanPage() {
               Ready to Start Growing With {companyInfo.name}?
             </h2>
 
-            <p className="text-sm sm:text-base text-teal-100/90 leading-relaxed">
+            <p className="text-sm sm:text-base text-sky-100/90 leading-relaxed">
               Join 100% free with ₹0 joining fee, activate your account with your ₹{kitPrice.toLocaleString('en-IN')} hygiene starter kit ({kitPads} pads), and start inviting your first 5 members.
             </p>
 
             <div className="pt-1 flex flex-wrap items-center justify-center gap-4">
               <button
                 onClick={() => setCurrentPage('register')}
-                className="px-7 py-3.5 rounded-xl bg-gradient-to-r from-[#2dd4bf] to-[#14b8a6] hover:from-white hover:to-[#2dd4bf] text-[#022421] font-black text-xs uppercase tracking-wider shadow-lg transition-all cursor-pointer flex items-center gap-2"
+                className="px-7 py-3.5 rounded-xl bg-gradient-to-r from-[#0284c7] via-[#0ea5e9] to-[#0284c7] hover:from-[#38bdf8] hover:via-[#38bdf8] hover:to-[#38bdf8] text-white font-black text-xs uppercase tracking-wider shadow-lg transition-all cursor-pointer flex items-center gap-2"
               >
                 <Sparkles className="w-4 h-4" />
                 <span>Join Free Now (₹0)</span>

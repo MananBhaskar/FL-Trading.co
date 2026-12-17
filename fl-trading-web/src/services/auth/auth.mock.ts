@@ -132,14 +132,14 @@ class AuthMockService implements IAuthService {
       return { success: false, error: 'Password must be at least 6 characters long.' };
     }
 
-    const cleanSponsor = (formData.sponsorId || 'SSH-10001').split(' ')[0].trim();
-    const sponsorMeta = MOCK_SPONSORS[cleanSponsor] || { id: cleanSponsor, name: 'SS Healthcare Official', rank: 'Founder' };
+    const cleanSponsor = (formData.sponsorId || 'FLT-10001').split(' ')[0].trim();
+    const sponsorMeta = MOCK_SPONSORS[cleanSponsor] || { id: cleanSponsor, name: 'FL Trading.co Official', rank: 'Founder' };
 
-    const newId = `SSH-${Math.floor(100000 + Math.random() * 900000)}`;
+    const newId = `FLT-${Math.floor(100000 + Math.random() * 900000)}`;
     const newMember: AssociateMember & { password?: string } = {
       id: newId,
       name: formData.fullName,
-      email: formData.email || `${newId.toLowerCase()}@sshealthcare.in`,
+      email: formData.email || `${newId.toLowerCase()}@fltrading.in`,
       phone: formData.phone,
       gender: formData.gender || 'Female',
       rank: 'Unranked',

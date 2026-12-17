@@ -46,7 +46,10 @@ import { getAccountStatusMeta } from '@/services/memberAccessService';
 import { extractErrorMessage, normalizeThrownError } from '@/lib/errorUtils';
 
 export default function ActivationPage() {
-  const { user, accountStatus, updateAccountStatus, setCurrentPage, showToast, triggerConfetti, starterProduct } = useApp();
+  const { user, accountStatus, updateAccountStatus, setCurrentPage, showToast, triggerConfetti, starterProduct, companyInfo } = useApp();
+  const brandName = companyInfo.name || 'FL Trading.co';
+  const supportPhone = companyInfo.supportPhone || '+91 6284834343';
+  const supportEmail = companyInfo.supportEmail || 'support@fltrading.in';
   const kitName = starterProduct?.name || OFFICIAL_ACTIVATION_KIT.name;
   const kitTagline = starterProduct?.tagline || OFFICIAL_ACTIVATION_KIT.tagline;
   const kitPrice = Number(starterProduct?.price) > 0 ? Number(starterProduct.price) : OFFICIAL_ACTIVATION_KIT.price;
@@ -205,7 +208,7 @@ export default function ActivationPage() {
       return;
     }
     await submitActivationPayment('UPI', upiRefNumber, {
-      upiId: upiMode === 'ID' ? upiIdInput : 'sshealthcare@icici',
+      upiId: upiMode === 'ID' ? upiIdInput : 'fltrading@icici',
       payerName,
       payerPhone,
     });
@@ -341,7 +344,7 @@ export default function ActivationPage() {
         key: keyId,
         amount,
         currency: currency || 'INR',
-        name: 'SS Healthcare Pvt Ltd',
+        name: brandName,
         description: kitName,
         order_id: rzpOrderId,
         prefill: {
@@ -349,7 +352,7 @@ export default function ActivationPage() {
           email: user?.email || '',
           contact: user?.phone?.replace(/[^0-9]/g, '').slice(-10) || '',
         },
-        theme: { color: '#0d9488' },
+        theme: { color: '#0c4a6e' },
         handler: async function (response: any) {
           try {
             // Step C: Secure backend signature verification via apiClient (uses NEXT_PUBLIC_API_BASE_URL + JWT)
@@ -472,7 +475,7 @@ export default function ActivationPage() {
                 <button
                   type="button"
                   onClick={handleAdminApprove}
-                  className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-gradient-to-r from-emerald-600 to-[#0d9488] hover:from-emerald-500 hover:to-[#14b8a6] text-white text-xs font-black uppercase tracking-wider shadow-lg hover:shadow-xl transition-all cursor-pointer whitespace-nowrap"
+                  className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-gradient-to-r from-emerald-600 to-[#0c4a6e] hover:from-emerald-500 hover:to-[#0c4a6e] text-white text-xs font-black uppercase tracking-wider shadow-lg hover:shadow-xl transition-all cursor-pointer whitespace-nowrap"
                 >
                   <CheckCircle2 className="w-4 h-4" />
                   <span>Authorize & Approve Activation</span>
@@ -488,10 +491,10 @@ export default function ActivationPage() {
               <div className="lg:col-span-7 bg-white rounded-3xl border border-slate-200/90 shadow-lg p-6 sm:p-7 space-y-5">
                 <div className="flex items-center justify-between pb-3 border-b border-slate-100">
                   <h4 className="text-sm font-black text-slate-900 uppercase tracking-wider flex items-center gap-2">
-                    <Package className="w-4 h-4 text-[#0d9488]" />
+                    <Package className="w-4 h-4 text-[#0c4a6e]" />
                     <span>Submitted Activation Order Details</span>
                   </h4>
-                  <span className="text-[10px] font-mono font-bold text-teal-800 bg-teal-50 px-2.5 py-0.5 rounded-full border border-teal-200">
+                  <span className="text-[10px] font-mono font-bold text-sky-800 bg-sky-50 px-2.5 py-0.5 rounded-full border border-sky-200">
                     Order Ref: {latestOrder?.orderId || '—'}
                   </span>
                 </div>
@@ -505,7 +508,7 @@ export default function ActivationPage() {
                   <div className="grid grid-cols-2 gap-3">
                     <div className="p-3 rounded-2xl bg-slate-50 border border-slate-200">
                       <span className="text-[10px] text-slate-500 uppercase font-bold block">Amount Paid</span>
-                      <strong className="text-base font-black text-[#04433d]">₹{formattedKitPrice}</strong>
+                      <strong className="text-base font-black text-[#0c4a6e]">₹{formattedKitPrice}</strong>
                     </div>
 
                     <div className="p-3 rounded-2xl bg-slate-50 border border-slate-200">
@@ -525,7 +528,7 @@ export default function ActivationPage() {
                             ? `NetBanking (${latestOrder?.paymentDetails?.bankName || 'Selected Bank'})`
                             : latestOrder?.paymentMethod === 'Razorpay Standard Checkout'
                               ? 'Razorpay Standard Gateway'
-                              : `UPI Payment (${latestOrder?.paymentDetails?.upiId || 'sshealthcare@icici'})`}
+                              : `UPI Payment (${latestOrder?.paymentDetails?.upiId || 'fltrading@icici'})`}
                     </span>
                   </div>
 
@@ -539,8 +542,8 @@ export default function ActivationPage() {
                     <span className="text-slate-800 font-bold">{payerName} • {payerPhone}</span>
                   </div>
 
-                  <div className="flex items-center gap-3 p-3.5 rounded-2xl bg-teal-50 border border-teal-200 text-teal-900 text-xs">
-                    <Truck className="w-5 h-5 text-[#0d9488] shrink-0" />
+                  <div className="flex items-center gap-3 p-3.5 rounded-2xl bg-sky-50 border border-sky-200 text-sky-900 text-xs">
+                    <Truck className="w-5 h-5 text-[#0c4a6e] shrink-0" />
                     <span>
                       <strong>Pan-India Express Dispatch:</strong> Packed and dispatched within 24 hours of backend verification with automated DTDC SMS tracking.
                     </span>
@@ -609,16 +612,16 @@ export default function ActivationPage() {
 
                 {/* Direct Helpdesk Card */}
                 <div className="p-5 rounded-3xl bg-slate-900 text-white shadow-lg space-y-3">
-                  <div className="flex items-center gap-2.5 text-[#2dd4bf]">
+                  <div className="flex items-center gap-2.5 text-[#38bdf8]">
                     <Phone className="w-4 h-4" />
                     <span className="text-xs font-black uppercase tracking-wider">Associate Helpdesk</span>
                   </div>
                   <p className="text-xs text-slate-300 leading-relaxed">
-                    Need expedited payment clearance? Contact the SS Healthcare accounts desk with your UTR:
+                    Need expedited payment clearance? Contact the {brandName} accounts desk with your UTR:
                   </p>
-                  <div className="text-xs font-mono space-y-1 text-teal-200">
-                    <p>WhatsApp: <strong className="text-white">+91 98765 12345</strong></p>
-                    <p>Email: <strong className="text-white">accounts@sshealthcare.in</strong></p>
+                  <div className="text-xs font-mono space-y-1 text-sky-200">
+                    <p>WhatsApp: <strong className="text-white">{supportPhone}</strong></p>
+                    <p>Email: <strong className="text-white">{supportEmail}</strong></p>
                   </div>
                 </div>
 
@@ -631,7 +634,7 @@ export default function ActivationPage() {
               <div className="flex items-center justify-between pb-3 border-b border-slate-100">
                 <div>
                   <h3 className="text-base font-black text-slate-900 flex items-center gap-2">
-                    <ShieldCheck className="w-5 h-5 text-[#0d9488]" />
+                    <ShieldCheck className="w-5 h-5 text-[#0c4a6e]" />
                     <span>Associate Features Unlocking After Verification</span>
                   </h3>
                   <p className="text-xs text-slate-500 mt-0.5">
@@ -686,18 +689,18 @@ export default function ActivationPage() {
           <div className="space-y-6 animate-fadeIn">
 
             {/* Active Celebration Banner */}
-            <div className="p-6 sm:p-8 rounded-3xl bg-gradient-to-r from-[#032e29] via-[#044841] to-[#022421] text-white border-2 border-[#2dd4bf]/70 shadow-2xl space-y-6">
+            <div className="p-6 sm:p-8 rounded-3xl bg-gradient-to-r from-[#0284c7] via-[#0ea5e9] to-[#0284c7] text-white border-2 border-[#38bdf8]/70 shadow-2xl space-y-6">
               <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
                 <div className="flex items-start sm:items-center gap-4">
-                  <div className="w-14 h-14 rounded-2xl bg-gradient-to-tr from-[#14b8a6] to-[#044841] border border-[#2dd4bf] flex items-center justify-center text-white shadow-lg shrink-0">
-                    <CheckCircle2 className="w-8 h-8 text-[#5eead4]" />
+                  <div className="w-14 h-14 rounded-2xl bg-gradient-to-tr from-[#0c4a6e] to-[#0c4a6e] border border-[#38bdf8] flex items-center justify-center text-white shadow-lg shrink-0">
+                    <CheckCircle2 className="w-8 h-8 text-[#7dd3fc]" />
                   </div>
                   <div className="space-y-1">
                     <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-[10px] font-black uppercase tracking-wider border border-emerald-400/40 mb-1.5">
                       Verified Active Associate
                     </div>
                     <h3 className="text-2xl sm:text-3xl font-black text-white">Full Member Privileges Unlocked!</h3>
-                    <p className="text-xs sm:text-sm text-teal-100/80 max-w-xl leading-relaxed">
+                    <p className="text-xs sm:text-sm text-sky-100/80 max-w-xl leading-relaxed">
                       Your Starter Package has been verified. Your 8-level generation wallet, personal referral link, and downline matrix tree are live and ready to explore.
                     </p>
                   </div>
@@ -706,7 +709,7 @@ export default function ActivationPage() {
                 <div className="flex items-center gap-3 w-full md:w-auto">
                   <button
                     onClick={() => setCurrentPage('dashboard')}
-                    className="flex-1 md:flex-initial inline-flex items-center justify-center gap-2 px-6 py-4 rounded-2xl bg-gradient-to-r from-[#2dd4bf] to-[#0d9488] hover:from-[#5eead4] hover:to-[#14b8a6] text-[#022421] font-black text-xs uppercase tracking-wider shadow-lg hover:shadow-xl transition-all cursor-pointer whitespace-nowrap"
+                    className="flex-1 md:flex-initial inline-flex items-center justify-center gap-2 px-6 py-4 rounded-2xl bg-gradient-to-r from-[#38bdf8] to-[#0c4a6e] hover:from-[#7dd3fc] hover:to-[#0c4a6e] text-[#0c4a6e] font-black text-xs uppercase tracking-wider shadow-lg hover:shadow-xl transition-all cursor-pointer whitespace-nowrap"
                   >
                     <span>Launch Member Dashboard</span>
                     <ArrowRight className="w-4 h-4" />
@@ -715,45 +718,45 @@ export default function ActivationPage() {
               </div>
 
               {/* Quick Links to Explore the Complete Website */}
-              <div className="pt-5 border-t border-[#0d9488]/40 space-y-3">
-                <span className="text-[10px] font-black uppercase tracking-wider text-teal-300/80 block">
+              <div className="pt-5 border-t border-[#0c4a6e]/40 space-y-3">
+                <span className="text-[10px] font-black uppercase tracking-wider text-sky-300/80 block">
                   Explore All Unlocked Member Features:
                 </span>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                   <button
                     onClick={() => setCurrentPage('my-team')}
-                    className="p-3.5 rounded-2xl bg-[#011f1c] hover:bg-[#032e29] border border-[#0d9488]/40 text-left transition-all cursor-pointer group"
+                    className="p-3.5 rounded-2xl bg-[#082f49] hover:bg-[#0c4a6e] border border-[#0c4a6e]/40 text-left transition-all cursor-pointer group"
                   >
-                    <Users className="w-5 h-5 text-[#5eead4] mb-1.5 group-hover:scale-110 transition-transform" />
+                    <Users className="w-5 h-5 text-[#7dd3fc] mb-1.5 group-hover:scale-110 transition-transform" />
                     <span className="text-xs font-bold block text-white">My Team</span>
-                    <span className="text-[10px] text-teal-300/70 block">5×5 Downline Matrix</span>
+                    <span className="text-[10px] text-sky-300/70 block">5×5 Downline Matrix</span>
                   </button>
 
                   <button
                     onClick={() => setCurrentPage('my-earnings')}
-                    className="p-3.5 rounded-2xl bg-[#011f1c] hover:bg-[#032e29] border border-[#0d9488]/40 text-left transition-all cursor-pointer group"
+                    className="p-3.5 rounded-2xl bg-[#082f49] hover:bg-[#0c4a6e] border border-[#0c4a6e]/40 text-left transition-all cursor-pointer group"
                   >
-                    <Wallet className="w-5 h-5 text-[#5eead4] mb-1.5 group-hover:scale-110 transition-transform" />
+                    <Wallet className="w-5 h-5 text-[#7dd3fc] mb-1.5 group-hover:scale-110 transition-transform" />
                     <span className="text-xs font-bold block text-white">Wallet & Earnings</span>
-                    <span className="text-[10px] text-teal-300/70 block">8-Level Ledger & Payouts</span>
+                    <span className="text-[10px] text-sky-300/70 block">8-Level Ledger & Payouts</span>
                   </button>
 
                   <button
                     onClick={() => setCurrentPage('ranks-rewards')}
-                    className="p-3.5 rounded-2xl bg-[#011f1c] hover:bg-[#032e29] border border-[#0d9488]/40 text-left transition-all cursor-pointer group"
+                    className="p-3.5 rounded-2xl bg-[#082f49] hover:bg-[#0c4a6e] border border-[#0c4a6e]/40 text-left transition-all cursor-pointer group"
                   >
-                    <Gift className="w-5 h-5 text-[#5eead4] mb-1.5 group-hover:scale-110 transition-transform" />
+                    <Gift className="w-5 h-5 text-[#7dd3fc] mb-1.5 group-hover:scale-110 transition-transform" />
                     <span className="text-xs font-bold block text-white">Rewards & Tours</span>
-                    <span className="text-[10px] text-teal-300/70 block">Rank Ladders & Rewards</span>
+                    <span className="text-[10px] text-sky-300/70 block">Rank Ladders & Rewards</span>
                   </button>
 
                   <button
                     onClick={() => setCurrentPage('products')}
-                    className="p-3.5 rounded-2xl bg-[#011f1c] hover:bg-[#032e29] border border-[#0d9488]/40 text-left transition-all cursor-pointer group"
+                    className="p-3.5 rounded-2xl bg-[#082f49] hover:bg-[#0c4a6e] border border-[#0c4a6e]/40 text-left transition-all cursor-pointer group"
                   >
-                    <ShoppingBag className="w-5 h-5 text-[#5eead4] mb-1.5 group-hover:scale-110 transition-transform" />
+                    <ShoppingBag className="w-5 h-5 text-[#7dd3fc] mb-1.5 group-hover:scale-110 transition-transform" />
                     <span className="text-xs font-bold block text-white">Member Store</span>
-                    <span className="text-[10px] text-teal-300/70 block">Wholesale Reorders</span>
+                    <span className="text-[10px] text-sky-300/70 block">Wholesale Reorders</span>
                   </button>
                 </div>
               </div>
@@ -768,7 +771,7 @@ export default function ActivationPage() {
                     <span>Official Kit Invoice &amp; Activation Receipt</span>
                   </h4>
                   <p className="text-xs text-slate-500 mt-0.5">
-                    Official company record registered in SS Healthcare accounts ledger
+                    Official company record registered in {brandName} accounts ledger
                   </p>
                 </div>
 
@@ -795,7 +798,7 @@ export default function ActivationPage() {
 
                 <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
                   <span className="text-[10px] text-slate-500 uppercase font-bold block">Amount Settled</span>
-                  <strong className="text-sm font-black text-[#04433d]">₹{formattedKitPrice}</strong>
+                  <strong className="text-sm font-black text-[#0c4a6e]">₹{formattedKitPrice}</strong>
                 </div>
               </div>
             </div>
@@ -843,7 +846,7 @@ export default function ActivationPage() {
                   {/* Product Header */}
                   <div className="p-6 sm:p-7 border-b border-slate-100 flex items-start justify-between gap-4">
                     <div className="space-y-1">
-                      <span className="text-[10px] font-black uppercase tracking-wider text-[#0d9488] bg-teal-50 px-3 py-1 rounded-full border border-teal-200 inline-block mb-2">
+                      <span className="text-[10px] font-black uppercase tracking-wider text-[#0c4a6e] bg-sky-50 px-3 py-1 rounded-full border border-sky-200 inline-block mb-2">
                         {kitBadge}
                       </span>
                       <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
@@ -856,7 +859,7 @@ export default function ActivationPage() {
 
                     {/* Price Display */}
                     <div className="text-right shrink-0">
-                      <div className="text-3xl font-black text-[#04433d]">
+                      <div className="text-3xl font-black text-[#0c4a6e]">
                         ₹{formattedKitPrice}
                       </div>
                       {kitMrp > kitPrice && (
@@ -881,8 +884,8 @@ export default function ActivationPage() {
                         <Award className="w-3.5 h-3.5 text-amber-600" />
                         <span>Lifetime ID Activation</span>
                       </span>
-                      <span className="text-[11px] font-black text-teal-800 bg-teal-50 px-3 py-1 rounded-full border border-teal-200 flex items-center gap-1.5 shadow-2xs">
-                        <Truck className="w-3.5 h-3.5 text-[#0d9488]" />
+                      <span className="text-[11px] font-black text-sky-800 bg-sky-50 px-3 py-1 rounded-full border border-sky-200 flex items-center gap-1.5 shadow-2xs">
+                        <Truck className="w-3.5 h-3.5 text-[#0c4a6e]" />
                         <span>Free Pan-India Delivery</span>
                       </span>
                     </div>
@@ -902,11 +905,11 @@ export default function ActivationPage() {
                     <div className="w-full grid grid-cols-3 gap-1.5 sm:gap-2 mt-6 pt-4 border-t border-slate-200/80 text-center">
                       <div className="p-2 sm:p-2.5 rounded-2xl bg-white border border-slate-200 shadow-2xs">
                         <span className="text-[9px] font-extrabold uppercase text-slate-500 block">Total Pads</span>
-                        <strong className="text-sm sm:text-base font-black text-[#04433d]">{kitPads} Pads</strong>
+                        <strong className="text-sm sm:text-base font-black text-[#0c4a6e]">{kitPads} Pads</strong>
                       </div>
                       <div className="p-2 sm:p-2.5 rounded-2xl bg-white border border-slate-200 shadow-2xs">
                         <span className="text-[9px] font-extrabold uppercase text-slate-500 block">Full Packs</span>
-                        <strong className="text-sm sm:text-base font-black text-[#04433d]">{kitPacks} Packs</strong>
+                        <strong className="text-sm sm:text-base font-black text-[#0c4a6e]">{kitPacks} Packs</strong>
                       </div>
                       <div className="p-2 sm:p-2.5 rounded-2xl bg-white border border-slate-200 shadow-2xs">
                         <span className="text-[9px] font-extrabold uppercase text-slate-500 block">MRP Value</span>
@@ -919,7 +922,7 @@ export default function ActivationPage() {
                   {/* Specifications */}
                   <div className="p-6 sm:p-7 space-y-4">
                     <h4 className="text-xs font-black uppercase tracking-wider text-slate-900 flex items-center gap-2">
-                      <ShieldCheck className="w-4 h-4 text-[#0d9488]" />
+                      <ShieldCheck className="w-4 h-4 text-[#0c4a6e]" />
                       <span>Package Specifications & Highlights:</span>
                     </h4>
 
@@ -929,7 +932,7 @@ export default function ActivationPage() {
                           key={idx}
                           className="flex items-start gap-2.5 p-3 rounded-2xl bg-slate-50 border border-slate-200 text-xs text-slate-700"
                         >
-                          <div className="w-4 h-4 rounded-full bg-teal-100 text-[#0d9488] flex items-center justify-center shrink-0 mt-0.5">
+                          <div className="w-4 h-4 rounded-full bg-sky-100 text-[#0c4a6e] flex items-center justify-center shrink-0 mt-0.5">
                             <Check className="w-2.5 h-2.5 font-bold" />
                           </div>
                           <span className="leading-snug">{item}</span>
@@ -961,12 +964,12 @@ export default function ActivationPage() {
                   </div>
 
                   {/* Primary Option: Razorpay Standard Checkout */}
-                  <div className="p-4.5 rounded-2xl bg-gradient-to-br from-teal-50 via-emerald-50 to-teal-50/60 border-2 border-[#0d9488]/40 space-y-3 shadow-xs">
+                  <div className="p-4.5 rounded-2xl bg-gradient-to-br from-sky-50 via-emerald-50 to-sky-50/60 border-2 border-[#0c4a6e]/40 space-y-3 shadow-xs">
                     <div className="flex items-center justify-between">
                       <span className="text-[10px] font-black uppercase tracking-wider text-emerald-800 bg-white px-2.5 py-0.5 rounded-full border border-emerald-300">
                         Recommended • Fast Track
                       </span>
-                      <strong className="text-sm font-black font-mono text-[#04433d]">₹{formattedKitPrice}</strong>
+                      <strong className="text-sm font-black font-mono text-[#0c4a6e]">₹{formattedKitPrice}</strong>
                     </div>
 
                     <div>
@@ -982,7 +985,7 @@ export default function ActivationPage() {
                       type="button"
                       onClick={handleRazorpayCheckout}
                       disabled={isProcessingRazorpay}
-                      className="w-full py-3.5 rounded-xl bg-gradient-to-r from-[#04433d] to-[#065b53] hover:from-[#0d9488] hover:to-[#04433d] text-white text-xs font-black uppercase tracking-wider shadow-md hover:shadow-lg flex items-center justify-center gap-2 transition-all cursor-pointer disabled:opacity-50"
+                      className="w-full py-3.5 rounded-xl bg-gradient-to-r from-[#0c4a6e] to-[#0c4a6e] hover:from-[#0c4a6e] hover:to-[#0c4a6e] text-white text-xs font-black uppercase tracking-wider shadow-md hover:shadow-lg flex items-center justify-center gap-2 transition-all cursor-pointer disabled:opacity-50"
                     >
                       {isProcessingRazorpay ? (
                         <>
@@ -991,7 +994,7 @@ export default function ActivationPage() {
                         </>
                       ) : (
                         <>
-                          <ShieldCheck className="w-4 h-4 text-[#2dd4bf]" />
+                          <ShieldCheck className="w-4 h-4 text-[#38bdf8]" />
                           <span>Pay ₹{formattedKitPrice} via Razorpay</span>
                         </>
                       )}
@@ -1012,7 +1015,7 @@ export default function ActivationPage() {
                     <div className="space-y-2">
                       <label className="text-xs font-bold text-slate-700 flex items-center justify-between">
                         <span>Choose Payment Mode:</span>
-                        <span className="text-[10px] text-[#0d9488] font-bold">₹{formattedKitPrice} Zero Surcharge</span>
+                        <span className="text-[10px] text-[#0c4a6e] font-bold">₹{formattedKitPrice} Zero Surcharge</span>
                       </label>
 
                       <div className="grid grid-cols-2 gap-2">
@@ -1030,12 +1033,12 @@ export default function ActivationPage() {
                               key={m.id}
                               onClick={() => setPaymentMethod(m.id as any)}
                               className={`flex flex-col text-left p-3 rounded-2xl border transition-all cursor-pointer ${isSelected
-                                ? 'bg-[#f0fdf9] border-[#0d9488] text-[#04433d] shadow-sm ring-1 ring-[#0d9488]/30'
+                                ? 'bg-[#f0f9ff] border-[#0c4a6e] text-[#0c4a6e] shadow-sm ring-1 ring-[#0c4a6e]/30'
                                 : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100'
                                 }`}
                             >
                               <div className="flex items-center gap-2">
-                                <Icon className={`w-4 h-4 ${isSelected ? 'text-[#0d9488]' : 'text-slate-400'}`} />
+                                <Icon className={`w-4 h-4 ${isSelected ? 'text-[#0c4a6e]' : 'text-slate-400'}`} />
                                 <span className="text-xs font-bold">{m.label}</span>
                               </div>
                               <span className="text-[9px] text-slate-400 mt-1 truncate">{m.sub}</span>
@@ -1046,14 +1049,14 @@ export default function ActivationPage() {
                     </div>
 
                     {/* Payment Details Container */}
-                    <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-[#022421] to-[#04433d] text-white space-y-4 shadow-lg">
+                    <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-[#0c4a6e] to-[#0c4a6e] text-white space-y-4 shadow-lg">
 
-                      <div className="flex items-center justify-between pb-3 border-b border-teal-500/30">
+                      <div className="flex items-center justify-between pb-3 border-b border-sky-500/30">
                         <div>
-                          <span className="text-[10px] uppercase font-bold text-teal-300/80 block">Total Due</span>
-                          <strong className="text-xl font-black text-[#5eead4]">₹{formattedKitPrice}</strong>
+                          <span className="text-[10px] uppercase font-bold text-sky-300/80 block">Total Due</span>
+                          <strong className="text-xl font-black text-[#7dd3fc]">₹{formattedKitPrice}</strong>
                         </div>
-                        <span className="text-[10px] font-mono font-bold bg-[#021f1c] px-2.5 py-1 rounded-full border border-teal-400/30 text-emerald-300">
+                        <span className="text-[10px] font-mono font-bold bg-[#082f49] px-2.5 py-1 rounded-full border border-sky-400/30 text-emerald-300">
                           ID Activation
                         </span>
                       </div>
@@ -1062,13 +1065,13 @@ export default function ActivationPage() {
                       {paymentMethod === 'UPI' && (
                         <div className="space-y-4">
                           {/* Sub-mode switcher */}
-                          <div className="flex items-center gap-2 bg-[#011a18] p-1 rounded-xl border border-teal-500/30">
+                          <div className="flex items-center gap-2 bg-[#0c4a6e] p-1 rounded-xl border border-sky-500/30">
                             <button
                               type="button"
                               onClick={() => setUpiMode('QR')}
                               className={`flex-1 py-1.5 px-3 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${upiMode === 'QR'
-                                ? 'bg-gradient-to-r from-[#0d9488] to-[#14b8a6] text-white shadow-sm'
-                                : 'text-teal-300 hover:text-white'
+                                ? 'bg-gradient-to-r from-[#0c4a6e] to-[#0c4a6e] text-white shadow-sm'
+                                : 'text-sky-300 hover:text-white'
                                 }`}
                             >
                               <QrCode className="w-3.5 h-3.5" />
@@ -1078,8 +1081,8 @@ export default function ActivationPage() {
                               type="button"
                               onClick={() => setUpiMode('ID')}
                               className={`flex-1 py-1.5 px-3 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${upiMode === 'ID'
-                                ? 'bg-gradient-to-r from-[#0d9488] to-[#14b8a6] text-white shadow-sm'
-                                : 'text-teal-300 hover:text-white'
+                                ? 'bg-gradient-to-r from-[#0c4a6e] to-[#0c4a6e] text-white shadow-sm'
+                                : 'text-sky-300 hover:text-white'
                                 }`}
                             >
                               <Smartphone className="w-3.5 h-3.5" />
@@ -1090,14 +1093,14 @@ export default function ActivationPage() {
                           {upiMode === 'QR' ? (
                             <div className="space-y-3">
                               {/* Dynamic QR Code box */}
-                              <div className="p-4 bg-white rounded-2xl border border-teal-300 flex flex-col sm:flex-row items-center gap-4 text-slate-900">
-                                <div className="w-28 h-28 bg-[#04433d] p-2 rounded-xl flex flex-col items-center justify-center text-white shrink-0 shadow-md">
-                                  <QrCode className="w-20 h-20 text-[#2dd4bf]" />
-                                  <span className="text-[9px] font-mono font-bold text-teal-200">SCAN TO PAY</span>
+                              <div className="p-4 bg-white rounded-2xl border border-sky-300 flex flex-col sm:flex-row items-center gap-4 text-slate-900">
+                                <div className="w-28 h-28 bg-[#0c4a6e] p-2 rounded-xl flex flex-col items-center justify-center text-white shrink-0 shadow-md">
+                                  <QrCode className="w-20 h-20 text-[#38bdf8]" />
+                                  <span className="text-[9px] font-mono font-bold text-sky-200">SCAN TO PAY</span>
                                 </div>
                                 <div className="space-y-1 text-xs text-center sm:text-left">
-                                  <div className="font-extrabold text-slate-900">SS Healthcare Merchant UPI</div>
-                                  <div className="font-mono text-emerald-700 font-bold text-sm">sshealthcare@icici</div>
+                                  <div className="font-extrabold text-slate-900">{brandName} Merchant UPI</div>
+                                  <div className="font-mono text-emerald-700 font-bold text-sm">fltrading@icici</div>
                                   <div className="text-[11px] text-slate-600">
                                     Amount: <strong className="text-slate-900">₹1,500</strong> (Instant Auto-Verify)
                                   </div>
@@ -1107,12 +1110,12 @@ export default function ActivationPage() {
                                 </div>
                               </div>
 
-                              <div className="flex items-center justify-between bg-black/40 p-2.5 rounded-xl border border-teal-400/30 text-xs">
-                                <span className="font-mono text-amber-300 font-bold truncate">sshealthcare@icici</span>
+                              <div className="flex items-center justify-between bg-black/40 p-2.5 rounded-xl border border-sky-400/30 text-xs">
+                                <span className="font-mono text-amber-300 font-bold truncate">fltrading@icici</span>
                                 <button
                                   type="button"
-                                  onClick={() => copyToClipboard('sshealthcare@icici', 'UPI VPA')}
-                                  className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-teal-500/30 hover:bg-teal-500/50 text-[#2dd4bf] text-xs font-bold transition-colors cursor-pointer shrink-0"
+                                  onClick={() => copyToClipboard('fltrading@icici', 'UPI VPA')}
+                                  className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-sky-500/30 hover:bg-sky-500/50 text-[#38bdf8] text-xs font-bold transition-colors cursor-pointer shrink-0"
                                 >
                                   {copiedKey === 'UPI VPA' ? <Check className="w-3 h-3 text-emerald-400" /> : <Copy className="w-3 h-3" />}
                                   <span>{copiedKey === 'UPI VPA' ? 'Copied' : 'Copy VPA'}</span>
@@ -1121,7 +1124,7 @@ export default function ActivationPage() {
                             </div>
                           ) : (
                             <div className="space-y-2">
-                              <label className="text-[11px] font-bold text-teal-200 block">
+                              <label className="text-[11px] font-bold text-sky-200 block">
                                 Enter your Personal UPI ID / VPA: <span className="text-rose-400">*</span>
                               </label>
                               <div className="flex gap-2">
@@ -1133,12 +1136,12 @@ export default function ActivationPage() {
                                     setUpiIdInput(e.target.value);
                                     setUpiVerified(false);
                                   }}
-                                  className="flex-1 px-3 py-2 bg-black/40 border border-teal-400/40 rounded-xl text-xs text-white placeholder-teal-300/40 focus:outline-none focus:border-[#2dd4bf] font-mono"
+                                  className="flex-1 px-3 py-2 bg-black/40 border border-sky-400/40 rounded-xl text-xs text-white placeholder-sky-300/40 focus:outline-none focus:border-[#38bdf8] font-mono"
                                 />
                                 <button
                                   type="button"
                                   onClick={handleVerifyUpi}
-                                  className="px-3.5 py-2 rounded-xl bg-teal-500/40 hover:bg-teal-500/60 text-white text-xs font-bold transition-colors cursor-pointer shrink-0"
+                                  className="px-3.5 py-2 rounded-xl bg-sky-500/40 hover:bg-sky-500/60 text-white text-xs font-bold transition-colors cursor-pointer shrink-0"
                                 >
                                   {upiVerified ? 'Verified' : 'Verify'}
                                 </button>
@@ -1157,29 +1160,29 @@ export default function ActivationPage() {
                       {/* Mode 2: Bank Transfer Details */}
                       {paymentMethod === 'IMPS' && (
                         <div className="space-y-3 text-xs">
-                          <span className="text-teal-200 block text-[11px] font-bold">
+                          <span className="text-sky-200 block text-[11px] font-bold">
                             Company Beneficiary Current Account Details:
                           </span>
 
-                          <div className="bg-black/40 p-3.5 rounded-xl border border-teal-400/40 space-y-2 font-mono text-[11px]">
+                          <div className="bg-black/40 p-3.5 rounded-xl border border-sky-400/40 space-y-2 font-mono text-[11px]">
                             <div className="flex items-center justify-between">
-                              <span className="text-teal-300/80 font-sans">Beneficiary Name:</span>
-                              <span className="text-white font-sans font-bold">SS Healthcare Pvt Ltd</span>
+                              <span className="text-sky-300/80 font-sans">Beneficiary Name:</span>
+                              <span className="text-white font-sans font-bold">{brandName}</span>
                             </div>
 
                             <div className="flex items-center justify-between">
-                              <span className="text-teal-300/80 font-sans">Bank & Branch:</span>
+                              <span className="text-sky-300/80 font-sans">Bank & Branch:</span>
                               <span className="text-white font-sans">ICICI Bank, Connaught Place</span>
                             </div>
 
                             <div className="flex items-center justify-between">
-                              <span className="text-teal-300/80 font-sans">Account No:</span>
+                              <span className="text-sky-300/80 font-sans">Account No:</span>
                               <div className="flex items-center gap-1.5">
                                 <span className="text-amber-300 font-bold">000105001234</span>
                                 <button
                                   type="button"
                                   onClick={() => copyToClipboard('000105001234', 'A/C No')}
-                                  className="p-1 text-teal-300 hover:text-white"
+                                  className="p-1 text-sky-300 hover:text-white"
                                   title="Copy Account Number"
                                 >
                                   <Copy className="w-3.5 h-3.5" />
@@ -1188,13 +1191,13 @@ export default function ActivationPage() {
                             </div>
 
                             <div className="flex items-center justify-between">
-                              <span className="text-teal-300/80 font-sans">IFSC Code:</span>
+                              <span className="text-sky-300/80 font-sans">IFSC Code:</span>
                               <div className="flex items-center gap-1.5">
                                 <span className="text-amber-300 font-bold">ICIC0000001</span>
                                 <button
                                   type="button"
                                   onClick={() => copyToClipboard('ICIC0000001', 'IFSC Code')}
-                                  className="p-1 text-teal-300 hover:text-white"
+                                  className="p-1 text-sky-300 hover:text-white"
                                   title="Copy IFSC Code"
                                 >
                                   <Copy className="w-3.5 h-3.5" />
@@ -1209,17 +1212,17 @@ export default function ActivationPage() {
                       {paymentMethod === 'CARD' && (
                         <div className="space-y-3">
                           {/* Mini Virtual Card Preview */}
-                          <div className="p-4 rounded-2xl bg-gradient-to-tr from-[#021f1c] via-[#03342e] to-[#044841] border border-teal-400/40 shadow-md space-y-3 text-white">
+                          <div className="p-4 rounded-2xl bg-gradient-to-tr from-[#082f49] via-[#0c4a6e] to-[#0c4a6e] border border-sky-400/40 shadow-md space-y-3 text-white">
                             <div className="flex items-center justify-between">
                               <div className="w-8 h-6 rounded bg-amber-400/80 border border-amber-300/60" />
-                              <span className="text-[11px] font-black uppercase tracking-wider text-teal-200">
+                              <span className="text-[11px] font-black uppercase tracking-wider text-sky-200">
                                 {getCardBrand(cardNumber)}
                               </span>
                             </div>
-                            <div className="font-mono text-base tracking-widest text-[#5eead4] font-bold">
+                            <div className="font-mono text-base tracking-widest text-[#7dd3fc] font-bold">
                               {cardNumber || '•••• •••• •••• ••••'}
                             </div>
-                            <div className="flex items-center justify-between text-[10px] font-mono text-teal-200/90 uppercase">
+                            <div className="flex items-center justify-between text-[10px] font-mono text-sky-200/90 uppercase">
                               <span className="truncate max-w-[140px]">{cardHolder || 'CARDHOLDER NAME'}</span>
                               <span>EXP: {cardExpiry || 'MM/YY'}</span>
                             </div>
@@ -1230,7 +1233,7 @@ export default function ActivationPage() {
                       {/* Mode 4: Net Banking */}
                       {paymentMethod === 'NET_BANKING' && (
                         <div className="space-y-2.5">
-                          <span className="text-[11px] font-bold text-teal-200 block">
+                          <span className="text-[11px] font-bold text-sky-200 block">
                             Select Your Bank: <span className="text-rose-400">*</span>
                           </span>
 
@@ -1251,8 +1254,8 @@ export default function ActivationPage() {
                                   key={bank}
                                   onClick={() => setSelectedBank(bank)}
                                   className={`p-2 rounded-xl text-[11px] font-bold border transition-all cursor-pointer text-center leading-tight ${isSelected
-                                    ? 'bg-teal-500/40 border-[#2dd4bf] text-white ring-1 ring-[#2dd4bf]'
-                                    : 'bg-black/30 border-teal-500/20 text-teal-200 hover:bg-black/50'
+                                    ? 'bg-sky-500/40 border-[#38bdf8] text-white ring-1 ring-[#38bdf8]'
+                                    : 'bg-black/30 border-sky-500/20 text-sky-200 hover:bg-black/50'
                                     }`}
                                 >
                                   {bank}
@@ -1262,25 +1265,25 @@ export default function ActivationPage() {
                           </div>
 
                           <div className="space-y-1 pt-1">
-                            <label className="text-[10px] text-teal-300 block">Or Choose Other Scheduled Commercial Bank:</label>
+                            <label className="text-[10px] text-sky-300 block">Or Choose Other Scheduled Commercial Bank:</label>
                             <select
                               value={selectedBank}
                               onChange={(e) => setSelectedBank(e.target.value)}
-                              className="w-full px-3 py-2 bg-black/40 border border-teal-400/40 rounded-xl text-xs text-white focus:outline-none focus:border-[#2dd4bf]"
+                              className="w-full px-3 py-2 bg-black/40 border border-sky-400/40 rounded-xl text-xs text-white focus:outline-none focus:border-[#38bdf8]"
                             >
-                              <option value="HDFC Bank" className="bg-[#022421] text-white">HDFC Bank</option>
-                              <option value="State Bank of India" className="bg-[#022421] text-white">State Bank of India (SBI)</option>
-                              <option value="ICICI Bank" className="bg-[#022421] text-white">ICICI Bank</option>
-                              <option value="Axis Bank" className="bg-[#022421] text-white">Axis Bank</option>
-                              <option value="Kotak Mahindra Bank" className="bg-[#022421] text-white">Kotak Mahindra Bank</option>
-                              <option value="Punjab National Bank" className="bg-[#022421] text-white">Punjab National Bank (PNB)</option>
-                              <option value="Bank of Baroda" className="bg-[#022421] text-white">Bank of Baroda</option>
-                              <option value="Canara Bank" className="bg-[#022421] text-white">Canara Bank</option>
-                              <option value="Union Bank of India" className="bg-[#022421] text-white">Union Bank of India</option>
-                              <option value="IndusInd Bank" className="bg-[#022421] text-white">IndusInd Bank</option>
-                              <option value="Federal Bank" className="bg-[#022421] text-white">Federal Bank</option>
-                              <option value="IDBI Bank" className="bg-[#022421] text-white">IDBI Bank</option>
-                              <option value="Yes Bank" className="bg-[#022421] text-white">Yes Bank</option>
+                              <option value="HDFC Bank" className="bg-[#0c4a6e] text-white">HDFC Bank</option>
+                              <option value="State Bank of India" className="bg-[#0c4a6e] text-white">State Bank of India (SBI)</option>
+                              <option value="ICICI Bank" className="bg-[#0c4a6e] text-white">ICICI Bank</option>
+                              <option value="Axis Bank" className="bg-[#0c4a6e] text-white">Axis Bank</option>
+                              <option value="Kotak Mahindra Bank" className="bg-[#0c4a6e] text-white">Kotak Mahindra Bank</option>
+                              <option value="Punjab National Bank" className="bg-[#0c4a6e] text-white">Punjab National Bank (PNB)</option>
+                              <option value="Bank of Baroda" className="bg-[#0c4a6e] text-white">Bank of Baroda</option>
+                              <option value="Canara Bank" className="bg-[#0c4a6e] text-white">Canara Bank</option>
+                              <option value="Union Bank of India" className="bg-[#0c4a6e] text-white">Union Bank of India</option>
+                              <option value="IndusInd Bank" className="bg-[#0c4a6e] text-white">IndusInd Bank</option>
+                              <option value="Federal Bank" className="bg-[#0c4a6e] text-white">Federal Bank</option>
+                              <option value="IDBI Bank" className="bg-[#0c4a6e] text-white">IDBI Bank</option>
+                              <option value="Yes Bank" className="bg-[#0c4a6e] text-white">Yes Bank</option>
                             </select>
                           </div>
                         </div>
@@ -1304,7 +1307,7 @@ export default function ActivationPage() {
                             placeholder="e.g. 429184029102"
                             value={upiRefNumber}
                             onChange={(e) => setUpiRefNumber(e.target.value)}
-                            className="w-full px-3.5 py-3 rounded-2xl border border-slate-300 text-xs font-mono font-bold focus:ring-2 focus:ring-[#0d9488] focus:border-[#0d9488] outline-none shadow-2xs"
+                            className="w-full px-3.5 py-3 rounded-2xl border border-slate-300 text-xs font-mono font-bold focus:ring-2 focus:ring-[#0c4a6e] focus:border-[#0c4a6e] outline-none shadow-2xs"
                           />
                         </div>
 
@@ -1315,7 +1318,7 @@ export default function ActivationPage() {
                               type="text"
                               value={payerName}
                               onChange={(e) => setPayerName(e.target.value)}
-                              className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs outline-none focus:ring-1 focus:ring-[#0d9488]"
+                              className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs outline-none focus:ring-1 focus:ring-[#0c4a6e]"
                               placeholder="Your full name"
                             />
                           </div>
@@ -1325,7 +1328,7 @@ export default function ActivationPage() {
                               type="tel"
                               value={payerPhone}
                               onChange={(e) => setPayerPhone(e.target.value)}
-                              className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs outline-none focus:ring-1 focus:ring-[#0d9488]"
+                              className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs outline-none focus:ring-1 focus:ring-[#0c4a6e]"
                               placeholder="+91..."
                             />
                           </div>
@@ -1334,7 +1337,7 @@ export default function ActivationPage() {
                         <button
                           type="submit"
                           disabled={submitting}
-                          className="w-full py-3.5 sm:py-4 rounded-2xl bg-gradient-to-r from-[#14b8a6] via-[#0d9488] to-[#044841] hover:brightness-110 text-white font-black text-xs uppercase tracking-wider shadow-xl shadow-teal-950/20 flex items-center justify-center gap-2 transition-all cursor-pointer disabled:opacity-60"
+                          className="w-full py-3.5 sm:py-4 rounded-2xl bg-gradient-to-r from-[#0284c7] via-[#0ea5e9] to-[#0284c7] hover:brightness-110 text-white font-black text-xs uppercase tracking-wider shadow-xl shadow-sky-950/20 flex items-center justify-center gap-2 transition-all cursor-pointer disabled:opacity-60"
                         >
                           {submitting ? (
                             <>
@@ -1360,7 +1363,7 @@ export default function ActivationPage() {
                             <select
                               value={senderBank}
                               onChange={(e) => setSenderBank(e.target.value)}
-                              className="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs focus:ring-1 focus:ring-[#0d9488] outline-none"
+                              className="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs focus:ring-1 focus:ring-[#0c4a6e] outline-none"
                             >
                               <option value="State Bank of India">State Bank of India (SBI)</option>
                               <option value="HDFC Bank">HDFC Bank</option>
@@ -1383,7 +1386,7 @@ export default function ActivationPage() {
                               value={senderAccountName}
                               onChange={(e) => setSenderAccountName(e.target.value)}
                               placeholder="Account holder name"
-                              className="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs focus:ring-1 focus:ring-[#0d9488] outline-none"
+                              className="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs focus:ring-1 focus:ring-[#0c4a6e] outline-none"
                             />
                           </div>
                         </div>
@@ -1396,7 +1399,7 @@ export default function ActivationPage() {
                               value={senderAccountNumber}
                               onChange={(e) => setSenderAccountNumber(e.target.value)}
                               placeholder="Account No or last 4 digits"
-                              className="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-mono focus:ring-1 focus:ring-[#0d9488] outline-none"
+                              className="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-mono focus:ring-1 focus:ring-[#0c4a6e] outline-none"
                             />
                           </div>
 
@@ -1407,7 +1410,7 @@ export default function ActivationPage() {
                               required
                               value={transferDate}
                               onChange={(e) => setTransferDate(e.target.value)}
-                              className="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs focus:ring-1 focus:ring-[#0d9488] outline-none"
+                              className="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs focus:ring-1 focus:ring-[#0c4a6e] outline-none"
                             />
                           </div>
                         </div>
@@ -1423,7 +1426,7 @@ export default function ActivationPage() {
                             placeholder="e.g. CMS948102840192"
                             value={bankUtrNumber}
                             onChange={(e) => setBankUtrNumber(e.target.value)}
-                            className="w-full px-3.5 py-3 rounded-2xl border border-slate-300 text-xs font-mono font-bold focus:ring-2 focus:ring-[#0d9488] focus:border-[#0d9488] outline-none shadow-2xs"
+                            className="w-full px-3.5 py-3 rounded-2xl border border-slate-300 text-xs font-mono font-bold focus:ring-2 focus:ring-[#0c4a6e] focus:border-[#0c4a6e] outline-none shadow-2xs"
                           />
                         </div>
 
@@ -1433,7 +1436,7 @@ export default function ActivationPage() {
                             type="tel"
                             value={payerPhone}
                             onChange={(e) => setPayerPhone(e.target.value)}
-                            className="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs outline-none focus:ring-1 focus:ring-[#0d9488]"
+                            className="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs outline-none focus:ring-1 focus:ring-[#0c4a6e]"
                             placeholder="+91..."
                           />
                         </div>
@@ -1441,7 +1444,7 @@ export default function ActivationPage() {
                         <button
                           type="submit"
                           disabled={submitting}
-                          className="w-full py-3.5 sm:py-4 rounded-2xl bg-gradient-to-r from-[#14b8a6] via-[#0d9488] to-[#044841] hover:brightness-110 text-white font-black text-xs uppercase tracking-wider shadow-xl shadow-teal-950/20 flex items-center justify-center gap-2 transition-all cursor-pointer disabled:opacity-60"
+                          className="w-full py-3.5 sm:py-4 rounded-2xl bg-gradient-to-r from-[#0284c7] via-[#0ea5e9] to-[#0284c7] hover:brightness-110 text-white font-black text-xs uppercase tracking-wider shadow-xl shadow-sky-950/20 flex items-center justify-center gap-2 transition-all cursor-pointer disabled:opacity-60"
                         >
                           {submitting ? (
                             <>
@@ -1467,7 +1470,7 @@ export default function ActivationPage() {
                             type="button"
                             onClick={() => setCardType('Debit')}
                             className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition-all cursor-pointer ${cardType === 'Debit'
-                              ? 'bg-[#04433d] text-white border-[#04433d]'
+                              ? 'bg-[#0c4a6e] text-white border-[#0c4a6e]'
                               : 'bg-slate-100 text-slate-600 border-slate-200'
                               }`}
                           >
@@ -1477,7 +1480,7 @@ export default function ActivationPage() {
                             type="button"
                             onClick={() => setCardType('Credit')}
                             className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition-all cursor-pointer ${cardType === 'Credit'
-                              ? 'bg-[#04433d] text-white border-[#04433d]'
+                              ? 'bg-[#0c4a6e] text-white border-[#0c4a6e]'
                               : 'bg-slate-100 text-slate-600 border-slate-200'
                               }`}
                           >
@@ -1490,7 +1493,7 @@ export default function ActivationPage() {
                         <div className="space-y-1">
                           <label className="text-[11px] font-bold text-slate-700 flex items-center justify-between">
                             <span>Card Number: <span className="text-rose-500">*</span></span>
-                            <span className="text-[10px] font-mono text-[#0d9488] font-bold">{getCardBrand(cardNumber)}</span>
+                            <span className="text-[10px] font-mono text-[#0c4a6e] font-bold">{getCardBrand(cardNumber)}</span>
                           </label>
                           <div className="relative">
                             <CreditCard className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
@@ -1501,7 +1504,7 @@ export default function ActivationPage() {
                               value={cardNumber}
                               onChange={handleCardNumberChange}
                               maxLength={19}
-                              className="w-full pl-9 pr-3 py-2.5 rounded-xl border border-slate-300 text-xs font-mono font-bold focus:ring-1 focus:ring-[#0d9488] outline-none"
+                              className="w-full pl-9 pr-3 py-2.5 rounded-xl border border-slate-300 text-xs font-mono font-bold focus:ring-1 focus:ring-[#0c4a6e] outline-none"
                             />
                           </div>
                         </div>
@@ -1515,7 +1518,7 @@ export default function ActivationPage() {
                             placeholder="Name as printed on card"
                             value={cardHolder}
                             onChange={(e) => setCardHolder(e.target.value.toUpperCase())}
-                            className="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-bold uppercase focus:ring-1 focus:ring-[#0d9488] outline-none"
+                            className="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-bold uppercase focus:ring-1 focus:ring-[#0c4a6e] outline-none"
                           />
                         </div>
 
@@ -1530,7 +1533,7 @@ export default function ActivationPage() {
                               value={cardExpiry}
                               onChange={handleExpiryChange}
                               maxLength={5}
-                              className="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-mono font-bold text-center focus:ring-1 focus:ring-[#0d9488] outline-none"
+                              className="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-mono font-bold text-center focus:ring-1 focus:ring-[#0c4a6e] outline-none"
                             />
                           </div>
 
@@ -1546,7 +1549,7 @@ export default function ActivationPage() {
                               value={cardCvv}
                               onChange={handleCvvChange}
                               maxLength={4}
-                              className="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-mono font-bold text-center focus:ring-1 focus:ring-[#0d9488] outline-none"
+                              className="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-mono font-bold text-center focus:ring-1 focus:ring-[#0c4a6e] outline-none"
                             />
                           </div>
                         </div>
@@ -1556,7 +1559,7 @@ export default function ActivationPage() {
                             type="checkbox"
                             checked={saveCard}
                             onChange={(e) => setSaveCard(e.target.checked)}
-                            className="rounded text-[#0d9488] accent-[#0d9488]"
+                            className="rounded text-[#0c4a6e] accent-[#0c4a6e]"
                           />
                           <span>Save card securely for future repurchases (RBI Tokenized)</span>
                         </label>
@@ -1564,7 +1567,7 @@ export default function ActivationPage() {
                         <button
                           type="submit"
                           disabled={submitting || isAuthorizingCard}
-                          className="w-full py-3.5 sm:py-4 rounded-2xl bg-gradient-to-r from-[#14b8a6] via-[#0d9488] to-[#044841] hover:brightness-110 text-white font-black text-xs uppercase tracking-wider shadow-xl shadow-teal-950/20 flex items-center justify-center gap-2 transition-all cursor-pointer disabled:opacity-60"
+                          className="w-full py-3.5 sm:py-4 rounded-2xl bg-gradient-to-r from-[#0284c7] via-[#0ea5e9] to-[#0284c7] hover:brightness-110 text-white font-black text-xs uppercase tracking-wider shadow-xl shadow-sky-950/20 flex items-center justify-center gap-2 transition-all cursor-pointer disabled:opacity-60"
                         >
                           {isAuthorizingCard || submitting ? (
                             <>
@@ -1584,8 +1587,8 @@ export default function ActivationPage() {
                     {/* 4. NET BANKING FORM FIELDS */}
                     {paymentMethod === 'NET_BANKING' && (
                       <div className="space-y-4">
-                        <div className="p-3 rounded-2xl bg-teal-50 border border-teal-200 text-teal-900 text-xs flex items-center gap-2.5">
-                          <Building2 className="w-5 h-5 text-[#0d9488] shrink-0" />
+                        <div className="p-3 rounded-2xl bg-sky-50 border border-sky-200 text-sky-900 text-xs flex items-center gap-2.5">
+                          <Building2 className="w-5 h-5 text-[#0c4a6e] shrink-0" />
                           <span>
                             Selected Bank: <strong>{selectedBank}</strong>. You will be routed to your bank's secure portal for 256-bit encrypted authentication.
                           </span>
@@ -1598,7 +1601,7 @@ export default function ActivationPage() {
                               type="text"
                               value={netBankingUserName}
                               onChange={(e) => setNetBankingUserName(e.target.value)}
-                              className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs outline-none focus:ring-1 focus:ring-[#0d9488]"
+                              className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs outline-none focus:ring-1 focus:ring-[#0c4a6e]"
                               placeholder="Name on bank account"
                             />
                           </div>
@@ -1608,7 +1611,7 @@ export default function ActivationPage() {
                               type="tel"
                               value={payerPhone}
                               onChange={(e) => setPayerPhone(e.target.value)}
-                              className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs outline-none focus:ring-1 focus:ring-[#0d9488]"
+                              className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs outline-none focus:ring-1 focus:ring-[#0c4a6e]"
                               placeholder="+91..."
                             />
                           </div>
@@ -1617,7 +1620,7 @@ export default function ActivationPage() {
                         <button
                           type="submit"
                           disabled={submitting || isAuthorizingNetBank}
-                          className="w-full py-3.5 sm:py-4 rounded-2xl bg-gradient-to-r from-[#14b8a6] via-[#0d9488] to-[#044841] hover:brightness-110 text-white font-black text-xs uppercase tracking-wider shadow-xl shadow-teal-950/20 flex items-center justify-center gap-2 transition-all cursor-pointer disabled:opacity-60"
+                          className="w-full py-3.5 sm:py-4 rounded-2xl bg-gradient-to-r from-[#0284c7] via-[#0ea5e9] to-[#0284c7] hover:brightness-110 text-white font-black text-xs uppercase tracking-wider shadow-xl shadow-sky-950/20 flex items-center justify-center gap-2 transition-all cursor-pointer disabled:opacity-60"
                         >
                           {isAuthorizingNetBank || submitting ? (
                             <>

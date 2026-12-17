@@ -1,4 +1,4 @@
-// SS Healthcare - Centralized Mock Order Data
+// FL Trading.co - Centralized Mock Order Data
 import { OrderRecord, OrderSummary } from '@/types/order';
 
 export const MOCK_ORDERS: OrderRecord[] = [
@@ -62,7 +62,7 @@ export const MOCK_ORDERS: OrderRecord[] = [
     ],
     amount: 500,
     bv: 50,
-    paymentMethod: 'SS Healthcare Associate Wallet',
+    paymentMethod: 'FL Trading.co Associate Wallet',
     paymentStatus: 'Paid',
     fulfillmentStatus: 'Delivered',
     trackingNo: 'DTDC8492410IN',

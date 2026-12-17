@@ -43,7 +43,7 @@ const OrderSuccessPage = () => {
               setCurrentPage('orders');
               router.push('/orders');
             }}
-            className="px-6 py-3 rounded-xl bg-[#04433d] hover:bg-[#065f57] text-white font-bold text-xs uppercase tracking-wider cursor-pointer shadow-md"
+            className="px-6 py-3 rounded-xl bg-[#0c4a6e] hover:bg-[#0c4a6e] text-white font-bold text-xs uppercase tracking-wider cursor-pointer shadow-md"
           >
             View My Orders
           </button>
@@ -95,7 +95,7 @@ const OrderSuccessPage = () => {
           </div>
           <div>
             <span className="text-[10px] text-slate-400 uppercase font-bold tracking-wider">Tax Invoice</span>
-            <div className="font-mono font-bold text-[#04433d] text-sm">{order.invoiceNo}</div>
+            <div className="font-mono font-bold text-[#0c4a6e] text-sm">{order.invoiceNo}</div>
           </div>
           <div>
             <span className="text-[10px] text-slate-400 uppercase font-bold tracking-wider">Amount Paid</span>
@@ -105,7 +105,7 @@ const OrderSuccessPage = () => {
 
         {/* Tracking Preview */}
         <div className="bg-slate-50 p-4 rounded-xl border border-slate-200 flex items-center gap-4 text-xs text-slate-700">
-          <div className="p-2.5 rounded-xl bg-[#04433d] text-white">
+          <div className="p-2.5 rounded-xl bg-[#0c4a6e] text-white">
             <Truck className="w-5 h-5" />
           </div>
           <div>
@@ -120,7 +120,7 @@ const OrderSuccessPage = () => {
             onClick={() => setShowInvoiceModal(true)}
             className="py-3 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs uppercase tracking-wider transition-colors cursor-pointer flex items-center justify-center gap-2 border border-slate-300"
           >
-            <Printer className="w-4 h-4 text-[#04433d]" />
+            <Printer className="w-4 h-4 text-[#0c4a6e]" />
             <span>Print Official Invoice</span>
           </button>
 
@@ -129,10 +129,10 @@ const OrderSuccessPage = () => {
               setCurrentPage('dashboard');
               router.push('/dashboard');
             }}
-            className="py-3 px-4 rounded-xl bg-[#04433d] hover:bg-[#065f57] text-white font-bold text-xs uppercase tracking-wider transition-colors cursor-pointer flex items-center justify-center gap-2 shadow-lg"
+            className="py-3 px-4 rounded-xl bg-[#0c4a6e] hover:bg-[#0c4a6e] text-white font-bold text-xs uppercase tracking-wider transition-colors cursor-pointer flex items-center justify-center gap-2 shadow-lg"
           >
             <span>Open Associate Portal</span>
-            <ArrowRight className="w-4 h-4 text-[#2dd4bf]" />
+            <ArrowRight className="w-4 h-4 text-[#38bdf8]" />
           </button>
         </div>
 

@@ -71,7 +71,7 @@ const ContactPage = () => {
         return '';
       case 'associateId':
         if (trimmed && !/^[A-Za-z0-9-]{3,30}$/.test(trimmed)) {
-          return 'Associate ID must be 3–30 characters (letters, numbers, or hyphens, e.g. SSH-123456).';
+          return 'Associate ID must be 3–30 characters (letters, numbers, or hyphens, e.g. FLT-123456).';
         }
         return '';
       case 'category':
@@ -165,19 +165,19 @@ const ContactPage = () => {
     <div className="w-full pb-20 space-y-16">
       
       {/* 1. Header Banner */}
-      <section className="relative overflow-hidden bg-gradient-to-b from-[#011d1a] via-[#033630] to-[#011a18] text-white pt-6 sm:pt-8 pb-12 sm:pb-14 border-b border-[#14b8a6]/40 shadow-2xl">
-        <div className="absolute top-0 right-1/4 w-[450px] h-[450px] bg-[#14b8a6]/15 rounded-full blur-3xl pointer-events-none" />
+      <section className="relative overflow-hidden bg-gradient-to-b from-[#082f49] via-[#082f49] to-[#0c4a6e] text-white pt-6 sm:pt-8 pb-12 sm:pb-14 border-b border-[#0c4a6e]/40 shadow-2xl">
+        <div className="absolute top-0 right-1/4 w-[450px] h-[450px] bg-[#0c4a6e]/15 rounded-full blur-3xl pointer-events-none" />
         <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center space-y-2.5">
           <Badge variant="teal" className="mb-1" icon={<Headphones className="w-3.5 h-3.5" />}>
             Official Support & Associate Desk
           </Badge>
           <h1 className="text-2xl sm:text-4xl font-black text-white tracking-tight">
             Connect With{' '}
-            <span className="bg-gradient-to-r from-[#2dd4bf] via-[#5eead4] to-[#a7f3d0] bg-clip-text text-transparent">
+            <span className="bg-gradient-to-r from-[#38bdf8] via-[#7dd3fc] to-[#bae6fd] bg-clip-text text-transparent">
               {companyInfo.name}
             </span>
           </h1>
-          <p className="text-xs sm:text-sm text-teal-100/90 leading-relaxed">
+          <p className="text-xs sm:text-sm text-sky-100/90 leading-relaxed">
             Have questions about the ₹0 Fresher Registration, ₹1,500 Starter Kit, or 5×5 Matrix Payouts? Our dedicated associate helpdesk is here to assist you.
           </p>
         </div>
@@ -192,49 +192,49 @@ const ContactPage = () => {
             
             <Card variant="dark" className="p-6 sm:p-8 space-y-6 rounded-3xl shadow-2xl">
               <h3 className="text-xl font-black text-white flex items-center gap-2">
-                <Headphones className="w-5 h-5 text-[#2dd4bf]" />
+                <Headphones className="w-5 h-5 text-[#38bdf8]" />
                 Direct Support Channels
               </h3>
 
-              <div className="space-y-4 text-xs text-teal-100">
-                <div className="flex items-start gap-3.5 p-4 rounded-2xl bg-[#011d1a] border border-[#0d9488]/30">
-                  <div className="p-2.5 rounded-xl bg-[#0d9488]/20 text-[#2dd4bf] shrink-0">
+              <div className="space-y-4 text-xs text-sky-100">
+                <div className="flex items-start gap-3.5 p-4 rounded-2xl bg-[#082f49] border border-[#0c4a6e]/30">
+                  <div className="p-2.5 rounded-xl bg-[#0c4a6e]/20 text-[#38bdf8] shrink-0">
                     <Phone className="w-4 h-4" />
                   </div>
                   <div>
-                    <span className="text-[10px] uppercase font-bold text-teal-300 block">Phone & WhatsApp Helpline</span>
+                    <span className="text-[10px] uppercase font-bold text-sky-300 block">Phone & WhatsApp Helpline</span>
                     <a
                       href={`tel:${companyInfo.supportPhone.replace(/\s+/g, '')}`}
-                      className="text-sm font-black text-white hover:text-[#5eead4] transition-colors"
+                      className="text-sm font-black text-white hover:text-[#7dd3fc] transition-colors"
                     >
                       {companyInfo.supportPhone}
                     </a>
-                    <p className="text-[10px] text-teal-200/60 mt-0.5">Mon–Sat (10:00 AM – 06:30 PM IST)</p>
+                    <p className="text-[10px] text-sky-200/60 mt-0.5">Mon–Sat (10:00 AM – 06:30 PM IST)</p>
                   </div>
                 </div>
 
-                <div className="flex items-start gap-3.5 p-4 rounded-2xl bg-[#011d1a] border border-[#0d9488]/30">
-                  <div className="p-2.5 rounded-xl bg-[#0d9488]/20 text-[#2dd4bf] shrink-0">
+                <div className="flex items-start gap-3.5 p-4 rounded-2xl bg-[#082f49] border border-[#0c4a6e]/30">
+                  <div className="p-2.5 rounded-xl bg-[#0c4a6e]/20 text-[#38bdf8] shrink-0">
                     <Mail className="w-4 h-4" />
                   </div>
                   <div>
-                    <span className="text-[10px] uppercase font-bold text-teal-300 block">Official Support Email</span>
+                    <span className="text-[10px] uppercase font-bold text-sky-300 block">Official Support Email</span>
                     <a
                       href={`mailto:${companyInfo.supportEmail}`}
-                      className="text-sm font-black text-white hover:text-[#5eead4] transition-colors"
+                      className="text-sm font-black text-white hover:text-[#7dd3fc] transition-colors"
                     >
                       {companyInfo.supportEmail}
                     </a>
-                    <p className="text-[10px] text-teal-200/60 mt-0.5">Replies dispatched within 2 hours</p>
+                    <p className="text-[10px] text-sky-200/60 mt-0.5">Replies dispatched within 2 hours</p>
                   </div>
                 </div>
 
-                <div className="flex items-start gap-3.5 p-4 rounded-2xl bg-[#011d1a] border border-[#0d9488]/30">
-                  <div className="p-2.5 rounded-xl bg-[#0d9488]/20 text-[#2dd4bf] shrink-0">
+                <div className="flex items-start gap-3.5 p-4 rounded-2xl bg-[#082f49] border border-[#0c4a6e]/30">
+                  <div className="p-2.5 rounded-xl bg-[#0c4a6e]/20 text-[#38bdf8] shrink-0">
                     <MapPin className="w-4 h-4" />
                   </div>
                   <div>
-                    <span className="text-[10px] uppercase font-bold text-teal-300 block">Corporate Office & Fulfillment</span>
+                    <span className="text-[10px] uppercase font-bold text-sky-300 block">Corporate Office & Fulfillment</span>
                     <p className="text-xs font-bold text-white mt-0.5 leading-snug">
                       {companyInfo.address}
                     </p>
@@ -243,18 +243,18 @@ const ContactPage = () => {
               </div>
 
               {/* Sunday Closing Operational Notice */}
-              <div className="p-4 rounded-2xl bg-[#011816] border border-[#14b8a6]/30 space-y-2">
-                <div className="flex items-center gap-2 text-xs font-bold text-[#5eead4]">
-                  <Clock className="w-4 h-4 text-[#2dd4bf]" />
+              <div className="p-4 rounded-2xl bg-[#082f49] border border-[#0c4a6e]/30 space-y-2">
+                <div className="flex items-center gap-2 text-xs font-bold text-[#7dd3fc]">
+                  <Clock className="w-4 h-4 text-[#38bdf8]" />
                   <span>Sunday Midnight Closing Window</span>
                 </div>
-                <p className="text-[11px] text-teal-200/70 leading-relaxed">
+                <p className="text-[11px] text-sky-200/70 leading-relaxed">
                   Our network settlement closes automatically at <strong>Sunday 11:59 PM Midnight</strong>. The Associate Portal support desk remains active till 12:30 AM to assist with last-minute rank entry completions.
                 </p>
               </div>
 
               {/* Compliance Note */}
-              <div className="text-[11px] text-teal-300/60 flex items-center gap-2 pt-2 border-t border-[#0d9488]/30">
+              <div className="text-[11px] text-sky-300/60 flex items-center gap-2 pt-2 border-t border-[#0c4a6e]/30">
                 <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" />
                 <span>GST: {companyInfo.gstNumber} • Consumer Direct Selling Compliant</span>
               </div>
@@ -320,7 +320,7 @@ const ContactPage = () => {
                       className={`w-full px-3.5 py-2.5 rounded-xl border text-slate-900 text-xs focus:outline-none bg-slate-50 ${
                         errors.name
                           ? 'border-red-500 focus:border-red-500'
-                          : 'border-slate-300 focus:border-[#0d9488]'
+                          : 'border-slate-300 focus:border-[#0c4a6e]'
                       }`}
                     />
                     {errors.name && (
@@ -343,7 +343,7 @@ const ContactPage = () => {
                       className={`w-full px-3.5 py-2.5 rounded-xl border text-slate-900 text-xs focus:outline-none bg-slate-50 ${
                         errors.phone
                           ? 'border-red-500 focus:border-red-500'
-                          : 'border-slate-300 focus:border-[#0d9488]'
+                          : 'border-slate-300 focus:border-[#0c4a6e]'
                       }`}
                     />
                     {errors.phone && (
@@ -368,7 +368,7 @@ const ContactPage = () => {
                       className={`w-full px-3.5 py-2.5 rounded-xl border text-slate-900 text-xs focus:outline-none bg-slate-50 ${
                         errors.email
                           ? 'border-red-500 focus:border-red-500'
-                          : 'border-slate-300 focus:border-[#0d9488]'
+                          : 'border-slate-300 focus:border-[#0c4a6e]'
                       }`}
                     />
                     {errors.email && (
@@ -386,11 +386,11 @@ const ContactPage = () => {
                       onChange={(e) => handleFieldChange('associateId', e.target.value)}
                       onBlur={() => handleFieldBlur('associateId')}
                       aria-invalid={!!errors.associateId}
-                      placeholder="e.g. SSH-123456"
+                      placeholder="e.g. FLT-123456"
                       className={`w-full px-3.5 py-2.5 rounded-xl border text-slate-900 text-xs focus:outline-none bg-slate-50 ${
                         errors.associateId
                           ? 'border-red-500 focus:border-red-500'
-                          : 'border-slate-300 focus:border-[#0d9488]'
+                          : 'border-slate-300 focus:border-[#0c4a6e]'
                       }`}
                     />
                     {errors.associateId && (
@@ -411,7 +411,7 @@ const ContactPage = () => {
                     className={`w-full px-3.5 py-2.5 rounded-xl border text-slate-900 text-xs focus:outline-none bg-slate-50 ${
                       errors.category
                         ? 'border-red-500 focus:border-red-500'
-                        : 'border-slate-300 focus:border-[#0d9488]'
+                        : 'border-slate-300 focus:border-[#0c4a6e]'
                     }`}
                   >
                     <option value="General Inquiry">General Business Inquiry</option>
@@ -441,7 +441,7 @@ const ContactPage = () => {
                     className={`w-full px-3.5 py-2.5 rounded-xl border text-slate-900 text-xs focus:outline-none bg-slate-50 resize-none ${
                       errors.message
                         ? 'border-red-500 focus:border-red-500'
-                        : 'border-slate-300 focus:border-[#0d9488]'
+                        : 'border-slate-300 focus:border-[#0c4a6e]'
                     }`}
                   />
                   {errors.message && (

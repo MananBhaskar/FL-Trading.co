@@ -190,8 +190,8 @@ export const GenealogyTree = ({
             <div
               onClick={() => onSelectLevel && onSelectLevel(isTabActive ? null : currentLevelConfig.level)}
               className={`p-5 sm:p-6 rounded-2xl transition-all cursor-pointer relative overflow-hidden group shadow-lg ${isTabActive
-                ? 'bg-gradient-to-br from-[#022421] via-[#04433d] to-[#022e28] text-white border-2 border-amber-400 ring-4 ring-amber-400/20 shadow-teal-950/40'
-                : 'bg-gradient-to-br from-[#022421] via-[#04433d] to-[#022e28] text-white border border-[#14b8a6]/40 hover:border-[#2dd4bf]/60 shadow-teal-950/30'
+                ? 'bg-gradient-to-br from-[#0c4a6e] via-[#0c4a6e] to-[#082f49] text-white border-2 border-amber-400 ring-4 ring-amber-400/20 shadow-sky-950/40'
+                : 'bg-gradient-to-br from-[#0c4a6e] via-[#0c4a6e] to-[#082f49] text-white border border-[#0c4a6e]/40 hover:border-[#38bdf8]/60 shadow-sky-950/30'
                 }`}
             >
               {/* Radial ambient glow behind stars matching official level color */}
@@ -233,7 +233,7 @@ export const GenealogyTree = ({
                         Reward: <strong className="text-white">₹{(currentLevelConfig.rewardAmount ?? 0).toLocaleString('en-IN')}</strong>
                       </span>
                     )}
-                    <span className="text-teal-100 font-bold bg-white/10 px-3 py-1 rounded-lg border border-white/15">
+                    <span className="text-sky-100 font-bold bg-white/10 px-3 py-1 rounded-lg border border-white/15">
                       {filledStars} of 5 Stars
                     </span>
                   </div>
@@ -276,7 +276,7 @@ export const GenealogyTree = ({
                   return (
                     <div className="p-3.5 rounded-xl bg-white/5 border border-white/10 space-y-2 max-w-2xl mx-auto">
                       <div className="flex items-center justify-between text-xs gap-2 flex-wrap">
-                        <span className="flex items-center gap-1.5 text-teal-100 font-bold">
+                        <span className="flex items-center gap-1.5 text-sky-100 font-bold">
                           <Sparkles className="w-3.5 h-3.5 text-amber-400" />
                           <span>Progress to {currentLevelConfig.name}</span>
                         </span>
@@ -284,7 +284,7 @@ export const GenealogyTree = ({
                           {levelProgressPercent}% Done
                         </span>
                       </div>
-                      <div className="w-full h-2.5 rounded-full bg-[#011a18] overflow-hidden border border-[#0d9488]/40 shadow-inner">
+                      <div className="w-full h-2.5 rounded-full bg-[#0c4a6e] overflow-hidden border border-[#0c4a6e]/40 shadow-inner">
                         <div
                           className="h-full rounded-full bg-gradient-to-r from-amber-400 to-amber-500 transition-all duration-500 shadow-md"
                           style={{ width: `${levelProgressPercent}%` }}

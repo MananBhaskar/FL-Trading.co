@@ -230,9 +230,9 @@ export default function ShopPage() {
       {/* ========================================================= */}
       {/* 1. PRODUCT HERO BANNER                                    */}
       {/* ========================================================= */}
-      <section className="relative overflow-hidden bg-gradient-to-b from-[#011a18] via-[#04332e] to-[#011614] text-white pt-10 sm:pt-14 lg:pt-16 pb-14 sm:pb-20 border-b border-[#14b8a6]/30 shadow-2xl">
+      <section className="relative overflow-hidden bg-gradient-to-b from-[#082f49] via-[#0c4a6e] to-[#075985] text-white pt-10 sm:pt-14 lg:pt-16 pb-14 sm:pb-20 border-b border-[#0c4a6e]/30 shadow-2xl">
         {/* Subtle Ambient Lighting */}
-        <div className="absolute top-0 left-1/4 w-96 h-96 bg-[#14b8a6]/20 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute top-0 left-1/4 w-96 h-96 bg-[#0c4a6e]/20 rounded-full blur-3xl pointer-events-none" />
         <div className="absolute bottom-0 right-10 w-96 h-96 bg-[#1e1b4b]/40 rounded-full blur-3xl pointer-events-none" />
 
         <div className="w-full max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-12 2xl:px-16 relative z-10">
@@ -241,19 +241,19 @@ export default function ShopPage() {
             {/* Left Column: Branding, Tagline & Direct Actions */}
             <div className="lg:col-span-7 space-y-6 text-center lg:text-left">
 
-              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-teal-500/15 border border-teal-400/30 text-[#2dd4bf] text-xs font-bold uppercase tracking-wider shadow-sm mb-2 sm:mb-3">
+              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-sky-500/15 border border-sky-400/30 text-[#38bdf8] text-xs font-bold uppercase tracking-wider shadow-sm mb-2 sm:mb-3">
                 <Sparkles className="w-3.5 h-3.5" />
                 <span>{companyInfo.name} • Skyfee™ Hygiene Care Range</span>
               </div>
 
               <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black text-white tracking-tight leading-[1.12]">
                 Pure Comfort For Your{' '}
-                <span className="bg-gradient-to-r from-[#2dd4bf] via-[#5eead4] to-[#fef08a] bg-clip-text text-transparent">
+                <span className="bg-gradient-to-r from-[#38bdf8] via-[#7dd3fc] to-[#fef08a] bg-clip-text text-transparent">
                   Sensitive Days
                 </span>
               </h1>
 
-              <p className="text-sm sm:text-base lg:text-lg text-teal-100/90 leading-relaxed max-w-2xl mx-auto lg:mx-0">
+              <p className="text-sm sm:text-base lg:text-lg text-sky-100/90 leading-relaxed max-w-2xl mx-auto lg:mx-0">
                 Feel clean and comfortable every day with our safe <strong>anti-bacterial green anion strip</strong>, soft cotton top layer, and super-absorbent gel core for day-and-night leak protection.
               </p>
 
@@ -272,9 +272,9 @@ export default function ShopPage() {
                     setEnquirySubject("Product Catalogue Inquiry");
                     setEnquiryModalOpen(true);
                   }}
-                  className="w-full sm:w-auto justify-center px-5 py-3.5 rounded-xl bg-white/5 hover:bg-white/10 text-teal-100 hover:text-white font-bold text-xs uppercase tracking-wider border border-teal-500/30 transition-all cursor-pointer flex items-center gap-2"
+                  className="w-full sm:w-auto justify-center px-5 py-3.5 rounded-xl bg-white/5 hover:bg-white/10 text-sky-100 hover:text-white font-bold text-xs uppercase tracking-wider border border-sky-500/30 transition-all cursor-pointer flex items-center gap-2"
                 >
-                  <Phone className="w-4 h-4 text-[#2dd4bf] shrink-0" />
+                  <Phone className="w-4 h-4 text-[#38bdf8] shrink-0" />
                   <span>Ask About Products</span>
                 </button>
               </div>
@@ -283,14 +283,14 @@ export default function ShopPage() {
 
             {/* Right Column: Hero Visual Product Card */}
             <div className="lg:col-span-5 flex justify-center">
-              <div className="w-full max-w-md bg-gradient-to-b from-[#032f29]/95 via-[#022420]/90 to-[#011a18]/95 border border-[#2dd4bf]/40 rounded-2xl p-5 sm:p-6 shadow-2xl relative overflow-hidden backdrop-blur-xl group">
+              <div className="w-full max-w-md bg-gradient-to-b from-[#082f49]/95 via-[#06243a]/98 to-[#041828] border border-[#38bdf8]/45 rounded-2xl p-5 sm:p-6 shadow-[0_25px_60px_rgba(2,132,199,0.28)] relative overflow-hidden backdrop-blur-xl group">
 
                 {/* Header Tag */}
-                <div className="flex items-center justify-between gap-2 pb-3 mb-4 border-b border-teal-500/20">
+                <div className="flex items-center justify-between gap-2 pb-3 mb-4 border-b border-sky-500/20">
                   <span className="text-[10px] sm:text-[11px] font-black uppercase tracking-wider text-amber-400 flex items-center gap-1.5">
                     <Award className="w-3.5 h-3.5 shrink-0" /> {starterKitProduct?.badge || 'Featured Pack • Skyfee™ Care'}
                   </span>
-                  <span className="text-[10px] sm:text-[11px] font-mono font-bold bg-[#04433d] text-[#5eead4] px-2.5 py-0.5 rounded-full border border-[#14b8a6]/40 whitespace-nowrap shrink-0">
+                  <span className="text-[10px] sm:text-[11px] font-mono font-bold bg-[#0c4a6e] text-[#7dd3fc] px-2.5 py-0.5 rounded-full border border-[#0c4a6e]/40 whitespace-nowrap shrink-0">
                     {starterKitProduct?.size || '290mm XL'} • {padsPerPack} Pads/Pack
                   </span>
                 </div>
@@ -298,7 +298,7 @@ export default function ShopPage() {
                 {/* Primary Image Stage */}
                 <div
                   onClick={() => handleInspect(starterKitProduct)}
-                  className="relative rounded-xl overflow-hidden bg-gradient-to-b from-[#021b18] to-[#011311] border border-teal-500/20 p-4 cursor-pointer"
+                  className="relative rounded-xl overflow-hidden bg-gradient-to-b from-[#082f49] to-[#082f49] border border-sky-500/20 p-4 cursor-pointer"
                 >
                   <img
                     src={starterKitProduct?.image || '/skyfee-product.jpg'}
@@ -310,23 +310,23 @@ export default function ShopPage() {
                   <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent flex items-end p-4">
                     <div className="text-white text-xs space-y-0.5">
                       <p className="font-extrabold text-sm text-white">{starterKitProduct?.name || 'Skyfee™ Anion Sanitary Pads'}</p>
-                      <p className="text-[11px] text-teal-300">{starterKitProduct?.tagline || 'Cotton-Soft • Anti-Bacterial Strip • Day & Night Leak-Free'}</p>
+                      <p className="text-[11px] text-sky-300">{starterKitProduct?.tagline || 'Cotton-Soft • Anti-Bacterial Strip • Day & Night Leak-Free'}</p>
                     </div>
                   </div>
                 </div>
 
                 {/* Bottom Quick Feature Strip */}
-                <div className="mt-4 pt-3 border-t border-teal-500/20 flex items-center justify-between">
+                <div className="mt-4 pt-3 border-t border-sky-500/20 flex items-center justify-between">
                   <div>
-                    <span className="text-xs text-teal-200">Starter Kit Pack:</span>
+                    <span className="text-xs text-sky-200">Starter Kit Pack:</span>
                     <div className="flex items-baseline gap-2">
                       <span className="text-2xl font-black text-white">₹{(starterKitProduct?.price ?? 1500).toLocaleString('en-IN')}</span>
-                      <span className="text-xs text-teal-300 font-bold">{starterPacks} Packs • {starterPads} Pads</span>
+                      <span className="text-xs text-sky-300 font-bold">{starterPacks} Packs • {starterPads} Pads</span>
                     </div>
                   </div>
                   <button
                     onClick={() => handleBuyNow(starterKitProduct, 1)}
-                    className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#2dd4bf] to-[#14b8a6] hover:from-white hover:to-[#2dd4bf] text-[#022421] font-black text-xs uppercase tracking-wider shadow-md transition-all cursor-pointer flex items-center gap-1.5"
+                    className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#0284c7] via-[#0ea5e9] to-[#0284c7] hover:from-[#38bdf8] hover:via-[#38bdf8] hover:to-[#38bdf8] text-white font-black text-xs uppercase tracking-wider shadow-md transition-all cursor-pointer flex items-center gap-1.5"
                   >
                     <span>Instant Order</span>
                     <ArrowRight className="w-3.5 h-3.5" />
@@ -348,7 +348,7 @@ export default function ShopPage() {
         {/* Section Header */}
         <div className="relative flex flex-col items-center gap-4 border-b border-slate-200 pb-6">
           <div className="space-y-1.5 text-center max-w-3xl mx-auto">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-teal-50 border border-teal-200 text-[#0d9488] text-xs font-bold uppercase tracking-wider mb-2.5 sm:mb-3.5">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-sky-50 border border-sky-200 text-[#0c4a6e] text-xs font-bold uppercase tracking-wider mb-2.5 sm:mb-3.5">
               <Package className="w-3.5 h-3.5" />
               <span>Verified Product Range</span>
             </div>
@@ -375,12 +375,12 @@ export default function ShopPage() {
                 key={cat.id}
                 onClick={() => setActiveCategory(cat.id)}
                 className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap cursor-pointer flex items-center gap-1.5 ${activeCategory === cat.id
-                  ? 'bg-[#04433d] text-white shadow-md border border-[#0d9488]'
+                  ? 'bg-[#0c4a6e] text-white shadow-md border border-[#0c4a6e]'
                   : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
                   }`}
               >
                 <span>{cat.label}</span>
-                <span className={`text-[10px] px-1.5 py-0.5 rounded-full ${activeCategory === cat.id ? 'bg-[#14b8a6] text-[#02211e] font-bold' : 'bg-slate-200 text-slate-600'
+                <span className={`text-[10px] px-1.5 py-0.5 rounded-full ${activeCategory === cat.id ? 'bg-[#0c4a6e] text-[#082f49] font-bold' : 'bg-slate-200 text-slate-600'
                   }`}>
                   {cat.count}
                 </span>
@@ -396,7 +396,7 @@ export default function ShopPage() {
               placeholder="Search by name, pack size, variant..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-9 pr-3 py-2 text-xs border border-slate-300 rounded-xl focus:outline-none focus:border-[#0d9488] bg-slate-50"
+              className="w-full pl-9 pr-3 py-2 text-xs border border-slate-300 rounded-xl focus:outline-none focus:border-[#0c4a6e] bg-slate-50"
             />
           </div>
 
@@ -459,13 +459,13 @@ export default function ShopPage() {
           {filteredProducts.map((product) => (
             <div
               key={product.id}
-              className="bg-white rounded-2xl border border-slate-200 hover:border-[#14b8a6] shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col justify-between overflow-hidden group"
+              className="bg-white rounded-2xl border border-slate-200 hover:border-[#0c4a6e] shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col justify-between overflow-hidden group"
             >
 
               {/* Product Visual Stage */}
               <div
                 onClick={() => handleInspect(product)}
-                className="relative bg-gradient-to-b from-[#f0fdf9] via-[#e6f7f4] to-[#f8fafc] px-6 pt-10 pb-12 flex items-center justify-center cursor-pointer overflow-hidden border-b border-slate-100"
+                className="relative bg-gradient-to-b from-[#f0f9ff] via-[#e6f7f4] to-[#f8fafc] px-6 pt-10 pb-12 flex items-center justify-center cursor-pointer overflow-hidden border-b border-slate-100"
               >
                 <div className="w-full h-52 sm:h-56 relative flex items-center justify-center">
                   <img
@@ -481,7 +481,7 @@ export default function ShopPage() {
                 {Boolean(product.category) && (
                   <span className={`absolute top-3 left-3 text-[10px] font-black uppercase tracking-wider px-2.5 py-1 rounded-md shadow-xs text-white ${product.isStarterKit
                     ? 'bg-gradient-to-r from-amber-500 to-amber-600'
-                    : 'bg-[#04433d] border border-[#2dd4bf]/40'
+                    : 'bg-[#0c4a6e] border border-[#38bdf8]/40'
                     }`}>
                     {product.category}
                   </span>
@@ -495,7 +495,7 @@ export default function ShopPage() {
                 {/* Quick Inspect Hover Button */}
                 <div className="absolute inset-0 bg-slate-900/20 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center pointer-events-none">
                   <span className="bg-white/95 text-slate-900 text-xs font-bold px-3 py-1.5 rounded-lg shadow-lg flex items-center gap-1.5">
-                    <Eye className="w-3.5 h-3.5 text-[#04433d]" /> Quick Inspect
+                    <Eye className="w-3.5 h-3.5 text-[#0c4a6e]" /> Quick Inspect
                   </span>
                 </div>
               </div>
@@ -508,7 +508,7 @@ export default function ShopPage() {
                   <div className="flex items-start justify-between gap-2">
                     <h3
                       onClick={() => handleInspect(product)}
-                      className="font-extrabold text-slate-900 text-base group-hover:text-[#04433d] transition-colors cursor-pointer line-clamp-1 leading-snug"
+                      className="font-extrabold text-slate-900 text-base group-hover:text-white transition-colors cursor-pointer line-clamp-1 leading-snug"
                     >
                       {product.name}
                     </h3>
@@ -543,7 +543,7 @@ export default function ShopPage() {
                 <div className="pt-3 border-t border-slate-100 space-y-2.5">
                   <div className="flex items-baseline justify-between">
                     <div>
-                      <span className="text-2xl font-black text-[#04433d]">
+                      <span className="text-2xl font-black text-[#0c4a6e]">
                         ₹{product.price.toLocaleString('en-IN')}
                       </span>
                       {Number(product.mrp) > 0 && (
@@ -565,24 +565,24 @@ export default function ShopPage() {
                         onClick={() => addToCart(product, 1)}
                         className="py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs transition-colors cursor-pointer flex items-center justify-center gap-1.5"
                       >
-                        <ShoppingBag className="w-3.5 h-3.5 text-[#04433d]" />
+                        <ShoppingBag className="w-3.5 h-3.5 text-[#0c4a6e]" />
                         <span>Add to Cart</span>
                       </button>
 
                       <button
                         onClick={() => handleBuyNow(product, 1)}
-                        className="py-2.5 px-3 rounded-xl bg-[#04433d] hover:bg-[#075951] text-white font-bold text-xs uppercase tracking-wider transition-colors cursor-pointer flex items-center justify-center gap-1 shadow-md shadow-teal-950/20"
+                        className="py-2.5 px-3 rounded-xl bg-[#0c4a6e] hover:bg-[#0c4a6e] text-white font-bold text-xs uppercase tracking-wider transition-colors cursor-pointer flex items-center justify-center gap-1 shadow-md shadow-sky-950/20"
                       >
                         <span>Buy Now</span>
-                        <ArrowRight className="w-3.5 h-3.5 text-[#2dd4bf]" />
+                        <ArrowRight className="w-3.5 h-3.5 text-[#38bdf8]" />
                       </button>
                     </div>
                   ) : (
                     <button
                       onClick={() => setCurrentPage('register')}
-                      className="w-full py-2.5 px-3 rounded-xl bg-gradient-to-r from-[#14b8a6] via-[#0d9488] to-[#045048] hover:from-[#2dd4bf] hover:to-[#0d9488] text-white font-black text-xs uppercase tracking-wider transition-all cursor-pointer flex items-center justify-center gap-2 shadow-sm"
+                      className="w-full py-2.5 px-3 rounded-xl bg-gradient-to-r from-[#0284c7] via-[#0ea5e9] to-[#0284c7] hover:from-[#38bdf8] hover:via-[#38bdf8] hover:to-[#38bdf8] text-white font-black text-xs uppercase tracking-wider transition-all cursor-pointer flex items-center justify-center gap-2 shadow-sm"
                     >
-                      <Sparkles className="w-3.5 h-3.5 text-[#a7f3d0]" />
+                      <Sparkles className="w-3.5 h-3.5 text-[#bae6fd]" />
                       <span>Buy Now</span>
                     </button>
                   )}
@@ -603,7 +603,7 @@ export default function ShopPage() {
       <section className="w-full max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-12 2xl:px-16 space-y-8">
 
         <div className="text-center max-w-3xl mx-auto space-y-2">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-teal-50 border border-teal-200 text-[#0d9488] text-xs font-bold uppercase tracking-wider mb-2.5 sm:mb-3.5">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-sky-50 border border-sky-200 text-[#0c4a6e] text-xs font-bold uppercase tracking-wider mb-2.5 sm:mb-3.5">
             <Mail className="w-3.5 h-3.5" />
             <span>Connect &amp; Support</span>
           </div>
@@ -621,8 +621,8 @@ export default function ShopPage() {
           {/* Card 1: Product Enquiry Form */}
           <div className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-7 shadow-sm hover:shadow-md transition-all flex flex-col justify-between space-y-5">
             <div className="space-y-3">
-              <div className="w-12 h-12 rounded-xl bg-teal-50 border border-teal-200 text-[#04433d] flex items-center justify-center">
-                <Send className="w-6 h-6 text-[#0d9488]" />
+              <div className="w-12 h-12 rounded-xl bg-sky-50 border border-sky-200 text-[#0c4a6e] flex items-center justify-center">
+                <Send className="w-6 h-6 text-[#0c4a6e]" />
               </div>
               <h4 className="text-lg font-black text-slate-900">Ask About Products</h4>
               <p className="text-xs text-slate-600 leading-relaxed">
@@ -634,26 +634,26 @@ export default function ShopPage() {
                 setEnquirySubject("General Product Enquiry");
                 setEnquiryModalOpen(true);
               }}
-              className="w-full py-3 px-4 rounded-xl bg-[#04433d] hover:bg-[#075951] text-white font-bold text-xs uppercase tracking-wider transition-colors cursor-pointer text-center"
+              className="w-full py-3 px-4 rounded-xl bg-[#0c4a6e] hover:bg-[#0284c7] text-white font-bold text-xs uppercase tracking-wider transition-colors cursor-pointer text-center"
             >
               Open Enquiry Form
             </button>
           </div>
 
           {/* Card 2: Starter Kit Immediate Order */}
-          <div className="bg-gradient-to-b from-[#02211e] to-[#011412] text-white rounded-2xl border border-teal-500/30 p-6 sm:p-7 shadow-md flex flex-col justify-between space-y-5">
+          <div className="bg-gradient-to-b from-[#082f49] to-[#082f49] text-white rounded-2xl border border-sky-500/30 p-6 sm:p-7 shadow-md flex flex-col justify-between space-y-5">
             <div className="space-y-3">
-              <div className="w-12 h-12 rounded-xl bg-[#04433d] border border-teal-400/40 text-[#2dd4bf] flex items-center justify-center">
+              <div className="w-12 h-12 rounded-xl bg-[#0c4a6e] border border-sky-400/40 text-[#38bdf8] flex items-center justify-center">
                 <ShoppingBag className="w-6 h-6" />
               </div>
               <h4 className="text-lg font-black text-white">Order Starter Kit</h4>
-              <p className="text-xs text-teal-100/80 leading-relaxed">
+              <p className="text-xs text-sky-100/80 leading-relaxed">
                 Order your ₹{starterPrice.toLocaleString('en-IN')} kit ({starterPacks} packs / {starterPads} pads) now for fast courier delivery anywhere in India.
               </p>
             </div>
             <button
               onClick={() => handleBuyNow(starterKitProduct, 1)}
-              className="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-[#2dd4bf] to-[#14b8a6] hover:from-white hover:to-[#2dd4bf] text-[#022421] font-black text-xs uppercase tracking-wider transition-all cursor-pointer text-center"
+              className="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-[#0284c7] via-[#0ea5e9] to-[#0284c7] hover:from-[#38bdf8] hover:via-[#38bdf8] hover:to-[#38bdf8] text-white font-black text-xs uppercase tracking-wider transition-all cursor-pointer text-center"
             >
               Order Kit Now (₹{starterPrice.toLocaleString('en-IN')})
             </button>
@@ -675,7 +675,7 @@ export default function ShopPage() {
                 setEnquirySubject("Campus & Bulk Supply Enquiry");
                 setEnquiryModalOpen(true);
               }}
-              className="w-full py-3 px-4 rounded-xl bg-[#04433d] hover:bg-[#075951] text-white font-bold text-xs uppercase tracking-wider transition-colors cursor-pointer text-center"
+              className="w-full py-3 px-4 rounded-xl bg-[#0c4a6e] hover:bg-[#0284c7] text-white font-bold text-xs uppercase tracking-wider transition-colors cursor-pointer text-center"
             >
               Ask About Bulk Orders
             </button>
@@ -701,8 +701,8 @@ export default function ShopPage() {
             </button>
 
             {/* Left Product Image & Claims Visual */}
-            <div className="md:w-1/2 bg-[#022c28] p-6 flex flex-col justify-between text-white">
-              <div className="relative rounded-xl overflow-hidden border border-[#2dd4bf]/40 p-3 sm:p-4 bg-slate-950 flex items-center justify-center">
+            <div className="md:w-1/2 bg-[#082f49] p-6 flex flex-col justify-between text-white">
+              <div className="relative rounded-xl overflow-hidden border border-[#38bdf8]/40 p-3 sm:p-4 bg-slate-950 flex items-center justify-center">
                 <img
                   src={inspectProduct.image}
                   alt={inspectProduct.name}
@@ -710,17 +710,17 @@ export default function ShopPage() {
                   decoding="async"
                   className="w-full aspect-[16/9] object-contain rounded-lg drop-shadow-xl"
                 />
-                <span className="absolute bottom-3 left-3 bg-[#02211e]/90 text-[10px] font-bold text-[#5eead4] px-2.5 py-1 rounded-md border border-[#14b8a6]/40">
+                <span className="absolute bottom-3 left-3 bg-[#082f49]/90 text-[10px] font-bold text-[#7dd3fc] px-2.5 py-1 rounded-md border border-[#0c4a6e]/40">
                   IS 5405:2019 Certified Quality
                 </span>
               </div>
 
               {/* Exact Features from Skyfee packaging */}
-              <div className="mt-4 space-y-2 bg-[#032e2a] p-3.5 rounded-xl border border-[#0d9488]/30 text-xs">
-                <div className="font-bold text-[#2dd4bf] uppercase text-[10px] tracking-wider">
+              <div className="mt-4 space-y-2 bg-[#082f49] p-3.5 rounded-xl border border-[#0c4a6e]/30 text-xs">
+                <div className="font-bold text-[#38bdf8] uppercase text-[10px] tracking-wider">
                   Skyfee™ Pack Highlights
                 </div>
-                <div className="grid grid-cols-2 gap-1.5 text-[11px] text-teal-100">
+                <div className="grid grid-cols-2 gap-1.5 text-[11px] text-sky-100">
                   <span className="flex items-center gap-1">✔ Cotton-Soft Layer</span>
                   <span className="flex items-center gap-1">✔ Rash-Free Comfort</span>
                   <span className="flex items-center gap-1">✔ 24/7 Protection</span>
@@ -739,7 +739,7 @@ export default function ShopPage() {
                 </h2>
 
                 <div className="flex items-baseline gap-3">
-                  <span className="text-3xl font-black text-[#04433d]">
+                  <span className="text-3xl font-black text-[#0c4a6e]">
                     ₹{inspectProduct.price.toLocaleString('en-IN')}
                   </span>
                   <span className="text-sm text-slate-400 line-through">
@@ -804,7 +804,7 @@ export default function ShopPage() {
                         handleBuyNow(inspectProduct, modalQty);
                         setInspectProduct(null);
                       }}
-                      className="py-3 px-4 rounded-xl bg-[#04433d] hover:bg-[#065f57] text-white font-bold text-xs uppercase tracking-wider transition-colors cursor-pointer text-center shadow-lg shadow-teal-900/30"
+                      className="py-3 px-4 rounded-xl bg-[#0c4a6e] hover:bg-[#0c4a6e] text-white font-bold text-xs uppercase tracking-wider transition-colors cursor-pointer text-center shadow-lg shadow-sky-900/30"
                     >
                       Buy Now
                     </button>
@@ -816,9 +816,9 @@ export default function ShopPage() {
                         setInspectProduct(null);
                         setCurrentPage('register');
                       }}
-                      className="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-[#14b8a6] via-[#0d9488] to-[#045048] hover:from-[#2dd4bf] hover:to-[#14b8a6] text-white font-black text-xs uppercase tracking-wider transition-all cursor-pointer text-center shadow-lg shadow-teal-900/30 flex items-center justify-center gap-2"
+                      className="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-[#0284c7] via-[#0ea5e9] to-[#0284c7] hover:from-[#38bdf8] hover:via-[#38bdf8] hover:to-[#38bdf8] text-white font-black text-xs uppercase tracking-wider transition-all cursor-pointer text-center shadow-lg shadow-sky-900/30 flex items-center justify-center gap-2"
                     >
-                      <Sparkles className="w-4 h-4 text-[#a7f3d0]" />
+                      <Sparkles className="w-4 h-4 text-[#bae6fd]" />
                       <span>Register Free to Order</span>
                     </button>
                     <p className="text-[11px] text-slate-500 text-center">
@@ -847,8 +847,8 @@ export default function ShopPage() {
               <X className="w-4 h-4" />
             </button>
 
-            <div className="p-6 border-b border-slate-100 bg-gradient-to-r from-teal-50 to-emerald-50">
-              <span className="text-[10px] font-bold text-[#0d9488] uppercase tracking-wider">
+            <div className="p-6 border-b border-slate-100 bg-gradient-to-r from-sky-50 to-emerald-50">
+              <span className="text-[10px] font-bold text-[#0c4a6e] uppercase tracking-wider">
                 Official Product Support Desk
               </span>
               <h3 className="text-xl font-black text-slate-900 mt-1">
@@ -866,7 +866,7 @@ export default function ShopPage() {
                 </div>
                 <h4 className="text-lg font-black text-slate-900">Enquiry Received Successfully!</h4>
                 <p className="text-xs text-slate-600">
-                  Thank you for reaching out. Your request has been assigned reference ticket <strong>#SSH-{Math.floor(100000 + Math.random() * 900000)}</strong>.
+                  Thank you for reaching out. Your request has been assigned reference ticket <strong>#FLT-{Math.floor(100000 + Math.random() * 900000)}</strong>.
                 </p>
               </div>
             ) : (
@@ -880,7 +880,7 @@ export default function ShopPage() {
                     placeholder="Enter your full name"
                     value={enquiryForm.name}
                     onChange={(e) => setEnquiryForm({ ...enquiryForm, name: e.target.value })}
-                    className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg focus:outline-none focus:border-[#0d9488]"
+                    className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg focus:outline-none focus:border-[#0c4a6e]"
                   />
                 </div>
 
@@ -893,7 +893,7 @@ export default function ShopPage() {
                       placeholder="e.g. 9876543210"
                       value={enquiryForm.phone}
                       onChange={(e) => setEnquiryForm({ ...enquiryForm, phone: e.target.value })}
-                      className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg focus:outline-none focus:border-[#0d9488]"
+                      className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg focus:outline-none focus:border-[#0c4a6e]"
                     />
                   </div>
                   <div>
@@ -904,7 +904,7 @@ export default function ShopPage() {
                       placeholder="e.g. Noida, UP"
                       value={enquiryForm.city}
                       onChange={(e) => setEnquiryForm({ ...enquiryForm, city: e.target.value })}
-                      className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg focus:outline-none focus:border-[#0d9488]"
+                      className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg focus:outline-none focus:border-[#0c4a6e]"
                     />
                   </div>
                 </div>
@@ -917,7 +917,7 @@ export default function ShopPage() {
                     placeholder="name@example.com"
                     value={enquiryForm.email}
                     onChange={(e) => setEnquiryForm({ ...enquiryForm, email: e.target.value })}
-                    className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg focus:outline-none focus:border-[#0d9488]"
+                    className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg focus:outline-none focus:border-[#0c4a6e]"
                   />
                 </div>
 
@@ -929,7 +929,7 @@ export default function ShopPage() {
                     placeholder="Tell us about your requirements (sample request, starter kit query, campus distribution)..."
                     value={enquiryForm.message}
                     onChange={(e) => setEnquiryForm({ ...enquiryForm, message: e.target.value })}
-                    className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg focus:outline-none focus:border-[#0d9488]"
+                    className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg focus:outline-none focus:border-[#0c4a6e]"
                   />
                 </div>
 
@@ -943,7 +943,7 @@ export default function ShopPage() {
                   </button>
                   <button
                     type="submit"
-                    className="px-5 py-2.5 bg-[#04433d] hover:bg-[#075951] text-white font-bold text-xs uppercase tracking-wider rounded-lg shadow transition-colors cursor-pointer flex items-center gap-1.5"
+                    className="px-5 py-2.5 bg-[#0c4a6e] hover:bg-[#0c4a6e] text-white font-bold text-xs uppercase tracking-wider rounded-lg shadow transition-colors cursor-pointer flex items-center gap-1.5"
                   >
                     <Send className="w-3.5 h-3.5" />
                     <span>Submit Enquiry</span>

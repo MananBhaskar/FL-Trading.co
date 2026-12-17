@@ -187,7 +187,8 @@ function RankStarBadge({
 }
 
 export default function DashboardPage() {
-  const { user, setUser, accountStatus, authLoading, setCurrentPage, showToast, triggerConfetti } = useApp();
+  const { user, setUser, accountStatus, authLoading, setCurrentPage, showToast, triggerConfetti, companyInfo } = useApp();
+  const brandName = companyInfo.name || 'FL Trading.co';
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -323,9 +324,9 @@ export default function DashboardPage() {
 
   const memberId = member?.id || user?.id || '';
   const referral = dashboardData?.referral || {
-    link: memberId ? `https://sshealthcare.in/join?ref=${memberId}` : '',
+    link: memberId ? `https://fltrading.in/register?ref=${memberId}` : '',
     code: memberId || '—',
-    whatsappShareText: memberId ? `Join SS Healthcare Skyfee™ Sanitary Pads Business with me! Sponsoring ID: ${memberId}. Register for ₹0 Free Registration and unlock 8-Level Generation earnings: https://sshealthcare.in/join?ref=${memberId}` : '',
+    whatsappShareText: memberId ? `Join ${brandName} Skyfee™ Sanitary Pads Business with me! Sponsoring ID: ${memberId}. Register for ₹0 Free Registration and unlock 8-Level Generation earnings: https://fltrading.in/register?ref=${memberId}` : '',
   };
 
   const apiRankProgress = dashboardData?.rankProgress;
@@ -488,8 +489,8 @@ export default function DashboardPage() {
     <MemberLayout>
       {/* Synchronization Alert */}
       {loading && (
-        <div className="p-3.5 rounded-2xl bg-teal-50 border border-teal-200 text-teal-800 text-xs font-bold flex items-center justify-center gap-2 shadow-2xs animate-pulse">
-          <RefreshCw className="w-4 h-4 text-[#0d9488] animate-spin" />
+        <div className="p-3.5 rounded-2xl bg-sky-50 border border-sky-200 text-sky-800 text-xs font-bold flex items-center justify-center gap-2 shadow-2xs animate-pulse">
+          <RefreshCw className="w-4 h-4 text-[#0c4a6e] animate-spin" />
           <span>Synchronizing live member matrix and earnings performance...</span>
         </div>
       )}
@@ -512,9 +513,9 @@ export default function DashboardPage() {
       {/* ========================================================================= */}
       {/* 2. MEMBER WELCOME SECTION                                                 */}
       {/* ========================================================================= */}
-      <section className="relative rounded-2xl bg-gradient-to-r from-[#022421] via-[#04433d] to-[#022e28] text-white p-4 sm:p-5 lg:p-6 border border-[#14b8a6]/40 shadow-lg overflow-hidden">
+      <section className="relative rounded-2xl bg-gradient-to-r from-[#0c4a6e] via-[#0c4a6e] to-[#082f49] text-white p-4 sm:p-5 lg:p-6 border border-[#0c4a6e]/40 shadow-lg overflow-hidden">
         {/* Decorative backdrop accents */}
-        <div className="absolute top-0 right-0 w-72 h-72 bg-[#2dd4bf]/10 rounded-full blur-3xl pointer-events-none -mr-16 -mt-16" />
+        <div className="absolute top-0 right-0 w-72 h-72 bg-[#38bdf8]/10 rounded-full blur-3xl pointer-events-none -mr-16 -mt-16" />
         <div className="absolute bottom-0 left-0 w-64 h-64 bg-amber-500/10 rounded-full blur-3xl pointer-events-none -ml-16 -mb-16" />
 
         <div className="relative z-10 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
@@ -542,15 +543,15 @@ export default function DashboardPage() {
             </div>
 
             {/* Core Identifier & Status Badges */}
-            <div className="flex flex-wrap items-center gap-2 sm:gap-3 text-xs text-teal-100/90 font-medium">
+            <div className="flex flex-wrap items-center gap-2 sm:gap-3 text-xs text-sky-100/90 font-medium">
               {/* Member ID with 1-click copy */}
-              <div className="flex items-center gap-1.5 bg-[#011a18]/90 px-3 py-1.5 rounded-xl border border-[#0d9488]/40 shadow-xs">
-                <span className="text-teal-400 font-mono text-[11px] font-semibold">Member ID:</span>
+              <div className="flex items-center gap-1.5 bg-[#0c4a6e]/90 px-3 py-1.5 rounded-xl border border-[#0c4a6e]/40 shadow-xs">
+                <span className="text-sky-400 font-mono text-[11px] font-semibold">Member ID:</span>
                 <strong className="text-white font-mono tracking-wider">{member?.id || '—'}</strong>
                 <button
                   onClick={handleCopyMemberId}
                   title="Copy Member ID"
-                  className="p-1 hover:text-white text-teal-300 hover:bg-white/10 rounded-md transition-colors cursor-pointer ml-0.5"
+                  className="p-1 hover:text-white text-sky-300 hover:bg-white/10 rounded-md transition-colors cursor-pointer ml-0.5"
                 >
                   {copiedId ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
                 </button>
@@ -567,11 +568,11 @@ export default function DashboardPage() {
 
               {/* Sunday Closing Countdown */}
               <div
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#011a18]/90 border border-amber-500/40 text-amber-300 text-[11px] font-bold shadow-xs"
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#0c4a6e]/90 border border-amber-500/40 text-amber-300 text-[11px] font-bold shadow-xs"
                 title="Weekly closing happens every Sunday at midnight"
               >
                 <Clock className="w-3.5 h-3.5 text-amber-400 shrink-0" />
-                <span className="text-teal-200/80 font-medium">Sun Closing:</span>
+                <span className="text-sky-200/80 font-medium">Sun Closing:</span>
                 <span className="font-mono tracking-wide">
                   {closingCountdown.days}d {closingCountdown.hours}h {closingCountdown.mins}m
                 </span>
@@ -584,25 +585,25 @@ export default function DashboardPage() {
                 Status: <strong>Account Pending Activation</strong> • Purchase the ₹1,500 Starter Kit to activate business rights and sponsor frontline associates.
               </p>
             ) : (
-              <p className="text-xs text-teal-200/80 pt-0.5">
+              <p className="text-xs text-sky-200/80 pt-0.5">
                 Sponsor ID: <strong className="text-white font-mono">{member?.sponsorId || '—'}</strong> • Joined: {member?.joinedDate || '—'}
               </p>
             )}
           </div>
 
           {/* Referral Card (Clear & balanced on top-right) */}
-          <div className="w-full lg:w-[320px] shrink-0 rounded-2xl bg-[#011a18]/80 border border-[#0d9488]/40 p-4 space-y-2.5 shadow-md">
+          <div className="w-full lg:w-[320px] shrink-0 rounded-2xl bg-[#0c4a6e]/80 border border-[#0c4a6e]/40 p-4 space-y-2.5 shadow-md">
             <div className="flex items-start justify-between gap-2">
               <div>
-                <span className="text-xs font-extrabold uppercase tracking-wider text-teal-300 flex items-center gap-1.5">
-                  <Share2 className="w-3.5 h-3.5 text-[#2dd4bf]" />
+                <span className="text-xs font-extrabold uppercase tracking-wider text-sky-300 flex items-center gap-1.5">
+                  <Share2 className="w-3.5 h-3.5 text-[#38bdf8]" />
                   <span>Share Referral Link</span>
                 </span>
-                <p className="text-[11px] text-teal-100/75 mt-0.5">
+                <p className="text-[11px] text-sky-100/75 mt-0.5">
                   Invite new members using your link
                 </p>
               </div>
-              <span className="text-[11px] text-white bg-[#022421] border border-[#0d9488]/40 px-2 py-0.5 rounded-lg font-mono font-bold shrink-0">
+              <span className="text-[11px] text-white bg-[#0c4a6e] border border-[#0c4a6e]/40 px-2 py-0.5 rounded-lg font-mono font-bold shrink-0">
                 {memberId || referral.code || '—'}
               </span>
             </div>
@@ -612,11 +613,11 @@ export default function DashboardPage() {
                 onClick={handleCopyLink}
                 className={`flex-1 flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold shadow-sm transition-all cursor-pointer whitespace-nowrap ${copiedLink
                   ? 'bg-emerald-600 text-white shadow-emerald-950/40'
-                  : 'bg-gradient-to-r from-[#0d9488] to-[#14b8a6] hover:from-[#0f766e] hover:to-[#0d9488] text-white shadow-teal-950/40'
+                  : 'bg-gradient-to-r from-[#0c4a6e] to-[#0c4a6e] hover:from-[#0c4a6e] hover:to-[#0c4a6e] text-white shadow-sky-950/40'
                   }`}
                 title="Copy Your Personal Referral Link"
               >
-                {copiedLink ? <Check className="w-3.5 h-3.5 text-emerald-100" /> : <Copy className="w-3.5 h-3.5 text-teal-100" />}
+                {copiedLink ? <Check className="w-3.5 h-3.5 text-emerald-100" /> : <Copy className="w-3.5 h-3.5 text-sky-100" />}
                 <span>{copiedLink ? 'Copied!' : 'Copy Link'}</span>
               </button>
               <button
@@ -705,7 +706,7 @@ export default function DashboardPage() {
 
           <button
             onClick={() => setCurrentPage('ranks-rewards')}
-            className="text-xs font-bold text-[#0d9488] hover:text-[#04433d] flex items-center gap-1 px-3 py-1.5 rounded-xl bg-teal-50/70 border border-teal-200/70 hover:bg-teal-50 transition-colors cursor-pointer whitespace-nowrap"
+            className="text-xs font-bold text-[#0c4a6e] hover:text-white flex items-center gap-1 px-3 py-1.5 rounded-xl bg-sky-50/70 border border-sky-200/70 hover:bg-sky-50 transition-colors cursor-pointer whitespace-nowrap"
           >
             <span>View Rewards</span>
             <ArrowUpRight className="w-3.5 h-3.5" />
@@ -735,22 +736,22 @@ export default function DashboardPage() {
               <span className="font-bold text-slate-800">
                 {isMaxRank && !isInactive ? (
                   <>
-                    Highest Star Achieved: <span className="text-[#0d9488]">{matchedRank?.rank || 'King'}</span>
+                    Highest Star Achieved: <span className="text-[#0c4a6e]">{matchedRank?.rank || 'King'}</span>
                   </>
                 ) : (
                   <>
-                    Progress to <span className="text-[#0d9488]">{nextRankInfo?.rank || 'Star'}</span>
+                    Progress to <span className="text-[#0c4a6e]">{nextRankInfo?.rank || 'Star'}</span>
                   </>
                 )}
               </span>
-              <span className="font-mono font-black text-xs px-2.5 py-0.5 rounded-full bg-teal-50 text-[#0d9488] border border-teal-200">
+              <span className="font-mono font-black text-xs px-2.5 py-0.5 rounded-full bg-sky-50 text-[#0c4a6e] border border-sky-200">
                 {isInactive ? 0 : rankProgress.progressPercent}% Done
               </span>
             </div>
 
             <div className="relative w-full h-3.5 bg-slate-100 rounded-full overflow-hidden p-0.5 border border-slate-200/90">
               <div
-                className="h-full bg-gradient-to-r from-teal-500 via-emerald-500 to-amber-500 rounded-full transition-all duration-700 ease-out"
+                className="h-full bg-gradient-to-r from-sky-500 via-emerald-500 to-amber-500 rounded-full transition-all duration-700 ease-out"
                 style={{ width: `${Math.max(4, isInactive ? 0 : rankProgress.progressPercent)}%` }}
               />
             </div>
@@ -838,7 +839,7 @@ export default function DashboardPage() {
           <button
             type="button"
             onClick={() => setCurrentPage('my-earnings')}
-            className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-teal-50 hover:bg-[#0d9488] text-[#04433d] hover:text-white border border-teal-200 hover:border-[#0d9488] text-xs font-bold shadow-2xs transition-all cursor-pointer shrink-0 self-start sm:self-auto"
+            className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-sky-50 hover:bg-[#0c4a6e] text-[#0c4a6e] hover:text-white border border-sky-200 hover:border-[#0c4a6e] text-xs font-bold shadow-2xs transition-all cursor-pointer shrink-0 self-start sm:self-auto"
           >
             <span>View All Entries</span>
             <ArrowUpRight className="w-4 h-4" />
@@ -866,7 +867,7 @@ export default function DashboardPage() {
         ) : recentGenerationEntries.length === 0 ? (
           /* Empty State for Newly Activated Members */
           <div className="p-8 text-center rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
-            <div className="w-12 h-12 rounded-full bg-teal-50 border border-teal-200 text-[#0d9488] flex items-center justify-center mx-auto">
+            <div className="w-12 h-12 rounded-full bg-sky-50 border border-sky-200 text-[#0c4a6e] flex items-center justify-center mx-auto">
               <Layers className="w-6 h-6" />
             </div>
             <h3 className="text-sm font-black text-slate-900">No Generation Entries Recorded Yet</h3>
@@ -875,7 +876,7 @@ export default function DashboardPage() {
             </p>
             <button
               onClick={handleCopyLink}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#04433d] hover:bg-[#075951] text-white text-xs font-bold transition-colors cursor-pointer"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#0c4a6e] hover:bg-[#0c4a6e] text-white text-xs font-bold transition-colors cursor-pointer"
             >
               <Copy className="w-4 h-4" />
               <span>Copy Your Referral Link</span>

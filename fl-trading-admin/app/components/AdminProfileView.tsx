@@ -236,17 +236,17 @@ export const AdminProfileView: React.FC<AdminProfileViewProps> = ({ onBack }) =>
         <button
           type="button"
           onClick={() => (onBack ? onBack() : setCurrentTab('dashboard'))}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-700 hover:text-[#04433d] border border-slate-200/90 text-xs font-bold shadow-xs transition-all cursor-pointer"
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-700 hover:text-[#0c4a6e] border border-slate-200/90 text-xs font-bold shadow-xs transition-all cursor-pointer"
         >
-          <ArrowLeft className="w-4 h-4 text-[#0d9488]" />
+          <ArrowLeft className="w-4 h-4 text-[#0c4a6e]" />
           <span>{tr('Go Back')}</span>
         </button>
       </div>
 
       {/* Top Profile Hero Banner */}
-      <section className="bg-gradient-to-r from-[#022421] via-[#04433d] to-[#022e28] rounded-2xl sm:rounded-3xl p-4 sm:p-8 border border-[#14b8a6]/40 text-white shadow-xl flex flex-col md:flex-row items-start md:items-center justify-between gap-5 sm:gap-6 min-w-0 max-w-full">
+      <section className="bg-gradient-to-r from-[#0c4a6e] via-[#0c4a6e] to-[#082f49] rounded-2xl sm:rounded-3xl p-4 sm:p-8 border border-[#0c4a6e]/40 text-white shadow-xl flex flex-col md:flex-row items-start md:items-center justify-between gap-5 sm:gap-6 min-w-0 max-w-full">
         <div className="flex items-start sm:items-center gap-4 sm:gap-5">
-          <div className="w-18 h-18 sm:w-22 sm:h-22 rounded-2xl bg-gradient-to-tr from-[#14b8a6] via-[#0d9488] to-[#044841] border-2 border-[#2dd4bf]/70 flex items-center justify-center text-white font-black text-2xl sm:text-3xl shadow-xl shrink-0">
+          <div className="w-18 h-18 sm:w-22 sm:h-22 rounded-2xl bg-gradient-to-tr from-[#0c4a6e] via-[#0c4a6e] to-[#0c4a6e] border-2 border-[#38bdf8]/70 flex items-center justify-center text-white font-black text-2xl sm:text-3xl shadow-xl shrink-0">
             <span>{getInitials(leftForm.name || profile.name)}</span>
           </div>
 
@@ -254,9 +254,9 @@ export const AdminProfileView: React.FC<AdminProfileViewProps> = ({ onBack }) =>
             <h2 className="text-2xl sm:text-3xl font-black text-white tracking-tight">
               {leftForm.name || profile.name}
             </h2>
-            <div className="flex flex-wrap items-center gap-3 text-xs text-teal-200/90 font-medium pt-1">
+            <div className="flex flex-wrap items-center gap-3 text-xs text-sky-200/90 font-medium pt-1">
               <span className="flex items-center gap-1">
-                <Calendar className="w-3.5 h-3.5 text-teal-300" />
+                <Calendar className="w-3.5 h-3.5 text-sky-300" />
                 <span>{tr('Active Since:')} {profile.joinedDate || '01 Jan 2024'}</span>
               </span>
             </div>
@@ -275,7 +275,7 @@ export const AdminProfileView: React.FC<AdminProfileViewProps> = ({ onBack }) =>
           <div className="space-y-4">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <div className="flex items-center gap-2.5">
-                <div className="p-2 rounded-xl bg-teal-50 text-[#0d9488]">
+                <div className="p-2 rounded-xl bg-sky-50 text-[#0c4a6e]">
                   <User className="w-4 h-4" />
                 </div>
                 <h3 className="text-sm font-black text-slate-900 uppercase tracking-wide">
@@ -298,7 +298,7 @@ export const AdminProfileView: React.FC<AdminProfileViewProps> = ({ onBack }) =>
                     setLeftForm({ ...leftForm, name: e.target.value });
                   }}
                   placeholder={tr('Enter full name')}
-                  className={`w-full px-3 py-2 text-sm font-bold text-slate-900 bg-white border rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-600 transition-all ${
+                  className={`w-full px-3 py-2 text-sm font-bold text-slate-900 bg-white border rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500/20 focus:border-sky-600 transition-all ${
                     leftErrors.name ? 'border-rose-500 bg-rose-50/40' : 'border-slate-300'
                   }`}
                 />
@@ -323,7 +323,7 @@ export const AdminProfileView: React.FC<AdminProfileViewProps> = ({ onBack }) =>
                     setLeftForm({ ...leftForm, phone: e.target.value });
                   }}
                   placeholder={tr('Enter 10-digit mobile number')}
-                  className={`w-full px-3 py-2 text-sm font-mono font-bold text-slate-900 bg-white border rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-600 transition-all ${
+                  className={`w-full px-3 py-2 text-sm font-mono font-bold text-slate-900 bg-white border rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500/20 focus:border-sky-600 transition-all ${
                     leftErrors.phone ? 'border-rose-500 bg-rose-50/40' : 'border-slate-300'
                   }`}
                 />
@@ -348,7 +348,7 @@ export const AdminProfileView: React.FC<AdminProfileViewProps> = ({ onBack }) =>
                     setLeftForm({ ...leftForm, email: e.target.value });
                   }}
                   placeholder={tr('Enter official email')}
-                  className={`w-full px-3 py-2 text-sm font-medium text-slate-900 bg-white border rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-600 transition-all ${
+                  className={`w-full px-3 py-2 text-sm font-medium text-slate-900 bg-white border rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500/20 focus:border-sky-600 transition-all ${
                     leftErrors.email ? 'border-rose-500 bg-rose-50/40' : 'border-slate-300'
                   }`}
                 />
@@ -372,7 +372,7 @@ export const AdminProfileView: React.FC<AdminProfileViewProps> = ({ onBack }) =>
                       setLeftForm({ ...leftForm, password: e.target.value });
                     }}
                     placeholder={tr('Enter password (min 6 characters to update)')}
-                    className={`w-full pl-3 pr-10 py-2 text-sm font-mono font-medium text-slate-900 bg-white border rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-600 transition-all ${
+                    className={`w-full pl-3 pr-10 py-2 text-sm font-mono font-medium text-slate-900 bg-white border rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500/20 focus:border-sky-600 transition-all ${
                       leftErrors.password ? 'border-rose-500 bg-rose-50/40' : 'border-slate-300'
                     }`}
                   />
@@ -396,7 +396,7 @@ export const AdminProfileView: React.FC<AdminProfileViewProps> = ({ onBack }) =>
             <button
               type="submit"
               disabled={isSavingLeft}
-              className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-[#04433d] to-[#0d9488] hover:from-[#032e29] hover:to-[#0f766e] text-white font-black text-xs uppercase tracking-wider shadow-md hover:shadow-lg transition-all flex items-center gap-2 cursor-pointer disabled:opacity-60"
+              className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-[#0c4a6e] to-[#0c4a6e] hover:from-[#0c4a6e] hover:to-[#0c4a6e] text-white font-black text-xs uppercase tracking-wider shadow-md hover:shadow-lg transition-all flex items-center gap-2 cursor-pointer disabled:opacity-60"
             >
               {isSavingLeft ? (
                 <>
@@ -405,7 +405,7 @@ export const AdminProfileView: React.FC<AdminProfileViewProps> = ({ onBack }) =>
                 </>
               ) : (
                 <>
-                  <Save className="w-3.5 h-3.5 text-[#2dd4bf]" />
+                  <Save className="w-3.5 h-3.5 text-[#38bdf8]" />
                   <span>{t('common.saveChanges')}</span>
                 </>
               )}
@@ -422,7 +422,7 @@ export const AdminProfileView: React.FC<AdminProfileViewProps> = ({ onBack }) =>
           <div className="space-y-4">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <div className="flex items-center gap-2.5">
-                <div className="p-2 rounded-xl bg-teal-50 text-[#0d9488]">
+                <div className="p-2 rounded-xl bg-sky-50 text-[#0c4a6e]">
                   <Globe className="w-4 h-4" />
                 </div>
                 <h3 className="text-sm font-black text-slate-900 uppercase tracking-wide">
@@ -449,7 +449,7 @@ export const AdminProfileView: React.FC<AdminProfileViewProps> = ({ onBack }) =>
                       setRightForm({ ...rightForm, organization: e.target.value });
                     }}
                     placeholder={tr('Company Name')}
-                    className={`w-full px-3 py-2 text-xs font-bold text-slate-900 bg-white border rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-600 transition-all ${
+                    className={`w-full px-3 py-2 text-xs font-bold text-slate-900 bg-white border rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500/20 focus:border-sky-600 transition-all ${
                       rightErrors.organization ? 'border-rose-500 bg-rose-50/40' : 'border-slate-300'
                     }`}
                   />
@@ -470,7 +470,7 @@ export const AdminProfileView: React.FC<AdminProfileViewProps> = ({ onBack }) =>
                     value={rightForm.role}
                     onChange={(e) => setRightForm({ ...rightForm, role: e.target.value })}
                     placeholder={tr('e.g. Super Admin • Founder Desk')}
-                    className="w-full px-3 py-2 text-xs font-bold text-[#04433d] bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-600 transition-all"
+                    className="w-full px-3 py-2 text-xs font-bold text-[#0c4a6e] bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500/20 focus:border-sky-600 transition-all"
                   />
                 </div>
               </div>
@@ -489,7 +489,7 @@ export const AdminProfileView: React.FC<AdminProfileViewProps> = ({ onBack }) =>
                     setRightForm({ ...rightForm, supportPhone: e.target.value });
                   }}
                   placeholder="+91 98765 43210"
-                  className={`w-full px-3 py-2 text-sm font-mono font-bold text-slate-900 bg-white border rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-600 transition-all ${
+                  className={`w-full px-3 py-2 text-sm font-mono font-bold text-slate-900 bg-white border rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500/20 focus:border-sky-600 transition-all ${
                     rightErrors.supportPhone ? 'border-rose-500 bg-rose-50/40' : 'border-slate-300'
                   }`}
                 />
@@ -514,7 +514,7 @@ export const AdminProfileView: React.FC<AdminProfileViewProps> = ({ onBack }) =>
                     setRightForm({ ...rightForm, supportEmail: e.target.value });
                   }}
                   placeholder="support@sshealthcare.in"
-                  className={`w-full px-3 py-2 text-sm font-medium text-slate-900 bg-white border rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-600 transition-all ${
+                  className={`w-full px-3 py-2 text-sm font-medium text-slate-900 bg-white border rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500/20 focus:border-sky-600 transition-all ${
                     rightErrors.supportEmail ? 'border-rose-500 bg-rose-50/40' : 'border-slate-300'
                   }`}
                 />
@@ -536,7 +536,7 @@ export const AdminProfileView: React.FC<AdminProfileViewProps> = ({ onBack }) =>
                   value={rightForm.address}
                   onChange={(e) => setRightForm({ ...rightForm, address: e.target.value })}
                   placeholder={tr('Enter corporate office address')}
-                  className="w-full px-3 py-2 text-xs font-medium text-slate-900 bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-600 transition-all"
+                  className="w-full px-3 py-2 text-xs font-medium text-slate-900 bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500/20 focus:border-sky-600 transition-all"
                 />
               </div>
 
@@ -548,7 +548,7 @@ export const AdminProfileView: React.FC<AdminProfileViewProps> = ({ onBack }) =>
                   value={rightForm.tagline}
                   onChange={(e) => setRightForm({ ...rightForm, tagline: e.target.value })}
                   placeholder={tr('Enter brand tagline')}
-                  className="w-full px-3 py-2 text-xs font-medium text-slate-900 bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-600 transition-all"
+                  className="w-full px-3 py-2 text-xs font-medium text-slate-900 bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500/20 focus:border-sky-600 transition-all"
                 />
               </div>
             </div>
@@ -558,7 +558,7 @@ export const AdminProfileView: React.FC<AdminProfileViewProps> = ({ onBack }) =>
             <button
               type="submit"
               disabled={isSavingRight}
-              className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-[#04433d] to-[#0d9488] hover:from-[#032e29] hover:to-[#0f766e] text-white font-black text-xs uppercase tracking-wider shadow-md hover:shadow-lg transition-all flex items-center gap-2 cursor-pointer disabled:opacity-60"
+              className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-[#0c4a6e] to-[#0c4a6e] hover:from-[#0c4a6e] hover:to-[#0c4a6e] text-white font-black text-xs uppercase tracking-wider shadow-md hover:shadow-lg transition-all flex items-center gap-2 cursor-pointer disabled:opacity-60"
             >
               {isSavingRight ? (
                 <>
@@ -567,7 +567,7 @@ export const AdminProfileView: React.FC<AdminProfileViewProps> = ({ onBack }) =>
                 </>
               ) : (
                 <>
-                  <Save className="w-3.5 h-3.5 text-[#2dd4bf]" />
+                  <Save className="w-3.5 h-3.5 text-[#38bdf8]" />
                   <span>{t('common.saveChanges')}</span>
                 </>
               )}

@@ -14,7 +14,7 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json({
       success: true,
-      message: 'Thank you for subscribing to SS Healthcare announcements & health updates!',
+      message: 'Thank you for subscribing to FL Trading.co announcements & health updates!',
     });
   } catch (error: any) {
     return NextResponse.json(

@@ -41,7 +41,8 @@ import { extractErrorMessage, normalizeThrownError } from '@/lib/errorUtils';
 
 export default function MemberProfilePage() {
   const router = useRouter();
-  const { user, setUser, accountStatus, logout, showToast } = useApp();
+  const { user, setUser, accountStatus, logout, showToast, companyInfo } = useApp();
+  const brandName = companyInfo.name || 'FL Trading.co';
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -362,7 +363,7 @@ export default function MemberProfilePage() {
   const member = profileData || (user?.id ? user : null);
   const isActivated = accountStatus === 'ACTIVE' || member?.isActivated === true;
   const referralCode = member?.id || '';
-  const referralLink = `https://sshealthcare.in/join?ref=${referralCode}`;
+  const referralLink = `https://fltrading.in/register?ref=${referralCode}`;
 
   const isBankConfigured = Boolean(
     member?.bankDetails?.account &&
@@ -496,7 +497,7 @@ export default function MemberProfilePage() {
         const currentBank = member?.bankDetails;
         const bankReq: ProfileChangeRequest = {
           id: res.data?.requestNo || res.data?.id || `REQ-BANK-${Date.now().toString().slice(-6)}`,
-          memberId: member?.id || 'SSH-MEMBER',
+          memberId: member?.id || 'FLT-MEMBER',
           memberName: member?.name || 'Associate',
           type: 'BANK',
           currentData: {
@@ -617,7 +618,7 @@ export default function MemberProfilePage() {
             </p>
             <button
               onClick={() => router.push('/login')}
-              className="px-5 py-2.5 rounded-xl bg-[#04433d] text-white text-xs font-bold uppercase tracking-wider"
+              className="px-5 py-2.5 rounded-xl bg-[#0c4a6e] text-white text-xs font-bold uppercase tracking-wider"
             >
               Go to Login
             </button>
@@ -628,14 +629,14 @@ export default function MemberProfilePage() {
         {/* 1. TOP PROFILE HERO BANNER                                                */}
         {/* ========================================================================= */}
         {!loading && member && (
-          <section className="relative overflow-hidden bg-gradient-to-br from-[#011c19] via-[#04433d] to-[#022e28] rounded-3xl p-6 sm:p-8 border border-[#14b8a6]/35 text-white shadow-2xl shadow-teal-950/20 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-            <div className="pointer-events-none absolute -top-20 -right-16 w-72 h-72 rounded-full bg-[#14b8a6]/20 blur-3xl" />
+          <section className="relative overflow-hidden bg-gradient-to-br from-[#082f49] via-[#0c4a6e] to-[#082f49] rounded-3xl p-6 sm:p-8 border border-[#0c4a6e]/35 text-white shadow-2xl shadow-sky-950/20 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+            <div className="pointer-events-none absolute -top-20 -right-16 w-72 h-72 rounded-full bg-[#0c4a6e]/20 blur-3xl" />
             <div className="pointer-events-none absolute -bottom-24 left-1/3 w-64 h-64 rounded-full bg-emerald-400/10 blur-3xl" />
 
             <div className="relative z-10 flex items-start sm:items-center gap-4 sm:gap-5">
               {/* Profile Photo / Avatar with Initials Fallback */}
               <div className="relative group">
-                <div className="w-18 h-18 sm:w-22 sm:h-22 rounded-2xl bg-gradient-to-tr from-[#14b8a6] via-[#0d9488] to-[#044841] border-2 border-[#5eead4]/70 ring-4 ring-[#14b8a6]/20 flex items-center justify-center text-white font-black text-2xl sm:text-3xl shadow-xl shrink-0 overflow-hidden">
+                <div className="w-18 h-18 sm:w-22 sm:h-22 rounded-2xl bg-gradient-to-tr from-[#0284c7] via-[#0ea5e9] to-[#0284c7] border-2 border-[#7dd3fc]/70 ring-4 ring-[#0c4a6e]/20 flex items-center justify-center text-white font-black text-2xl sm:text-3xl shadow-xl shrink-0 overflow-hidden">
                   {member?.avatar ? (
                     <img
                       src={member.avatar}
@@ -664,12 +665,12 @@ export default function MemberProfilePage() {
                   </span>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-2.5 text-xs text-teal-100/90 font-medium pt-0.5">
+                <div className="flex flex-wrap items-center gap-2.5 text-xs text-sky-100/90 font-medium pt-0.5">
                   <span className="font-mono bg-white/10 backdrop-blur-md px-3 py-1 rounded-xl border border-white/15 shadow-2xs">
                     Member ID: <strong className="text-white">{member?.id || '—'}</strong>
                   </span>
                   <span className="flex items-center gap-1.5 bg-white/5 px-3 py-1 rounded-xl border border-white/10">
-                    <Calendar className="w-3.5 h-3.5 text-[#5eead4]" />
+                    <Calendar className="w-3.5 h-3.5 text-[#7dd3fc]" />
                     <span>Registered: {member?.joinedDate || '—'}</span>
                   </span>
                 </div>
@@ -680,7 +681,7 @@ export default function MemberProfilePage() {
             <div className="relative z-10 flex items-center gap-2.5 w-full sm:w-auto">
               <button
                 onClick={() => setShowPasswordModal(true)}
-                className="w-full sm:w-auto justify-center px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 backdrop-blur-md text-white font-bold text-xs flex items-center gap-2 border border-white/20 hover:border-[#5eead4]/50 shadow-lg transition-all cursor-pointer"
+                className="w-full sm:w-auto justify-center px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 backdrop-blur-md text-white font-bold text-xs flex items-center gap-2 border border-white/20 hover:border-[#7dd3fc]/50 shadow-lg transition-all cursor-pointer"
               >
                 <KeyRound className="w-3.5 h-3.5 text-amber-300" />
                 <span>Change Password</span>
@@ -695,16 +696,16 @@ export default function MemberProfilePage() {
         {/* ========================================================================= */}
         {!loading && isEditing && (
           <section className="bg-white rounded-3xl border border-slate-200 shadow-[0_14px_40px_rgb(0,0,0,0.06)] overflow-hidden animate-fadeIn">
-            <div className="px-6 sm:px-8 py-5 bg-gradient-to-r from-[#022421] via-[#04433d] to-[#065b53] text-white flex items-center justify-between">
+            <div className="px-6 sm:px-8 py-5 bg-gradient-to-r from-[#0284c7] via-[#0ea5e9] to-[#0284c7] text-white flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <div className="p-2.5 rounded-2xl bg-white/10 border border-white/15 text-[#5eead4]">
+                <div className="p-2.5 rounded-2xl bg-white/10 border border-white/15 text-[#7dd3fc]">
                   <Send className="w-4 h-4" />
                 </div>
                 <div>
                   <h3 className="text-base font-black text-white">
                     Send Profile Correction for Admin Approval
                   </h3>
-                  <span className="text-[11px] text-teal-200/90">
+                  <span className="text-[11px] text-sky-200/90">
                     Submit corrected personal details. Changes apply once reviewed and approved by Admin.
                   </span>
                 </div>
@@ -737,7 +738,7 @@ export default function MemberProfilePage() {
                       required
                       value={editForm.name}
                       onChange={(e) => setEditForm({ ...editForm, name: e.target.value })}
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50/70 focus:bg-white border border-slate-300 text-xs font-semibold text-slate-900 focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 outline-none transition-all"
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50/70 focus:bg-white border border-slate-300 text-xs font-semibold text-slate-900 focus:border-[#0c4a6e] focus:ring-2 focus:ring-[#0c4a6e]/20 outline-none transition-all"
                     />
                   </div>
 
@@ -748,7 +749,7 @@ export default function MemberProfilePage() {
                       required
                       value={editForm.phone}
                       onChange={(e) => setEditForm({ ...editForm, phone: e.target.value })}
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50/70 focus:bg-white border border-slate-300 text-xs font-semibold font-mono text-slate-900 focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 outline-none transition-all"
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50/70 focus:bg-white border border-slate-300 text-xs font-semibold font-mono text-slate-900 focus:border-[#0c4a6e] focus:ring-2 focus:ring-[#0c4a6e]/20 outline-none transition-all"
                     />
                   </div>
 
@@ -758,7 +759,7 @@ export default function MemberProfilePage() {
                       type="email"
                       value={editForm.email}
                       onChange={(e) => setEditForm({ ...editForm, email: e.target.value })}
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50/70 focus:bg-white border border-slate-300 text-xs font-semibold text-slate-900 focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 outline-none transition-all"
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50/70 focus:bg-white border border-slate-300 text-xs font-semibold text-slate-900 focus:border-[#0c4a6e] focus:ring-2 focus:ring-[#0c4a6e]/20 outline-none transition-all"
                     />
                   </div>
 
@@ -769,7 +770,7 @@ export default function MemberProfilePage() {
                       placeholder="https://example.com/photo.jpg"
                       value={editForm.avatar}
                       onChange={(e) => setEditForm({ ...editForm, avatar: e.target.value })}
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50/70 focus:bg-white border border-slate-300 text-xs font-semibold text-slate-900 focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 outline-none transition-all"
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50/70 focus:bg-white border border-slate-300 text-xs font-semibold text-slate-900 focus:border-[#0c4a6e] focus:ring-2 focus:ring-[#0c4a6e]/20 outline-none transition-all"
                     />
                   </div>
 
@@ -779,7 +780,7 @@ export default function MemberProfilePage() {
                       type="text"
                       value={editForm.street}
                       onChange={(e) => setEditForm({ ...editForm, street: e.target.value })}
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50/70 focus:bg-white border border-slate-300 text-xs font-semibold text-slate-900 focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 outline-none transition-all"
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50/70 focus:bg-white border border-slate-300 text-xs font-semibold text-slate-900 focus:border-[#0c4a6e] focus:ring-2 focus:ring-[#0c4a6e]/20 outline-none transition-all"
                     />
                   </div>
 
@@ -789,7 +790,7 @@ export default function MemberProfilePage() {
                       type="text"
                       value={editForm.city}
                       onChange={(e) => setEditForm({ ...editForm, city: e.target.value })}
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50/70 focus:bg-white border border-slate-300 text-xs font-semibold text-slate-900 focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 outline-none transition-all"
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50/70 focus:bg-white border border-slate-300 text-xs font-semibold text-slate-900 focus:border-[#0c4a6e] focus:ring-2 focus:ring-[#0c4a6e]/20 outline-none transition-all"
                     />
                   </div>
 
@@ -799,7 +800,7 @@ export default function MemberProfilePage() {
                       type="text"
                       value={editForm.state}
                       onChange={(e) => setEditForm({ ...editForm, state: e.target.value })}
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50/70 focus:bg-white border border-slate-300 text-xs font-semibold text-slate-900 focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 outline-none transition-all"
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50/70 focus:bg-white border border-slate-300 text-xs font-semibold text-slate-900 focus:border-[#0c4a6e] focus:ring-2 focus:ring-[#0c4a6e]/20 outline-none transition-all"
                     />
                   </div>
 
@@ -809,7 +810,7 @@ export default function MemberProfilePage() {
                       type="text"
                       value={editForm.pincode}
                       onChange={(e) => setEditForm({ ...editForm, pincode: e.target.value })}
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50/70 focus:bg-white border border-slate-300 text-xs font-semibold font-mono text-slate-900 focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 outline-none transition-all"
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50/70 focus:bg-white border border-slate-300 text-xs font-semibold font-mono text-slate-900 focus:border-[#0c4a6e] focus:ring-2 focus:ring-[#0c4a6e]/20 outline-none transition-all"
                     />
                   </div>
 
@@ -823,7 +824,7 @@ export default function MemberProfilePage() {
                       placeholder="Explain what was entered incorrectly during registration and why this correction is needed..."
                       value={editForm.reason}
                       onChange={(e) => setEditForm({ ...editForm, reason: e.target.value })}
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50/70 focus:bg-white border border-slate-300 text-xs font-semibold text-slate-900 focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 outline-none transition-all"
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50/70 focus:bg-white border border-slate-300 text-xs font-semibold text-slate-900 focus:border-[#0c4a6e] focus:ring-2 focus:ring-[#0c4a6e]/20 outline-none transition-all"
                     />
                   </div>
 
@@ -841,7 +842,7 @@ export default function MemberProfilePage() {
                   <button
                     type="submit"
                     disabled={isSaving}
-                    className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-[#04433d] to-[#0d9488] hover:from-[#03332e] hover:to-[#0f766e] text-white text-xs font-black uppercase tracking-wider shadow-md hover:shadow-lg cursor-pointer flex items-center gap-2 transition-all disabled:opacity-60"
+                    className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-[#0c4a6e] to-[#0c4a6e] hover:from-[#082f49] hover:to-[#0c4a6e] text-white text-xs font-black uppercase tracking-wider shadow-md hover:shadow-lg cursor-pointer flex items-center gap-2 transition-all disabled:opacity-60"
                   >
                     {isSaving ? (
                       <>
@@ -850,7 +851,7 @@ export default function MemberProfilePage() {
                       </>
                     ) : (
                       <>
-                        <Send className="w-3.5 h-3.5 text-[#5eead4]" />
+                        <Send className="w-3.5 h-3.5 text-[#7dd3fc]" />
                         <span>Send for Admin Approval</span>
                       </>
                     )}
@@ -872,7 +873,7 @@ export default function MemberProfilePage() {
               <div className="space-y-4">
                 <div className="flex items-center justify-between pb-3.5 border-b border-slate-100">
                   <div className="flex items-center gap-2.5">
-                    <div className="p-2.5 rounded-2xl bg-gradient-to-br from-teal-50 to-emerald-50 border border-teal-100 text-[#0d9488]">
+                    <div className="p-2.5 rounded-2xl bg-gradient-to-br from-sky-50 to-emerald-50 border border-sky-100 text-[#0c4a6e]">
                       <User className="w-4 h-4" />
                     </div>
                     <div>
@@ -935,33 +936,33 @@ export default function MemberProfilePage() {
                 )}
 
                 <div className="space-y-2.5 text-xs">
-                  <div className="flex items-center justify-between p-3.5 rounded-2xl bg-slate-50/80 hover:bg-white border border-slate-200/80 hover:border-teal-200 transition-colors">
+                  <div className="flex items-center justify-between p-3.5 rounded-2xl bg-slate-50/80 hover:bg-white border border-slate-200/80 hover:border-sky-200 transition-colors">
                     <span className="text-slate-500 font-medium flex items-center gap-2">
-                      <User className="w-3.5 h-3.5 text-[#0d9488]" />
+                      <User className="w-3.5 h-3.5 text-[#0c4a6e]" />
                       <span>Full Name:</span>
                     </span>
                     <strong className="text-slate-900 font-extrabold text-sm">{member?.name || 'Associate'}</strong>
                   </div>
 
-                  <div className="flex items-center justify-between p-3.5 rounded-2xl bg-slate-50/80 hover:bg-white border border-slate-200/80 hover:border-teal-200 transition-colors">
+                  <div className="flex items-center justify-between p-3.5 rounded-2xl bg-slate-50/80 hover:bg-white border border-slate-200/80 hover:border-sky-200 transition-colors">
                     <span className="text-slate-500 font-medium flex items-center gap-2">
-                      <Phone className="w-3.5 h-3.5 text-[#0d9488]" />
+                      <Phone className="w-3.5 h-3.5 text-[#0c4a6e]" />
                       <span>Mobile Number:</span>
                     </span>
                     <span className="text-slate-900 font-mono font-bold">{member?.phone || '—'}</span>
                   </div>
 
-                  <div className="flex items-center justify-between p-3.5 rounded-2xl bg-slate-50/80 hover:bg-white border border-slate-200/80 hover:border-teal-200 transition-colors">
+                  <div className="flex items-center justify-between p-3.5 rounded-2xl bg-slate-50/80 hover:bg-white border border-slate-200/80 hover:border-sky-200 transition-colors">
                     <span className="text-slate-500 font-medium flex items-center gap-2">
-                      <Mail className="w-3.5 h-3.5 text-[#0d9488]" />
+                      <Mail className="w-3.5 h-3.5 text-[#0c4a6e]" />
                       <span>Email Address:</span>
                     </span>
                     <span className="text-slate-900 font-semibold">{member?.email || '—'}</span>
                   </div>
 
-                  <div className="p-3.5 rounded-2xl bg-slate-50/80 hover:bg-white border border-slate-200/80 hover:border-teal-200 transition-colors space-y-1">
+                  <div className="p-3.5 rounded-2xl bg-slate-50/80 hover:bg-white border border-slate-200/80 hover:border-sky-200 transition-colors space-y-1">
                     <span className="text-slate-500 font-medium flex items-center gap-2">
-                      <MapPin className="w-3.5 h-3.5 text-[#0d9488]" />
+                      <MapPin className="w-3.5 h-3.5 text-[#0c4a6e]" />
                       <span>Residential Address:</span>
                     </span>
                     <strong className="text-slate-800 font-semibold block pt-1 pl-5.5">
@@ -984,9 +985,9 @@ export default function MemberProfilePage() {
                     setIsEditing(true);
                     window.scrollTo({ top: 0, behavior: 'smooth' });
                   }}
-                  className="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-[#04433d] to-[#0d9488] hover:from-[#03332e] hover:to-[#0f766e] text-white text-xs font-black uppercase tracking-wider shadow-md hover:shadow-lg flex items-center justify-center gap-2 transition-all cursor-pointer"
+                  className="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-[#0c4a6e] to-[#0c4a6e] hover:from-[#082f49] hover:to-[#0c4a6e] text-white text-xs font-black uppercase tracking-wider shadow-md hover:shadow-lg flex items-center justify-center gap-2 transition-all cursor-pointer"
                 >
-                  <Edit3 className="w-3.5 h-3.5 text-[#5eead4]" />
+                  <Edit3 className="w-3.5 h-3.5 text-[#7dd3fc]" />
                   <span>Edit &amp; Send for Admin Approval</span>
                 </button>
               </div>
@@ -997,7 +998,7 @@ export default function MemberProfilePage() {
               <div className="space-y-4">
                 <div className="flex items-center justify-between pb-3.5 border-b border-slate-100">
                   <div className="flex items-center gap-2.5">
-                    <div className="p-2.5 rounded-2xl bg-gradient-to-br from-teal-50 to-emerald-50 border border-teal-100 text-[#0d9488]">
+                    <div className="p-2.5 rounded-2xl bg-gradient-to-br from-sky-50 to-emerald-50 border border-sky-100 text-[#0c4a6e]">
                       <Award className="w-4 h-4" />
                     </div>
                     <div>
@@ -1009,28 +1010,28 @@ export default function MemberProfilePage() {
                       </span>
                     </div>
                   </div>
-                  <span className="text-[10px] font-mono font-bold px-2.5 py-1 rounded-full bg-teal-50 text-[#04433d] border border-teal-200/70">
+                  <span className="text-[10px] font-mono font-bold px-2.5 py-1 rounded-full bg-sky-50 text-[#0c4a6e] border border-sky-200/70">
                     Official Record
                   </span>
                 </div>
 
                 <div className="space-y-2.5 text-xs">
-                  <div className="flex items-center justify-between p-3.5 rounded-2xl bg-slate-50/80 hover:bg-white border border-slate-200/80 hover:border-teal-200 transition-colors">
+                  <div className="flex items-center justify-between p-3.5 rounded-2xl bg-slate-50/80 hover:bg-white border border-slate-200/80 hover:border-sky-200 transition-colors">
                     <span className="text-slate-500 font-medium">Member ID:</span>
-                    <strong className="font-mono text-[#04433d] bg-teal-50 px-2.5 py-1 rounded-lg border border-teal-200/70 text-xs font-black">
+                    <strong className="font-mono text-[#0c4a6e] bg-sky-50 px-2.5 py-1 rounded-lg border border-sky-200/70 text-xs font-black">
                       {member?.id || '—'}
                     </strong>
                   </div>
 
-                  <div className="flex items-center justify-between p-3.5 rounded-2xl bg-slate-50/80 hover:bg-white border border-slate-200/80 hover:border-teal-200 transition-colors">
+                  <div className="flex items-center justify-between p-3.5 rounded-2xl bg-slate-50/80 hover:bg-white border border-slate-200/80 hover:border-sky-200 transition-colors">
                     <span className="text-slate-500 font-medium flex items-center gap-2">
-                      <Calendar className="w-3.5 h-3.5 text-[#0d9488]" />
+                      <Calendar className="w-3.5 h-3.5 text-[#0c4a6e]" />
                       <span>Registration Date:</span>
                     </span>
                     <strong className="text-slate-800 font-semibold">{member?.joinedDate || '—'}</strong>
                   </div>
 
-                  <div className="flex items-center justify-between p-3.5 rounded-2xl bg-slate-50/80 hover:bg-white border border-slate-200/80 hover:border-teal-200 transition-colors">
+                  <div className="flex items-center justify-between p-3.5 rounded-2xl bg-slate-50/80 hover:bg-white border border-slate-200/80 hover:border-sky-200 transition-colors">
                     <span className="text-slate-500 font-medium">Activation Status:</span>
                     <span className={`inline-flex items-center gap-1.5 font-bold text-xs ${
                       isActivated 
@@ -1058,7 +1059,7 @@ export default function MemberProfilePage() {
                     </span>
                   </div>
 
-                  <div className="flex items-center justify-between p-3.5 rounded-2xl bg-slate-50/80 hover:bg-white border border-slate-200/80 hover:border-teal-200 transition-colors">
+                  <div className="flex items-center justify-between p-3.5 rounded-2xl bg-slate-50/80 hover:bg-white border border-slate-200/80 hover:border-sky-200 transition-colors">
                     <span className="text-slate-500 font-medium">Activation Date:</span>
                     <span className="text-slate-800 font-semibold">
                       {isActivated 
@@ -1069,9 +1070,9 @@ export default function MemberProfilePage() {
                     </span>
                   </div>
 
-                  <div className="flex items-center justify-between p-3.5 rounded-2xl bg-slate-50/80 hover:bg-white border border-slate-200/80 hover:border-teal-200 transition-colors">
+                  <div className="flex items-center justify-between p-3.5 rounded-2xl bg-slate-50/80 hover:bg-white border border-slate-200/80 hover:border-sky-200 transition-colors">
                     <span className="text-slate-500 font-medium">Current Rank:</span>
-                    <strong className="text-[#04433d] font-extrabold bg-amber-50 px-3 py-1 rounded-full border border-amber-200/80">
+                    <strong className="text-[#0c4a6e] font-extrabold bg-amber-50 px-3 py-1 rounded-full border border-amber-200/80">
                       {isActivated ? (['star', 'silver', 'gold', 'ruby', 'platinum', 'diamond', 'crown', 'king'].includes((member?.rank || '').toLowerCase().replace(/ leader$/i, '').trim()) ? `${member?.rank} Leader` : 'Unranked') : 'Unactivated (Pending Starter Kit)'}
                     </strong>
                   </div>
@@ -1089,7 +1090,7 @@ export default function MemberProfilePage() {
           <section className="bg-white rounded-3xl border border-slate-200/80 shadow-[0_8px_30px_rgb(0,0,0,0.04)] hover:shadow-[0_12px_36px_rgb(13,148,136,0.08)] transition-all p-6 sm:p-7 space-y-5">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-3.5 border-b border-slate-100 gap-3">
               <div className="flex items-center gap-2.5">
-                <div className="p-2.5 rounded-2xl bg-gradient-to-br from-teal-50 to-emerald-50 border border-teal-100 text-[#0d9488]">
+                <div className="p-2.5 rounded-2xl bg-gradient-to-br from-sky-50 to-emerald-50 border border-sky-100 text-[#0c4a6e]">
                   <Building2 className="w-4 h-4" />
                 </div>
                 <div>
@@ -1218,14 +1219,14 @@ export default function MemberProfilePage() {
             )}
 
             {/* Direct Bank Settlements Highlight Pill */}
-            <div className="p-4 rounded-2xl border border-teal-100 bg-gradient-to-br from-teal-50/60 via-slate-50/80 to-emerald-50/40 flex items-start gap-3">
-              <div className="p-2 rounded-xl bg-teal-100/80 text-[#04433d] shrink-0 mt-0.5">
-                <ShieldCheck className="w-4 h-4 text-[#0d9488]" />
+            <div className="p-4 rounded-2xl border border-sky-100 bg-gradient-to-br from-sky-50/60 via-slate-50/80 to-emerald-50/40 flex items-start gap-3">
+              <div className="p-2 rounded-xl bg-sky-100/80 text-[#0c4a6e] shrink-0 mt-0.5">
+                <ShieldCheck className="w-4 h-4 text-[#0c4a6e]" />
               </div>
               <div className="space-y-0.5">
                 <h4 className="text-xs font-bold text-slate-800 flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-2">
                   <span>Direct Bank Settlements</span>
-                  <span className="text-[10px] font-mono font-bold bg-[#04433d] text-[#2dd4bf] px-2 py-0.5 rounded-full self-start sm:self-auto whitespace-nowrap">
+                  <span className="text-[10px] font-mono font-bold bg-[#0c4a6e] text-[#38bdf8] px-2 py-0.5 rounded-full self-start sm:self-auto whitespace-nowrap">
                     Admin-Approved Withdrawals
                   </span>
                 </h4>
@@ -1240,9 +1241,9 @@ export default function MemberProfilePage() {
               <div className="space-y-4">
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 text-xs">
                   {/* Bank Name */}
-                  <div className="p-3.5 rounded-2xl bg-slate-50/80 hover:bg-white border border-slate-200/80 hover:border-teal-200 transition-colors space-y-1">
+                  <div className="p-3.5 rounded-2xl bg-slate-50/80 hover:bg-white border border-slate-200/80 hover:border-sky-200 transition-colors space-y-1">
                     <span className="text-slate-500 font-medium flex items-center gap-1.5">
-                      <Building2 className="w-3.5 h-3.5 text-[#0d9488]" />
+                      <Building2 className="w-3.5 h-3.5 text-[#0c4a6e]" />
                       <span>Bank Name:</span>
                     </span>
                     <strong className="text-slate-900 font-extrabold text-sm block pl-5">
@@ -1253,9 +1254,9 @@ export default function MemberProfilePage() {
                   </div>
 
                   {/* Account Holder Name */}
-                  <div className="p-3.5 rounded-2xl bg-slate-50/80 hover:bg-white border border-slate-200/80 hover:border-teal-200 transition-colors space-y-1">
+                  <div className="p-3.5 rounded-2xl bg-slate-50/80 hover:bg-white border border-slate-200/80 hover:border-sky-200 transition-colors space-y-1">
                     <span className="text-slate-500 font-medium flex items-center gap-1.5">
-                      <User className="w-3.5 h-3.5 text-[#0d9488]" />
+                      <User className="w-3.5 h-3.5 text-[#0c4a6e]" />
                       <span>Account Holder Name:</span>
                     </span>
                     <strong className="text-slate-900 font-bold block pl-5">
@@ -1264,10 +1265,10 @@ export default function MemberProfilePage() {
                   </div>
 
                   {/* Account Number */}
-                  <div className="p-3.5 rounded-2xl bg-slate-50/80 hover:bg-white border border-slate-200/80 hover:border-teal-200 transition-colors space-y-1">
+                  <div className="p-3.5 rounded-2xl bg-slate-50/80 hover:bg-white border border-slate-200/80 hover:border-sky-200 transition-colors space-y-1">
                     <div className="flex items-center justify-between">
                       <span className="text-slate-500 font-medium flex items-center gap-1.5">
-                        <CreditCard className="w-3.5 h-3.5 text-[#0d9488]" />
+                        <CreditCard className="w-3.5 h-3.5 text-[#0c4a6e]" />
                         <span>Account Number:</span>
                       </span>
                       {member?.bankDetails?.account && member.bankDetails.account !== 'Not Registered' && (
@@ -1293,9 +1294,9 @@ export default function MemberProfilePage() {
                   </div>
 
                   {/* IFSC Code */}
-                  <div className="p-3.5 rounded-2xl bg-slate-50/80 hover:bg-white border border-slate-200/80 hover:border-teal-200 transition-colors space-y-1">
+                  <div className="p-3.5 rounded-2xl bg-slate-50/80 hover:bg-white border border-slate-200/80 hover:border-sky-200 transition-colors space-y-1">
                     <span className="text-slate-500 font-medium flex items-center gap-1.5">
-                      <Building2 className="w-3.5 h-3.5 text-[#0d9488]" />
+                      <Building2 className="w-3.5 h-3.5 text-[#0c4a6e]" />
                       <span>Bank IFSC Code:</span>
                     </span>
                     <strong className="text-slate-900 font-mono font-bold block pl-5">
@@ -1304,9 +1305,9 @@ export default function MemberProfilePage() {
                   </div>
 
                   {/* UPI ID */}
-                  <div className="p-3.5 rounded-2xl bg-slate-50/80 hover:bg-white border border-slate-200/80 hover:border-teal-200 transition-colors space-y-1">
+                  <div className="p-3.5 rounded-2xl bg-slate-50/80 hover:bg-white border border-slate-200/80 hover:border-sky-200 transition-colors space-y-1">
                     <span className="text-slate-500 font-medium flex items-center gap-1.5">
-                      <span className="w-3.5 h-3.5 text-[#0d9488] font-bold text-xs select-none">₹</span>
+                      <span className="w-3.5 h-3.5 text-[#0c4a6e] font-bold text-xs select-none">₹</span>
                       <span>UPI ID (Instant Backup):</span>
                     </span>
                     <strong className="text-slate-900 font-mono font-bold block pl-5">
@@ -1315,9 +1316,9 @@ export default function MemberProfilePage() {
                   </div>
 
                   {/* Settlement Schedule */}
-                  <div className="p-3.5 rounded-2xl bg-slate-50/80 hover:bg-white border border-slate-200/80 hover:border-teal-200 transition-colors space-y-1">
+                  <div className="p-3.5 rounded-2xl bg-slate-50/80 hover:bg-white border border-slate-200/80 hover:border-sky-200 transition-colors space-y-1">
                     <span className="text-slate-500 font-medium flex items-center gap-1.5">
-                      <Clock className="w-3.5 h-3.5 text-[#0d9488]" />
+                      <Clock className="w-3.5 h-3.5 text-[#0c4a6e]" />
                       <span>Payout Schedule:</span>
                     </span>
                     <span className="text-emerald-700 font-bold block pl-5">
@@ -1348,7 +1349,7 @@ export default function MemberProfilePage() {
                       setBankErrors({});
                       setIsEditingBank(true);
                     }}
-                    className="text-xs font-bold text-[#0d9488] hover:text-[#04433d] hover:underline self-end sm:self-auto cursor-pointer"
+                    className="text-xs font-bold text-[#0c4a6e] hover:text-white hover:underline self-end sm:self-auto cursor-pointer"
                   >
                     {isBankConfigured ? 'Request Bank Account Change' : '+ Add Bank Account Details (Direct Setup)'}
                   </button>
@@ -1357,10 +1358,10 @@ export default function MemberProfilePage() {
             ) : (
               /* Edit Form Mode */
               <form onSubmit={handleSaveBankDetails} className="space-y-4 pt-1">
-                <div className="p-4 sm:p-5 rounded-2xl border border-teal-200 bg-white space-y-4 shadow-sm">
+                <div className="p-4 sm:p-5 rounded-2xl border border-sky-200 bg-white space-y-4 shadow-sm">
                   <div className="flex items-center justify-between pb-2 border-b border-slate-100">
                     <h4 className="text-xs font-black text-slate-900 uppercase tracking-wide flex items-center gap-2">
-                      <Edit3 className="w-3.5 h-3.5 text-[#0d9488]" />
+                      <Edit3 className="w-3.5 h-3.5 text-[#0c4a6e]" />
                       <span>
                         {isBankConfigured 
                           ? 'Send Bank Account Change for Admin Approval' 
@@ -1405,8 +1406,8 @@ export default function MemberProfilePage() {
                           value={bankForm.bankName}
                           onChange={(e) => setBankForm({ ...bankForm, bankName: e.target.value })}
                           className={`w-full pl-10 pr-3.5 py-2.5 text-xs sm:text-sm border rounded-xl bg-white font-medium text-slate-800 transition-colors ${
-                            bankErrors.bankName ? 'border-rose-400 bg-rose-50/30' : 'border-slate-300 focus:border-[#0d9488]'
-                          } focus:outline-none focus:ring-2 focus:ring-[#0d9488]`}
+                            bankErrors.bankName ? 'border-rose-400 bg-rose-50/30' : 'border-slate-300 focus:border-[#0c4a6e]'
+                          } focus:outline-none focus:ring-2 focus:ring-[#0c4a6e]`}
                         >
                           <option value="HDFC Bank">HDFC Bank</option>
                           <option value="State Bank of India">State Bank of India (SBI)</option>
@@ -1446,8 +1447,8 @@ export default function MemberProfilePage() {
                           value={bankForm.accountHolderName}
                           onChange={(e) => setBankForm({ ...bankForm, accountHolderName: e.target.value })}
                           className={`w-full pl-10 pr-3.5 py-2.5 text-xs sm:text-sm border rounded-xl bg-white text-slate-800 transition-colors ${
-                            bankErrors.accountHolderName ? 'border-rose-400 bg-rose-50/30' : 'border-slate-300 focus:border-[#0d9488]'
-                          } focus:outline-none focus:ring-2 focus:ring-[#0d9488]`}
+                            bankErrors.accountHolderName ? 'border-rose-400 bg-rose-50/30' : 'border-slate-300 focus:border-[#0c4a6e]'
+                          } focus:outline-none focus:ring-2 focus:ring-[#0c4a6e]`}
                         />
                       </div>
                       {bankErrors.accountHolderName && (
@@ -1473,8 +1474,8 @@ export default function MemberProfilePage() {
                           value={bankForm.accountNumber}
                           onChange={(e) => setBankForm({ ...bankForm, accountNumber: e.target.value.replace(/\D/g, '') })}
                           className={`w-full pl-10 pr-3.5 py-2.5 text-xs sm:text-sm border rounded-xl bg-white font-mono font-bold tracking-wider transition-colors ${
-                            bankErrors.accountNumber ? 'border-rose-400 bg-rose-50/30' : 'border-slate-300 focus:border-[#0d9488]'
-                          } focus:outline-none focus:ring-2 focus:ring-[#0d9488]`}
+                            bankErrors.accountNumber ? 'border-rose-400 bg-rose-50/30' : 'border-slate-300 focus:border-[#0c4a6e]'
+                          } focus:outline-none focus:ring-2 focus:ring-[#0c4a6e]`}
                         />
                       </div>
                       {bankErrors.accountNumber && (
@@ -1500,8 +1501,8 @@ export default function MemberProfilePage() {
                           value={bankForm.confirmAccountNumber}
                           onChange={(e) => setBankForm({ ...bankForm, confirmAccountNumber: e.target.value.replace(/\D/g, '') })}
                           className={`w-full pl-10 pr-3.5 py-2.5 text-xs sm:text-sm border rounded-xl bg-white font-mono font-bold tracking-wider transition-colors ${
-                            bankErrors.confirmAccountNumber ? 'border-rose-400 bg-rose-50/30' : 'border-slate-300 focus:border-[#0d9488]'
-                          } focus:outline-none focus:ring-2 focus:ring-[#0d9488]`}
+                            bankErrors.confirmAccountNumber ? 'border-rose-400 bg-rose-50/30' : 'border-slate-300 focus:border-[#0c4a6e]'
+                          } focus:outline-none focus:ring-2 focus:ring-[#0c4a6e]`}
                         />
                       </div>
                       {bankErrors.confirmAccountNumber ? (
@@ -1531,8 +1532,8 @@ export default function MemberProfilePage() {
                           value={bankForm.ifscCode}
                           onChange={(e) => setBankForm({ ...bankForm, ifscCode: e.target.value.toUpperCase() })}
                           className={`w-full pl-10 pr-3.5 py-2.5 text-xs sm:text-sm border rounded-xl bg-white uppercase font-mono font-bold tracking-wider transition-colors ${
-                            bankErrors.ifscCode ? 'border-rose-400 bg-rose-50/30' : 'border-slate-300 focus:border-[#0d9488]'
-                          } focus:outline-none focus:ring-2 focus:ring-[#0d9488]`}
+                            bankErrors.ifscCode ? 'border-rose-400 bg-rose-50/30' : 'border-slate-300 focus:border-[#0c4a6e]'
+                          } focus:outline-none focus:ring-2 focus:ring-[#0c4a6e]`}
                         />
                       </div>
                       {bankErrors.ifscCode && (
@@ -1556,8 +1557,8 @@ export default function MemberProfilePage() {
                           value={bankForm.upiId}
                           onChange={(e) => setBankForm({ ...bankForm, upiId: e.target.value })}
                           className={`w-full pl-10 pr-3.5 py-2.5 text-xs sm:text-sm border rounded-xl bg-white font-mono transition-colors ${
-                            bankErrors.upiId ? 'border-rose-400 bg-rose-50/30' : 'border-slate-300 focus:border-[#0d9488]'
-                          } focus:outline-none focus:ring-2 focus:ring-[#0d9488]`}
+                            bankErrors.upiId ? 'border-rose-400 bg-rose-50/30' : 'border-slate-300 focus:border-[#0c4a6e]'
+                          } focus:outline-none focus:ring-2 focus:ring-[#0c4a6e]`}
                         />
                       </div>
                       {bankErrors.upiId && (
@@ -1580,8 +1581,8 @@ export default function MemberProfilePage() {
                           value={bankForm.reason}
                           onChange={(e) => setBankForm({ ...bankForm, reason: e.target.value })}
                           className={`w-full px-3.5 py-2.5 text-xs sm:text-sm border rounded-xl bg-white text-slate-800 transition-colors ${
-                            bankErrors.reason ? 'border-rose-400 bg-rose-50/30' : 'border-slate-300 focus:border-[#0d9488]'
-                          } focus:outline-none focus:ring-2 focus:ring-[#0d9488]`}
+                            bankErrors.reason ? 'border-rose-400 bg-rose-50/30' : 'border-slate-300 focus:border-[#0c4a6e]'
+                          } focus:outline-none focus:ring-2 focus:ring-[#0c4a6e]`}
                         />
                         {bankErrors.reason && (
                           <p className="text-[11px] text-rose-600 mt-1 font-semibold flex items-center gap-1">
@@ -1604,7 +1605,7 @@ export default function MemberProfilePage() {
                     <button
                       type="submit"
                       disabled={isSavingBank}
-                      className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-[#04433d] to-[#0d9488] hover:from-[#03332e] hover:to-[#0f766e] text-white font-black text-xs uppercase tracking-wider shadow-md hover:shadow-lg cursor-pointer flex items-center gap-2 transition-all disabled:opacity-50"
+                      className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-[#0c4a6e] to-[#0c4a6e] hover:from-[#082f49] hover:to-[#0c4a6e] text-white font-black text-xs uppercase tracking-wider shadow-md hover:shadow-lg cursor-pointer flex items-center gap-2 transition-all disabled:opacity-50"
                     >
                       {isSavingBank ? (
                         <>
@@ -1613,12 +1614,12 @@ export default function MemberProfilePage() {
                         </>
                       ) : isBankConfigured ? (
                         <>
-                          <Send className="w-3.5 h-3.5 text-[#5eead4]" />
+                          <Send className="w-3.5 h-3.5 text-[#7dd3fc]" />
                           <span>Send for Admin Approval</span>
                         </>
                       ) : (
                         <>
-                          <Check className="w-3.5 h-3.5 text-[#5eead4]" />
+                          <Check className="w-3.5 h-3.5 text-[#7dd3fc]" />
                           <span>Save Bank Details</span>
                         </>
                       )}
@@ -1638,7 +1639,7 @@ export default function MemberProfilePage() {
           <section className="bg-white rounded-3xl border border-slate-200/80 shadow-[0_8px_30px_rgb(0,0,0,0.04)] p-6 sm:p-7 space-y-4">
             <div className="flex items-center justify-between pb-3.5 border-b border-slate-100">
               <div className="flex items-center gap-2.5">
-                <div className="p-2.5 rounded-2xl bg-gradient-to-br from-teal-50 to-emerald-50 border border-teal-100 text-[#0d9488]">
+                <div className="p-2.5 rounded-2xl bg-gradient-to-br from-sky-50 to-emerald-50 border border-sky-100 text-[#0c4a6e]">
                   <Sparkles className="w-4 h-4" />
                 </div>
                 <div>
@@ -1661,12 +1662,12 @@ export default function MemberProfilePage() {
             </div>
 
             <div className="space-y-4 text-xs pt-1">
-              <div className="relative overflow-hidden p-5 sm:p-6 rounded-2xl bg-gradient-to-r from-teal-50 via-emerald-50/80 to-teal-50/50 border border-teal-200/90 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-2xs">
+              <div className="relative overflow-hidden p-5 sm:p-6 rounded-2xl bg-gradient-to-r from-sky-50 via-emerald-50/80 to-sky-50/50 border border-sky-200/90 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-2xs">
                 <div className="space-y-1">
-                  <span className="text-[10px] font-black uppercase tracking-wider text-[#0d9488] block">
+                  <span className="text-[10px] font-black uppercase tracking-wider text-[#0c4a6e] block">
                     Personal Sponsor / Referral Code
                   </span>
-                  <strong className="inline-block text-lg font-black font-mono text-slate-900 tracking-wider bg-white px-3.5 py-1.5 rounded-xl border border-teal-200/80 shadow-2xs">
+                  <strong className="inline-block text-lg font-black font-mono text-slate-900 tracking-wider bg-white px-3.5 py-1.5 rounded-xl border border-sky-200/80 shadow-2xs">
                     {referralCode || '—'}
                   </strong>
                 </div>
@@ -1675,28 +1676,28 @@ export default function MemberProfilePage() {
                   <button
                     type="button"
                     onClick={handleCopyCode}
-                    className="px-4 py-2.5 rounded-xl bg-white hover:bg-slate-50 text-slate-800 border border-slate-200 hover:border-teal-300 text-xs font-bold flex items-center gap-1.5 cursor-pointer shadow-xs transition-all"
+                    className="px-4 py-2.5 rounded-xl bg-white hover:bg-slate-50 text-slate-800 border border-slate-200 hover:border-sky-300 text-xs font-bold flex items-center gap-1.5 cursor-pointer shadow-xs transition-all"
                   >
-                    {copiedCode ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5 text-[#0d9488]" />}
+                    {copiedCode ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5 text-[#0c4a6e]" />}
                     <span>{copiedCode ? 'Code Copied' : 'Copy Code'}</span>
                   </button>
 
                   <button
                     type="button"
                     onClick={handleCopyLink}
-                    className="px-4 py-2.5 rounded-xl bg-white hover:bg-slate-50 text-slate-800 border border-slate-200 hover:border-teal-300 text-xs font-bold flex items-center gap-1.5 cursor-pointer shadow-xs transition-all"
+                    className="px-4 py-2.5 rounded-xl bg-white hover:bg-slate-50 text-slate-800 border border-slate-200 hover:border-sky-300 text-xs font-bold flex items-center gap-1.5 cursor-pointer shadow-xs transition-all"
                   >
-                    {copiedLink ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5 text-[#0d9488]" />}
+                    {copiedLink ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5 text-[#0c4a6e]" />}
                     <span>{copiedLink ? 'Link Copied' : 'Copy Link'}</span>
                   </button>
 
                   <button
                     type="button"
                     onClick={() => {
-                      const text = encodeURIComponent(`Join SS Healthcare with me! Sponsor Code: ${referralCode}. Official registration: ${referralLink}`);
+                      const text = encodeURIComponent(`Join ${brandName} with me! Sponsor Code: ${referralCode}. Official registration: ${referralLink}`);
                       window.open(`https://api.whatsapp.com/send?text=${text}`, '_blank');
                     }}
-                    className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer shadow-sm hover:shadow-md transition-all"
+                    className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-sky-600 hover:from-emerald-700 hover:to-sky-700 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer shadow-sm hover:shadow-md transition-all"
                   >
                     <Share2 className="w-3.5 h-3.5" />
                     <span>Share WhatsApp</span>
@@ -1761,7 +1762,7 @@ export default function MemberProfilePage() {
                   onClick={() => setShowPasswordModal(true)}
                   className="px-4 py-2.5 rounded-xl bg-white hover:bg-slate-100 text-slate-800 border border-slate-200 text-xs font-bold flex items-center gap-1.5 shadow-2xs transition-colors cursor-pointer"
                 >
-                  <KeyRound className="w-3.5 h-3.5 text-[#0d9488]" />
+                  <KeyRound className="w-3.5 h-3.5 text-[#0c4a6e]" />
                   <span>Change Password</span>
                 </button>
 
@@ -1795,10 +1796,10 @@ export default function MemberProfilePage() {
             className="bg-white rounded-3xl max-w-md w-full overflow-hidden shadow-2xl border border-slate-200"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="px-6 py-5 bg-gradient-to-r from-[#022421] via-[#04433d] to-[#065b53] text-white flex items-center justify-between">
+            <div className="px-6 py-5 bg-gradient-to-r from-[#0284c7] via-[#0ea5e9] to-[#0284c7] text-white flex items-center justify-between">
               <div className="flex items-center gap-2.5">
                 <div className="p-2 rounded-xl bg-white/10 border border-white/15">
-                  <KeyRound className="w-4 h-4 text-[#5eead4]" />
+                  <KeyRound className="w-4 h-4 text-[#7dd3fc]" />
                 </div>
                 <h3 className="text-base font-black text-white">Change Password</h3>
               </div>
@@ -1819,7 +1820,7 @@ export default function MemberProfilePage() {
                   placeholder="••••••••"
                   value={passwordForm.currentPassword}
                   onChange={(e) => setPasswordForm({ ...passwordForm, currentPassword: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50/70 focus:bg-white border border-slate-300 font-mono text-xs focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 outline-none transition-all"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50/70 focus:bg-white border border-slate-300 font-mono text-xs focus:border-[#0c4a6e] focus:ring-2 focus:ring-[#0c4a6e]/20 outline-none transition-all"
                 />
               </div>
 
@@ -1832,7 +1833,7 @@ export default function MemberProfilePage() {
                   placeholder="Min 6 characters"
                   value={passwordForm.newPassword}
                   onChange={(e) => setPasswordForm({ ...passwordForm, newPassword: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50/70 focus:bg-white border border-slate-300 font-mono text-xs focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 outline-none transition-all"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50/70 focus:bg-white border border-slate-300 font-mono text-xs focus:border-[#0c4a6e] focus:ring-2 focus:ring-[#0c4a6e]/20 outline-none transition-all"
                 />
               </div>
 
@@ -1844,7 +1845,7 @@ export default function MemberProfilePage() {
                   placeholder="Confirm new password"
                   value={passwordForm.confirmPassword}
                   onChange={(e) => setPasswordForm({ ...passwordForm, confirmPassword: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50/70 focus:bg-white border border-slate-300 font-mono text-xs focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 outline-none transition-all"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50/70 focus:bg-white border border-slate-300 font-mono text-xs focus:border-[#0c4a6e] focus:ring-2 focus:ring-[#0c4a6e]/20 outline-none transition-all"
                 />
               </div>
 
@@ -1860,7 +1861,7 @@ export default function MemberProfilePage() {
                 <button
                   type="submit"
                   disabled={isChangingPassword}
-                  className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#04433d] to-[#0d9488] hover:from-[#03332e] hover:to-[#0f766e] text-white font-black uppercase tracking-wider shadow-md cursor-pointer flex items-center gap-1.5 transition-all"
+                  className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#0c4a6e] to-[#0c4a6e] hover:from-[#082f49] hover:to-[#0c4a6e] text-white font-black uppercase tracking-wider shadow-md cursor-pointer flex items-center gap-1.5 transition-all"
                 >
                   {isChangingPassword ? (
                     <>
@@ -1882,9 +1883,9 @@ export default function MemberProfilePage() {
       {showBankConfirmModal && !isBankConfigured && typeof document !== 'undefined' && createPortal(
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 animate-fadeIn">
           <div className="bg-white rounded-3xl border border-slate-200 shadow-2xl w-full max-w-md overflow-hidden">
-            <div className="bg-gradient-to-r from-[#04433d] to-[#0d9488] px-6 py-4 text-white">
+            <div className="bg-gradient-to-r from-[#0c4a6e] to-[#0c4a6e] px-6 py-4 text-white">
               <h3 className="text-base font-black">Verify Your Bank Details</h3>
-              <p className="text-xs text-teal-100 mt-0.5">
+              <p className="text-xs text-sky-100 mt-0.5">
                 Please double-check your details before saving for the first time.
               </p>
             </div>
@@ -1934,7 +1935,7 @@ export default function MemberProfilePage() {
                     setShowBankConfirmModal(false);
                     await executeSaveBankDetails();
                   }}
-                  className="flex-1 py-2.5 px-4 rounded-xl bg-[#0d9488] hover:bg-[#0f766e] text-white text-xs font-bold transition-colors cursor-pointer disabled:opacity-50"
+                  className="flex-1 py-2.5 px-4 rounded-xl bg-[#0c4a6e] hover:bg-[#0c4a6e] text-white text-xs font-bold transition-colors cursor-pointer disabled:opacity-50"
                 >
                   {isSavingBank ? 'Saving...' : 'Confirm & Save'}
                 </button>

@@ -728,11 +728,11 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
       serverOrder?.orderId ||
       serverOrder?.orderNumber ||
       orderData?.orderId ||
-      `SSH-ORD-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`;
+      `FLT-ORD-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`;
     const invoiceNum =
       serverOrder?.invoiceNo ||
       orderData?.invoiceNo ||
-      `INV-SSH-${new Date().getFullYear()}-${Math.floor(10000 + Math.random() * 90000)}`;
+      `INV-FLT-${new Date().getFullYear()}-${Math.floor(10000 + Math.random() * 90000)}`;
 
     const newOrder = {
       orderId: orderNum,

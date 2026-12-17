@@ -322,7 +322,7 @@ export const CreateRewardView: React.FC<CreateRewardViewProps> = ({ onBack }) =>
           </button>
           <div>
             <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2">
-              <Gift className="w-5 h-5 text-[#0d9488]" />
+              <Gift className="w-5 h-5 text-[#0c4a6e]" />
               {editingRewardId ? 'Edit Physical Reward' : 'Create Physical Milestone Reward'}
             </h2>
             <p className="text-xs text-slate-500 mt-0.5">
@@ -341,7 +341,7 @@ export const CreateRewardView: React.FC<CreateRewardViewProps> = ({ onBack }) =>
           <div className="border-b border-slate-100 pb-4 flex items-center justify-between">
             <div>
               <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
-                <Sparkles className="w-4 h-4 text-[#0d9488]" />
+                <Sparkles className="w-4 h-4 text-[#0c4a6e]" />
                 Reward Card Specifications
               </h3>
               <p className="text-[11px] text-slate-500 mt-0.5">
@@ -349,7 +349,7 @@ export const CreateRewardView: React.FC<CreateRewardViewProps> = ({ onBack }) =>
               </p>
             </div>
             {editingRewardId ? (
-              <span className="px-2.5 py-1 rounded-full bg-teal-100 text-[#0d9488] font-bold text-[10px]">
+              <span className="px-2.5 py-1 rounded-full bg-sky-100 text-[#0c4a6e] font-bold text-[10px]">
                 Editing Mode
               </span>
             ) : (
@@ -373,7 +373,7 @@ export const CreateRewardView: React.FC<CreateRewardViewProps> = ({ onBack }) =>
                   setMonth(e.target.value);
                 }}
                 placeholder="e.g. Month 1, Month 2, Month 3..."
-                className={`w-full px-3.5 py-2.5 text-xs font-bold text-slate-800 bg-white border rounded-xl focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none transition-all shadow-xs ${fieldErrors.month ? 'border-rose-500 bg-rose-50/40' : 'border-slate-300'}`}
+                className={`w-full px-3.5 py-2.5 text-xs font-bold text-slate-800 bg-white border rounded-xl focus:border-[#0c4a6e] focus:ring-2 focus:ring-[#0c4a6e]/20 focus:outline-none transition-all shadow-xs ${fieldErrors.month ? 'border-rose-500 bg-rose-50/40' : 'border-slate-300'}`}
                 required
               />
               {fieldErrors.month ? (
@@ -398,7 +398,7 @@ export const CreateRewardView: React.FC<CreateRewardViewProps> = ({ onBack }) =>
                   setCategory(e.target.value);
                 }}
                 placeholder="e.g. Product Stock, Electronics, Home Appliances, Two-Wheeler..."
-                className={`w-full px-3.5 py-2.5 text-xs font-bold text-slate-800 bg-white border rounded-xl focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none transition-all shadow-xs ${fieldErrors.category ? 'border-rose-500 bg-rose-50/40' : 'border-slate-300'}`}
+                className={`w-full px-3.5 py-2.5 text-xs font-bold text-slate-800 bg-white border rounded-xl focus:border-[#0c4a6e] focus:ring-2 focus:ring-[#0c4a6e]/20 focus:outline-none transition-all shadow-xs ${fieldErrors.category ? 'border-rose-500 bg-rose-50/40' : 'border-slate-300'}`}
                 required
               />
               {fieldErrors.category ? (
@@ -423,7 +423,7 @@ export const CreateRewardView: React.FC<CreateRewardViewProps> = ({ onBack }) =>
                   setRewardTitle(e.target.value);
                 }}
                 placeholder="e.g. Brand-New Smartphone (5G Dual Camera 128GB)"
-                className={`w-full px-3.5 py-2.5 text-xs font-bold text-slate-800 bg-white border rounded-xl focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none transition-all shadow-xs ${fieldErrors.rewardTitle ? 'border-rose-500 bg-rose-50/40' : 'border-slate-300'}`}
+                className={`w-full px-3.5 py-2.5 text-xs font-bold text-slate-800 bg-white border rounded-xl focus:border-[#0c4a6e] focus:ring-2 focus:ring-[#0c4a6e]/20 focus:outline-none transition-all shadow-xs ${fieldErrors.rewardTitle ? 'border-rose-500 bg-rose-50/40' : 'border-slate-300'}`}
                 required
               />
               {fieldErrors.rewardTitle ? (
@@ -445,7 +445,7 @@ export const CreateRewardView: React.FC<CreateRewardViewProps> = ({ onBack }) =>
                 value={secondaryBonus}
                 onChange={e => setSecondaryBonus(e.target.value)}
                 placeholder="e.g. + 14-Pack Fresher Milestone Bonus or Plus Manali 2N/3D Tour"
-                className="w-full px-3.5 py-2.5 text-xs font-medium text-slate-800 bg-white border border-slate-300 rounded-xl focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none transition-all shadow-xs"
+                className="w-full px-3.5 py-2.5 text-xs font-medium text-slate-800 bg-white border border-slate-300 rounded-xl focus:border-[#0c4a6e] focus:ring-2 focus:ring-[#0c4a6e]/20 focus:outline-none transition-all shadow-xs"
               />
               <span className="text-[10px] text-slate-400 mt-0.5 block">
                 Highlighted perk box shown below the image
@@ -524,8 +524,8 @@ export const CreateRewardView: React.FC<CreateRewardViewProps> = ({ onBack }) =>
                   onDragLeave={handleDragLeave}
                   onDrop={handleDrop}
                   className={`border-2 border-dashed rounded-2xl p-7 text-center transition-all cursor-pointer ${isDragging
-                    ? 'border-[#0d9488] bg-teal-50/60'
-                    : 'border-slate-300 hover:border-teal-500 bg-slate-50/50 hover:bg-teal-50/20'
+                    ? 'border-[#0c4a6e] bg-sky-50/60'
+                    : 'border-slate-300 hover:border-sky-500 bg-slate-50/50 hover:bg-sky-50/20'
                     }`}
                   onClick={() => document.getElementById('reward-file-input')?.click()}
                 >
@@ -537,7 +537,7 @@ export const CreateRewardView: React.FC<CreateRewardViewProps> = ({ onBack }) =>
                     className="hidden"
                   />
                   <div className="flex flex-col items-center justify-center gap-2">
-                    <div className="w-12 h-12 rounded-2xl bg-teal-50 text-[#0d9488] flex items-center justify-center shadow-xs border border-teal-200">
+                    <div className="w-12 h-12 rounded-2xl bg-sky-50 text-[#0c4a6e] flex items-center justify-center shadow-xs border border-sky-200">
                       {isUploadingImage ? (
                         <Loader2 className="w-6 h-6 animate-spin" />
                       ) : (
@@ -551,7 +551,7 @@ export const CreateRewardView: React.FC<CreateRewardViewProps> = ({ onBack }) =>
                         ) : (
                           <>
                             Drag & Drop reward image here, or{' '}
-                            <span className="text-[#0d9488] underline">browse files</span>
+                            <span className="text-[#0c4a6e] underline">browse files</span>
                           </>
                         )}
                       </p>
@@ -582,7 +582,7 @@ export const CreateRewardView: React.FC<CreateRewardViewProps> = ({ onBack }) =>
               </button>
               <button
                 type="submit"
-                className="px-6 py-2.5 text-xs font-black bg-gradient-to-r from-[#04433d] to-[#0d9488] hover:from-[#032e29] hover:to-[#0f766e] text-white rounded-xl shadow-md transition-all cursor-pointer flex items-center gap-2"
+                className="px-6 py-2.5 text-xs font-black bg-gradient-to-r from-[#0c4a6e] to-[#0c4a6e] hover:from-[#0c4a6e] hover:to-[#0c4a6e] text-white rounded-xl shadow-md transition-all cursor-pointer flex items-center gap-2"
               >
                 <Check className="w-4 h-4" />
                 <span>{editingRewardId ? 'Save Changes' : 'Publish Physical Reward'}</span>
@@ -595,7 +595,7 @@ export const CreateRewardView: React.FC<CreateRewardViewProps> = ({ onBack }) =>
         <div className="lg:col-span-5 space-y-4">
           <div className="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-4 flex items-center justify-between">
             <h3 className="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-2">
-              <Sparkles className="w-4 h-4 text-[#0d9488]" />
+              <Sparkles className="w-4 h-4 text-[#0c4a6e]" />
               Live Website Reward Card Preview
             </h3>
             <span className="text-[10px] font-mono text-slate-400">
@@ -604,7 +604,7 @@ export const CreateRewardView: React.FC<CreateRewardViewProps> = ({ onBack }) =>
           </div>
 
           {/* Exact Replica of Website Fast-Track Card */}
-          <div className="bg-white rounded-3xl border border-[#14b8a6] ring-1 ring-[#14b8a6]/20 transition-all flex flex-col justify-between overflow-hidden shadow-md max-w-sm mx-auto">
+          <div className="bg-white rounded-3xl border border-[#0c4a6e] ring-1 ring-[#0c4a6e]/20 transition-all flex flex-col justify-between overflow-hidden shadow-md max-w-sm mx-auto">
             {/* Top Card Image & Category Header */}
             <div className="relative h-48 bg-slate-900 overflow-hidden group">
               {image ? (
@@ -615,7 +615,7 @@ export const CreateRewardView: React.FC<CreateRewardViewProps> = ({ onBack }) =>
                 />
               ) : (
                 <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-slate-800 to-slate-900 text-slate-400 p-4 text-center">
-                  <Gift className="w-10 h-10 text-teal-400/60 mb-2" />
+                  <Gift className="w-10 h-10 text-sky-400/60 mb-2" />
                   <span className="text-[11px] font-semibold text-slate-300">No Image Uploaded</span>
                   <span className="text-[9px] text-slate-500 mt-0.5">Drop an image on the left to preview</span>
                 </div>
@@ -631,7 +631,7 @@ export const CreateRewardView: React.FC<CreateRewardViewProps> = ({ onBack }) =>
 
               {/* Bottom Tag */}
               <div className="absolute bottom-3 left-3 right-3">
-                <span className="text-[10px] font-bold text-teal-300 block uppercase tracking-wider">
+                <span className="text-[10px] font-bold text-sky-300 block uppercase tracking-wider">
                   {previewCategory}
                 </span>
                 <h4 className="text-sm font-extrabold text-white leading-tight line-clamp-1">
@@ -645,7 +645,7 @@ export const CreateRewardView: React.FC<CreateRewardViewProps> = ({ onBack }) =>
               <div className="space-y-3">
                 {/* Secondary Bonus */}
                 {previewSecondary ? (
-                  <p className="text-xs text-[#0d9488] font-bold bg-teal-50/70 p-2 rounded-xl border border-teal-100 line-clamp-2">
+                  <p className="text-xs text-[#0c4a6e] font-bold bg-sky-50/70 p-2 rounded-xl border border-sky-100 line-clamp-2">
                     {previewSecondary}
                   </p>
                 ) : (
@@ -657,7 +657,7 @@ export const CreateRewardView: React.FC<CreateRewardViewProps> = ({ onBack }) =>
                 {/* Dispatch & Delivery Pill */}
                 <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-[11px] space-y-1">
                   <div className="flex items-center gap-1.5 text-slate-700 font-extrabold">
-                    <Truck className="w-3.5 h-3.5 text-[#0d9488]" />
+                    <Truck className="w-3.5 h-3.5 text-[#0c4a6e]" />
                     <span>DTDC Surface Express</span>
                   </div>
                   <p className="text-[10px] text-slate-500 font-mono">
@@ -670,7 +670,7 @@ export const CreateRewardView: React.FC<CreateRewardViewProps> = ({ onBack }) =>
               <div className="pt-2 border-t border-slate-100">
                 <button
                   type="button"
-                  className="w-full py-2 rounded-xl text-xs font-bold text-center bg-teal-50 text-[#0d9488] border border-teal-200 cursor-default"
+                  className="w-full py-2 rounded-xl text-xs font-bold text-center bg-sky-50 text-[#0c4a6e] border border-sky-200 cursor-default"
                 >
                   Qualification in Progress
                 </button>

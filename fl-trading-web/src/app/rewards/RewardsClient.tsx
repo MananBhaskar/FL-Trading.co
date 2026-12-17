@@ -74,9 +74,9 @@ export default function RewardsPage() {
       {/* ========================================================= */}
       {/* 1. RANKS OVERVIEW                                         */}
       {/* ========================================================= */}
-      <section className="relative overflow-hidden bg-gradient-to-b from-[#011a18] via-[#04332e] to-[#011614] text-white pt-10 sm:pt-14 lg:pt-16 pb-14 sm:pb-20 border-b border-[#14b8a6]/30 shadow-2xl">
+      <section className="relative overflow-hidden bg-gradient-to-b from-[#082f49] via-[#0c4a6e] to-[#075985] text-white pt-10 sm:pt-14 lg:pt-16 pb-14 sm:pb-20 border-b border-[#0c4a6e]/30 shadow-2xl">
         {/* Ambient Glows */}
-        <div className="absolute top-0 left-1/4 w-96 h-96 bg-[#14b8a6]/20 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute top-0 left-1/4 w-96 h-96 bg-[#0c4a6e]/20 rounded-full blur-3xl pointer-events-none" />
         <div className="absolute bottom-0 right-10 w-96 h-96 bg-[#1e1b4b]/40 rounded-full blur-3xl pointer-events-none" />
 
         <div className="w-full max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-12 2xl:px-16 relative z-10">
@@ -85,43 +85,43 @@ export default function RewardsPage() {
             {/* Left Column: Heading & Introduction */}
             <div className="lg:col-span-6 space-y-6 text-center lg:text-left">
 
-              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-teal-500/15 border border-teal-400/30 text-[#2dd4bf] text-xs font-bold uppercase tracking-wider shadow-sm mb-2 sm:mb-3">
+              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-sky-500/15 border border-sky-400/30 text-[#38bdf8] text-xs font-bold uppercase tracking-wider shadow-sm mb-2 sm:mb-3">
                 <Award className="w-3.5 h-3.5" />
                 <span>8 Simple Levels to Grow</span>
               </div>
 
               <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black text-white tracking-tight leading-[1.12]">
                 Ranks &amp;{' '}
-                <span className="bg-gradient-to-r from-[#2dd4bf] via-[#5eead4] to-[#fef08a] bg-clip-text text-transparent">
+                <span className="bg-gradient-to-r from-[#38bdf8] via-[#7dd3fc] to-[#fef08a] bg-clip-text text-transparent">
                   Rewards
                 </span>
               </h1>
 
-              <p className="text-sm sm:text-base lg:text-lg text-teal-100/90 leading-relaxed max-w-2xl mx-auto lg:mx-0">
+              <p className="text-sm sm:text-base lg:text-lg text-sky-100/90 leading-relaxed max-w-2xl mx-auto lg:mx-0">
                 Grow through <strong>8 simple levels</strong>—from Star to King—and earn level income, cash bonuses, cars, and free trips in India and abroad.
               </p>
 
               {/* 4 Pillars Summary */}
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-1 text-xs">
-                <div className="bg-[#02211e]/90 p-3 rounded-xl border border-[#14b8a6]/30 text-teal-100">
-                  <span className="text-[10px] text-teal-300 font-bold block uppercase tracking-wider">Total Levels</span>
+                <div className="bg-[#082f49]/90 p-3 rounded-xl border border-[#0c4a6e]/30 text-sky-100">
+                  <span className="text-[10px] text-sky-300 font-bold block uppercase tracking-wider">Total Levels</span>
                   <span className="text-sm font-black text-white block mt-0.5">8 Levels</span>
-                  <span className="text-[10px] text-teal-300">Star to King</span>
+                  <span className="text-[10px] text-sky-300">Star to King</span>
                 </div>
-                <div className="bg-[#02211e]/90 p-3 rounded-xl border border-[#14b8a6]/30 text-teal-100">
-                  <span className="text-[10px] text-teal-300 font-bold block uppercase tracking-wider">How It Works</span>
+                <div className="bg-[#082f49]/90 p-3 rounded-xl border border-[#0c4a6e]/30 text-sky-100">
+                  <span className="text-[10px] text-sky-300 font-bold block uppercase tracking-wider">How It Works</span>
                   <span className="text-sm font-black text-white block mt-0.5">Team of 5</span>
                   <span className="text-[10px] text-emerald-400">Each member brings 5</span>
                 </div>
-                <div className="bg-[#02211e]/90 p-3 rounded-xl border border-[#14b8a6]/30 text-teal-100">
-                  <span className="text-[10px] text-teal-300 font-bold block uppercase tracking-wider">Free Trips</span>
+                <div className="bg-[#082f49]/90 p-3 rounded-xl border border-[#0c4a6e]/30 text-sky-100">
+                  <span className="text-[10px] text-sky-300 font-bold block uppercase tracking-wider">Free Trips</span>
                   <span className="text-sm font-black text-white block mt-0.5">Never Expire</span>
                   <span className="text-[10px] text-amber-300">Use Anytime</span>
                 </div>
-                <div className="bg-[#02211e]/90 p-3 rounded-xl border border-[#14b8a6]/30 text-teal-100">
-                  <span className="text-[10px] text-teal-300 font-bold block uppercase tracking-wider">Top Cash Bonus</span>
+                <div className="bg-[#082f49]/90 p-3 rounded-xl border border-[#0c4a6e]/30 text-sky-100">
+                  <span className="text-[10px] text-sky-300 font-bold block uppercase tracking-wider">Top Cash Bonus</span>
                   <span className="text-sm font-black text-white block mt-0.5">₹2 Crore</span>
-                  <span className="text-[10px] text-teal-300">At King Level</span>
+                  <span className="text-[10px] text-sky-300">At King Level</span>
                 </div>
               </div>
 
@@ -129,20 +129,20 @@ export default function RewardsPage() {
 
             {/* Right Column: Featured Milestone Snapshot Card */}
             <div className="lg:col-span-6 flex justify-center">
-              <div className="w-full max-w-2xl bg-gradient-to-b from-[#032f29]/95 via-[#022420]/90 to-[#011a18]/95 border border-[#2dd4bf]/40 rounded-2xl p-5 sm:p-6 shadow-2xl relative overflow-hidden backdrop-blur-xl space-y-4">
+              <div className="w-full max-w-2xl bg-gradient-to-b from-[#082f49]/95 via-[#082f49]/90 to-[#0c4a6e]/95 border border-[#38bdf8]/40 rounded-2xl p-5 sm:p-6 shadow-2xl relative overflow-hidden backdrop-blur-xl space-y-4">
 
-                <div className="flex items-center justify-between pb-3 border-b border-teal-500/20">
+                <div className="flex items-center justify-between pb-3 border-b border-sky-500/20">
                   <span className="text-xs font-black uppercase tracking-wider text-amber-400 flex items-center gap-1.5">
                     <Trophy className="w-4 h-4" /> Top Rank Reward
                   </span>
-                  <span className="text-[10px] font-mono font-bold bg-[#04433d] text-[#5eead4] px-2 py-0.5 rounded-full border border-[#14b8a6]/40">
+                  <span className="text-[10px] font-mono font-bold bg-[#0c4a6e] text-[#7dd3fc] px-2 py-0.5 rounded-full border border-[#0c4a6e]/40">
                     Level 8
                   </span>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 items-stretch">
-                  <div className="bg-[#021f1c] p-3.5 rounded-xl border border-teal-500/20 text-xs text-teal-100/90 space-y-2.5 flex flex-col justify-between">
-                  <div className="w-full h-32 rounded-lg overflow-hidden border border-teal-500/20">
+                  <div className="bg-[#082f49] p-3.5 rounded-xl border border-sky-500/20 text-xs text-sky-100/90 space-y-2.5 flex flex-col justify-between">
+                  <div className="w-full h-32 rounded-lg overflow-hidden border border-sky-500/20">
                     <img
                       src="https://images.unsplash.com/photo-1555215695-3004980ad54e?auto=format&fit=crop&w=900&q=80"
                       alt="BMW Luxury Sedan Car"
@@ -152,24 +152,24 @@ export default function RewardsPage() {
                   <div className="space-y-1">
                     <span className="text-[10px] font-bold text-amber-400 uppercase tracking-wider block">Top Level Rewards</span>
                     <p className="font-semibold text-white">BMW Luxury Sedan Car + 30-Day Grand Europe Tour</p>
-                    <p className="text-[11px] text-teal-300/70">100% paid by the company. Never expires.</p>
+                    <p className="text-[11px] text-sky-300/70">100% paid by the company. Never expires.</p>
                   </div>
                 </div>
 
-                  <div className="p-5 rounded-xl bg-[#02211e]/90 border border-teal-500/30 text-center space-y-2 flex flex-col justify-between">
+                  <div className="p-5 rounded-xl bg-[#082f49]/90 border border-sky-500/30 text-center space-y-2 flex flex-col justify-between">
                   <div className="w-12 h-12 rounded-full bg-gradient-to-r from-amber-500 via-rose-500 to-purple-600 text-white flex items-center justify-center mx-auto shadow-md">
                     <Trophy className="w-6 h-6" />
                   </div>
                   <h3 className="text-2xl font-black text-white">King Leader</h3>
-                  <p className="text-xs text-teal-200/80">How to reach: Help 5 team members reach Crown</p>
+                  <p className="text-xs text-sky-200/80">How to reach: Help 5 team members reach Crown</p>
 
-                  <div className="pt-2 border-t border-teal-500/20 grid grid-cols-2 gap-2 text-left text-xs">
+                  <div className="pt-2 border-t border-sky-500/20 grid grid-cols-2 gap-2 text-left text-xs">
                     <div>
-                      <span className="text-teal-300 block text-[10px]">Level Income:</span>
+                      <span className="text-sky-300 block text-[10px]">Level Income:</span>
                       <strong className="text-white">₹{kingRank.generationIncome.toLocaleString('en-IN')}</strong>
                     </div>
                     <div>
-                      <span className="text-teal-300 block text-[10px]">Cash Bonus:</span>
+                      <span className="text-sky-300 block text-[10px]">Cash Bonus:</span>
                       <strong className="text-amber-400">₹2 Crore</strong>
                     </div>
                   </div>
@@ -189,7 +189,7 @@ export default function RewardsPage() {
       <section id="special-rewards" className="w-full max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-12 2xl:px-16 space-y-8 scroll-mt-24">
 
         <div className="text-center max-w-3xl mx-auto space-y-2">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-teal-50 border border-teal-200 text-[#0d9488] text-xs font-bold uppercase tracking-wider mb-2.5 sm:mb-3.5">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-sky-50 border border-sky-200 text-[#0c4a6e] text-xs font-bold uppercase tracking-wider mb-2.5 sm:mb-3.5">
             <Flame className="w-3.5 h-3.5" />
             <span>Extra Rewards</span>
           </div>
@@ -206,7 +206,7 @@ export default function RewardsPage() {
           <div className="bg-white rounded-3xl p-6 sm:p-10 border border-slate-200 shadow-sm space-y-6">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 pb-4 border-b border-slate-100">
               <div className="space-y-1">
-                <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0d9488] uppercase tracking-wider mb-1">
+                <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0c4a6e] uppercase tracking-wider mb-1">
                   <Gift className="w-3.5 h-3.5" />
                   <span>Monthly Rewards</span>
                 </span>
@@ -217,7 +217,7 @@ export default function RewardsPage() {
                   Reach each rank on time to win home appliances, smartphones, scooters, and cars.
                 </p>
               </div>
-              <span className="text-xs font-bold text-[#0d9488] bg-teal-50 px-3 py-1.5 rounded-xl border border-teal-200 self-start sm:self-auto shrink-0">
+              <span className="text-xs font-bold text-[#0c4a6e] bg-sky-50 px-3 py-1.5 rounded-xl border border-sky-200 self-start sm:self-auto shrink-0">
                 {fastTrackRewards.length} Rewards
               </span>
             </div>
@@ -254,7 +254,7 @@ export default function RewardsPage() {
                 return (
                   <div
                     key={item.id || idx}
-                    className="bg-gradient-to-b from-white to-teal-50/25 rounded-3xl border border-slate-200 hover:border-teal-400 hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between overflow-hidden shadow-sm hover:shadow-xl hover:shadow-teal-900/10 group"
+                    className="bg-gradient-to-b from-white to-sky-50/25 rounded-3xl border border-slate-200 hover:border-sky-400 hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between overflow-hidden shadow-sm hover:shadow-xl hover:shadow-sky-900/10 group"
                   >
                     {/* Top Card Image & Category Header */}
                     <div className="relative h-52 bg-slate-100 overflow-hidden group">
@@ -275,7 +275,7 @@ export default function RewardsPage() {
                       />
                       {/* Top Badges */}
                       <div className="absolute top-3 left-3">
-                        <span className="px-2.5 py-1 rounded-full bg-[#04433d]/90 backdrop-blur-md text-[#2dd4bf] font-extrabold text-[10px] tracking-wider uppercase border border-[#2dd4bf]/40 shadow-sm">
+                        <span className="px-2.5 py-1 rounded-full bg-[#0c4a6e]/90 backdrop-blur-md text-[#38bdf8] font-extrabold text-[10px] tracking-wider uppercase border border-[#38bdf8]/40 shadow-sm">
                           {item.month}
                         </span>
                       </div>
@@ -285,19 +285,19 @@ export default function RewardsPage() {
                     {/* Card Body */}
                     <div className="p-4 sm:p-5 space-y-3 flex-1 flex flex-col justify-between">
                       <div className="space-y-1.5">
-                        <span className="inline-block px-2.5 py-0.5 rounded-full bg-teal-50 text-[#0d9488] border border-teal-200/70 text-[10px] font-extrabold uppercase tracking-wider">
+                        <span className="inline-block px-2.5 py-0.5 rounded-full bg-sky-50 text-[#0c4a6e] border border-sky-200/70 text-[10px] font-extrabold uppercase tracking-wider">
                           {item.category}
                         </span>
-                        <h4 className="text-sm font-extrabold text-slate-900 leading-snug line-clamp-2 group-hover:text-[#04433d] transition-colors">
+                        <h4 className="text-sm font-extrabold text-slate-900 leading-snug line-clamp-2 group-hover:text-white transition-colors">
                           {item.reward}
                         </h4>
                       </div>
                       <div className="space-y-3 pt-2 border-t border-slate-100">
                         {/* Rank Requirement & Policy */}
-                        <div className="bg-gradient-to-r from-teal-50/80 to-slate-50 rounded-2xl p-3 border border-teal-100/80 space-y-1.5">
+                        <div className="bg-gradient-to-r from-sky-50/80 to-slate-50 rounded-2xl p-3 border border-sky-100/80 space-y-1.5">
                           <div className="flex items-center gap-2 text-xs">
                             <span className="text-slate-500 font-bold">Rank Needed:</span>
-                            <span className="font-extrabold text-[#0d9488] bg-teal-50 px-2.5 py-0.5 rounded-xl border border-teal-200/80">
+                            <span className="font-extrabold text-[#0c4a6e] bg-sky-50 px-2.5 py-0.5 rounded-xl border border-sky-200/80">
                               {requiredRankLabel}
                             </span>
                           </div>
@@ -323,7 +323,7 @@ export default function RewardsPage() {
           <div className="bg-white rounded-3xl p-6 sm:p-10 border border-slate-200 shadow-sm space-y-6">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 pb-4 border-b border-slate-100">
               <div className="space-y-1">
-                <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0d9488] uppercase tracking-wider mb-1">
+                <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0c4a6e] uppercase tracking-wider mb-1">
                   <Compass className="w-3.5 h-3.5" />
                   <span>Free Trips</span>
                 </span>
@@ -334,7 +334,7 @@ export default function RewardsPage() {
                   Unlock company-paid trips as you move up—once unlocked, you can take them anytime.
                 </p>
               </div>
-              <span className="text-xs font-bold text-[#0d9488] bg-teal-50 px-3 py-1.5 rounded-xl border border-teal-200 self-start sm:self-auto shrink-0">
+              <span className="text-xs font-bold text-[#0c4a6e] bg-sky-50 px-3 py-1.5 rounded-xl border border-sky-200 self-start sm:self-auto shrink-0">
                 100% Paid by Company
               </span>
             </div>
@@ -368,7 +368,7 @@ export default function RewardsPage() {
               {toursList.map((tour, idx) => (
                 <div
                   key={tour.id || idx}
-                  className="group/card bg-gradient-to-b from-white to-teal-50/25 rounded-3xl border border-slate-200 hover:border-teal-400 shadow-sm hover:-translate-y-1.5 hover:shadow-xl hover:shadow-teal-900/10 transition-all duration-300 flex flex-col justify-between overflow-hidden"
+                  className="group/card bg-gradient-to-b from-white to-sky-50/25 rounded-3xl border border-slate-200 hover:border-sky-400 shadow-sm hover:-translate-y-1.5 hover:shadow-xl hover:shadow-sky-900/10 transition-all duration-300 flex flex-col justify-between overflow-hidden"
                 >
                   {/* Tour Image Banner */}
                   <div className="relative h-64 bg-slate-900 overflow-hidden">
@@ -388,8 +388,8 @@ export default function RewardsPage() {
                         <Trophy className="w-3 h-3 text-amber-300" />
                         <span>{tour.rank}</span>
                       </span>
-                      <span className="px-3 py-1.5 rounded-full bg-gradient-to-r from-[#0d9488] to-teal-500 text-white font-extrabold text-xs shadow-md shadow-teal-950/30 flex items-center gap-1.5">
-                        <Clock className="w-3 h-3 text-teal-100" />
+                      <span className="px-3 py-1.5 rounded-full bg-gradient-to-r from-[#0c4a6e] to-sky-500 text-white font-extrabold text-xs shadow-md shadow-sky-950/30 flex items-center gap-1.5">
+                        <Clock className="w-3 h-3 text-sky-100" />
                         <span>{tour.duration}</span>
                       </span>
                     </div>
@@ -400,25 +400,25 @@ export default function RewardsPage() {
                   <div className="p-5 sm:p-6 space-y-4 flex-1 flex flex-col justify-between">
                     <div className="space-y-4">
                       <div className="space-y-1.5">
-                        <h4 className="text-xl font-black text-slate-900 leading-tight tracking-tight group-hover/card:text-[#04433d] transition-colors">
+                        <h4 className="text-xl font-black text-slate-900 leading-tight tracking-tight group-hover/card:text-[#0c4a6e] transition-colors">
                           {tour.destination}
                         </h4>
                         <p className="text-xs text-slate-600 leading-relaxed line-clamp-2 flex items-start gap-1.5">
-                          <Plane className="w-3.5 h-3.5 text-[#0d9488] shrink-0 mt-0.5" />
+                          <Plane className="w-3.5 h-3.5 text-[#0c4a6e] shrink-0 mt-0.5" />
                           <span>{tour.type}</span>
                         </p>
                       </div>
                       {/* Criteria Badge - Rank Based */}
-                      <div className="p-3.5 bg-gradient-to-r from-teal-50 via-emerald-50/60 to-teal-50 rounded-2xl border border-teal-200/80 flex items-center justify-between gap-2">
+                      <div className="p-3.5 bg-gradient-to-r from-sky-50 via-emerald-50/60 to-sky-50 rounded-2xl border border-sky-200/80 flex items-center justify-between gap-2">
                         <div className="flex items-center gap-2">
-                          <div className="w-7 h-7 rounded-xl bg-white border border-teal-200/80 flex items-center justify-center shadow-2xs">
-                            <Award className="w-4 h-4 text-[#0d9488]" />
+                          <div className="w-7 h-7 rounded-xl bg-white border border-sky-200/80 flex items-center justify-center shadow-2xs">
+                            <Award className="w-4 h-4 text-[#0c4a6e]" />
                           </div>
                           <span className="font-bold text-slate-600 text-[11px] uppercase tracking-wide">
                             Rank Needed
                           </span>
                         </div>
-                        <span className="font-black text-[#0d9488] text-sm text-right">
+                        <span className="font-black text-[#0c4a6e] text-sm text-right">
                           {tour.rank}
                         </span>
                       </div>
@@ -431,8 +431,8 @@ export default function RewardsPage() {
                         <ul className="space-y-2">
                           {(Array.isArray(tour.highlights) ? tour.highlights : []).map((h, hIdx) => (
                             <li key={hIdx} className="text-xs font-medium text-slate-700 flex items-start gap-2.5">
-                              <span className="w-4 h-4 rounded-full bg-teal-50 border border-teal-200 flex items-center justify-center shrink-0 mt-0.5">
-                                <Check className="w-2.5 h-2.5 text-[#0d9488]" />
+                              <span className="w-4 h-4 rounded-full bg-sky-50 border border-sky-200 flex items-center justify-center shrink-0 mt-0.5">
+                                <Check className="w-2.5 h-2.5 text-[#0c4a6e]" />
                               </span>
                               <span>{h}</span>
                             </li>

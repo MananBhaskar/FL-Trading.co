@@ -451,19 +451,19 @@ export const RegisterAssociateModal: React.FC<{ isOpen: boolean; onClose: () => 
         className={`w-full flex flex-col overflow-hidden ${
           asPage
             ? 'neu-card bg-white rounded-2xl border border-slate-200/90 shadow-sm'
-            : 'bg-gradient-to-br from-[#022420] via-[#04433d] to-[#022e28] rounded-3xl shadow-2xl border border-[#14b8a6]/30 max-w-5xl max-h-[92vh] animate-in fade-in-50 zoom-in-95'
+            : 'bg-gradient-to-br from-[#082f49] via-[#0c4a6e] to-[#082f49] rounded-3xl shadow-2xl border border-[#0c4a6e]/30 max-w-5xl max-h-[92vh] animate-in fade-in-50 zoom-in-95'
         }`}
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
         {asPage ? (
-          <div className="shrink-0 px-5 sm:px-7 py-4 bg-gradient-to-r from-[#022420] via-[#04433d] to-[#022e28] text-white flex flex-wrap items-center justify-between gap-3">
+          <div className="shrink-0 px-5 sm:px-7 py-4 bg-gradient-to-r from-[#082f49] via-[#0c4a6e] to-[#082f49] text-white flex flex-wrap items-center justify-between gap-3">
             <div>
               <h3 className="font-black text-white text-base sm:text-lg tracking-tight">
                 {tr('Associate Portal')}{' '}
-                <span className="text-[#2dd4bf]">{tr('Registration')}</span>
+                <span className="text-[#38bdf8]">{tr('Registration')}</span>
               </h3>
-              <p className="text-[11px] text-teal-100/80 font-medium">
+              <p className="text-[11px] text-sky-100/80 font-medium">
                 SS HEALTHCARE • SKYFEE™
               </p>
             </div>
@@ -473,17 +473,17 @@ export const RegisterAssociateModal: React.FC<{ isOpen: boolean; onClose: () => 
             <button
               type="button"
               onClick={() => !isSubmitting && onClose()}
-              className="absolute right-4 top-4 p-2 text-teal-200/80 hover:text-white hover:bg-white/10 rounded-xl cursor-pointer transition-colors"
+              className="absolute right-4 top-4 p-2 text-sky-200/80 hover:text-white hover:bg-white/10 rounded-xl cursor-pointer transition-colors"
               aria-label="Close modal"
             >
               <X className="w-5 h-5" />
             </button>
-            <span className="inline-block px-3 py-1 rounded-full bg-white/10 border border-[#2dd4bf]/30 text-[10px] font-extrabold tracking-widest uppercase text-teal-200 mb-1.5">
+            <span className="inline-block px-3 py-1 rounded-full bg-white/10 border border-[#38bdf8]/30 text-[10px] font-extrabold tracking-widest uppercase text-sky-200 mb-1.5">
               SS HEALTHCARE • SKYFEE™
             </span>
             <h3 className="font-black text-white text-xl sm:text-2xl tracking-tight">
               {tr('Associate Portal')}{' '}
-              <span className="text-[#2dd4bf]">{tr('Registration')}</span>
+              <span className="text-[#38bdf8]">{tr('Registration')}</span>
             </h3>
           </div>
         )}
@@ -496,7 +496,7 @@ export const RegisterAssociateModal: React.FC<{ isOpen: boolean; onClose: () => 
           className={
             asPage
               ? 'bg-white p-6 sm:p-8 space-y-7 flex-1'
-              : 'mx-3 sm:mx-6 mb-5 bg-white rounded-2xl sm:rounded-3xl border-t-4 border-[#0d9488] shadow-xl p-6 sm:p-8 space-y-7 flex-1 overflow-y-auto'
+              : 'mx-3 sm:mx-6 mb-5 bg-white rounded-2xl sm:rounded-3xl border-t-4 border-[#0c4a6e] shadow-xl p-6 sm:p-8 space-y-7 flex-1 overflow-y-auto'
           }
         >
           {formError && (
@@ -514,7 +514,7 @@ export const RegisterAssociateModal: React.FC<{ isOpen: boolean; onClose: () => 
             <div className="space-y-3.5">
               <div className="flex items-center justify-between gap-2 flex-wrap">
                 <div className="flex items-center gap-2">
-                  <span className="w-5 h-5 rounded-full bg-[#04433d] text-white text-[11px] font-black flex items-center justify-center shrink-0">
+                  <span className="w-5 h-5 rounded-full bg-[#0c4a6e] text-white text-[11px] font-black flex items-center justify-center shrink-0">
                     1
                   </span>
                   <span className="text-xs font-extrabold text-slate-900 uppercase tracking-wider">
@@ -537,7 +537,7 @@ export const RegisterAssociateModal: React.FC<{ isOpen: boolean; onClose: () => 
                       setFormData({ ...formData, sponsorId: e.target.value.toUpperCase() });
                     }}
                     placeholder={tr('e.g. SSH-10001')}
-                    className={`w-full px-3.5 py-2.5 text-xs font-mono bg-white border rounded-xl focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none uppercase ${fieldErrors.sponsorId ? 'border-rose-500 bg-rose-50/40' : 'border-slate-300'
+                    className={`w-full px-3.5 py-2.5 text-xs font-mono bg-white border rounded-xl focus:border-[#0c4a6e] focus:ring-2 focus:ring-[#0c4a6e]/20 focus:outline-none uppercase ${fieldErrors.sponsorId ? 'border-rose-500 bg-rose-50/40' : 'border-slate-300'
                       }`}
                   />
                   {fieldErrors.sponsorId && (
@@ -562,7 +562,7 @@ export const RegisterAssociateModal: React.FC<{ isOpen: boolean; onClose: () => 
             {/* 3. ACCOUNT SECURITY (CREATE PASSWORD) */}
             <div className="space-y-3.5">
               <div className="flex items-center gap-2">
-                <span className="w-5 h-5 rounded-full bg-[#04433d] text-white text-[11px] font-black flex items-center justify-center shrink-0">
+                <span className="w-5 h-5 rounded-full bg-[#0c4a6e] text-white text-[11px] font-black flex items-center justify-center shrink-0">
                   3
                 </span>
                 <span className="text-xs font-extrabold text-slate-900 uppercase tracking-wider">
@@ -583,7 +583,7 @@ export const RegisterAssociateModal: React.FC<{ isOpen: boolean; onClose: () => 
                         setFormData({ ...formData, password: e.target.value });
                       }}
                       placeholder={tr('Minimum 6 characters')}
-                      className={`w-full pl-8 pr-9 py-2.5 text-xs bg-white border rounded-xl focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none ${fieldErrors.password ? 'border-rose-500 bg-rose-50/40' : 'border-slate-300'
+                      className={`w-full pl-8 pr-9 py-2.5 text-xs bg-white border rounded-xl focus:border-[#0c4a6e] focus:ring-2 focus:ring-[#0c4a6e]/20 focus:outline-none ${fieldErrors.password ? 'border-rose-500 bg-rose-50/40' : 'border-slate-300'
                         }`}
                       required
                     />
@@ -613,7 +613,7 @@ export const RegisterAssociateModal: React.FC<{ isOpen: boolean; onClose: () => 
                         setFormData({ ...formData, confirmPassword: e.target.value });
                       }}
                       placeholder={tr('Re-enter your password')}
-                      className={`w-full pl-8 pr-9 py-2.5 text-xs bg-white border rounded-xl focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none ${fieldErrors.confirmPassword ? 'border-rose-500 bg-rose-50/40' : 'border-slate-300'
+                      className={`w-full pl-8 pr-9 py-2.5 text-xs bg-white border rounded-xl focus:border-[#0c4a6e] focus:ring-2 focus:ring-[#0c4a6e]/20 focus:outline-none ${fieldErrors.confirmPassword ? 'border-rose-500 bg-rose-50/40' : 'border-slate-300'
                         }`}
                       required
                     />
@@ -639,7 +639,7 @@ export const RegisterAssociateModal: React.FC<{ isOpen: boolean; onClose: () => 
             {/* 4. PAN CARD DETAILS */}
             <div className="space-y-3.5">
               <div className="flex items-center gap-2">
-                <span className="w-5 h-5 rounded-full bg-[#04433d] text-white text-[11px] font-black flex items-center justify-center shrink-0">
+                <span className="w-5 h-5 rounded-full bg-[#0c4a6e] text-white text-[11px] font-black flex items-center justify-center shrink-0">
                   4
                 </span>
                 <span className="text-xs font-extrabold text-slate-900 uppercase tracking-wider">
@@ -650,7 +650,7 @@ export const RegisterAssociateModal: React.FC<{ isOpen: boolean; onClose: () => 
               <div className="p-4 sm:p-5 bg-slate-50/70 rounded-2xl border border-slate-200/80">
                 <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3">
                   <label className="text-xs font-bold text-slate-700 flex items-center gap-1.5 whitespace-nowrap">
-                    <CreditCard className="w-4 h-4 text-[#0d9488]" />
+                    <CreditCard className="w-4 h-4 text-[#0c4a6e]" />
                     <span>{tr('PAN Card Number *')}</span>
                   </label>
                   <input
@@ -662,7 +662,7 @@ export const RegisterAssociateModal: React.FC<{ isOpen: boolean; onClose: () => 
                       setFormData({ ...formData, pan: e.target.value.toUpperCase() });
                     }}
                     placeholder={tr('E.G. ABCDE1234F')}
-                    className={`flex-1 px-3.5 py-2.5 text-xs font-mono bg-white border rounded-xl focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none uppercase ${fieldErrors.pan ? 'border-rose-500 bg-rose-50/40' : 'border-slate-300'
+                    className={`flex-1 px-3.5 py-2.5 text-xs font-mono bg-white border rounded-xl focus:border-[#0c4a6e] focus:ring-2 focus:ring-[#0c4a6e]/20 focus:outline-none uppercase ${fieldErrors.pan ? 'border-rose-500 bg-rose-50/40' : 'border-slate-300'
                       }`}
                     required
                   />
@@ -683,7 +683,7 @@ export const RegisterAssociateModal: React.FC<{ isOpen: boolean; onClose: () => 
             {/* 2. FRESHER PERSONAL DETAILS */}
             <div className="space-y-3.5">
               <div className="flex items-center gap-2">
-                <span className="w-5 h-5 rounded-full bg-[#04433d] text-white text-[11px] font-black flex items-center justify-center shrink-0">
+                <span className="w-5 h-5 rounded-full bg-[#0c4a6e] text-white text-[11px] font-black flex items-center justify-center shrink-0">
                   2
                 </span>
                 <span className="text-xs font-extrabold text-slate-900 uppercase tracking-wider">
@@ -704,7 +704,7 @@ export const RegisterAssociateModal: React.FC<{ isOpen: boolean; onClose: () => 
                         setFormData({ ...formData, name: e.target.value });
                       }}
                       placeholder={tr('e.g. Ananya Sen')}
-                      className={`w-full pl-8 pr-3 py-2.5 text-xs bg-white border rounded-xl focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none ${fieldErrors.name ? 'border-rose-500 bg-rose-50/40' : 'border-slate-300'
+                      className={`w-full pl-8 pr-3 py-2.5 text-xs bg-white border rounded-xl focus:border-[#0c4a6e] focus:ring-2 focus:ring-[#0c4a6e]/20 focus:outline-none ${fieldErrors.name ? 'border-rose-500 bg-rose-50/40' : 'border-slate-300'
                         }`}
                       required
                     />
@@ -726,7 +726,7 @@ export const RegisterAssociateModal: React.FC<{ isOpen: boolean; onClose: () => 
                         setFormData({ ...formData, phone: e.target.value });
                       }}
                       placeholder={tr('e.g. 9876543210')}
-                      className={`w-full pl-8 pr-3 py-2.5 text-xs bg-white border rounded-xl focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none ${fieldErrors.phone ? 'border-rose-500 bg-rose-50/40' : 'border-slate-300'
+                      className={`w-full pl-8 pr-3 py-2.5 text-xs bg-white border rounded-xl focus:border-[#0c4a6e] focus:ring-2 focus:ring-[#0c4a6e]/20 focus:outline-none ${fieldErrors.phone ? 'border-rose-500 bg-rose-50/40' : 'border-slate-300'
                         }`}
                       required
                     />
@@ -747,7 +747,7 @@ export const RegisterAssociateModal: React.FC<{ isOpen: boolean; onClose: () => 
                         setFormData({ ...formData, email: e.target.value });
                       }}
                       placeholder={tr('associate@example.com')}
-                      className={`w-full pl-8 pr-3 py-2.5 text-xs bg-white border rounded-xl focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none ${fieldErrors.email ? 'border-rose-500 bg-rose-50/40' : 'border-slate-300'
+                      className={`w-full pl-8 pr-3 py-2.5 text-xs bg-white border rounded-xl focus:border-[#0c4a6e] focus:ring-2 focus:ring-[#0c4a6e]/20 focus:outline-none ${fieldErrors.email ? 'border-rose-500 bg-rose-50/40' : 'border-slate-300'
                         }`}
                       required
                     />
@@ -776,7 +776,7 @@ export const RegisterAssociateModal: React.FC<{ isOpen: boolean; onClose: () => 
                     value={formData.city}
                     onChange={e => setFormData({ ...formData, city: e.target.value })}
                     placeholder={tr('e.g. Pune, Jaipur, Lucknow')}
-                    className="w-full px-3.5 py-2.5 text-xs bg-white border border-slate-300 rounded-xl focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none"
+                    className="w-full px-3.5 py-2.5 text-xs bg-white border border-slate-300 rounded-xl focus:border-[#0c4a6e] focus:ring-2 focus:ring-[#0c4a6e]/20 focus:outline-none"
                   />
                 </div>
                 <div>
@@ -786,7 +786,7 @@ export const RegisterAssociateModal: React.FC<{ isOpen: boolean; onClose: () => 
                     value={formData.state}
                     onChange={e => setFormData({ ...formData, state: e.target.value })}
                     placeholder={tr('Delhi NCR')}
-                    className="w-full px-3.5 py-2.5 text-xs bg-white border border-slate-300 rounded-xl focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none"
+                    className="w-full px-3.5 py-2.5 text-xs bg-white border border-slate-300 rounded-xl focus:border-[#0c4a6e] focus:ring-2 focus:ring-[#0c4a6e]/20 focus:outline-none"
                   />
                 </div>
               </div>
@@ -796,7 +796,7 @@ export const RegisterAssociateModal: React.FC<{ isOpen: boolean; onClose: () => 
           <div className="p-4 sm:p-5 bg-slate-50/70 rounded-2xl border border-slate-200/80 space-y-3.5">
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-xs font-extrabold text-slate-900 uppercase tracking-wider flex items-center gap-2">
-                    <span className="w-5 h-5 rounded-full bg-[#04433d] text-white text-[11px] font-black flex items-center justify-center shrink-0">
+                    <span className="w-5 h-5 rounded-full bg-[#0c4a6e] text-white text-[11px] font-black flex items-center justify-center shrink-0">
                       5
                     </span>
                     <span>{tr('Payments')}</span>
@@ -807,8 +807,8 @@ export const RegisterAssociateModal: React.FC<{ isOpen: boolean; onClose: () => 
                 <label
                   className={`w-full py-2.5 px-4 rounded-xl text-xs font-bold border transition-all cursor-pointer flex items-center justify-between gap-2 select-none ${
                     buyProduct
-                      ? 'bg-teal-50/80 text-[#04433d] border-[#0d9488] shadow-xs'
-                      : 'bg-white text-slate-700 border-slate-300 hover:bg-teal-50/40 hover:border-teal-300'
+                      ? 'bg-sky-50/80 text-[#0c4a6e] border-[#0c4a6e] shadow-xs'
+                      : 'bg-white text-slate-700 border-slate-300 hover:bg-sky-50/40 hover:border-sky-300'
                   }`}
                 >
                   <span className="flex items-center gap-2.5">
@@ -820,13 +820,13 @@ export const RegisterAssociateModal: React.FC<{ isOpen: boolean; onClose: () => 
                         setScannerError(null);
                         setFieldErrors(prev => ({ ...prev, offlineOrder: '' }));
                       }}
-                      className="w-4 h-4 rounded border-slate-300 accent-[#04433d] cursor-pointer"
+                      className="w-4 h-4 rounded border-slate-300 accent-[#0c4a6e] cursor-pointer"
                     />
-                    <ShoppingBag className="w-4 h-4 text-[#0d9488]" />
+                    <ShoppingBag className="w-4 h-4 text-[#0c4a6e]" />
                     <span>{tr('Buy Product')}</span>
                   </span>
                   <span className={`text-[10px] font-extrabold px-2 py-0.5 rounded-full ${
-                    buyProduct ? 'bg-[#04433d] text-white' : 'bg-slate-100 text-slate-500'
+                    buyProduct ? 'bg-[#0c4a6e] text-white' : 'bg-slate-100 text-slate-500'
                   }`}>
                     {buyProduct ? tr('Selected') : tr('Optional')}
                   </span>
@@ -839,13 +839,13 @@ export const RegisterAssociateModal: React.FC<{ isOpen: boolean; onClose: () => 
                 ) : (
                   <>
                 {/* Single Activation Kit Summary */}
-                <div className="p-3 bg-white rounded-xl border border-teal-200/80 flex items-center justify-between gap-3">
+                <div className="p-3 bg-white rounded-xl border border-sky-200/80 flex items-center justify-between gap-3">
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">
                       <p className="text-xs font-bold text-slate-900 truncate">
                         {selectedProduct ? selectedProduct.name : tr('No activation kit available')}
                       </p>
-                      <span className="px-2 py-0.5 rounded-full text-[9px] font-extrabold bg-teal-50 text-[#04433d] border border-teal-200 shrink-0">
+                      <span className="px-2 py-0.5 rounded-full text-[9px] font-extrabold bg-sky-50 text-[#0c4a6e] border border-sky-200 shrink-0">
                         ACTIVATION KIT
                       </span>
                     </div>
@@ -882,8 +882,8 @@ export const RegisterAssociateModal: React.FC<{ isOpen: boolean; onClose: () => 
                       setFieldErrors(prev => ({ ...prev, offlineOrder: '' }));
                     }}
                     className={`py-2.5 px-3 rounded-xl text-xs font-bold border transition-all cursor-pointer flex items-center justify-center gap-1.5 ${offlinePaymentMode === 'UPI'
-                        ? 'bg-[#0d9488] text-white border-[#0d9488] shadow-xs'
-                        : 'bg-white text-slate-700 border-slate-300 hover:bg-teal-50'
+                        ? 'bg-[#0c4a6e] text-white border-[#0c4a6e] shadow-xs'
+                        : 'bg-white text-slate-700 border-slate-300 hover:bg-sky-50'
                       }`}
                   >
                     <QrCode className="w-3.5 h-3.5" />
@@ -896,7 +896,7 @@ export const RegisterAssociateModal: React.FC<{ isOpen: boolean; onClose: () => 
                     type="button"
                     onClick={handleGenerateRazorpayScanner}
                     disabled={isGeneratingScanner || !selectedProduct}
-                    className="w-full py-2.5 px-4 rounded-xl text-xs font-bold bg-[#04433d] hover:bg-[#065f56] text-white shadow-xs transition-all cursor-pointer flex items-center justify-center gap-1.5 disabled:opacity-60"
+                    className="w-full py-2.5 px-4 rounded-xl text-xs font-bold bg-[#0c4a6e] hover:bg-[#0c4a6e] text-white shadow-xs transition-all cursor-pointer flex items-center justify-center gap-1.5 disabled:opacity-60"
                   >
                     {isGeneratingScanner ? (
                       <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -915,7 +915,7 @@ export const RegisterAssociateModal: React.FC<{ isOpen: boolean; onClose: () => 
                 )}
 
                 {offlinePaymentMode === 'UPI' && razorpayOrder && (
-                  <div className="p-3 bg-white rounded-xl border border-teal-200 flex flex-wrap items-center justify-between gap-2 text-xs">
+                  <div className="p-3 bg-white rounded-xl border border-sky-200 flex flex-wrap items-center justify-between gap-2 text-xs">
                     <div className="space-y-0.5">
                       <div className="font-bold text-slate-800 flex items-center gap-2">
                         <span>{tr('Razorpay Order:')} <span className="font-mono">{razorpayOrder.orderId}</span></span>
@@ -938,7 +938,7 @@ export const RegisterAssociateModal: React.FC<{ isOpen: boolean; onClose: () => 
                       <button
                         type="button"
                         onClick={handleOpenRazorpayCheckout}
-                        className="px-3 py-1.5 rounded-lg bg-[#04433d] hover:bg-[#065f56] text-white text-[11px] font-bold cursor-pointer"
+                        className="px-3 py-1.5 rounded-lg bg-[#0c4a6e] hover:bg-[#0c4a6e] text-white text-[11px] font-bold cursor-pointer"
                       >
                         {tr('Re-open Razorpay')}
                       </button>
@@ -967,7 +967,7 @@ export const RegisterAssociateModal: React.FC<{ isOpen: boolean; onClose: () => 
             <button
               type="submit"
               disabled={isSubmitting}
-              className="px-6 py-2.5 text-xs font-bold bg-gradient-to-r from-[#04433d] to-[#0d9488] hover:from-[#032e29] hover:to-[#0f766e] text-white rounded-xl shadow-md transition-all cursor-pointer disabled:opacity-60"
+              className="px-6 py-2.5 text-xs font-bold bg-gradient-to-r from-[#0c4a6e] to-[#0c4a6e] hover:from-[#0c4a6e] hover:to-[#0c4a6e] text-white rounded-xl shadow-md transition-all cursor-pointer disabled:opacity-60"
             >
               {isSubmitting ? tr('Registering...') : tr('Complete Registration')}
             </button>
@@ -982,7 +982,7 @@ export const RegisterAssociateModal: React.FC<{ isOpen: boolean; onClose: () => 
 
   return (
     <div
-      className="fixed inset-0 bg-[#011815]/80 backdrop-blur-sm flex items-center justify-center z-50 p-3 sm:p-5 overflow-hidden"
+      className="fixed inset-0 bg-[#082f49]/80 backdrop-blur-sm flex items-center justify-center z-50 p-3 sm:p-5 overflow-hidden"
       onClick={(e) => {
         if (e.target === e.currentTarget && !isSubmitting) onClose();
       }}
@@ -1131,7 +1131,7 @@ export const AddProductModal: React.FC<{ isOpen: boolean; onClose: () => void }>
       >
         <div className="shrink-0 flex items-center justify-between pb-4 border-b border-slate-200">
           <div className="flex items-center gap-2">
-            <PackagePlus className="w-5 h-5 text-[#04433d]" />
+            <PackagePlus className="w-5 h-5 text-[#0c4a6e]" />
             <h3 className="font-bold text-slate-900 text-lg">Add New Skyfee Product</h3>
           </div>
           <button onClick={onClose} className="p-1.5 text-slate-400 hover:text-slate-700 rounded-lg cursor-pointer">
@@ -1147,7 +1147,7 @@ export const AddProductModal: React.FC<{ isOpen: boolean; onClose: () => void }>
               value={name}
               onChange={e => { setName(e.target.value); setFieldErrors(prev => ({ ...prev, name: '' })); }}
               placeholder="e.g. Skyfee™ Overnight Heavy Flow (10 Packs)"
-              className={`w-full px-3.5 py-2 text-xs border rounded-xl focus:bg-white focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none transition-all shadow-xs ${fieldErrors.name ? 'border-rose-500 bg-rose-50/40' : 'border-slate-300 bg-slate-50'}`}
+              className={`w-full px-3.5 py-2 text-xs border rounded-xl focus:bg-white focus:border-[#0c4a6e] focus:ring-2 focus:ring-[#0c4a6e]/20 focus:outline-none transition-all shadow-xs ${fieldErrors.name ? 'border-rose-500 bg-rose-50/40' : 'border-slate-300 bg-slate-50'}`}
             />
             {fieldErrors.name && <p className="text-[11px] font-semibold text-rose-600 mt-1">{fieldErrors.name}</p>}
           </div>
@@ -1159,7 +1159,7 @@ export const AddProductModal: React.FC<{ isOpen: boolean; onClose: () => void }>
               value={tagline}
               onChange={e => setTagline(e.target.value)}
               placeholder="e.g. 200 Total XL Pads"
-              className="w-full px-3.5 py-2 text-xs bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none transition-all shadow-xs"
+              className="w-full px-3.5 py-2 text-xs bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:border-[#0c4a6e] focus:ring-2 focus:ring-[#0c4a6e]/20 focus:outline-none transition-all shadow-xs"
             />
           </div>
 
@@ -1170,8 +1170,8 @@ export const AddProductModal: React.FC<{ isOpen: boolean; onClose: () => void }>
             </label>
 
             {image ? (
-              <div className="relative flex items-center gap-4 p-3 bg-teal-50/50 border border-teal-200 rounded-xl">
-                <div className="w-16 h-16 bg-white rounded-lg border border-teal-100 flex items-center justify-center p-1 overflow-hidden shrink-0 shadow-xs">
+              <div className="relative flex items-center gap-4 p-3 bg-sky-50/50 border border-sky-200 rounded-xl">
+                <div className="w-16 h-16 bg-white rounded-lg border border-sky-100 flex items-center justify-center p-1 overflow-hidden shrink-0 shadow-xs">
                   <img
                     src={image}
                     alt="Product Preview"
@@ -1183,9 +1183,9 @@ export const AddProductModal: React.FC<{ isOpen: boolean; onClose: () => void }>
                     <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
                     Image uploaded successfully
                   </p>
-                  <p className="text-[11px] text-teal-600 font-medium">Ready for catalog and invoice display</p>
+                  <p className="text-[11px] text-sky-600 font-medium">Ready for catalog and invoice display</p>
                   <div className="flex items-center gap-2 mt-2">
-                    <label className="text-[11px] font-bold text-teal-700 bg-white px-2.5 py-1 rounded-lg border border-teal-300 hover:bg-teal-50 cursor-pointer shadow-2xs transition-colors">
+                    <label className="text-[11px] font-bold text-sky-700 bg-white px-2.5 py-1 rounded-lg border border-sky-300 hover:bg-sky-50 cursor-pointer shadow-2xs transition-colors">
                       Change Image
                       <input
                         type="file"
@@ -1209,14 +1209,14 @@ export const AddProductModal: React.FC<{ isOpen: boolean; onClose: () => void }>
               <div
                 onDragOver={(e) => e.preventDefault()}
                 onDrop={handleDrop}
-                className="border-2 border-dashed border-slate-300 hover:border-teal-500 rounded-xl p-4 text-center transition-colors bg-slate-50/60 hover:bg-teal-50/20 group"
+                className="border-2 border-dashed border-slate-300 hover:border-sky-500 rounded-xl p-4 text-center transition-colors bg-slate-50/60 hover:bg-sky-50/20 group"
               >
                 <div className="flex flex-col items-center justify-center gap-1.5">
-                  <div className="w-10 h-10 rounded-full bg-teal-50 text-teal-600 flex items-center justify-center group-hover:scale-105 transition-transform">
+                  <div className="w-10 h-10 rounded-full bg-sky-50 text-sky-600 flex items-center justify-center group-hover:scale-105 transition-transform">
                     <UploadCloud className="w-5 h-5" />
                   </div>
                   <div>
-                    <label className="text-xs font-bold text-teal-700 hover:underline cursor-pointer">
+                    <label className="text-xs font-bold text-sky-700 hover:underline cursor-pointer">
                       Click to upload product image
                       <input
                         type="file"
@@ -1245,7 +1245,7 @@ export const AddProductModal: React.FC<{ isOpen: boolean; onClose: () => void }>
                 min={1}
                 value={price}
                 onChange={e => { setPrice(Number(e.target.value)); setFieldErrors(prev => ({ ...prev, price: '' })); }}
-                className={`w-full px-3.5 py-2 text-xs border rounded-xl focus:bg-white focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none transition-all shadow-xs ${fieldErrors.price ? 'border-rose-500 bg-rose-50/40' : 'border-slate-300 bg-slate-50'}`}
+                className={`w-full px-3.5 py-2 text-xs border rounded-xl focus:bg-white focus:border-[#0c4a6e] focus:ring-2 focus:ring-[#0c4a6e]/20 focus:outline-none transition-all shadow-xs ${fieldErrors.price ? 'border-rose-500 bg-rose-50/40' : 'border-slate-300 bg-slate-50'}`}
               />
               {fieldErrors.price && <p className="text-[11px] font-semibold text-rose-600 mt-1">{fieldErrors.price}</p>}
             </div>
@@ -1256,7 +1256,7 @@ export const AddProductModal: React.FC<{ isOpen: boolean; onClose: () => void }>
                 min={1}
                 value={mrp}
                 onChange={e => { setMrp(Number(e.target.value)); setFieldErrors(prev => ({ ...prev, mrp: '' })); }}
-                className={`w-full px-3.5 py-2 text-xs border rounded-xl focus:bg-white focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none transition-all shadow-xs ${fieldErrors.mrp ? 'border-rose-500 bg-rose-50/40' : 'border-slate-300 bg-slate-50'}`}
+                className={`w-full px-3.5 py-2 text-xs border rounded-xl focus:bg-white focus:border-[#0c4a6e] focus:ring-2 focus:ring-[#0c4a6e]/20 focus:outline-none transition-all shadow-xs ${fieldErrors.mrp ? 'border-rose-500 bg-rose-50/40' : 'border-slate-300 bg-slate-50'}`}
               />
               {fieldErrors.mrp && <p className="text-[11px] font-semibold text-rose-600 mt-1">{fieldErrors.mrp}</p>}
             </div>
@@ -1269,7 +1269,7 @@ export const AddProductModal: React.FC<{ isOpen: boolean; onClose: () => void }>
                 type="number"
                 value={packCount}
                 onChange={e => setPackCount(Number(e.target.value))}
-                className="w-full px-3.5 py-2 text-xs bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none transition-all shadow-xs"
+                className="w-full px-3.5 py-2 text-xs bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:border-[#0c4a6e] focus:ring-2 focus:ring-[#0c4a6e]/20 focus:outline-none transition-all shadow-xs"
               />
             </div>
             <div>
@@ -1278,7 +1278,7 @@ export const AddProductModal: React.FC<{ isOpen: boolean; onClose: () => void }>
                 type="number"
                 value={padCount}
                 onChange={e => setPadCount(Number(e.target.value))}
-                className="w-full px-3.5 py-2 text-xs bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none transition-all shadow-xs"
+                className="w-full px-3.5 py-2 text-xs bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:border-[#0c4a6e] focus:ring-2 focus:ring-[#0c4a6e]/20 focus:outline-none transition-all shadow-xs"
               />
             </div>
           </div>
@@ -1294,7 +1294,7 @@ export const AddProductModal: React.FC<{ isOpen: boolean; onClose: () => void }>
             <button
               type="submit"
               disabled={isUploadingImage || isSubmitting}
-              className="inline-flex items-center gap-2 px-5 py-2.5 text-xs font-bold bg-gradient-to-r from-[#04433d] to-[#0d9488] hover:from-[#032e29] hover:to-[#0f766e] text-white rounded-xl shadow-md transition-all cursor-pointer disabled:opacity-60"
+              className="inline-flex items-center gap-2 px-5 py-2.5 text-xs font-bold bg-gradient-to-r from-[#0c4a6e] to-[#0c4a6e] hover:from-[#0c4a6e] hover:to-[#0c4a6e] text-white rounded-xl shadow-md transition-all cursor-pointer disabled:opacity-60"
             >
               {(isUploadingImage || isSubmitting) && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
               <span>
@@ -1477,13 +1477,13 @@ export const AssociateDetailModal: React.FC<{
         className="bg-white rounded-3xl w-full max-w-5xl max-h-[92vh] flex flex-col shadow-2xl border border-slate-200/90 animate-in fade-in-50 zoom-in-95 overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="shrink-0 px-5 sm:px-7 py-4 bg-gradient-to-r from-[#022420] via-[#04433d] to-[#022e28] text-white flex items-center justify-between gap-3">
+        <div className="shrink-0 px-5 sm:px-7 py-4 bg-gradient-to-r from-[#082f49] via-[#0c4a6e] to-[#082f49] text-white flex items-center justify-between gap-3">
           <div>
             <div className="flex items-center gap-2.5 flex-wrap">
               <h3 className="font-black text-white text-base sm:text-lg tracking-tight">
                 {associate.name}
               </h3>
-              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-white/15 text-teal-100 border border-white/25">
+              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-white/15 text-sky-100 border border-white/25">
                 {((associate.directCount || 0) === 0 && (associate.teamSize || 0) === 0) ||
                 !associate.rank ||
                 associate.rank === 'Registered Associate'
@@ -1491,20 +1491,20 @@ export const AssociateDetailModal: React.FC<{
                   : associate.rank}
               </span>
               {isFetchingProfile && (
-                <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-teal-200">
+                <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-sky-200">
                   <Loader2 className="w-3 h-3 animate-spin" />
                   Syncing...
                 </span>
               )}
             </div>
-            <p className="text-[11px] text-teal-100/80 font-medium mt-0.5">
+            <p className="text-[11px] text-sky-100/80 font-medium mt-0.5">
               {isEditing ? 'Edit Associate Profile' : 'Associate Information'} • SS HEALTHCARE • SKYFEE™
             </p>
           </div>
           <button
             type="button"
             onClick={() => !isSaving && onClose()}
-            className="p-2 text-teal-200/80 hover:text-white hover:bg-white/10 rounded-xl cursor-pointer transition-colors"
+            className="p-2 text-sky-200/80 hover:text-white hover:bg-white/10 rounded-xl cursor-pointer transition-colors"
             aria-label="Close modal"
           >
             <X className="w-5 h-5" />
@@ -1527,7 +1527,7 @@ export const AssociateDetailModal: React.FC<{
                   {/* 1. PERSONAL DETAILS */}
                   <div className="space-y-3.5">
                     <div className="flex items-center gap-2">
-                      <span className="w-5 h-5 rounded-full bg-[#04433d] text-white text-[11px] font-black flex items-center justify-center shrink-0">
+                      <span className="w-5 h-5 rounded-full bg-[#0c4a6e] text-white text-[11px] font-black flex items-center justify-center shrink-0">
                         1
                       </span>
                       <span className="text-xs font-extrabold text-slate-900 uppercase tracking-wider">
@@ -1545,7 +1545,7 @@ export const AssociateDetailModal: React.FC<{
                             value={editForm.name}
                             onChange={e => { setEditForm({ ...editForm, name: e.target.value }); setEditFieldErrors(prev => ({ ...prev, name: '' })); }}
                             placeholder="e.g. Ananya Sen"
-                            className={`w-full pl-8 pr-3 py-2.5 text-xs border rounded-xl focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none ${editFieldErrors.name ? 'border-rose-500 bg-rose-50/40' : 'border-slate-300 bg-white'}`}
+                            className={`w-full pl-8 pr-3 py-2.5 text-xs border rounded-xl focus:border-[#0c4a6e] focus:ring-2 focus:ring-[#0c4a6e]/20 focus:outline-none ${editFieldErrors.name ? 'border-rose-500 bg-rose-50/40' : 'border-slate-300 bg-white'}`}
                           />
                         </div>
                         {editFieldErrors.name && <p className="text-[11px] font-semibold text-rose-600 mt-1">{editFieldErrors.name}</p>}
@@ -1559,7 +1559,7 @@ export const AssociateDetailModal: React.FC<{
                             value={editForm.phone}
                             onChange={e => { setEditForm({ ...editForm, phone: e.target.value }); setEditFieldErrors(prev => ({ ...prev, phone: '' })); }}
                             placeholder="e.g. 9876543210"
-                            className={`w-full pl-8 pr-3 py-2.5 text-xs border rounded-xl focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none ${editFieldErrors.phone ? 'border-rose-500 bg-rose-50/40' : 'border-slate-300 bg-white'}`}
+                            className={`w-full pl-8 pr-3 py-2.5 text-xs border rounded-xl focus:border-[#0c4a6e] focus:ring-2 focus:ring-[#0c4a6e]/20 focus:outline-none ${editFieldErrors.phone ? 'border-rose-500 bg-rose-50/40' : 'border-slate-300 bg-white'}`}
                           />
                         </div>
                         {editFieldErrors.phone && <p className="text-[11px] font-semibold text-rose-600 mt-1">{editFieldErrors.phone}</p>}
@@ -1573,7 +1573,7 @@ export const AssociateDetailModal: React.FC<{
                             value={editForm.email}
                             onChange={e => { setEditForm({ ...editForm, email: e.target.value }); setEditFieldErrors(prev => ({ ...prev, email: '' })); }}
                             placeholder="e.g. associate@example.com"
-                            className={`w-full pl-8 pr-3 py-2.5 text-xs border rounded-xl focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none ${editFieldErrors.email ? 'border-rose-500 bg-rose-50/40' : 'border-slate-300 bg-white'}`}
+                            className={`w-full pl-8 pr-3 py-2.5 text-xs border rounded-xl focus:border-[#0c4a6e] focus:ring-2 focus:ring-[#0c4a6e]/20 focus:outline-none ${editFieldErrors.email ? 'border-rose-500 bg-rose-50/40' : 'border-slate-300 bg-white'}`}
                           />
                         </div>
                         {editFieldErrors.email && <p className="text-[11px] font-semibold text-rose-600 mt-1">{editFieldErrors.email}</p>}
@@ -1583,7 +1583,7 @@ export const AssociateDetailModal: React.FC<{
                         <select
                           value={editForm.gender}
                           onChange={e => setEditForm({ ...editForm, gender: e.target.value })}
-                          className="w-full px-3.5 py-2.5 text-xs font-semibold bg-white border border-slate-300 rounded-xl focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none cursor-pointer"
+                          className="w-full px-3.5 py-2.5 text-xs font-semibold bg-white border border-slate-300 rounded-xl focus:border-[#0c4a6e] focus:ring-2 focus:ring-[#0c4a6e]/20 focus:outline-none cursor-pointer"
                         >
                           <option value="Female">Female</option>
                           <option value="Male">Male</option>
@@ -1597,7 +1597,7 @@ export const AssociateDetailModal: React.FC<{
                           value={editForm.city}
                           onChange={e => setEditForm({ ...editForm, city: e.target.value })}
                           placeholder="e.g. New Delhi"
-                          className="w-full px-3.5 py-2.5 text-xs bg-white border border-slate-300 rounded-xl focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none"
+                          className="w-full px-3.5 py-2.5 text-xs bg-white border border-slate-300 rounded-xl focus:border-[#0c4a6e] focus:ring-2 focus:ring-[#0c4a6e]/20 focus:outline-none"
                         />
                       </div>
                       <div>
@@ -1607,7 +1607,7 @@ export const AssociateDetailModal: React.FC<{
                           value={editForm.state}
                           onChange={e => setEditForm({ ...editForm, state: e.target.value })}
                           placeholder="e.g. Delhi NCR"
-                          className="w-full px-3.5 py-2.5 text-xs bg-white border border-slate-300 rounded-xl focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none"
+                          className="w-full px-3.5 py-2.5 text-xs bg-white border border-slate-300 rounded-xl focus:border-[#0c4a6e] focus:ring-2 focus:ring-[#0c4a6e]/20 focus:outline-none"
                         />
                       </div>
                     </div>
@@ -1617,21 +1617,21 @@ export const AssociateDetailModal: React.FC<{
                   <div className="space-y-3.5">
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex items-center gap-2">
-                        <span className="w-5 h-5 rounded-full bg-[#04433d] text-white text-[11px] font-black flex items-center justify-center shrink-0">
+                        <span className="w-5 h-5 rounded-full bg-[#0c4a6e] text-white text-[11px] font-black flex items-center justify-center shrink-0">
                           2
                         </span>
                         <span className="text-xs font-extrabold text-slate-900 uppercase tracking-wider">
                           Account Security (Update Password)
                         </span>
                       </div>
-                      <span className="font-mono text-[10px] font-bold text-[#04433d] bg-teal-50 px-2.5 py-0.5 rounded-full border border-teal-200">
+                      <span className="font-mono text-[10px] font-bold text-[#0c4a6e] bg-sky-50 px-2.5 py-0.5 rounded-full border border-sky-200">
                         ID: {associate.id}
                       </span>
                     </div>
 
                     <div className="p-4 sm:p-5 bg-slate-50/70 rounded-2xl border border-slate-200/80 space-y-2">
                       <label className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
-                        <KeyRound className="w-3.5 h-3.5 text-[#0d9488]" />
+                        <KeyRound className="w-3.5 h-3.5 text-[#0c4a6e]" />
                         <span>Password</span>
                       </label>
                       <div className="relative">
@@ -1641,7 +1641,7 @@ export const AssociateDetailModal: React.FC<{
                           value={editForm.password}
                           onChange={e => { setEditForm({ ...editForm, password: e.target.value }); setEditFieldErrors(prev => ({ ...prev, password: '' })); }}
                           placeholder="Enter new password to change (leave blank to keep current)"
-                          className={`w-full pl-8 pr-9 py-2.5 text-xs border rounded-xl focus:outline-none focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 ${editFieldErrors.password ? 'border-rose-500 bg-rose-50/40' : 'border-slate-300 bg-white'}`}
+                          className={`w-full pl-8 pr-9 py-2.5 text-xs border rounded-xl focus:outline-none focus:border-[#0c4a6e] focus:ring-2 focus:ring-[#0c4a6e]/20 ${editFieldErrors.password ? 'border-rose-500 bg-rose-50/40' : 'border-slate-300 bg-white'}`}
                         />
                         <button
                           type="button"
@@ -1662,7 +1662,7 @@ export const AssociateDetailModal: React.FC<{
                   {/* 3. PAN CARD DETAILS */}
                   <div className="space-y-3.5">
                     <div className="flex items-center gap-2">
-                      <span className="w-5 h-5 rounded-full bg-[#04433d] text-white text-[11px] font-black flex items-center justify-center shrink-0">
+                      <span className="w-5 h-5 rounded-full bg-[#0c4a6e] text-white text-[11px] font-black flex items-center justify-center shrink-0">
                         3
                       </span>
                       <span className="text-xs font-extrabold text-slate-900 uppercase tracking-wider">
@@ -1673,7 +1673,7 @@ export const AssociateDetailModal: React.FC<{
                     <div className="p-4 sm:p-5 bg-slate-50/70 rounded-2xl border border-slate-200/80">
                       <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3">
                         <label className="text-xs font-bold text-slate-700 flex items-center gap-1.5 whitespace-nowrap">
-                          <CreditCard className="w-4 h-4 text-[#0d9488]" />
+                          <CreditCard className="w-4 h-4 text-[#0c4a6e]" />
                           <span>PAN Number</span>
                         </label>
                         <input
@@ -1681,7 +1681,7 @@ export const AssociateDetailModal: React.FC<{
                           value={editForm.pan}
                           onChange={e => { setEditForm({ ...editForm, pan: e.target.value.toUpperCase() }); setEditFieldErrors(prev => ({ ...prev, pan: '' })); }}
                           placeholder="e.g. ABCDE1234F"
-                          className={`flex-1 px-3.5 py-2.5 text-xs font-mono border rounded-xl focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none uppercase ${editFieldErrors.pan ? 'border-rose-500 bg-rose-50/40' : 'border-slate-300 bg-white'}`}
+                          className={`flex-1 px-3.5 py-2.5 text-xs font-mono border rounded-xl focus:border-[#0c4a6e] focus:ring-2 focus:ring-[#0c4a6e]/20 focus:outline-none uppercase ${editFieldErrors.pan ? 'border-rose-500 bg-rose-50/40' : 'border-slate-300 bg-white'}`}
                         />
                       </div>
                       {editFieldErrors.pan && <p className="text-[11px] font-semibold text-rose-600 mt-1">{editFieldErrors.pan}</p>}
@@ -1691,7 +1691,7 @@ export const AssociateDetailModal: React.FC<{
                   {/* 4. BANK & PAYOUT DETAILS */}
                   <div className="space-y-3.5">
                     <div className="flex items-center gap-2">
-                      <span className="w-5 h-5 rounded-full bg-[#04433d] text-white text-[11px] font-black flex items-center justify-center shrink-0">
+                      <span className="w-5 h-5 rounded-full bg-[#0c4a6e] text-white text-[11px] font-black flex items-center justify-center shrink-0">
                         4
                       </span>
                       <span className="text-xs font-extrabold text-slate-900 uppercase tracking-wider">
@@ -1707,7 +1707,7 @@ export const AssociateDetailModal: React.FC<{
                           value={editForm.bankName}
                           onChange={e => setEditForm({ ...editForm, bankName: e.target.value })}
                           placeholder="e.g. State Bank of India"
-                          className="w-full px-3.5 py-2.5 text-xs bg-white border border-slate-300 rounded-xl focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none"
+                          className="w-full px-3.5 py-2.5 text-xs bg-white border border-slate-300 rounded-xl focus:border-[#0c4a6e] focus:ring-2 focus:ring-[#0c4a6e]/20 focus:outline-none"
                         />
                       </div>
                       <div>
@@ -1717,7 +1717,7 @@ export const AssociateDetailModal: React.FC<{
                           value={editForm.account}
                           onChange={e => setEditForm({ ...editForm, account: e.target.value })}
                           placeholder="e.g. 123456789012"
-                          className="w-full px-3.5 py-2.5 text-xs font-mono bg-white border border-slate-300 rounded-xl focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none"
+                          className="w-full px-3.5 py-2.5 text-xs font-mono bg-white border border-slate-300 rounded-xl focus:border-[#0c4a6e] focus:ring-2 focus:ring-[#0c4a6e]/20 focus:outline-none"
                         />
                       </div>
                       <div>
@@ -1727,7 +1727,7 @@ export const AssociateDetailModal: React.FC<{
                           value={editForm.ifsc}
                           onChange={e => { setEditForm({ ...editForm, ifsc: e.target.value.toUpperCase() }); setEditFieldErrors(prev => ({ ...prev, ifsc: '' })); }}
                           placeholder="e.g. SBIN0001234"
-                          className={`w-full px-3.5 py-2.5 text-xs font-mono border rounded-xl focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none uppercase ${editFieldErrors.ifsc ? 'border-rose-500 bg-rose-50/40' : 'border-slate-300 bg-white'}`}
+                          className={`w-full px-3.5 py-2.5 text-xs font-mono border rounded-xl focus:border-[#0c4a6e] focus:ring-2 focus:ring-[#0c4a6e]/20 focus:outline-none uppercase ${editFieldErrors.ifsc ? 'border-rose-500 bg-rose-50/40' : 'border-slate-300 bg-white'}`}
                         />
                         {editFieldErrors.ifsc && <p className="text-[11px] font-semibold text-rose-600 mt-1">{editFieldErrors.ifsc}</p>}
                       </div>
@@ -1738,7 +1738,7 @@ export const AssociateDetailModal: React.FC<{
                           value={editForm.upi}
                           onChange={e => setEditForm({ ...editForm, upi: e.target.value })}
                           placeholder="e.g. name@upi"
-                          className="w-full px-3.5 py-2.5 text-xs font-mono bg-white border border-slate-300 rounded-xl focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none"
+                          className="w-full px-3.5 py-2.5 text-xs font-mono bg-white border border-slate-300 rounded-xl focus:border-[#0c4a6e] focus:ring-2 focus:ring-[#0c4a6e]/20 focus:outline-none"
                         />
                       </div>
                     </div>
@@ -1747,7 +1747,7 @@ export const AssociateDetailModal: React.FC<{
                   {/* 5. ACCOUNT STATUS */}
                   <div className="space-y-3.5">
                     <div className="flex items-center gap-2">
-                      <span className="w-5 h-5 rounded-full bg-[#04433d] text-white text-[11px] font-black flex items-center justify-center shrink-0">
+                      <span className="w-5 h-5 rounded-full bg-[#0c4a6e] text-white text-[11px] font-black flex items-center justify-center shrink-0">
                         5
                       </span>
                       <span className="text-xs font-extrabold text-slate-900 uppercase tracking-wider">
@@ -1805,7 +1805,7 @@ export const AssociateDetailModal: React.FC<{
                 <button
                   type="submit"
                   disabled={isSaving}
-                  className="px-6 py-2.5 text-xs font-bold bg-gradient-to-r from-[#04433d] to-[#0d9488] hover:from-[#032e29] hover:to-[#0f766e] text-white rounded-xl shadow-md transition-all cursor-pointer disabled:opacity-60"
+                  className="px-6 py-2.5 text-xs font-bold bg-gradient-to-r from-[#0c4a6e] to-[#0c4a6e] hover:from-[#0c4a6e] hover:to-[#0c4a6e] text-white rounded-xl shadow-md transition-all cursor-pointer disabled:opacity-60"
                 >
                   {isSaving ? 'Saving...' : 'Save Changes'}
                 </button>
@@ -1819,7 +1819,7 @@ export const AssociateDetailModal: React.FC<{
                   {/* 1. Personal Details */}
                   <div className="space-y-3">
                     <div className="flex items-center gap-2">
-                      <span className="w-5 h-5 rounded-full bg-[#04433d] text-white text-[11px] font-black flex items-center justify-center shrink-0">
+                      <span className="w-5 h-5 rounded-full bg-[#0c4a6e] text-white text-[11px] font-black flex items-center justify-center shrink-0">
                         1
                       </span>
                       <span className="text-xs font-extrabold text-slate-900 uppercase tracking-wider">
@@ -1867,7 +1867,7 @@ export const AssociateDetailModal: React.FC<{
                   {/* 2. Account Security */}
                   <div className="space-y-3">
                     <div className="flex items-center gap-2">
-                      <span className="w-5 h-5 rounded-full bg-[#04433d] text-white text-[11px] font-black flex items-center justify-center shrink-0">
+                      <span className="w-5 h-5 rounded-full bg-[#0c4a6e] text-white text-[11px] font-black flex items-center justify-center shrink-0">
                         2
                       </span>
                       <span className="text-xs font-extrabold text-slate-900 uppercase tracking-wider">
@@ -1877,7 +1877,7 @@ export const AssociateDetailModal: React.FC<{
                     <div className="p-4 sm:p-5 bg-slate-50/70 rounded-2xl border border-slate-200/80 space-y-2">
                       <div className="flex justify-between">
                         <span className="text-slate-500">User ID:</span>
-                        <strong className="font-mono text-[#04433d]">{associate.id}</strong>
+                        <strong className="font-mono text-[#0c4a6e]">{associate.id}</strong>
                       </div>
                       <div className="flex justify-between">
                         <span className="text-slate-500">Password:</span>
@@ -1892,7 +1892,7 @@ export const AssociateDetailModal: React.FC<{
                   {/* 3. PAN Card Details */}
                   <div className="space-y-3">
                     <div className="flex items-center gap-2">
-                      <span className="w-5 h-5 rounded-full bg-[#04433d] text-white text-[11px] font-black flex items-center justify-center shrink-0">
+                      <span className="w-5 h-5 rounded-full bg-[#0c4a6e] text-white text-[11px] font-black flex items-center justify-center shrink-0">
                         3
                       </span>
                       <span className="text-xs font-extrabold text-slate-900 uppercase tracking-wider">
@@ -1910,7 +1910,7 @@ export const AssociateDetailModal: React.FC<{
                   {/* 4. Bank & Payout Details */}
                   <div className="space-y-3">
                     <div className="flex items-center gap-2">
-                      <span className="w-5 h-5 rounded-full bg-[#04433d] text-white text-[11px] font-black flex items-center justify-center shrink-0">
+                      <span className="w-5 h-5 rounded-full bg-[#0c4a6e] text-white text-[11px] font-black flex items-center justify-center shrink-0">
                         4
                       </span>
                       <span className="text-xs font-extrabold text-slate-900 uppercase tracking-wider">
@@ -1932,7 +1932,7 @@ export const AssociateDetailModal: React.FC<{
                       </div>
                       <div className="flex justify-between">
                         <span className="text-slate-500">UPI ID:</span>
-                        <strong className="font-mono text-teal-700">{associate.bankDetails?.upi || 'N/A'}</strong>
+                        <strong className="font-mono text-sky-700">{associate.bankDetails?.upi || 'N/A'}</strong>
                       </div>
                     </div>
                   </div>
@@ -1940,7 +1940,7 @@ export const AssociateDetailModal: React.FC<{
                   {/* 5. Account Status */}
                   <div className="space-y-3">
                     <div className="flex items-center gap-2">
-                      <span className="w-5 h-5 rounded-full bg-[#04433d] text-white text-[11px] font-black flex items-center justify-center shrink-0">
+                      <span className="w-5 h-5 rounded-full bg-[#0c4a6e] text-white text-[11px] font-black flex items-center justify-center shrink-0">
                         5
                       </span>
                       <span className="text-xs font-extrabold text-slate-900 uppercase tracking-wider">

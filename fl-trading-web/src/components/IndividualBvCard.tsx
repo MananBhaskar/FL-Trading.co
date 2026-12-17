@@ -24,7 +24,7 @@ export function IndividualBvCard({
 
   if (variant === 'vault') {
     return (
-      <div className="bg-[#021c19]/90 rounded-2xl border border-amber-500/40 p-5 space-y-3 shadow-md hover:border-amber-400 transition-colors flex flex-col justify-between">
+      <div className="bg-[#082f49]/90 rounded-2xl border border-amber-500/40 p-5 space-y-3 shadow-md hover:border-amber-400 transition-colors flex flex-col justify-between">
         <div className="flex items-center justify-between">
           <span className="text-xs font-black uppercase tracking-wider text-amber-300">
             {vaultTitle}

@@ -210,7 +210,7 @@ export default function MyOrdersPage() {
                   All orders you placed
                 </span>
               </div>
-              <div className="w-12 h-12 rounded-2xl bg-teal-50 border border-teal-200 text-[#0d9488] flex items-center justify-center shrink-0">
+              <div className="w-12 h-12 rounded-2xl bg-sky-50 border border-sky-200 text-[#0c4a6e] flex items-center justify-center shrink-0">
                 <ShoppingBag className="w-6 h-6" />
               </div>
             </div>
@@ -276,7 +276,7 @@ export default function MyOrdersPage() {
                   placeholder="Search order ID or product..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full pl-9 pr-8 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-xs font-medium focus:bg-white focus:ring-1 focus:ring-[#0d9488] outline-none"
+                  className="w-full pl-9 pr-8 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-xs font-medium focus:bg-white focus:ring-1 focus:ring-[#0c4a6e] outline-none"
                 />
                 {searchQuery && (
                   <button
@@ -297,7 +297,7 @@ export default function MyOrdersPage() {
                   onClick={() => setStatusFilter(tab)}
                   className={`px-3.5 py-1.5 rounded-full font-bold transition-all cursor-pointer ${
                     statusFilter === tab
-                      ? 'bg-[#04433d] text-white shadow-2xs'
+                      ? 'bg-[#0c4a6e] text-white shadow-2xs'
                       : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
                   }`}
                 >
@@ -336,9 +336,9 @@ export default function MyOrdersPage() {
                       setCurrentPage('products');
                       router.push('/products');
                     }}
-                    className="px-5 py-2.5 rounded-xl bg-[#04433d] hover:bg-[#065b53] text-white text-xs font-bold uppercase tracking-wider shadow-md cursor-pointer inline-flex items-center gap-2 mt-2"
+                    className="px-5 py-2.5 rounded-xl bg-[#0c4a6e] hover:bg-[#0c4a6e] text-white text-xs font-bold uppercase tracking-wider shadow-md cursor-pointer inline-flex items-center gap-2 mt-2"
                   >
-                    <ShoppingBag className="w-4 h-4 text-[#2dd4bf]" />
+                    <ShoppingBag className="w-4 h-4 text-[#38bdf8]" />
                     <span>Browse Member Products</span>
                   </button>
                 )}
@@ -354,12 +354,12 @@ export default function MyOrdersPage() {
                   return (
                     <div
                       key={order.id || order.orderId || `order-${orderIdx}`}
-                      className="p-5 sm:p-6 rounded-3xl border border-slate-200/90 bg-white hover:border-[#0d9488]/50 hover:shadow-md transition-all space-y-4"
+                      className="p-5 sm:p-6 rounded-3xl border border-slate-200/90 bg-white hover:border-[#0c4a6e]/50 hover:shadow-md transition-all space-y-4"
                     >
                       {/* Top Bar with Order ID, Date and Status Badges */}
                       <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-3 border-b border-slate-100 gap-3 text-xs">
                         <div className="flex items-center gap-3">
-                          <div className="p-2 rounded-xl bg-teal-50 text-[#0d9488] border border-teal-200">
+                          <div className="p-2 rounded-xl bg-sky-50 text-[#0c4a6e] border border-sky-200">
                             <Package className="w-4 h-4" />
                           </div>
                           <div>
@@ -400,7 +400,7 @@ export default function MyOrdersPage() {
                           <div className="space-y-1">
                             {order.items?.map((item: any, idx: number) => (
                               <div key={idx} className="text-xs text-slate-800 font-bold flex items-center gap-2">
-                                <span className="text-[#0d9488] font-mono">{item.quantity || 1} ×</span>
+                                <span className="text-[#0c4a6e] font-mono">{item.quantity || 1} ×</span>
                                 <span className="truncate">{item.name}</span>
                               </div>
                             ))}
@@ -410,11 +410,11 @@ export default function MyOrdersPage() {
                         {/* Total Amount & Invoice Number */}
                         <div className="md:col-span-3 text-xs space-y-1">
                           <span className="text-[10px] uppercase font-bold text-slate-400 block">Total Paid</span>
-                          <strong className="text-lg font-black text-[#04433d] block">
+                          <strong className="text-lg font-black text-[#0c4a6e] block">
                             ₹{order.amount?.toLocaleString('en-IN')}
                           </strong>
                           <span className="text-[10px] text-slate-400 block font-mono">
-                            Bill No: {order.invoiceNo || 'INV-SSH-2024'}
+                            Bill No: {order.invoiceNo || 'INV-FLT-2026'}
                           </span>
                         </div>
 
@@ -436,10 +436,10 @@ export default function MyOrdersPage() {
                           <button
                             type="button"
                             onClick={() => handleOpenInvoice(order)}
-                            className="px-3 py-2 rounded-xl bg-teal-50 hover:bg-teal-100 text-[#04433d] border border-teal-200 text-xs font-bold flex items-center gap-1 cursor-pointer transition-colors"
+                            className="px-3 py-2 rounded-xl bg-sky-50 hover:bg-sky-100 text-[#0c4a6e] border border-sky-200 text-xs font-bold flex items-center gap-1 cursor-pointer transition-colors"
                             title="View and download GST tax invoice for this purchase"
                           >
-                            <FileText className="w-3.5 h-3.5 text-[#0d9488]" />
+                            <FileText className="w-3.5 h-3.5 text-[#0c4a6e]" />
                             <span>Bill</span>
                           </button>
 
@@ -447,10 +447,10 @@ export default function MyOrdersPage() {
                           <button
                             type="button"
                             onClick={() => handleReorder(order)}
-                            className="px-3 py-2 rounded-xl bg-[#04433d] hover:bg-[#065b53] text-white text-xs font-bold flex items-center gap-1 shadow-sm cursor-pointer transition-all"
+                            className="px-3 py-2 rounded-xl bg-[#0c4a6e] hover:bg-[#0c4a6e] text-white text-xs font-bold flex items-center gap-1 shadow-sm cursor-pointer transition-all"
                             title="Order these items again"
                           >
-                            <RotateCcw className="w-3.5 h-3.5 text-[#2dd4bf]" />
+                            <RotateCcw className="w-3.5 h-3.5 text-[#38bdf8]" />
                             <span>Order Again</span>
                           </button>
 
@@ -477,7 +477,7 @@ export default function MyOrdersPage() {
             
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <div className="flex items-center gap-2.5">
-                <div className="p-2 rounded-xl bg-teal-50 text-[#0d9488]">
+                <div className="p-2 rounded-xl bg-sky-50 text-[#0c4a6e]">
                   <Package className="w-5 h-5" />
                 </div>
                 <div>
@@ -530,7 +530,7 @@ export default function MyOrdersPage() {
             <div className="grid grid-cols-2 gap-3 text-xs">
               <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-1">
                 <span className="text-[10px] uppercase font-bold text-slate-400 block">Total Amount Paid</span>
-                <strong className="text-base font-black text-[#04433d] font-mono block">
+                <strong className="text-base font-black text-[#0c4a6e] font-mono block">
                   ₹{selectedOrder.amount?.toLocaleString('en-IN')}
                 </strong>
                 <span className="text-[10px] text-emerald-700 font-bold">Status: {selectedOrder.paymentStatus}</span>
@@ -547,7 +547,7 @@ export default function MyOrdersPage() {
             {/* Delivery Details */}
             <div className="space-y-1.5 text-xs">
               <span className="text-[10px] uppercase font-bold text-slate-400 block flex items-center gap-1">
-                <MapPin className="w-3.5 h-3.5 text-[#0d9488]" />
+                <MapPin className="w-3.5 h-3.5 text-[#0c4a6e]" />
                 <span>Delivery Details</span>
               </span>
               <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-slate-700 space-y-1">
@@ -570,12 +570,12 @@ export default function MyOrdersPage() {
             </div>
 
             {/* Courier Tracking Status */}
-            <div className="flex items-center gap-3 p-3.5 rounded-2xl bg-teal-50 border border-teal-200 text-xs text-teal-900">
-              <Truck className="w-5 h-5 text-[#0d9488] shrink-0" />
+            <div className="flex items-center gap-3 p-3.5 rounded-2xl bg-sky-50 border border-sky-200 text-xs text-sky-900">
+              <Truck className="w-5 h-5 text-[#0c4a6e] shrink-0" />
               <div>
                 <strong>Express Courier Tracking:</strong>
                 <span className="font-mono ml-1 font-bold text-slate-900">{selectedOrder.trackingNo || 'Pending Dispatch'}</span>
-                <p className="text-[11px] text-teal-700 mt-0.5">
+                <p className="text-[11px] text-sky-700 mt-0.5">
                   Dispatched via DTDC Express logistics with real-time SMS delivery tracking.
                 </p>
               </div>
@@ -589,9 +589,9 @@ export default function MyOrdersPage() {
                   handleOpenInvoice(selectedOrder);
                   setSelectedOrder(null);
                 }}
-                className="px-4 py-2.5 rounded-xl bg-teal-50 hover:bg-teal-100 text-[#04433d] border border-teal-200 text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+                className="px-4 py-2.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-[#0c4a6e] border border-sky-200 text-xs font-bold flex items-center gap-1.5 cursor-pointer"
               >
-                <FileText className="w-4 h-4 text-[#0d9488]" />
+                <FileText className="w-4 h-4 text-[#0c4a6e]" />
                 <span>View / Download Invoice</span>
               </button>
 
@@ -601,9 +601,9 @@ export default function MyOrdersPage() {
                   handleReorder(selectedOrder);
                   setSelectedOrder(null);
                 }}
-                className="px-5 py-2.5 rounded-xl bg-[#04433d] hover:bg-[#065b53] text-white text-xs font-bold uppercase tracking-wider flex items-center gap-1.5 shadow-md cursor-pointer"
+                className="px-5 py-2.5 rounded-xl bg-[#0c4a6e] hover:bg-[#0c4a6e] text-white text-xs font-bold uppercase tracking-wider flex items-center gap-1.5 shadow-md cursor-pointer"
               >
-                <RotateCcw className="w-4 h-4 text-[#2dd4bf]" />
+                <RotateCcw className="w-4 h-4 text-[#38bdf8]" />
                 <span>Reorder Products</span>
               </button>
             </div>

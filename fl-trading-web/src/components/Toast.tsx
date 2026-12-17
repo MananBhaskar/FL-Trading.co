@@ -14,9 +14,9 @@ export const Toast = () => {
   };
 
   const bgStyles = {
-    success: 'bg-[#033b35] border-[#10b981] text-emerald-50',
+    success: 'bg-[#082f49] border-[#10b981] text-emerald-50',
     error: 'bg-[#3b1219] border-[#f43f5e] text-rose-50',
-    info: 'bg-[#063346] border-[#06b6d4] text-cyan-50'
+    info: 'bg-[#0c4a6e] border-[#0c4a6e] text-cyan-50'
   };
 
   const toastType = (toast.type as 'success' | 'error' | 'info') || 'info';

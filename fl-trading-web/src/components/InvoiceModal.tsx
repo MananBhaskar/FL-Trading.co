@@ -42,7 +42,7 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({ order, onClose }) =>
   const taxable = grandTotal;
   const gstEach = 0;
 
-  const invoiceNo = order.invoiceNo || order.invoiceNumber || 'INV-SSH-00001';
+  const invoiceNo = order.invoiceNo || order.invoiceNumber || 'INV-FLT-00001';
   const orderRef = order.orderId || order.orderNumber || '—';
   const invoiceDate = order.date || order.invoiceDate || '—';
 
@@ -60,9 +60,9 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({ order, onClose }) =>
       )
   );
 
-  const companyAddress = order.companyDetails?.address || COMPANY_INFO.address;
-  const companyGstin = order.companyDetails?.gstin || COMPANY_INFO.gstNumber;
-  const companyCin = order.companyDetails?.cin || COMPANY_INFO.cin;
+  const companyAddress = order.companyDetails?.address || companyInfo.address || COMPANY_INFO.address;
+  const companyGstin = order.companyDetails?.gstin || companyInfo.gstNumber || COMPANY_INFO.gstNumber;
+  const companyCin = order.companyDetails?.cin || companyInfo.cin || COMPANY_INFO.cin;
 
   const modalContent = (
     <div
@@ -74,16 +74,16 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({ order, onClose }) =>
         onClick={(e) => e.stopPropagation()}
       >
         {/* Modal Top Bar (Hidden during print) */}
-        <div className="no-print bg-[#04433d] text-white px-5 py-3.5 flex items-center justify-between border-b border-[#0d9488]/40 shrink-0">
+        <div className="no-print bg-[#0c4a6e] text-white px-5 py-3.5 flex items-center justify-between border-b border-[#0c4a6e]/40 shrink-0">
           <div className="flex items-center gap-2.5">
-            <ShieldCheck className="w-5 h-5 text-[#2dd4bf] shrink-0" />
+            <ShieldCheck className="w-5 h-5 text-[#38bdf8] shrink-0" />
             <span className="font-bold text-sm tracking-wide">Official Tax Invoice Slip</span>
           </div>
           <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={handlePrint}
-              className="flex items-center gap-1.5 px-3.5 py-1.5 bg-[#0d9488] hover:bg-[#14b8a6] text-white rounded-xl text-xs font-bold transition-all cursor-pointer shadow"
+              className="flex items-center gap-1.5 px-3.5 py-1.5 bg-[#0c4a6e] hover:bg-[#0c4a6e] text-white rounded-xl text-xs font-bold transition-all cursor-pointer shadow"
             >
               <Printer className="w-4 h-4" />
               <span>Print Invoice</span>
@@ -105,15 +105,15 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({ order, onClose }) =>
           <div className="flex flex-col sm:flex-row justify-between items-start gap-4 pb-5 border-b border-slate-200">
             <div className="space-y-1.5 max-w-md">
               <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-xl bg-[#04433d] text-white font-black flex items-center justify-center text-sm shrink-0">
-                  SS
+                <div className="w-9 h-9 rounded-xl bg-[#0c4a6e] text-white font-black flex items-center justify-center text-sm shrink-0">
+                  FL
                 </div>
                 <div>
-                  <h2 className="text-xl font-black text-[#04433d] tracking-tight leading-none">
+                  <h2 className="text-xl font-black text-[#0c4a6e] tracking-tight leading-none">
                     {companyInfo.name}
                   </h2>
-                  <p className="text-[11px] text-teal-700 font-semibold mt-1">
-                    {COMPANY_INFO.isoNumber}
+                  <p className="text-[11px] text-sky-700 font-semibold mt-1">
+                    {companyInfo.isoNumber || COMPANY_INFO.isoNumber}
                   </p>
                 </div>
               </div>
@@ -178,7 +178,7 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({ order, onClose }) =>
               </div>
               <div className="flex justify-between gap-2 text-slate-700">
                 <span className="text-slate-500">Business Volume:</span>
-                <strong className="text-teal-700 font-extrabold">{totalBv} BV</strong>
+                <strong className="text-sky-700 font-extrabold">{totalBv} BV</strong>
               </div>
             </div>
           </div>
@@ -186,7 +186,7 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({ order, onClose }) =>
           {/* Items Table */}
           <div className="border border-slate-200 rounded-2xl overflow-x-auto">
             <table className="w-full min-w-[560px] text-left text-xs">
-              <thead className="bg-[#04433d] text-white">
+              <thead className="bg-[#0c4a6e] text-white">
                 <tr>
                   <th className="py-3 px-4 font-bold">Item &amp; Description</th>
                   <th className="py-3 px-2.5 font-bold text-center">HSN</th>
@@ -309,7 +309,7 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({ order, onClose }) =>
               </div>
               <div className="pt-2.5 border-t-2 border-slate-900 flex justify-between items-baseline font-black text-slate-900 text-sm">
                 <span>Grand Total (INR):</span>
-                <span className="text-[#04433d] text-base font-mono">₹{grandTotal.toLocaleString('en-IN')}</span>
+                <span className="text-[#0c4a6e] text-base font-mono">₹{grandTotal.toLocaleString('en-IN')}</span>
               </div>
             </div>
           </div>
@@ -325,9 +325,9 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({ order, onClose }) =>
           <button
             type="button"
             onClick={handlePrint}
-            className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#04433d] hover:bg-[#065f57] text-white font-bold rounded-xl text-xs transition-colors cursor-pointer shadow-sm"
+            className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#0c4a6e] hover:bg-[#0c4a6e] text-white font-bold rounded-xl text-xs transition-colors cursor-pointer shadow-sm"
           >
-            <Printer className="w-3.5 h-3.5 text-[#2dd4bf]" />
+            <Printer className="w-3.5 h-3.5 text-[#38bdf8]" />
             <span>Print / Save PDF</span>
           </button>
           <button

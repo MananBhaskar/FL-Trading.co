@@ -693,8 +693,8 @@ export default function WalletPage() {
         
         {/* Loading state */}
         {loading && (
-          <div className="p-4 rounded-2xl bg-teal-50 border border-teal-200 text-teal-800 text-xs font-bold flex items-center justify-center gap-2 animate-pulse shadow-2xs">
-            <RefreshCw className="w-4 h-4 text-[#0d9488] animate-spin" />
+          <div className="p-4 rounded-2xl bg-sky-50 border border-sky-200 text-sky-800 text-xs font-bold flex items-center justify-center gap-2 animate-pulse shadow-2xs">
+            <RefreshCw className="w-4 h-4 text-[#0c4a6e] animate-spin" />
             <span>Synchronizing weekly accruals and settlement vault...</span>
           </div>
         )}
@@ -727,15 +727,15 @@ export default function WalletPage() {
               onClick={() => setActiveVaultTab('vault1')}
               className={`flex items-center justify-center gap-2 px-3 sm:px-5 py-2.5 sm:py-3 rounded-xl font-extrabold text-xs sm:text-sm transition-all cursor-pointer ${
                 activeVaultTab === 'vault1'
-                  ? 'bg-[#04433d] text-white shadow-md ring-1 ring-[#04433d]'
+                  ? 'bg-[#0c4a6e] text-white shadow-md ring-1 ring-[#0c4a6e]'
                   : 'text-slate-600 hover:text-slate-900 hover:bg-white/70'
               }`}
             >
-              <div className={`w-2 h-2 rounded-full ${activeVaultTab === 'vault1' ? 'bg-[#2dd4bf] animate-ping' : 'bg-teal-600'}`} />
+              <div className={`w-2 h-2 rounded-full ${activeVaultTab === 'vault1' ? 'bg-[#38bdf8] animate-ping' : 'bg-sky-600'}`} />
               <span>This Week</span>
               <span className={`text-[10px] px-2 py-0.5 rounded-full font-mono font-bold hidden sm:inline-block ${
                 activeVaultTab === 'vault1'
-                  ? 'bg-teal-500/30 text-teal-200'
+                  ? 'bg-sky-500/30 text-sky-200'
                   : 'bg-slate-200 text-slate-600'
               }`}>
                 Live
@@ -748,7 +748,7 @@ export default function WalletPage() {
               onClick={() => setActiveVaultTab('vault2')}
               className={`flex items-center justify-center gap-2 px-3 sm:px-5 py-2.5 sm:py-3 rounded-xl font-extrabold text-xs sm:text-sm transition-all cursor-pointer ${
                 activeVaultTab === 'vault2'
-                  ? 'bg-[#04433d] text-white shadow-md ring-1 ring-[#04433d]'
+                  ? 'bg-[#0c4a6e] text-white shadow-md ring-1 ring-[#0c4a6e]'
                   : 'text-slate-600 hover:text-slate-900 hover:bg-white/70'
               }`}
             >
@@ -756,7 +756,7 @@ export default function WalletPage() {
               <span>Past Weeks</span>
               <span className={`text-[10px] px-2 py-0.5 rounded-full font-mono font-bold hidden sm:inline-block ${
                 activeVaultTab === 'vault2'
-                  ? 'bg-teal-500/30 text-teal-200'
+                  ? 'bg-sky-500/30 text-sky-200'
                   : 'bg-slate-200 text-slate-600'
               }`}>
                 {pastVaults.length} Closed
@@ -767,8 +767,8 @@ export default function WalletPage() {
           {/* Quick Tab Helper Status & Manual Sync */}
           <div className="flex items-center justify-between sm:justify-end gap-2 px-3 text-xs text-slate-600 font-medium">
             {activeVaultTab === 'vault1' && (
-              <div className="flex items-center gap-1.5 text-xs text-teal-800 font-bold bg-teal-50 px-3 py-1.5 rounded-xl border border-teal-200">
-                <Clock className="w-3.5 h-3.5 text-[#0d9488]" />
+              <div className="flex items-center gap-1.5 text-xs text-sky-800 font-bold bg-sky-50 px-3 py-1.5 rounded-xl border border-sky-200">
+                <Clock className="w-3.5 h-3.5 text-[#0c4a6e]" />
                 <span>Closes Sunday 11:59 PM</span>
               </div>
             )}
@@ -792,49 +792,49 @@ export default function WalletPage() {
           <div className="space-y-6 sm:space-y-8 animate-fadeIn">
             
             {/* 1. Vault 1 Overview Card */}
-            <section className="bg-gradient-to-br from-[#02211d] via-[#03342e] to-[#022420] rounded-3xl border border-[#14b8a6]/40 shadow-xl p-5 sm:p-7 space-y-6 text-white relative overflow-hidden">
+            <section className="bg-gradient-to-br from-[#082f49] via-[#0c4a6e] to-[#082f49] rounded-3xl border border-[#0c4a6e]/40 shadow-xl p-5 sm:p-7 space-y-6 text-white relative overflow-hidden">
               
               {/* Subtle background glow */}
-              <div className="absolute top-0 right-0 -mr-20 -mt-20 w-72 h-72 rounded-full bg-[#14b8a6]/10 blur-3xl pointer-events-none" />
+              <div className="absolute top-0 right-0 -mr-20 -mt-20 w-72 h-72 rounded-full bg-[#0c4a6e]/10 blur-3xl pointer-events-none" />
 
               {/* 1.1 Vault Header & Countdown */}
-              <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-5 pb-5 border-b border-[#0d9488]/30 relative z-10">
+              <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-5 pb-5 border-b border-[#0c4a6e]/30 relative z-10">
                 <div className="space-y-1.5">
                   <div className="flex flex-wrap items-center gap-2.5">
                     <h2 className="text-2xl sm:text-3xl font-black text-white tracking-tight">
                       Week {currentWeek.weekNumber} Earnings
                     </h2>
-                    <span className="text-xs font-mono font-medium px-2.5 py-1 rounded-lg bg-teal-950/80 border border-teal-500/30 text-teal-200">
+                    <span className="text-xs font-mono font-medium px-2.5 py-1 rounded-lg bg-sky-950/80 border border-sky-500/30 text-sky-200">
                       {currentWeek.dateRangeLabel || timeline.dateRangeLabel}
                     </span>
                   </div>
-                  <p className="text-xs sm:text-sm text-teal-100/80">
+                  <p className="text-xs sm:text-sm text-sky-100/80">
                     Your earnings for this week. Closes every Sunday at midnight.
                   </p>
                 </div>
 
                 {/* Sunday Midnight Live Countdown Clock */}
-                <div className="bg-[#011a17]/90 px-4 py-3 rounded-2xl border border-[#14b8a6]/30 flex flex-col items-start sm:items-end w-full lg:w-auto">
+                <div className="bg-[#082f49]/90 px-4 py-3 rounded-2xl border border-[#0c4a6e]/30 flex flex-col items-start sm:items-end w-full lg:w-auto">
                   <div className="flex items-center gap-1.5 text-[10px] font-bold text-amber-300 uppercase tracking-wider mb-2">
                     <Clock className="w-3.5 h-3.5 text-amber-400" />
                     <span>Week Ends In</span>
                   </div>
                   <div className="grid grid-cols-4 gap-2 text-center w-full sm:w-auto">
-                    <div className="bg-black/45 px-2.5 py-1.5 rounded-xl border border-teal-500/25 min-w-[48px]">
+                    <div className="bg-black/45 px-2.5 py-1.5 rounded-xl border border-sky-500/25 min-w-[48px]">
                       <span className="text-base font-black text-amber-300 font-mono block leading-none">{countdown.days}</span>
-                      <span className="text-[9px] text-teal-300 uppercase font-bold mt-1 block">Days</span>
+                      <span className="text-[9px] text-sky-300 uppercase font-bold mt-1 block">Days</span>
                     </div>
-                    <div className="bg-black/45 px-2.5 py-1.5 rounded-xl border border-teal-500/25 min-w-[48px]">
+                    <div className="bg-black/45 px-2.5 py-1.5 rounded-xl border border-sky-500/25 min-w-[48px]">
                       <span className="text-base font-black text-amber-300 font-mono block leading-none">{countdown.hours}</span>
-                      <span className="text-[9px] text-teal-300 uppercase font-bold mt-1 block">Hours</span>
+                      <span className="text-[9px] text-sky-300 uppercase font-bold mt-1 block">Hours</span>
                     </div>
-                    <div className="bg-black/45 px-2.5 py-1.5 rounded-xl border border-teal-500/25 min-w-[48px]">
+                    <div className="bg-black/45 px-2.5 py-1.5 rounded-xl border border-sky-500/25 min-w-[48px]">
                       <span className="text-base font-black text-amber-300 font-mono block leading-none">{countdown.mins}</span>
-                      <span className="text-[9px] text-teal-300 uppercase font-bold mt-1 block">Mins</span>
+                      <span className="text-[9px] text-sky-300 uppercase font-bold mt-1 block">Mins</span>
                     </div>
-                    <div className="bg-black/45 px-2.5 py-1.5 rounded-xl border border-teal-500/25 min-w-[48px]">
+                    <div className="bg-black/45 px-2.5 py-1.5 rounded-xl border border-sky-500/25 min-w-[48px]">
                       <span className="text-base font-black text-amber-300 font-mono block leading-none">{countdown.secs}</span>
-                      <span className="text-[9px] text-teal-300 uppercase font-bold mt-1 block">Secs</span>
+                      <span className="text-[9px] text-sky-300 uppercase font-bold mt-1 block">Secs</span>
                     </div>
                   </div>
                 </div>
@@ -869,12 +869,12 @@ export default function WalletPage() {
               <div className="grid grid-cols-1 md:grid-cols-3 gap-5 relative z-10">
                 
                 {/* Metric 1: Total Generation for this week */}
-                <div className="bg-[#021c19]/90 rounded-2xl border border-[#0d9488]/40 p-5 space-y-3 shadow-md hover:border-[#14b8a6] transition-colors flex flex-col justify-between">
+                <div className="bg-[#082f49]/90 rounded-2xl border border-[#0c4a6e]/40 p-5 space-y-3 shadow-md hover:border-[#0c4a6e] transition-colors flex flex-col justify-between">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-black uppercase tracking-wider text-teal-300">
+                    <span className="text-xs font-black uppercase tracking-wider text-sky-300">
                       1. Team Income
                     </span>
-                    <div className="w-9 h-9 rounded-xl bg-teal-500/20 text-[#2dd4bf] border border-[#2dd4bf]/40 flex items-center justify-center">
+                    <div className="w-9 h-9 rounded-xl bg-sky-500/20 text-[#38bdf8] border border-[#38bdf8]/40 flex items-center justify-center">
                       <Layers className="w-4 h-4" />
                     </div>
                   </div>
@@ -883,13 +883,13 @@ export default function WalletPage() {
                     <div className="text-2xl sm:text-3xl font-black text-white font-mono">
                       ₹{currentWeek.generationAmount.toLocaleString('en-IN')}
                     </div>
-                    <div className="text-xs font-bold text-teal-200 mt-1 flex items-center gap-1.5">
+                    <div className="text-xs font-bold text-sky-200 mt-1 flex items-center gap-1.5">
                       <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
                       <span>{currentWeek.generationCount} {currentWeek.generationCount === 1 ? 'member' : 'members'} joined this week</span>
                     </div>
                   </div>
 
-                  <div className="pt-3 border-t border-teal-500/20 text-[11px] text-teal-200/80">
+                  <div className="pt-3 border-t border-sky-500/20 text-[11px] text-sky-200/80">
                     {currentWeek.generationBreakdownLabel}
                   </div>
                 </div>
@@ -905,7 +905,7 @@ export default function WalletPage() {
                       (repurchaseEarned > 0 ? Math.max(1, Math.round(repurchaseEarned / 8)) : 0);
 
                   return (
-                    <div className="bg-[#021c19]/90 rounded-2xl border border-amber-500/40 p-5 space-y-3 shadow-md hover:border-amber-400 transition-colors flex flex-col justify-between">
+                    <div className="bg-[#082f49]/90 rounded-2xl border border-amber-500/40 p-5 space-y-3 shadow-md hover:border-amber-400 transition-colors flex flex-col justify-between">
                       <div className="flex items-center justify-between">
                         <span className="text-xs font-black uppercase tracking-wider text-amber-300">
                           2. Repurchase Income
@@ -937,12 +937,12 @@ export default function WalletPage() {
                 })()}
 
                 {/* Metric 3: Total Amount for Withdrawal Collected for this week */}
-                <div className="bg-gradient-to-br from-[#04433d] to-[#012622] rounded-2xl border-2 border-[#2dd4bf] p-5 space-y-3 shadow-xl relative overflow-hidden flex flex-col justify-between">
+                <div className="bg-gradient-to-br from-[#0c4a6e] to-[#082f49] rounded-2xl border-2 border-[#38bdf8] p-5 space-y-3 shadow-xl relative overflow-hidden flex flex-col justify-between">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-black uppercase tracking-wider text-[#5eead4]">
+                    <span className="text-xs font-black uppercase tracking-wider text-[#7dd3fc]">
                       3. This Week&apos;s Total
                     </span>
-                    <div className="w-9 h-9 rounded-xl bg-[#2dd4bf]/20 text-[#5eead4] border border-[#2dd4bf]/40 flex items-center justify-center">
+                    <div className="w-9 h-9 rounded-xl bg-[#38bdf8]/20 text-[#7dd3fc] border border-[#38bdf8]/40 flex items-center justify-center">
                       <Wallet className="w-4 h-4" />
                     </div>
                   </div>
@@ -968,8 +968,8 @@ export default function WalletPage() {
                     </div>
                   </div>
 
-                  <div className="pt-3 border-t border-teal-400/30 flex items-center justify-between text-[11px] gap-2">
-                    <span className="text-teal-200">
+                  <div className="pt-3 border-t border-sky-400/30 flex items-center justify-between text-[11px] gap-2">
+                    <span className="text-sky-200">
                       Wallet Balance: ₹{(isInactive ? 0 : Number(walletData?.walletOverview?.availableWithdrawal ?? 0)).toLocaleString('en-IN')}
                       {carriedForwardAmount > 0 ? ` (incl. ₹${carriedForwardAmount.toLocaleString('en-IN')} carried forward)` : ''}
                     </span>
@@ -989,7 +989,7 @@ export default function WalletPage() {
               {/* Header with Title and Search/Filters */}
               <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4 pb-4 border-b border-slate-100 shrink-0">
                 <div>
-                  <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-teal-50 border border-teal-200 text-[#0d9488] text-[11px] font-black uppercase tracking-wider mb-2">
+                  <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-50 border border-sky-200 text-[#0c4a6e] text-[11px] font-black uppercase tracking-wider mb-2">
                     <FileText className="w-3.5 h-3.5" />
                     <span>This Week&apos;s Transactions</span>
                   </div>
@@ -1012,7 +1012,7 @@ export default function WalletPage() {
                       placeholder="Search name, ID, or level..."
                       value={sourceSearch}
                       onChange={(e) => setSourceSearch(e.target.value)}
-                      className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 text-xs font-medium text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-[#0d9488] bg-slate-50"
+                      className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 text-xs font-medium text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-[#0c4a6e] bg-slate-50"
                     />
                   </div>
 
@@ -1034,7 +1034,7 @@ export default function WalletPage() {
                       onClick={() => setSourceFilter('GEN')}
                       className={`px-3 py-1.5 rounded-lg font-bold transition-all cursor-pointer ${
                         sourceFilter === 'GEN'
-                          ? 'bg-white text-teal-800 shadow-2xs'
+                          ? 'bg-white text-sky-800 shadow-2xs'
                           : 'text-slate-600 hover:text-slate-900'
                       }`}
                     >
@@ -1094,7 +1094,7 @@ export default function WalletPage() {
                           <div className="flex items-start justify-between gap-2">
                             <div className="flex items-center gap-2.5 min-w-0">
                               <div className={`w-7 h-7 rounded-full flex items-center justify-center font-bold text-xs shrink-0 ${
-                                isGen ? 'bg-teal-100 text-teal-800' : 'bg-amber-100 text-amber-800'
+                                isGen ? 'bg-sky-100 text-sky-800' : 'bg-amber-100 text-amber-800'
                               }`}>
                                 {item.associateName.charAt(0)}
                               </div>
@@ -1112,10 +1112,10 @@ export default function WalletPage() {
                             </span>
                           </div>
                           <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] pt-1 border-t border-slate-100">
-                            <span className={`font-bold ${isGen ? 'text-teal-700' : 'text-amber-700'}`}>
+                            <span className={`font-bold ${isGen ? 'text-sky-700' : 'text-amber-700'}`}>
                               {isGen ? 'Team Bonus' : 'Repurchase Bonus'}
                             </span>
-                            <span className="px-2 py-0.5 rounded-full text-[10px] font-black uppercase bg-teal-50 text-teal-700 border border-teal-200">
+                            <span className="px-2 py-0.5 rounded-full text-[10px] font-black uppercase bg-sky-50 text-sky-700 border border-sky-200">
                               {item.levelName}
                             </span>
                           </div>
@@ -1154,7 +1154,7 @@ export default function WalletPage() {
                             <td className="py-3.5 px-4">
                               <div className="flex items-center gap-2.5">
                                 <div className={`w-7 h-7 rounded-full flex items-center justify-center font-bold text-xs shrink-0 ${
-                                  isGen ? 'bg-teal-100 text-teal-800' : 'bg-amber-100 text-amber-800'
+                                  isGen ? 'bg-sky-100 text-sky-800' : 'bg-amber-100 text-amber-800'
                                 }`}>
                                   {item.associateName.charAt(0)}
                                 </div>
@@ -1175,7 +1175,7 @@ export default function WalletPage() {
                                 item.level === 1
                                   ? 'bg-emerald-50 text-emerald-700 border border-emerald-300'
                                   : item.level === 2
-                                  ? 'bg-teal-50 text-teal-700 border border-teal-300'
+                                  ? 'bg-sky-50 text-sky-700 border border-sky-300'
                                   : 'bg-cyan-50 text-cyan-800 border border-cyan-300'
                               }`}>
                                 {item.levelName}
@@ -1185,7 +1185,7 @@ export default function WalletPage() {
                             {/* Description & Source Type */}
                             <td className="py-3.5 px-4">
                               <span className={`text-[10px] font-bold block ${
-                                isGen ? 'text-teal-700' : 'text-amber-700'
+                                isGen ? 'text-sky-700' : 'text-amber-700'
                               }`}>
                                 {isGen ? 'Team Bonus' : 'Repurchase Bonus'}
                               </span>
@@ -1210,12 +1210,12 @@ export default function WalletPage() {
                                 className={`inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full border ${
                                   item.status === 'Settled'
                                     ? 'text-emerald-800 bg-emerald-50 border-emerald-200'
-                                    : 'text-teal-800 bg-teal-50 border-teal-200'
+                                    : 'text-sky-800 bg-sky-50 border-sky-200'
                                 }`}
                               >
                                 <CheckCircle2
                                   className={`w-3 h-3 ${
-                                    item.status === 'Settled' ? 'text-emerald-600' : 'text-[#0d9488]'
+                                    item.status === 'Settled' ? 'text-emerald-600' : 'text-[#0c4a6e]'
                                   }`}
                                 />
                                 <span>{item.status === 'Settled' ? 'Settled' : 'Added'}</span>
@@ -1335,7 +1335,7 @@ export default function WalletPage() {
             <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-slate-100 gap-4">
               <div>
                 <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-100 border border-slate-200 text-slate-700 text-[11px] font-black uppercase tracking-wider mb-1.5">
-                  <Archive className="w-3.5 h-3.5 text-[#0d9488]" />
+                  <Archive className="w-3.5 h-3.5 text-[#0c4a6e]" />
                   <span>Past Weeks</span>
                 </div>
                 <h3 className="text-xl font-black text-slate-900 tracking-tight">
@@ -1465,12 +1465,12 @@ export default function WalletPage() {
                   return (
                     <div
                       key={vault.id}
-                      className="p-5 sm:p-6 rounded-2xl border border-slate-200/90 bg-slate-50/50 hover:bg-white hover:border-[#0d9488]/40 hover:shadow-md transition-all space-y-4"
+                      className="p-5 sm:p-6 rounded-2xl border border-slate-200/90 bg-slate-50/50 hover:bg-white hover:border-[#0c4a6e]/40 hover:shadow-md transition-all space-y-4"
                     >
                       {/* Vault Header: Week label, Dates, Status */}
                       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-200/80">
                         <div className="flex items-center gap-3">
-                          <div className="w-10 h-10 rounded-xl bg-teal-100/70 text-[#04433d] font-black text-xs flex items-center justify-center border border-teal-300 shrink-0 font-mono">
+                          <div className="w-10 h-10 rounded-xl bg-sky-100/70 text-[#0c4a6e] font-black text-xs flex items-center justify-center border border-sky-300 shrink-0 font-mono">
                             W{vault.weekNumber}
                           </div>
                           <div>
@@ -1500,7 +1500,7 @@ export default function WalletPage() {
                                 : isCarriedForward
                                 ? 'bg-slate-100 text-slate-700 border-slate-300'
                                 : isReadyToWithdraw
-                                ? 'bg-teal-50 text-teal-800 border-teal-300'
+                                ? 'bg-sky-50 text-sky-800 border-sky-300'
                                 : 'bg-emerald-50 text-emerald-800 border-emerald-300'
                             }`}
                           >
@@ -1511,7 +1511,7 @@ export default function WalletPage() {
                             ) : isApproved ? (
                               <ShieldCheck className="w-3.5 h-3.5 text-sky-600" />
                             ) : isReadyToWithdraw ? (
-                              <Wallet className="w-3.5 h-3.5 text-[#0d9488]" />
+                              <Wallet className="w-3.5 h-3.5 text-[#0c4a6e]" />
                             ) : (
                               <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
                             )}
@@ -1523,7 +1523,7 @@ export default function WalletPage() {
                               type="button"
                               disabled={isClaimingThis || Boolean(claimingVaultId)}
                               onClick={() => handleClaimVault(vault)}
-                              className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-xl bg-[#04433d] hover:bg-[#065f56] text-white text-xs font-black tracking-wide shadow-sm cursor-pointer transition-all disabled:opacity-60"
+                              className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-xl bg-[#0c4a6e] hover:bg-[#0c4a6e] text-white text-xs font-black tracking-wide shadow-sm cursor-pointer transition-all disabled:opacity-60"
                             >
                               {isClaimingThis ? (
                                 <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -1561,7 +1561,7 @@ export default function WalletPage() {
                           <div className="text-lg font-black text-slate-900 font-mono">
                             ₹{vault.generationAmount.toLocaleString('en-IN')}
                           </div>
-                          <span className="text-[11px] text-teal-700 font-medium block">
+                          <span className="text-[11px] text-sky-700 font-medium block">
                             {vault.generationCount} associates joined in 8 levels
                           </span>
                         </div>
@@ -1587,7 +1587,7 @@ export default function WalletPage() {
                               : isPendingApproval
                               ? 'bg-amber-50/70 border-amber-300'
                               : isReadyToWithdraw
-                              ? 'bg-teal-50/70 border-teal-300'
+                              ? 'bg-sky-50/70 border-sky-300'
                               : 'bg-emerald-50/70 border-emerald-300'
                           }`}
                         >
@@ -1598,7 +1598,7 @@ export default function WalletPage() {
                                 : isPendingApproval
                                 ? 'text-amber-900'
                                 : isReadyToWithdraw
-                                ? 'text-teal-900'
+                                ? 'text-sky-900'
                                 : 'text-emerald-900'
                             }`}
                           >
@@ -1619,7 +1619,7 @@ export default function WalletPage() {
                                 : isPendingApproval
                                 ? 'text-amber-900'
                                 : isReadyToWithdraw
-                                ? 'text-teal-900'
+                                ? 'text-sky-900'
                                 : 'text-emerald-800'
                             }`}
                           >
@@ -1632,7 +1632,7 @@ export default function WalletPage() {
                                 : isPendingApproval
                                 ? 'text-amber-700'
                                 : isReadyToWithdraw
-                                ? 'text-teal-700'
+                                ? 'text-sky-700'
                                 : 'text-emerald-700'
                             }`}
                           >
@@ -1677,7 +1677,7 @@ export default function WalletPage() {
                               <span>Carried forward to next week</span>
                             </span>
                           ) : isReadyToWithdraw ? (
-                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg bg-teal-50 border border-teal-200 text-[10px] font-bold text-teal-800">
+                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg bg-sky-50 border border-sky-200 text-[10px] font-bold text-sky-800">
                               <span>Eligible for withdrawal</span>
                             </span>
                           ) : null}
@@ -1685,7 +1685,7 @@ export default function WalletPage() {
                           <button
                             type="button"
                             onClick={() => setExpandedVaultId(isExpanded ? null : vault.id)}
-                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[10px] font-bold text-[#0d9488] hover:bg-teal-50 border border-teal-200 cursor-pointer transition-colors"
+                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[10px] font-bold text-[#0c4a6e] hover:bg-sky-50 border border-sky-200 cursor-pointer transition-colors"
                           >
                             <span>{isExpanded ? 'Hide Sources' : 'View Sources'}</span>
                             {isExpanded ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
@@ -1748,7 +1748,7 @@ export default function WalletPage() {
                                       <td className="py-2 px-3 font-semibold text-slate-800">
                                         {src.associateName} <span className="font-mono text-[10px] text-slate-400">({src.associateId})</span>
                                       </td>
-                                      <td className="py-2 px-3 text-teal-700 font-bold whitespace-nowrap">{src.levelName}</td>
+                                      <td className="py-2 px-3 text-sky-700 font-bold whitespace-nowrap">{src.levelName}</td>
                                       <td className="py-2 px-3 text-slate-600">{src.sourceType} — {src.description}</td>
                                       <td className="py-2 px-3 text-right font-mono font-bold text-emerald-700 whitespace-nowrap">
                                         +₹{src.amount.toLocaleString('en-IN', { minimumFractionDigits: 2 })}

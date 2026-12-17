@@ -56,7 +56,7 @@ export async function GET(
         personalBV: rootMember.bvPoints || 0,
         teamBV: allTeam.reduce((sum, m) => sum + (m.personalBV || 0), 0),
         status: (rootMember.status === 'Active' ? 'Active' : 'Inactive') as 'Active' | 'Inactive',
-        sponsorId: rootMember.sponsorId || 'SSH-10001',
+        sponsorId: rootMember.sponsorId || 'FLT-10001',
       };
     }
 

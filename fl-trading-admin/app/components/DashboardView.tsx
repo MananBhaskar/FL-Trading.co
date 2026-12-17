@@ -37,7 +37,7 @@ const RANK_STYLES: Array<{
   { rank: 'Silver', level: 2, dotColor: '#94A3B8', badgeBg: 'bg-slate-100 text-slate-700 border-slate-200', borderHover: 'hover:border-slate-300', emoji: '🥈', gradient: 'from-slate-400 to-slate-500' },
   { rank: 'Gold', level: 3, dotColor: '#EAB308', badgeBg: 'bg-yellow-50 text-yellow-800 border-yellow-200/80', borderHover: 'hover:border-yellow-300', emoji: '🥇', gradient: 'from-yellow-400 to-amber-500' },
   { rank: 'Ruby', level: 4, dotColor: '#F12B62', badgeBg: 'bg-rose-50 text-rose-800 border-rose-200/80', borderHover: 'hover:border-rose-300', emoji: '💎', gradient: 'from-rose-400 to-pink-600' },
-  { rank: 'Platinum', level: 5, dotColor: '#0D9488', badgeBg: 'bg-teal-50 text-teal-800 border-teal-200/80', borderHover: 'hover:border-teal-300', emoji: '🏆', gradient: 'from-teal-400 to-emerald-600' },
+  { rank: 'Platinum', level: 5, dotColor: '#0D9488', badgeBg: 'bg-sky-50 text-sky-800 border-sky-200/80', borderHover: 'hover:border-sky-300', emoji: '🏆', gradient: 'from-sky-400 to-emerald-600' },
   { rank: 'Diamond', level: 6, dotColor: '#3B82F6', badgeBg: 'bg-blue-50 text-blue-800 border-blue-200/80', borderHover: 'hover:border-blue-300', emoji: '💠', gradient: 'from-blue-400 to-indigo-600' },
   { rank: 'Crown', level: 7, dotColor: '#A855F7', badgeBg: 'bg-purple-50 text-purple-800 border-purple-200/80', borderHover: 'hover:border-purple-300', emoji: '👑', gradient: 'from-purple-400 to-violet-600' },
   { rank: 'King', level: 8, dotColor: '#D97706', badgeBg: 'bg-orange-50 text-orange-800 border-orange-200/80', borderHover: 'hover:border-orange-300', emoji: '🔱', gradient: 'from-orange-400 to-red-600' }
@@ -174,7 +174,7 @@ export const DashboardView: React.FC = () => {
       {/* Executive Header Bar */}
       <div className="neu-card p-3.5 sm:px-6 sm:py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 min-w-0 max-w-full">
         <div className="flex items-center gap-3.5">
-          <div className="w-11 h-11 rounded-2xl bg-gradient-to-tr from-[#04433d] to-[#0d9488] text-white flex items-center justify-center shadow-sm shrink-0">
+          <div className="w-11 h-11 rounded-2xl bg-gradient-to-tr from-[#0c4a6e] to-[#0c4a6e] text-white flex items-center justify-center shadow-sm shrink-0">
             <Sparkles className="w-5 h-5" />
           </div>
           <div>
@@ -191,19 +191,19 @@ export const DashboardView: React.FC = () => {
       {/* KPI Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4">
         {/* 1. Sales Revenue */}
-        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-white via-white to-teal-50/70 border border-teal-200/80 p-5 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-200">
-          <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-[#04433d] to-[#0d9488]" />
-          <div className="absolute -right-6 -bottom-6 w-24 h-24 rounded-full bg-teal-400/15 blur-xl pointer-events-none" />
+        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-white via-white to-sky-50/70 border border-sky-200/80 p-5 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-200">
+          <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-[#0c4a6e] to-[#0c4a6e]" />
+          <div className="absolute -right-6 -bottom-6 w-24 h-24 rounded-full bg-sky-400/15 blur-xl pointer-events-none" />
           <div className="relative flex items-center justify-between gap-3">
             <div className="min-w-0">
-              <span className="text-[11px] font-extrabold text-teal-800/80 uppercase tracking-wider block">
+              <span className="text-[11px] font-extrabold text-sky-800/80 uppercase tracking-wider block">
                 {tr('Total Revenue')}
               </span>
               <p className="text-2xl sm:text-[28px] font-black text-slate-900 mt-1.5 tracking-tight tabular-nums leading-none">
                 ₹{stats.totalRevenue.toLocaleString('en-IN')}
               </p>
             </div>
-            <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#04433d] to-[#0d9488] text-white flex items-center justify-center font-black text-lg shadow-md shadow-teal-900/15 shrink-0">
+            <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#0c4a6e] to-[#0c4a6e] text-white flex items-center justify-center font-black text-lg shadow-md shadow-sky-900/15 shrink-0">
               ₹
             </div>
           </div>
@@ -211,7 +211,7 @@ export const DashboardView: React.FC = () => {
 
         {/* 2. Network Users */}
         <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-white via-white to-emerald-50/70 border border-emerald-200/80 p-5 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-200">
-          <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-emerald-600 to-teal-500" />
+          <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-emerald-600 to-sky-500" />
           <div className="absolute -right-6 -bottom-6 w-24 h-24 rounded-full bg-emerald-400/15 blur-xl pointer-events-none" />
           <div className="relative flex items-center justify-between gap-3">
             <div className="min-w-0">
@@ -222,7 +222,7 @@ export const DashboardView: React.FC = () => {
                 {stats.totalAssociates} <span className="text-xs font-bold text-emerald-700/70">{tr('Members')}</span>
               </p>
             </div>
-            <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-600 to-teal-500 text-white flex items-center justify-center shadow-md shadow-emerald-900/15 shrink-0">
+            <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-600 to-sky-500 text-white flex items-center justify-center shadow-md shadow-emerald-900/15 shrink-0">
               <Users className="w-5 h-5" />
             </div>
           </div>
@@ -271,9 +271,9 @@ export const DashboardView: React.FC = () => {
       <button
         type="button"
         onClick={() => setShowRankModal(true)}
-        className="w-full neu-card px-4 py-3 flex items-center gap-3.5 cursor-pointer hover:border-teal-300/80 transition-all group text-left"
+        className="w-full neu-card px-4 py-3 flex items-center gap-3.5 cursor-pointer hover:border-sky-300/80 transition-all group text-left"
       >
-        <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#04433d] to-[#0d9488] text-white flex items-center justify-center shrink-0 shadow-xs">
+        <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#0c4a6e] to-[#0c4a6e] text-white flex items-center justify-center shrink-0 shadow-xs">
           <Award className="w-4 h-4" />
         </div>
         <div className="flex-1 min-w-0">
@@ -287,7 +287,7 @@ export const DashboardView: React.FC = () => {
                 <span key={item.rank} className="text-sm" title={`${item.rank}: ${item.count}`}>{item.emoji}</span>
               ))}
             </div>
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-teal-50 group-hover:bg-[#04433d] text-[#04433d] group-hover:text-white border border-teal-200 group-hover:border-[#04433d] text-[11px] font-bold transition-all whitespace-nowrap shrink-0">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-sky-50 group-hover:bg-[#0c4a6e] text-[#0c4a6e] group-hover:text-white border border-sky-200 group-hover:border-[#0c4a6e] text-[11px] font-bold transition-all whitespace-nowrap shrink-0">
               <BarChart3 className="w-3.5 h-3.5" />
               <span>{tr('View Matrix')}</span>
               <ChevronRight className="w-3.5 h-3.5" />
@@ -302,7 +302,7 @@ export const DashboardView: React.FC = () => {
         <div className="xl:col-span-6 neu-card p-5 flex flex-col h-[480px] sm:h-[540px]">
           <div className="flex items-start justify-between gap-3 pb-4 border-b border-slate-100 shrink-0">
             <div className="flex items-start gap-3">
-              <div className="w-9 h-9 rounded-xl bg-teal-50 border border-teal-200/80 flex items-center justify-center text-[#0d9488] shrink-0 mt-0.5">
+              <div className="w-9 h-9 rounded-xl bg-sky-50 border border-sky-200/80 flex items-center justify-center text-[#0c4a6e] shrink-0 mt-0.5">
                 <UserCheck className="w-4 h-4" />
               </div>
               <div>
@@ -317,7 +317,7 @@ export const DashboardView: React.FC = () => {
                 <p className="text-xs text-slate-500 mt-0.5">{tr('Verify member profile edits from the website.')}</p>
               </div>
             </div>
-            <button type="button" onClick={() => setCurrentTab('profile-approvals')} className="text-xs font-bold text-[#0d9488] hover:text-[#04433d] inline-flex items-center gap-0.5 shrink-0 cursor-pointer">
+            <button type="button" onClick={() => setCurrentTab('profile-approvals')} className="text-xs font-bold text-[#0c4a6e] hover:text-[#0c4a6e] inline-flex items-center gap-0.5 shrink-0 cursor-pointer">
               <span>{tr('View All')}</span><ChevronRight className="w-3.5 h-3.5" />
             </button>
           </div>
@@ -332,10 +332,10 @@ export const DashboardView: React.FC = () => {
               pendingProfileRequests.map(req => {
                 const diffs = buildFieldDiffs(req);
                 return (
-                  <div key={req.id} className="rounded-2xl border border-slate-200/90 bg-slate-50/60 p-4 space-y-3 hover:border-teal-300/80 transition-colors">
+                  <div key={req.id} className="rounded-2xl border border-slate-200/90 bg-slate-50/60 p-4 space-y-3 hover:border-sky-300/80 transition-colors">
                     <div className="flex items-center justify-between gap-2 flex-wrap">
                       <div className="flex items-center gap-2 min-w-0">
-                        <span className="font-mono text-[11px] font-bold text-[#04433d] bg-teal-50 px-2 py-0.5 rounded-md border border-teal-200">{req.memberCode || req.memberId}</span>
+                        <span className="font-mono text-[11px] font-bold text-[#0c4a6e] bg-sky-50 px-2 py-0.5 rounded-md border border-sky-200">{req.memberCode || req.memberId}</span>
                         <span className="text-sm font-bold text-slate-900 truncate">{req.memberName}</span>
                       </div>
                       <span className="font-mono text-[10px] font-semibold text-slate-400">{req.id}</span>
@@ -349,7 +349,7 @@ export const DashboardView: React.FC = () => {
                           <div key={d.label} className="flex items-center gap-1.5 flex-wrap leading-relaxed">
                             <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-500 min-w-[54px]">{d.label}:</span>
                             <span className="text-slate-400 line-through truncate max-w-[150px]">{d.oldVal}</span>
-                            <ArrowRight className="w-3 h-3 text-[#0d9488] shrink-0" />
+                            <ArrowRight className="w-3 h-3 text-[#0c4a6e] shrink-0" />
                             <span className="font-bold text-slate-900 break-words">{d.newVal}</span>
                           </div>
                         ))
@@ -373,7 +373,7 @@ export const DashboardView: React.FC = () => {
                           type="button"
                           disabled={processingReqId === req.id}
                           onClick={() => handleQuickApprove(req.id)}
-                          className="px-3.5 py-1.5 rounded-xl text-[11px] font-bold text-white bg-[#04433d] hover:bg-[#065f56] shadow-xs cursor-pointer inline-flex items-center gap-1 transition-colors disabled:opacity-60"
+                          className="px-3.5 py-1.5 rounded-xl text-[11px] font-bold text-white bg-[#0c4a6e] hover:bg-[#0c4a6e] shadow-xs cursor-pointer inline-flex items-center gap-1 transition-colors disabled:opacity-60"
                         >
                           <CheckCircle className="w-3.5 h-3.5" />
                           <span>{processingReqId === req.id ? 'Saving...' : 'Approve'}</span>
@@ -399,7 +399,7 @@ export const DashboardView: React.FC = () => {
                 <p className="text-xs text-slate-500 mt-0.5">{tr('Activation kits & repurchase orders from member website.')}</p>
               </div>
             </div>
-            <button type="button" onClick={() => setCurrentTab('orders')} className="text-xs font-bold text-[#0d9488] hover:text-[#04433d] inline-flex items-center gap-0.5 shrink-0 cursor-pointer">
+            <button type="button" onClick={() => setCurrentTab('orders')} className="text-xs font-bold text-[#0c4a6e] hover:text-[#0c4a6e] inline-flex items-center gap-0.5 shrink-0 cursor-pointer">
               <span>{tr('All Orders')} ({paidOrdersCount})</span><ChevronRight className="w-3.5 h-3.5" />
             </button>
           </div>
@@ -429,7 +429,7 @@ export const DashboardView: React.FC = () => {
               </div>
             ) : (
               urgentOrders.map(order => (
-                <div key={order.orderId} className="rounded-2xl border border-slate-200/90 bg-slate-50/60 p-4 space-y-2.5 hover:border-teal-300/80 transition-colors">
+                <div key={order.orderId} className="rounded-2xl border border-slate-200/90 bg-slate-50/60 p-4 space-y-2.5 hover:border-sky-300/80 transition-colors">
                   <div className="flex items-center justify-between gap-2 flex-wrap">
                     <div className="flex items-center gap-2">
                       <span className="font-mono text-[11px] font-bold text-slate-800 bg-white px-2 py-0.5 rounded-md border border-slate-200">{order.orderId}</span>
@@ -437,7 +437,7 @@ export const DashboardView: React.FC = () => {
                     </div>
                     <div className="text-right">
                       <span className="font-black text-slate-900 text-sm tabular-nums">₹{order.amount.toLocaleString('en-IN')}</span>
-                      <span className="ml-1.5 text-[10px] font-bold text-teal-700 bg-teal-50 px-1.5 py-0.5 rounded border border-teal-200">{order.bv} BV</span>
+                      <span className="ml-1.5 text-[10px] font-bold text-sky-700 bg-sky-50 px-1.5 py-0.5 rounded border border-sky-200">{order.bv} BV</span>
                     </div>
                   </div>
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pt-0.5">
@@ -452,7 +452,7 @@ export const DashboardView: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => setSelectedOrder(order)}
-                      className="shrink-0 self-end sm:self-center bg-white hover:bg-teal-50 text-[#04433d] px-3 py-1.5 rounded-xl text-[11px] font-bold border border-teal-200 transition-colors cursor-pointer"
+                      className="shrink-0 self-end sm:self-center bg-white hover:bg-sky-50 text-[#0c4a6e] px-3 py-1.5 rounded-xl text-[11px] font-bold border border-sky-200 transition-colors cursor-pointer"
                     >
                       {tr('Process & Invoice')}
                     </button>
@@ -477,7 +477,7 @@ export const DashboardView: React.FC = () => {
             onClick={e => e.stopPropagation()}
           >
             {/* Modal Header — dark gradient */}
-            <div className="relative overflow-hidden bg-gradient-to-r from-[#04433d] via-[#065f56] to-[#0d9488] px-6 py-5">
+            <div className="relative overflow-hidden bg-gradient-to-r from-[#0c4a6e] via-[#0c4a6e] to-[#0c4a6e] px-6 py-5">
               <div className="pointer-events-none absolute -top-10 -right-10 w-40 h-40 rounded-full bg-white/[0.05]" />
               <div className="relative z-10 flex items-center justify-between gap-3">
                 <div className="flex items-center gap-3">
@@ -488,7 +488,7 @@ export const DashboardView: React.FC = () => {
                     <h2 className="font-black text-white text-base sm:text-lg tracking-tight">
                       {tr('5×5 Matrix Leadership')}
                     </h2>
-                    <p className="text-[11px] text-teal-200/80 font-medium mt-0.5">
+                    <p className="text-[11px] text-sky-200/80 font-medium mt-0.5">
                       {qualifiedLeadersCount} ranked leaders out of {stats.totalAssociates} total members
                     </p>
                   </div>
@@ -547,7 +547,7 @@ export const DashboardView: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => { setShowRankModal(false); setCurrentTab('genealogy'); }}
-                  className="text-xs font-bold text-[#0d9488] hover:text-[#04433d] inline-flex items-center gap-1 cursor-pointer"
+                  className="text-xs font-bold text-[#0c4a6e] hover:text-[#0c4a6e] inline-flex items-center gap-1 cursor-pointer"
                 >
                   <span>View Full Genealogy Tree</span>
                   <ChevronRight className="w-3.5 h-3.5" />
@@ -595,7 +595,7 @@ export const DashboardView: React.FC = () => {
                   value={rejectReason}
                   onChange={e => setRejectReason(e.target.value)}
                   placeholder="Enter reason for rejecting profile edit request"
-                  className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:border-[#0d9488]"
+                  className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:border-[#0c4a6e]"
                 />
               </div>
               <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-slate-100">

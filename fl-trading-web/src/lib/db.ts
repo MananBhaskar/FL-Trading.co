@@ -278,11 +278,11 @@ class DatabaseStore {
         sponsorRank: found.rank,
       };
     }
-    if (clean === 'SSH-10001') {
+    if (clean === 'FLT-10001' || clean === 'SSH-10001') {
       return {
         valid: true,
         sponsorId: 'FLT-10001',
-        sponsorName: 'FL Trading Company Desk (Founder Desk)',
+        sponsorName: 'FL Trading.co Company Desk (Founder Desk)',
         sponsorRank: 'Company Root',
       };
     }
@@ -1046,13 +1046,13 @@ class DatabaseStore {
     const newMember: AssociateMember = {
       id: newId,
       name: data.fullName || 'Associate',
-      email: data.email || `${newId.toLowerCase()}@sshealthcare.in`,
+      email: data.email || `${newId.toLowerCase()}@fltrading.in`,
       phone: data.phone || '',
       gender: data.gender || 'Female',
       rank: 'Unranked',
       level: 0,
       sponsorId: cleanSponsorId,
-      sponsorName: data.sponsorName || 'SS Healthcare Company Desk (Direct Onboarding)',
+      sponsorName: data.sponsorName || 'FL Trading.co Company Desk (Direct Onboarding)',
       directCount: 0,
       teamSize: 0,
       bvPoints: 0,
@@ -1320,10 +1320,10 @@ class DatabaseStore {
         address: order.shippingAddress,
       },
       company: {
-        name: 'SS Healthcare Pvt Ltd',
-        gstin: '07AAGCS1982Q1Z5',
-        cin: 'U85100DL2024PTC392811',
-        address: 'SS Healthcare Towers, Sector 62, Noida, NCR, India - 201309',
+        name: 'FL Trading.co',
+        gstin: '07AABCS1429B1Z5',
+        cin: 'U85100DL2024PTC123456',
+        address: 'New Delhi, India',
       },
       items: order.items,
       amount: order.amount,

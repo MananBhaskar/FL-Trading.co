@@ -37,16 +37,16 @@ export default function MemberBusinessPlanPage() {
       subtitle="Complete 5×5 matrix guide, 8-level formula, generation calculations and executive incentives."
     >
       {/* Overview Card */}
-      <div className="bg-gradient-to-r from-[#032e2a] via-[#04433d] to-[#087f75] rounded-3xl p-6 sm:p-10 text-white border border-[#14b8a6]/40 shadow-2xl relative overflow-hidden">
+      <div className="bg-gradient-to-r from-[#082f49] via-[#0c4a6e] to-[#0284c7] rounded-3xl p-6 sm:p-10 text-white border border-[#0c4a6e]/40 shadow-2xl relative overflow-hidden">
         <div className="max-w-3xl space-y-4">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#14b8a6]/25 border border-[#2dd4bf]/40 text-[#2dd4bf] text-xs font-bold uppercase tracking-wider mb-2 sm:mb-3">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#0c4a6e]/25 border border-[#38bdf8]/40 text-[#38bdf8] text-xs font-bold uppercase tracking-wider mb-2 sm:mb-3">
             <Sparkles className="w-3.5 h-3.5" />
             <span>Product-Based Direct Selling Architecture</span>
           </div>
           <h2 className="text-2xl sm:text-4xl font-black text-white tracking-tight">
             The Power of 5 × 8-Level Growth Formula
           </h2>
-          <p className="text-teal-200 text-xs sm:text-sm leading-relaxed">
+          <p className="text-sky-200 text-xs sm:text-sm leading-relaxed">
             {companyInfo.name} combines affordable daily-necessity sanitary hygiene products with a mathematical 5-frontline duplication structure. When each associate sponsors 5 direct leaders, the matrix replicates automatically across 8 generations.
           </p>
         </div>
@@ -99,7 +99,7 @@ export default function MemberBusinessPlanPage() {
                   </td>
                   <td className="py-3.5 px-4 text-center font-bold text-slate-800">{rank.teamSize}</td>
                   <td className="py-3.5 px-4 text-slate-600 font-medium">{rank.qualification}</td>
-                  <td className="py-3.5 px-4 text-right font-black text-[#04433d]">₹{rank.generationIncome.toLocaleString('en-IN')}</td>
+                  <td className="py-3.5 px-4 text-right font-black text-[#0c4a6e]">₹{rank.generationIncome.toLocaleString('en-IN')}</td>
                   <td className="py-3.5 px-4 text-amber-700 font-bold">{rank.perks}</td>
                 </tr>
               ))}
@@ -113,7 +113,7 @@ export default function MemberBusinessPlanPage() {
         {/* Monthly Fast-Track Rewards */}
         <div className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm space-y-4">
           <div className="flex items-center gap-3 pb-3 border-b border-slate-100">
-            <div className="p-2.5 rounded-xl bg-teal-50 text-[#0d9488]">
+            <div className="p-2.5 rounded-xl bg-sky-50 text-[#0c4a6e]">
               <Zap className="w-5 h-5" />
             </div>
             <div>

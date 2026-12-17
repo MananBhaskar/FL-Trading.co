@@ -335,7 +335,7 @@ export const GenealogyView: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setSelectedRootId(null)}
-                className="inline-flex items-center gap-1.5 text-xs font-bold text-teal-700 hover:text-teal-900 bg-teal-50/80 hover:bg-teal-100/80 border border-teal-200 px-3 py-1.5 rounded-xl transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 text-xs font-bold text-sky-700 hover:text-sky-900 bg-sky-50/80 hover:bg-sky-100/80 border border-sky-200 px-3 py-1.5 rounded-xl transition-colors cursor-pointer"
               >
                 <ArrowLeft className="w-3.5 h-3.5" />
                 <span>{t('tree.backToList')}</span>
@@ -343,10 +343,10 @@ export const GenealogyView: React.FC = () => {
 
               <div className="flex items-center gap-2.5 flex-wrap pt-1">
                 <h2 className="text-lg sm:text-xl font-black text-slate-900 tracking-tight flex items-center gap-2">
-                  <Network className="w-5 h-5 text-[#0d9488]" />
+                  <Network className="w-5 h-5 text-[#0c4a6e]" />
                   {selectedRootUser.name}
                 </h2>
-                <span className="font-mono text-xs font-bold px-2.5 py-0.5 rounded-lg bg-teal-50 text-[#04433d] border border-teal-200">
+                <span className="font-mono text-xs font-bold px-2.5 py-0.5 rounded-lg bg-sky-50 text-[#0c4a6e] border border-sky-200">
                   {getMemberCode(selectedRootUser)}
                 </span>
                 <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200">
@@ -385,7 +385,7 @@ export const GenealogyView: React.FC = () => {
                 setPageByDepth({});
               }}
               className={`px-3 py-1 rounded-xl font-bold transition-colors cursor-pointer ${breadcrumbNodes.length === 0
-                ? 'bg-[#04433d] text-white shadow-xs'
+                ? 'bg-[#0c4a6e] text-white shadow-xs'
                 : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
                 }`}
             >
@@ -401,7 +401,7 @@ export const GenealogyView: React.FC = () => {
                     type="button"
                     onClick={() => setExpandedPath((prev) => prev.slice(0, bIdx + 1))}
                     className={`px-3 py-1 rounded-xl font-bold transition-colors cursor-pointer ${isLast
-                      ? 'bg-[#04433d] text-white shadow-xs'
+                      ? 'bg-[#0c4a6e] text-white shadow-xs'
                       : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
                       }`}
                   >
@@ -417,9 +417,9 @@ export const GenealogyView: React.FC = () => {
         <div className="rounded-3xl bg-white border border-slate-200/80 p-5 sm:p-8 shadow-sm">
           {/* Root Node */}
           <div className="flex flex-col items-center">
-            <div className="w-full max-w-md rounded-2xl bg-gradient-to-br from-[#022421] via-[#04433d] to-[#022e28] text-white p-4 sm:p-5 border-2 border-[#2dd4bf]/60 shadow-lg">
+            <div className="w-full max-w-md rounded-2xl bg-gradient-to-br from-[#0c4a6e] via-[#0c4a6e] to-[#082f49] text-white p-4 sm:p-5 border-2 border-[#38bdf8]/60 shadow-lg">
               <div className="flex items-center justify-between gap-2 pb-2.5 mb-2.5 border-b border-white/15">
-                <span className="text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#2dd4bf]/20 text-[#5eead4] border border-[#2dd4bf]/40">
+                <span className="text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#38bdf8]/20 text-[#7dd3fc] border border-[#38bdf8]/40">
                   Root Node
                 </span>
                 <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-amber-400/20 text-amber-300 border border-amber-300/30">
@@ -428,19 +428,19 @@ export const GenealogyView: React.FC = () => {
               </div>
 
               <div className="flex items-center gap-3">
-                <div className="w-11 h-11 rounded-xl bg-[#14b8a6]/25 border border-[#2dd4bf]/50 flex items-center justify-center text-base font-black text-white shrink-0">
+                <div className="w-11 h-11 rounded-xl bg-[#0c4a6e]/25 border border-[#38bdf8]/50 flex items-center justify-center text-base font-black text-white shrink-0">
                   {(selectedRootUser.name || 'A').charAt(0).toUpperCase()}
                 </div>
                 <div className="min-w-0 flex-1">
                   <p className="text-sm font-black text-white truncate">
                     {selectedRootUser.name}
                   </p>
-                  <p className="text-xs font-mono text-[#5eead4] truncate">
+                  <p className="text-xs font-mono text-[#7dd3fc] truncate">
                     {getMemberCode(selectedRootUser)}
                   </p>
                 </div>
                 <div className="text-right shrink-0">
-                  <span className="text-[10px] text-teal-200/80 block">Directs / Indirect</span>
+                  <span className="text-[10px] text-sky-200/80 block">Directs / Indirect</span>
                   <strong className="text-xs font-black text-white font-mono">
                     {selectedRootMetrics.directsCount} / {selectedRootMetrics.totalDownlineCount}
                   </strong>
@@ -448,7 +448,7 @@ export const GenealogyView: React.FC = () => {
               </div>
 
               <div className="mt-3 pt-2.5 border-t border-white/15 flex items-center justify-between text-xs">
-                <span className="text-teal-200/85 font-medium">Total Generated by Tree:</span>
+                <span className="text-sky-200/85 font-medium">Total Generated by Tree:</span>
                 <strong className="font-mono font-black text-emerald-300">
                   ₹{formatCurrency(selectedRootMetrics.generatedAmount)}
                 </strong>
@@ -456,7 +456,7 @@ export const GenealogyView: React.FC = () => {
             </div>
 
             {/* Trunk Connector */}
-            <div className="w-0.5 h-6 bg-[#0d9488]/40" />
+            <div className="w-0.5 h-6 bg-[#0c4a6e]/40" />
           </div>
 
           {/* Layers (5 nodes per batch) */}
@@ -476,15 +476,15 @@ export const GenealogyView: React.FC = () => {
                 key={layer.parentNode ? `layer-${layer.parentNode.key}` : 'layer-root'}
                 ref={isLatestLayer ? latestLayerRef : undefined}
                 className={`space-y-4 transition-all ${isSubLayer
-                  ? 'mt-4 pt-4 bg-gradient-to-b from-teal-50/60 to-white rounded-2xl p-4 sm:p-5 border-2 border-[#0d9488]/50 shadow-sm'
+                  ? 'mt-4 pt-4 bg-gradient-to-b from-sky-50/60 to-white rounded-2xl p-4 sm:p-5 border-2 border-[#0c4a6e]/50 shadow-sm'
                   : ''
                   }`}
               >
                 {/* Sub-layer Header */}
                 {isSubLayer && layer.parentNode && (
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-teal-200/60">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-sky-200/60">
                     <div className="flex items-center gap-2.5">
-                      <span className="px-2.5 py-0.5 rounded-lg bg-[#04433d] text-white text-[10px] font-black font-mono">
+                      <span className="px-2.5 py-0.5 rounded-lg bg-[#0c4a6e] text-white text-[10px] font-black font-mono">
                         Level {layer.parentNode.level + 1}
                       </span>
                       <div className="text-xs">
@@ -536,14 +536,14 @@ export const GenealogyView: React.FC = () => {
                             <div
                               className={`flex-1 h-0.5 ${idx === 0 || visibleNodes.length === 1
                                 ? 'bg-transparent'
-                                : 'bg-[#0d9488]/40'
+                                : 'bg-[#0c4a6e]/40'
                                 }`}
                             />
-                            <div className="w-0.5 h-full bg-[#0d9488]/40 shrink-0" />
+                            <div className="w-0.5 h-full bg-[#0c4a6e]/40 shrink-0" />
                             <div
                               className={`flex-1 h-0.5 ${idx === visibleNodes.length - 1 || visibleNodes.length === 1
                                 ? 'bg-transparent'
-                                : 'bg-[#0d9488]/40'
+                                : 'bg-[#0c4a6e]/40'
                                 }`}
                             />
                           </div>
@@ -551,9 +551,9 @@ export const GenealogyView: React.FC = () => {
                           {/* Compact Member Node Card */}
                           <div
                             className={`w-full min-h-[112px] flex flex-col justify-between rounded-2xl p-3.5 transition-all space-y-2 ${isExpanded
-                              ? 'bg-teal-50/80 border-2 border-[#04433d] ring-4 ring-[#14b8a6]/30 shadow-lg'
+                              ? 'bg-sky-50/80 border-2 border-[#0c4a6e] ring-4 ring-[#0c4a6e]/30 shadow-lg'
                               : node.isActive
-                                ? 'bg-white border border-emerald-200 hover:border-[#0d9488] shadow-xs hover:shadow-md'
+                                ? 'bg-white border border-emerald-200 hover:border-[#0c4a6e] shadow-xs hover:shadow-md'
                                 : 'bg-white border border-slate-200 hover:border-slate-300 shadow-xs hover:shadow-md'
                               }`}
                           >
@@ -561,7 +561,7 @@ export const GenealogyView: React.FC = () => {
                               <div className="flex items-center gap-2 min-w-0">
                                 <div
                                   className={`w-7 h-7 rounded-lg flex items-center justify-center text-[11px] font-black shrink-0 border ${node.isActive
-                                    ? 'bg-teal-50 text-[#04433d] border-teal-200'
+                                    ? 'bg-sky-50 text-[#0c4a6e] border-sky-200'
                                     : 'bg-slate-100 text-slate-600 border-slate-200'
                                     }`}
                                 >
@@ -607,7 +607,7 @@ export const GenealogyView: React.FC = () => {
                               {node.branchGeneratedAmount > node.directGeneratedAmount && (
                                 <div className="flex items-center justify-between gap-2 text-[10px]">
                                   <span className="text-slate-400 font-medium">Branch Total</span>
-                                  <span className="font-mono font-bold text-teal-700">
+                                  <span className="font-mono font-bold text-sky-700">
                                     ₹{formatCurrency(node.branchGeneratedAmount - node.directGeneratedAmount)}
                                   </span>
                                 </div>
@@ -618,7 +618,7 @@ export const GenealogyView: React.FC = () => {
                           {/* Downward Arrow only if node has joined members */}
                           {hasChildren && (
                             <div className="flex flex-col items-center w-full">
-                              <div className="w-0.5 h-2.5 bg-[#0d9488]/60" />
+                              <div className="w-0.5 h-2.5 bg-[#0c4a6e]/60" />
                               <button
                                 type="button"
                                 onClick={() => handleToggleExpand(layer.depth, node.key)}
@@ -628,8 +628,8 @@ export const GenealogyView: React.FC = () => {
                                     : `Show ${node.children.length} member${node.children.length === 1 ? '' : 's'} joined under ${node.name}`
                                 }
                                 className={`px-3.5 py-1.5 rounded-full text-[10px] font-extrabold inline-flex items-center gap-1.5 transition-all cursor-pointer border ${isExpanded
-                                  ? 'bg-[#04433d] text-white border-[#04433d] ring-2 ring-[#14b8a6]/40 shadow-md'
-                                  : 'bg-teal-50 hover:bg-[#04433d] text-[#04433d] hover:text-white border-teal-300 shadow-xs'
+                                  ? 'bg-[#0c4a6e] text-white border-[#0c4a6e] ring-2 ring-[#0c4a6e]/40 shadow-md'
+                                  : 'bg-sky-50 hover:bg-[#0c4a6e] text-[#0c4a6e] hover:text-white border-sky-300 shadow-xs'
                                   }`}
                               >
                                 {isExpanded ? (
@@ -644,7 +644,7 @@ export const GenealogyView: React.FC = () => {
                                     : ''}
                                 </span>
                               </button>
-                              {isExpanded && <div className="w-0.5 h-3 bg-[#0d9488]/50" />}
+                              {isExpanded && <div className="w-0.5 h-3 bg-[#0c4a6e]/50" />}
                             </div>
                           )}
                         </div>
@@ -688,7 +688,7 @@ export const GenealogyView: React.FC = () => {
                               type="button"
                               onClick={() => handleSetPage(layer.depth, pIdx)}
                               className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold font-mono transition-colors cursor-pointer border ${isSelected
-                                ? 'bg-[#04433d] text-white border-[#04433d]'
+                                ? 'bg-[#0c4a6e] text-white border-[#0c4a6e]'
                                 : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-100'
                                 }`}
                             >
@@ -704,7 +704,7 @@ export const GenealogyView: React.FC = () => {
                           handleSetPage(layer.depth, Math.min(totalPages - 1, currentLayerPage + 1))
                         }
                         disabled={currentLayerPage >= totalPages - 1}
-                        className="px-3.5 py-2 rounded-xl border border-[#04433d] bg-[#04433d] hover:bg-[#065b53] disabled:opacity-40 disabled:cursor-not-allowed text-xs font-bold text-white inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+                        className="px-3.5 py-2 rounded-xl border border-[#0c4a6e] bg-[#0c4a6e] hover:bg-[#0c4a6e] disabled:opacity-40 disabled:cursor-not-allowed text-xs font-bold text-white inline-flex items-center gap-1.5 transition-colors cursor-pointer"
                       >
                         <span>Next 5</span>
                         <ChevronRight className="w-4 h-4" />
@@ -726,7 +726,7 @@ export const GenealogyView: React.FC = () => {
       <div className="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 sm:p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
           <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2">
-            <Network className="w-5 h-5 text-[#0d9488]" />
+            <Network className="w-5 h-5 text-[#0c4a6e]" />
             {t('tree.title')}
           </h2>
           <p className="text-xs text-slate-500 mt-0.5">
@@ -735,8 +735,8 @@ export const GenealogyView: React.FC = () => {
         </div>
 
         <div className="flex items-center gap-2.5 flex-wrap shrink-0">
-          <div className="flex items-center gap-2 bg-teal-50/70 border border-teal-200 px-3.5 py-2 rounded-xl text-xs font-bold text-[#04433d]">
-            <Users className="w-4 h-4 text-[#0d9488]" />
+          <div className="flex items-center gap-2 bg-sky-50/70 border border-sky-200 px-3.5 py-2 rounded-xl text-xs font-bold text-[#0c4a6e]">
+            <Users className="w-4 h-4 text-[#0c4a6e]" />
             <span>{associates.length} {t('tree.totalUsers')}</span>
           </div>
 
@@ -744,7 +744,7 @@ export const GenealogyView: React.FC = () => {
             <button
               type="button"
               onClick={() => openTreeForUser(topRootUser.id)}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-[#04433d] to-[#0d9488] hover:from-[#032e29] hover:to-[#0f766e] text-white text-xs font-bold shadow-md transition-all cursor-pointer"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-[#0c4a6e] to-[#0c4a6e] hover:from-[#0c4a6e] hover:to-[#0c4a6e] text-white text-xs font-bold shadow-md transition-all cursor-pointer"
             >
               <GitFork className="w-4 h-4" />
               <span>{tr('Start Tree from Super Administrator')}</span>
@@ -766,7 +766,7 @@ export const GenealogyView: React.FC = () => {
                 setCurrentPage(1);
               }}
               placeholder={t('tree.searchPlaceholder')}
-              className="w-full pl-9 pr-3.5 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:border-[#0d9488] focus:outline-none transition-all"
+              className="w-full pl-9 pr-3.5 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:border-[#0c4a6e] focus:outline-none transition-all"
             />
           </div>
 
@@ -794,7 +794,7 @@ export const GenealogyView: React.FC = () => {
 
         <div className="table-responsive-clean w-full min-w-0">
           <table className="admin-table w-full min-w-[820px]">
-            <thead className="bg-[#04433d] text-white uppercase text-[11px] font-bold tracking-wider">
+            <thead className="bg-[#0c4a6e] text-white uppercase text-[11px] font-bold tracking-wider">
               <tr>
                 <th className="w-12 text-center whitespace-nowrap">{tr('SR. NO')}</th>
                 <th>{t('tree.colMemberCode')}</th>
@@ -836,7 +836,7 @@ export const GenealogyView: React.FC = () => {
                         <p className="font-bold text-slate-900 text-xs truncate">{user.name}</p>
                       </td>
                       <td className="text-center">
-                        <span className="inline-block px-2.5 py-1 rounded-full text-[11px] font-bold bg-teal-50 text-[#04433d] border border-teal-200">
+                        <span className="inline-block px-2.5 py-1 rounded-full text-[11px] font-bold bg-sky-50 text-[#0c4a6e] border border-sky-200">
                           {(metrics.directsCount === 0 && metrics.totalDownlineCount === 0) ||
                           !user.rank ||
                           user.rank === 'Registered Associate'
@@ -846,7 +846,7 @@ export const GenealogyView: React.FC = () => {
                       </td>
                       <td className="text-center">
                         <div className="inline-flex items-center gap-1.5 text-xs">
-                          <span className="font-black text-[#04433d] font-mono">
+                          <span className="font-black text-[#0c4a6e] font-mono">
                             {metrics.directsCount} {t('users.directs')}
                           </span>
                           <span className="text-slate-400">/</span>
@@ -864,7 +864,7 @@ export const GenealogyView: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => openTreeForUser(user.id)}
-                          className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-[#04433d] to-[#0d9488] hover:from-[#032e29] hover:to-[#0f766e] text-white text-xs font-bold shadow-xs transition-all cursor-pointer"
+                          className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-[#0c4a6e] to-[#0c4a6e] hover:from-[#0c4a6e] hover:to-[#0c4a6e] text-white text-xs font-bold shadow-xs transition-all cursor-pointer"
                         >
                           <GitFork className="w-3.5 h-3.5" />
                           <span>{t('tree.viewTree')}</span>

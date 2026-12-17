@@ -56,7 +56,7 @@ export function LegalPageShell({
   return (
     <div className="w-full min-h-full bg-white flex flex-col">
       {/* Full-Width Hero Header */}
-      <section className="w-full bg-gradient-to-b from-[#011a18] via-[#03342e] to-[#011614] text-white border-b border-[#14b8a6]/30 py-10 sm:py-14">
+      <section className="w-full bg-gradient-to-b from-[#0284c7] via-[#0ea5e9] to-[#0284c7] text-white border-b border-[#0c4a6e]/30 py-10 sm:py-14">
         <div className={`${containerClass} space-y-5`}>
           <div>
             <button
@@ -68,7 +68,7 @@ export function LegalPageShell({
               <span>Back</span>
             </button>
           </div>
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-teal-500/15 border border-teal-400/30 text-[#2dd4bf] text-xs font-bold uppercase tracking-wider">
+          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-sky-500/15 border border-sky-400/30 text-[#38bdf8] text-xs font-bold uppercase tracking-wider">
             {badgeIcon}
             <span>{badgeText}</span>
           </div>
@@ -77,7 +77,7 @@ export function LegalPageShell({
             <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black text-white tracking-tight">
               {title}
             </h1>
-            <p className="text-teal-100/85 text-sm sm:text-base leading-relaxed">
+            <p className="text-sky-100/85 text-sm sm:text-base leading-relaxed">
               {subtitle}
             </p>
           </div>
@@ -93,8 +93,8 @@ export function LegalPageShell({
                   prefetch={false}
                   className={`px-4 py-2 rounded-full text-xs font-bold transition-all cursor-pointer ${
                     isActive
-                      ? 'bg-[#2dd4bf] text-[#011a18] shadow-sm'
-                      : 'bg-white/5 hover:bg-white/15 text-teal-100 border border-white/15'
+                      ? 'bg-[#38bdf8] text-[#0c4a6e] shadow-sm'
+                      : 'bg-white/5 hover:bg-white/15 text-sky-100 border border-white/15'
                   }`}
                 >
                   {item.label}
@@ -118,7 +118,7 @@ export function LegalPageShell({
           <Link
             href={ctaHref}
             prefetch={false}
-            className="px-6 py-3 rounded-full bg-[#04433d] hover:bg-[#065b53] text-[#2dd4bf] font-bold text-xs uppercase tracking-wider transition-colors cursor-pointer shrink-0"
+            className="px-6 py-3 rounded-full bg-[#0c4a6e] hover:bg-[#0c4a6e] text-[#38bdf8] font-bold text-xs uppercase tracking-wider transition-colors cursor-pointer shrink-0"
           >
             {ctaButtonLabel}
           </Link>

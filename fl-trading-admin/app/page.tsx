@@ -64,10 +64,10 @@ const AdminContent: React.FC = () => {
 
   if (!mounted) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#021d1a]">
+      <div className="min-h-screen flex items-center justify-center bg-[#0c4a6e]">
         <div className="flex flex-col items-center gap-3">
-          <div className="w-10 h-10 border-3 border-teal-500/30 border-t-teal-400 rounded-full animate-spin" />
-          <p className="text-xs font-bold text-teal-300 tracking-wider uppercase">Loading SS Healthcare Portal...</p>
+          <div className="w-10 h-10 border-3 border-sky-500/30 border-t-sky-400 rounded-full animate-spin" />
+          <p className="text-xs font-bold text-sky-300 tracking-wider uppercase">Loading SS Healthcare Portal...</p>
         </div>
       </div>
     );
@@ -75,10 +75,10 @@ const AdminContent: React.FC = () => {
 
   if (isLoggingOut) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#021d1a] text-white">
+      <div className="min-h-screen flex items-center justify-center bg-[#0c4a6e] text-white">
         <div className="flex flex-col items-center gap-3">
-          <div className="w-10 h-10 border-3 border-teal-500/30 border-t-teal-400 rounded-full animate-spin" />
-          <p className="text-xs font-bold text-teal-300 tracking-wider uppercase">
+          <div className="w-10 h-10 border-3 border-sky-500/30 border-t-sky-400 rounded-full animate-spin" />
+          <p className="text-xs font-bold text-sky-300 tracking-wider uppercase">
             Signing out and redirecting to website...
           </p>
         </div>
@@ -241,7 +241,7 @@ const AdminContent: React.FC = () => {
               <button
                 type="button"
                 onClick={() => void confirmSaveAndLeave()}
-                className="flex-1 py-2.5 px-4 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-[#04433d] to-[#0d9488] hover:from-[#032e29] hover:to-[#0f766e] shadow-md transition-all cursor-pointer"
+                className="flex-1 py-2.5 px-4 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-[#0c4a6e] to-[#0c4a6e] hover:from-[#0c4a6e] hover:to-[#0c4a6e] shadow-md transition-all cursor-pointer"
               >
                 Save
               </button>
@@ -266,7 +266,7 @@ const AdminContent: React.FC = () => {
             {toast.type === 'success' && <CheckCircle2 className="w-4 h-4 text-emerald-400" />}
             {toast.type === 'error' && <AlertTriangle className="w-4 h-4 text-rose-400" />}
             {toast.type === 'warning' && <AlertTriangle className="w-4 h-4 text-amber-400" />}
-            {toast.type === 'info' && <Info className="w-4 h-4 text-teal-400" />}
+            {toast.type === 'info' && <Info className="w-4 h-4 text-sky-400" />}
             <span>{toast.message}</span>
           </div>
         </div>

@@ -466,7 +466,7 @@ export function MemberMatrixTree({
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-3.5 border-b border-slate-100">
         <div>
           <h4 className="text-lg font-black text-slate-900 flex items-center gap-2">
-            <GitFork className="w-4 h-4 text-[#0d9488]" />
+            <GitFork className="w-4 h-4 text-[#0c4a6e]" />
             <span>Your Team Tree</span>
           </h4>
           <p className="text-xs text-slate-500 mt-0.5">
@@ -476,7 +476,7 @@ export function MemberMatrixTree({
 
         <div className="flex flex-wrap items-center gap-2">
           <div className="px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-700 flex items-center gap-1.5">
-            <Users className="w-3.5 h-3.5 text-[#0d9488]" />
+            <Users className="w-3.5 h-3.5 text-[#0c4a6e]" />
             <span>
               {rootChildren.length} Direct • {activeTeamCount} Total
             </span>
@@ -490,11 +490,11 @@ export function MemberMatrixTree({
 
       {/* Expandable Tree Path Breadcrumb */}
       {layers.length > 1 && (
-        <div className="flex flex-wrap items-center gap-1.5 px-4 py-2.5 rounded-xl bg-teal-50/70 border border-teal-200/80 text-xs">
+        <div className="flex flex-wrap items-center gap-1.5 px-4 py-2.5 rounded-xl bg-sky-50/70 border border-sky-200/80 text-xs">
           <button
             type="button"
             onClick={() => setExpandedPath([])}
-            className="font-bold text-[#04433d] hover:underline cursor-pointer"
+            className="font-bold text-[#0c4a6e] hover:underline cursor-pointer"
           >
             {rootName} (You)
           </button>
@@ -503,14 +503,14 @@ export function MemberMatrixTree({
             if (!pNode) return null;
             return (
               <React.Fragment key={pNode.key}>
-                <ChevronRight className="w-3.5 h-3.5 text-teal-500 shrink-0" />
+                <ChevronRight className="w-3.5 h-3.5 text-sky-500 shrink-0" />
                 <button
                   type="button"
                   onClick={() => setExpandedPath((prev) => prev.slice(0, idx + 1))}
                   className={`cursor-pointer hover:underline ${
                     idx === layers.length - 2
-                      ? 'font-black text-[#04433d]'
-                      : 'font-semibold text-teal-800'
+                      ? 'font-black text-[#0c4a6e]'
+                      : 'font-semibold text-sky-800'
                   }`}
                 >
                   {pNode.name} (L{pNode.level})
@@ -535,8 +535,8 @@ export function MemberMatrixTree({
           const rootEnd = Math.min((currentRootPage + 1) * PAGE_SIZE, totalInRoot);
 
           return (
-            <div className="flex flex-col sm:flex-row items-center justify-between gap-2.5 px-3.5 py-2 mb-5 rounded-xl bg-teal-50/80 border border-teal-200/80 text-xs">
-              <span className="text-[#04433d] font-bold">
+            <div className="flex flex-col sm:flex-row items-center justify-between gap-2.5 px-3.5 py-2 mb-5 rounded-xl bg-sky-50/80 border border-sky-200/80 text-xs">
+              <span className="text-[#0c4a6e] font-bold">
                 Level 1: Viewing <strong className="font-mono">{rootStart}–{rootEnd}</strong> of{' '}
                 <strong className="font-mono">{totalInRoot}</strong> direct members
               </span>
@@ -546,7 +546,7 @@ export function MemberMatrixTree({
                   type="button"
                   onClick={() => handleSetPage(0, Math.max(0, currentRootPage - 1))}
                   disabled={currentRootPage === 0}
-                  className="px-2.5 py-1 rounded-lg border border-teal-200 bg-white hover:bg-teal-50 disabled:opacity-40 disabled:cursor-not-allowed text-[11px] font-bold text-[#04433d] inline-flex items-center gap-1 cursor-pointer"
+                  className="px-2.5 py-1 rounded-lg border border-sky-200 bg-white hover:bg-sky-50 disabled:opacity-40 disabled:cursor-not-allowed text-[11px] font-bold text-[#0c4a6e] inline-flex items-center gap-1 cursor-pointer"
                 >
                   <ChevronLeft className="w-3.5 h-3.5" />
                   <span>Prev 5</span>
@@ -563,7 +563,7 @@ export function MemberMatrixTree({
                       onClick={() => handleSetPage(0, pIdx)}
                       className={`px-2 py-1 rounded-lg text-[11px] font-bold font-mono transition-colors cursor-pointer border ${
                         isSelected
-                          ? 'bg-[#04433d] text-white border-[#04433d]'
+                          ? 'bg-[#0c4a6e] text-white border-[#0c4a6e]'
                           : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-100'
                       }`}
                     >
@@ -576,7 +576,7 @@ export function MemberMatrixTree({
                   type="button"
                   onClick={() => handleSetPage(0, Math.min(totalRootPages - 1, currentRootPage + 1))}
                   disabled={currentRootPage >= totalRootPages - 1}
-                  className="px-2.5 py-1 rounded-lg border border-[#04433d] bg-[#04433d] hover:bg-[#065b53] disabled:opacity-40 disabled:cursor-not-allowed text-[11px] font-bold text-white inline-flex items-center gap-1 cursor-pointer"
+                  className="px-2.5 py-1 rounded-lg border border-[#0c4a6e] bg-[#0c4a6e] hover:bg-[#0c4a6e] disabled:opacity-40 disabled:cursor-not-allowed text-[11px] font-bold text-white inline-flex items-center gap-1 cursor-pointer"
                 >
                   <span>Next 5</span>
                   <ChevronRight className="w-3.5 h-3.5" />
@@ -588,9 +588,9 @@ export function MemberMatrixTree({
 
         {/* Top Root Node (Logged-in User) */}
         <div className="flex flex-col items-center">
-          <div className="w-full max-w-md rounded-2xl bg-gradient-to-br from-[#022421] via-[#04433d] to-[#022e28] text-white p-4 border-2 border-[#2dd4bf]/60 shadow-lg relative">
+          <div className="w-full max-w-md rounded-2xl bg-gradient-to-br from-[#0c4a6e] via-[#0c4a6e] to-[#082f49] text-white p-4 border-2 border-[#38bdf8]/60 shadow-lg relative">
             <div className="flex items-center justify-between gap-2 pb-2 mb-2 border-b border-white/15">
-              <span className="text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#2dd4bf]/20 text-[#5eead4] border border-[#2dd4bf]/40">
+              <span className="text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#38bdf8]/20 text-[#7dd3fc] border border-[#38bdf8]/40">
                 You
               </span>
               <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-amber-400/20 text-amber-300 border border-amber-300/30">
@@ -599,15 +599,15 @@ export function MemberMatrixTree({
             </div>
 
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-[#14b8a6]/25 border border-[#2dd4bf]/50 flex items-center justify-center text-sm font-black text-white shrink-0">
+              <div className="w-10 h-10 rounded-xl bg-[#0c4a6e]/25 border border-[#38bdf8]/50 flex items-center justify-center text-sm font-black text-white shrink-0">
                 {rootName.charAt(0).toUpperCase()}
               </div>
               <div className="min-w-0 flex-1">
                 <p className="text-sm font-black text-white truncate">{rootName}</p>
-                <p className="text-xs font-mono text-[#5eead4] truncate">{rootId}</p>
+                <p className="text-xs font-mono text-[#7dd3fc] truncate">{rootId}</p>
               </div>
               <div className="text-right shrink-0">
-                <span className="text-[10px] text-teal-200/80 block">Direct / Team</span>
+                <span className="text-[10px] text-sky-200/80 block">Direct / Team</span>
                 <strong className="text-xs font-black text-white font-mono">
                   {activeDirectsCount} / {activeTeamCount}
                 </strong>
@@ -615,7 +615,7 @@ export function MemberMatrixTree({
             </div>
 
             <div className="mt-2.5 pt-2 border-t border-white/15 flex items-center justify-between text-xs">
-              <span className="text-teal-200/85 font-medium">Total Earned from Team:</span>
+              <span className="text-sky-200/85 font-medium">Total Earned from Team:</span>
               <strong className="font-mono font-black text-emerald-300">
                 ₹{formatCurrency(totalTreeRevenue)}
               </strong>
@@ -623,7 +623,7 @@ export function MemberMatrixTree({
           </div>
 
           {/* Vertical Trunk Connector from Root */}
-          <div className="w-0.5 h-6 bg-[#0d9488]/50" />
+          <div className="w-0.5 h-6 bg-[#0c4a6e]/50" />
         </div>
 
         {/* Layers (Layer 0 = Directs; Deeper Layers appear when downward arrow is clicked) */}
@@ -644,17 +644,17 @@ export function MemberMatrixTree({
               <div
                 className={
                   isSubLayer
-                    ? 'bg-teal-50/25 rounded-2xl px-4 pb-4 sm:px-5 sm:pb-5 pt-0 border border-[#0d9488]/30 shadow-xs'
+                    ? 'bg-sky-50/25 rounded-2xl px-4 pb-4 sm:px-5 sm:pb-5 pt-0 border border-[#0c4a6e]/30 shadow-xs'
                     : ''
                 }
               >
                 {/* Continuous Vertical Entry Stem + Sub-layer Header */}
                 {isSubLayer && layer.parentNode && (
                   <div className="flex flex-col items-center">
-                    <div className="w-0.5 h-3 bg-[#0d9488]/50" />
-                    <div className="w-full flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-3.5 py-2 rounded-xl bg-white/90 border border-teal-200/80 shadow-2xs">
+                    <div className="w-0.5 h-3 bg-[#0c4a6e]/50" />
+                    <div className="w-full flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-3.5 py-2 rounded-xl bg-white/90 border border-sky-200/80 shadow-2xs">
                       <div className="flex items-center gap-2.5">
-                        <span className="px-2.5 py-0.5 rounded-lg bg-[#04433d] text-white text-[10px] font-black font-mono">
+                        <span className="px-2.5 py-0.5 rounded-lg bg-[#0c4a6e] text-white text-[10px] font-black font-mono">
                           Level {layer.parentNode.level + 1}
                         </span>
                         <div className="text-xs">
@@ -680,7 +680,7 @@ export function MemberMatrixTree({
                                   onClick={() => handleSetPage(layer.depth, pIdx)}
                                   className={`px-2 py-0.5 rounded-md text-[10px] font-bold font-mono transition-colors cursor-pointer border ${
                                     isSelected
-                                      ? 'bg-[#04433d] text-white border-[#04433d]'
+                                      ? 'bg-[#0c4a6e] text-white border-[#0c4a6e]'
                                       : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-100'
                                   }`}
                                 >
@@ -699,7 +699,7 @@ export function MemberMatrixTree({
                         </button>
                       </div>
                     </div>
-                    <div className="w-0.5 h-4 bg-[#0d9488]/50" />
+                    <div className="w-0.5 h-4 bg-[#0c4a6e]/50" />
                   </div>
                 )}
 
@@ -720,7 +720,7 @@ export function MemberMatrixTree({
                         disabled={currentPage === 0}
                         title="See previous 5 people"
                         aria-label="See previous 5 people"
-                        className="hidden lg:flex flex-col items-center justify-center w-11 h-24 mt-5 rounded-2xl border border-slate-200 bg-white hover:bg-teal-50 hover:border-[#0d9488] text-slate-700 hover:text-[#04433d] disabled:opacity-30 disabled:cursor-not-allowed shadow-xs transition-all cursor-pointer shrink-0"
+                        className="hidden lg:flex flex-col items-center justify-center w-11 h-24 mt-5 rounded-2xl border border-slate-200 bg-white hover:bg-sky-50 hover:border-[#0c4a6e] text-slate-700 hover:text-white disabled:opacity-30 disabled:cursor-not-allowed shadow-xs transition-all cursor-pointer shrink-0"
                       >
                         <ChevronLeft className="w-5 h-5" />
                         <span className="text-[10px] font-bold mt-0.5">Prev</span>
@@ -741,12 +741,12 @@ export function MemberMatrixTree({
                             {/* Continuous Desktop Tree Branch Connectors */}
                             <div className="hidden lg:block relative w-full h-5">
                               {visibleNodes.length > 1 && idx > 0 && (
-                                <div className="absolute top-0 left-0 right-1/2 h-0.5 bg-[#0d9488]/50" />
+                                <div className="absolute top-0 left-0 right-1/2 h-0.5 bg-[#0c4a6e]/50" />
                               )}
                               {visibleNodes.length > 1 && idx < visibleNodes.length - 1 && (
-                                <div className="absolute top-0 left-1/2 right-0 h-0.5 bg-[#0d9488]/50" />
+                                <div className="absolute top-0 left-1/2 right-0 h-0.5 bg-[#0c4a6e]/50" />
                               )}
-                              <div className="absolute top-0 left-1/2 -translate-x-1/2 w-0.5 h-full bg-[#0d9488]/50" />
+                              <div className="absolute top-0 left-1/2 -translate-x-1/2 w-0.5 h-full bg-[#0c4a6e]/50" />
                             </div>
 
                             {/* Compact Member Node Card */}
@@ -754,9 +754,9 @@ export function MemberMatrixTree({
                               <div
                                 className={`w-full rounded-xl bg-white p-3 border shadow-xs transition-all space-y-2 ${
                                   isExpanded
-                                    ? 'border-[#0d9488] ring-2 ring-[#14b8a6]/30 shadow-md'
+                                    ? 'border-[#0c4a6e] ring-2 ring-[#0c4a6e]/30 shadow-md'
                                     : node.isActive
-                                    ? 'border-emerald-200 hover:border-[#0d9488] hover:shadow-md'
+                                    ? 'border-emerald-200 hover:border-[#0c4a6e] hover:shadow-md'
                                     : 'border-slate-200 hover:border-slate-300 hover:shadow-md'
                                 }`}
                               >
@@ -765,7 +765,7 @@ export function MemberMatrixTree({
                                     <div
                                       className={`w-7 h-7 rounded-lg flex items-center justify-center text-[11px] font-black shrink-0 border ${
                                         node.isActive
-                                          ? 'bg-teal-50 text-[#04433d] border-teal-200'
+                                          ? 'bg-sky-50 text-[#0c4a6e] border-sky-200'
                                           : 'bg-slate-100 text-slate-600 border-slate-200'
                                       }`}
                                     >
@@ -815,7 +815,7 @@ export function MemberMatrixTree({
                                   {node.branchGeneratedAmount > node.directGeneratedAmount && (
                                     <div className="flex items-center justify-between gap-2 text-[10px]">
                                       <span className="text-slate-400 font-medium">Team Total</span>
-                                      <span className="font-mono font-bold text-teal-700">
+                                      <span className="font-mono font-bold text-sky-700">
                                         ₹{formatCurrency(node.branchGeneratedAmount)}
                                       </span>
                                     </div>
@@ -827,7 +827,7 @@ export function MemberMatrixTree({
                             {/* Downward Arrow under members who joined further members */}
                             {hasChildren && (
                               <div className="flex flex-col items-center w-full">
-                                <div className="w-0.5 h-2.5 bg-[#0d9488]/60" />
+                                <div className="w-0.5 h-2.5 bg-[#0c4a6e]/60" />
                                 <button
                                   type="button"
                                   onClick={() => handleToggleExpand(layer.depth, node.key)}
@@ -838,8 +838,8 @@ export function MemberMatrixTree({
                                   }
                                   className={`px-3 py-1 rounded-full text-[10px] font-extrabold inline-flex items-center gap-1 transition-all cursor-pointer border shadow-xs ${
                                     isExpanded
-                                      ? 'bg-[#04433d] text-white border-[#04433d]'
-                                      : 'bg-teal-50 hover:bg-[#04433d] text-[#04433d] hover:text-white border-teal-300'
+                                      ? 'bg-[#0c4a6e] text-white border-[#0c4a6e]'
+                                      : 'bg-sky-50 hover:bg-[#0c4a6e] text-[#0c4a6e] hover:text-white border-sky-300'
                                   }`}
                                 >
                                   {isExpanded ? (
@@ -859,7 +859,7 @@ export function MemberMatrixTree({
                                     ref={(el) => {
                                       expandedBtnRefs.current[layer.depth] = el;
                                     }}
-                                    className="w-0.5 h-3 bg-[#0d9488]/60"
+                                    className="w-0.5 h-3 bg-[#0c4a6e]/60"
                                   />
                                 )}
                               </div>
@@ -876,7 +876,7 @@ export function MemberMatrixTree({
                         disabled={currentPage >= totalPages - 1}
                         title="See next 5 people"
                         aria-label="See next 5 people"
-                        className="hidden lg:flex flex-col items-center justify-center w-11 h-24 mt-5 rounded-2xl border border-[#04433d] bg-[#04433d] hover:bg-[#065b53] text-white disabled:opacity-30 disabled:bg-slate-200 disabled:border-slate-200 disabled:text-slate-500 disabled:cursor-not-allowed shadow-sm transition-all cursor-pointer shrink-0"
+                        className="hidden lg:flex flex-col items-center justify-center w-11 h-24 mt-5 rounded-2xl border border-[#0c4a6e] bg-[#0c4a6e] hover:bg-[#0c4a6e] text-white disabled:opacity-30 disabled:bg-slate-200 disabled:border-slate-200 disabled:text-slate-500 disabled:cursor-not-allowed shadow-sm transition-all cursor-pointer shrink-0"
                       >
                         <ChevronRight className="w-5 h-5" />
                         <span className="text-[10px] font-bold mt-0.5">
@@ -917,7 +917,7 @@ export function MemberMatrixTree({
                       </svg>
                     )}
                   </div>
-                  <div className="lg:hidden w-0.5 h-5 bg-[#0d9488]/50 mx-auto" />
+                  <div className="lg:hidden w-0.5 h-5 bg-[#0c4a6e]/50 mx-auto" />
                 </>
               )}
             </React.Fragment>

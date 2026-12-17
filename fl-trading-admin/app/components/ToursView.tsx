@@ -46,7 +46,7 @@ const getRankColorClass = (rank: RankType) => {
     case 'Silver':
       return 'bg-slate-100 text-slate-800 border-slate-300';
     default:
-      return 'bg-teal-50 text-teal-800 border-teal-200';
+      return 'bg-sky-50 text-sky-800 border-sky-200';
   }
 };
 
@@ -285,9 +285,9 @@ export const ToursView: React.FC<ToursViewProps> = ({ onOpenCreateTour }) => {
             <p className="text-2xl font-black text-charcoal-900 mt-1">
               {tourPackages.length}
             </p>
-            <span className="text-[10px] text-teal-700 font-bold">Lifetime Catalog</span>
+            <span className="text-[10px] text-sky-700 font-bold">Lifetime Catalog</span>
           </div>
-          <div className="w-11 h-11 rounded-2xl bg-teal-50 text-teal-600 flex items-center justify-center">
+          <div className="w-11 h-11 rounded-2xl bg-sky-50 text-sky-600 flex items-center justify-center">
             <Palmtree className="w-6 h-6" />
           </div>
         </div>
@@ -344,7 +344,7 @@ export const ToursView: React.FC<ToursViewProps> = ({ onOpenCreateTour }) => {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
           <div>
             <h3 className="text-base font-black text-charcoal-900 tracking-tight flex items-center gap-2">
-              <Palmtree className="w-5 h-5 text-teal-600 shrink-0" />
+              <Palmtree className="w-5 h-5 text-sky-600 shrink-0" />
               <span>{tr('Leadership Tours & Travel Packages')}</span>
             </h3>
             <p className="text-[11px] text-charcoal-500 font-medium mt-0.5">
@@ -359,7 +359,7 @@ export const ToursView: React.FC<ToursViewProps> = ({ onOpenCreateTour }) => {
                 type="button"
                 onClick={() => { setActiveTab('tours'); setPkgPage(1); }}
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap shrink-0 ${activeTab === 'tours'
-                  ? 'bg-[#04433d] text-white shadow-2xs'
+                  ? 'bg-[#0c4a6e] text-white shadow-2xs'
                   : 'text-slate-600 hover:text-slate-900'
                   }`}
               >
@@ -371,7 +371,7 @@ export const ToursView: React.FC<ToursViewProps> = ({ onOpenCreateTour }) => {
                 type="button"
                 onClick={() => { setActiveTab('claims'); }}
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap shrink-0 ${activeTab === 'claims'
-                  ? 'bg-[#04433d] text-white shadow-2xs'
+                  ? 'bg-[#0c4a6e] text-white shadow-2xs'
                   : 'text-slate-600 hover:text-slate-900'
                   }`}
               >
@@ -383,7 +383,7 @@ export const ToursView: React.FC<ToursViewProps> = ({ onOpenCreateTour }) => {
                 type="button"
                 onClick={() => { setActiveTab('winners'); setWinnerPage(1); }}
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap shrink-0 ${activeTab === 'winners'
-                  ? 'bg-[#04433d] text-white shadow-2xs'
+                  ? 'bg-[#0c4a6e] text-white shadow-2xs'
                   : 'text-slate-600 hover:text-slate-900'
                   }`}
               >
@@ -418,7 +418,7 @@ export const ToursView: React.FC<ToursViewProps> = ({ onOpenCreateTour }) => {
                   value={tourSearch}
                   onChange={e => { setTourSearch(e.target.value); setPkgPage(1); }}
                   placeholder={tr('Search tours by destination, category, or rank...')}
-                  className="w-full pl-9 pr-3 py-2 text-xs bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 outline-none transition-all shadow-xs"
+                  className="w-full pl-9 pr-3 py-2 text-xs bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:border-[#0c4a6e] focus:ring-2 focus:ring-[#0c4a6e]/20 outline-none transition-all shadow-xs"
                 />
               </div>
 
@@ -444,7 +444,7 @@ export const ToursView: React.FC<ToursViewProps> = ({ onOpenCreateTour }) => {
             <div className="rounded-[10px] border border-slate-200/90 shadow-sm overflow-hidden bg-white w-full min-w-0 max-w-full">
               <div className="table-responsive-clean w-full min-w-0">
                 <table className="admin-table w-full min-w-[700px]">
-                  <thead className="bg-[#04433d] text-white uppercase text-[11px] font-bold tracking-wider">
+                  <thead className="bg-[#0c4a6e] text-white uppercase text-[11px] font-bold tracking-wider">
                     <tr>
                       <th className="w-12 text-center whitespace-nowrap">{tr('SR. NO')}</th>
                       <th className="w-[30%] whitespace-nowrap">{tr('Package & Destination')}</th>
@@ -489,13 +489,13 @@ export const ToursView: React.FC<ToursViewProps> = ({ onOpenCreateTour }) => {
                                   />
                                 ) : (
                                   <div className="w-full h-full flex items-center justify-center text-slate-400 bg-slate-100">
-                                    <Palmtree className="w-3.5 h-3.5 text-teal-600" />
+                                    <Palmtree className="w-3.5 h-3.5 text-sky-600" />
                                   </div>
                                 )}
                               </div>
                               <div className="min-w-0">
                                 <p className="font-bold text-slate-900 text-xs truncate">{pkg.destination}</p>
-                                <p className="text-[9px] text-teal-700 font-bold uppercase tracking-wider truncate">
+                                <p className="text-[9px] text-sky-700 font-bold uppercase tracking-wider truncate">
                                   {getTourCategoryDisplay(pkg)}
                                 </p>
                               </div>
@@ -532,10 +532,10 @@ export const ToursView: React.FC<ToursViewProps> = ({ onOpenCreateTour }) => {
                               <button
                                 type="button"
                                 onClick={() => handleEditPackage(pkg)}
-                                className="px-2 py-1 rounded-xl text-[11px] font-bold text-teal-700 hover:text-teal-900 bg-teal-50 border border-teal-200/80 cursor-pointer flex items-center gap-1 shadow-2xs transition-all"
+                                className="px-2 py-1 rounded-xl text-[11px] font-bold text-sky-700 hover:text-sky-900 bg-sky-50 border border-sky-200/80 cursor-pointer flex items-center gap-1 shadow-2xs transition-all"
                                 title="Edit this tour package"
                               >
-                                <Edit2 className="w-3 h-3 text-teal-600" />
+                                <Edit2 className="w-3 h-3 text-sky-600" />
                                 <span>Edit</span>
                               </button>
                               <button
@@ -587,7 +587,7 @@ export const ToursView: React.FC<ToursViewProps> = ({ onOpenCreateTour }) => {
                   value={winnerSearch}
                   onChange={e => { setWinnerSearch(e.target.value); setWinnerPage(1); }}
                   placeholder="Search by qualified leader, ID, or destination..."
-                  className="w-full pl-9 pr-8 py-2 text-xs bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 outline-none transition-all shadow-xs"
+                  className="w-full pl-9 pr-8 py-2 text-xs bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:border-[#0c4a6e] focus:ring-2 focus:ring-[#0c4a6e]/20 outline-none transition-all shadow-xs"
                 />
                 {winnerSearch && (
                   <button
@@ -627,7 +627,7 @@ export const ToursView: React.FC<ToursViewProps> = ({ onOpenCreateTour }) => {
             <div className="rounded-[10px] border border-slate-200/80 shadow-sm overflow-hidden bg-white w-full min-w-0 max-w-full">
               <div className="table-responsive-clean w-full min-w-0">
                 <table className="admin-table w-full min-w-[700px]">
-                  <thead className="bg-[#04433d] text-white uppercase text-[11px] font-bold tracking-wider">
+                  <thead className="bg-[#0c4a6e] text-white uppercase text-[11px] font-bold tracking-wider">
                     <tr>
                       <th className="w-12 text-center whitespace-nowrap">{tr('SR. NO')}</th>
                       <th className="w-[22%] whitespace-nowrap">{tr('Qualified Leader')}</th>
@@ -657,7 +657,7 @@ export const ToursView: React.FC<ToursViewProps> = ({ onOpenCreateTour }) => {
                           </td>
                           <td className="py-2.5 px-2.5">
                             <div className="flex items-center gap-2.5">
-                              <div className="w-7 h-7 rounded-full bg-gradient-to-tr from-teal-600 to-teal-400 text-white flex items-center justify-center font-bold text-[11px] shadow-xs shrink-0">
+                              <div className="w-7 h-7 rounded-full bg-gradient-to-tr from-sky-600 to-sky-400 text-white flex items-center justify-center font-bold text-[11px] shadow-xs shrink-0">
                                 {(tour.associateName || 'A').charAt(0).toUpperCase()}
                               </div>
                               <div className="min-w-0">
@@ -673,7 +673,7 @@ export const ToursView: React.FC<ToursViewProps> = ({ onOpenCreateTour }) => {
                           </td>
                           <td className="py-2.5 px-2.5">
                             <p className="font-bold text-charcoal-900 text-xs flex items-center gap-1">
-                              <Palmtree className="w-3.5 h-3.5 text-teal-600 shrink-0" />
+                              <Palmtree className="w-3.5 h-3.5 text-sky-600 shrink-0" />
                               <span className="truncate">{tour.destination || 'Leadership Tour'}</span>
                             </p>
                             <p className="text-[10px] text-charcoal-500 mt-0.5">{tour.duration || '2N/3D'} • Lifetime</p>
@@ -702,10 +702,10 @@ export const ToursView: React.FC<ToursViewProps> = ({ onOpenCreateTour }) => {
                             <div className="flex items-center justify-end gap-1">
                               <button
                                 onClick={() => handleEditWinner(tour)}
-                                className="px-2 py-1 rounded-xl text-[11px] font-bold text-teal-700 hover:text-teal-900 bg-teal-50 border border-teal-200/80 cursor-pointer flex items-center gap-1 shadow-2xs transition-all"
+                                className="px-2 py-1 rounded-xl text-[11px] font-bold text-sky-700 hover:text-sky-900 bg-sky-50 border border-sky-200/80 cursor-pointer flex items-center gap-1 shadow-2xs transition-all"
                                 title="Edit Tour Qualification"
                               >
-                                <Edit2 className="w-3 h-3 text-teal-600" />
+                                <Edit2 className="w-3 h-3 text-sky-600" />
                                 <span>Edit</span>
                               </button>
 
@@ -715,9 +715,9 @@ export const ToursView: React.FC<ToursViewProps> = ({ onOpenCreateTour }) => {
                                     setEditingTour(tour);
                                     setVoucherInput(`SSH-TRV-${Math.floor(1000 + Math.random() * 9000)}`);
                                   }}
-                                  className="px-2 py-1 rounded-xl text-[11px] font-bold text-[#04433d] hover:text-teal-950 bg-teal-50 border border-teal-200/80 cursor-pointer flex items-center gap-1 shadow-2xs transition-all"
+                                  className="px-2 py-1 rounded-xl text-[11px] font-bold text-[#0c4a6e] hover:text-sky-950 bg-sky-50 border border-sky-200/80 cursor-pointer flex items-center gap-1 shadow-2xs transition-all"
                                 >
-                                  <Plane className="w-3 h-3 text-teal-700" />
+                                  <Plane className="w-3 h-3 text-sky-700" />
                                   <span>Approve / Voucher</span>
                                 </button>
                               ) : (
@@ -760,7 +760,7 @@ export const ToursView: React.FC<ToursViewProps> = ({ onOpenCreateTour }) => {
         <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center z-50 p-4">
           <div className="bg-white rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl border border-slate-200/90 animate-in fade-in-50 zoom-in-95">
             <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
-              <Plane className="w-5 h-5 text-[#0d9488]" />
+              <Plane className="w-5 h-5 text-[#0c4a6e]" />
               Issue Luxury Tour Voucher
             </h3>
             <p className="text-xs text-slate-500 mt-1">
@@ -776,7 +776,7 @@ export const ToursView: React.FC<ToursViewProps> = ({ onOpenCreateTour }) => {
                   type="text"
                   value={voucherInput}
                   onChange={e => { setVoucherInput(e.target.value); setVoucherError(''); }}
-                  className={`w-full px-3.5 py-2.5 text-xs font-mono border rounded-xl focus:bg-white focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none transition-all shadow-xs ${voucherError ? 'border-rose-500 bg-rose-50/40' : 'border-slate-300 bg-slate-50'}`}
+                  className={`w-full px-3.5 py-2.5 text-xs font-mono border rounded-xl focus:bg-white focus:border-[#0c4a6e] focus:ring-2 focus:ring-[#0c4a6e]/20 focus:outline-none transition-all shadow-xs ${voucherError ? 'border-rose-500 bg-rose-50/40' : 'border-slate-300 bg-slate-50'}`}
                 />
                 {voucherError && <p className="text-[11px] font-semibold text-rose-600 mt-1">{voucherError}</p>}
               </div>
@@ -791,7 +791,7 @@ export const ToursView: React.FC<ToursViewProps> = ({ onOpenCreateTour }) => {
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2.5 text-xs font-bold bg-gradient-to-r from-[#04433d] to-[#0d9488] hover:from-[#032e29] hover:to-[#0f766e] text-white rounded-xl shadow-md cursor-pointer transition-all"
+                  className="px-5 py-2.5 text-xs font-bold bg-gradient-to-r from-[#0c4a6e] to-[#0c4a6e] hover:from-[#0c4a6e] hover:to-[#0c4a6e] text-white rounded-xl shadow-md cursor-pointer transition-all"
                 >
                   Confirm & Send Voucher
                 </button>
@@ -965,11 +965,11 @@ export const ToursView: React.FC<ToursViewProps> = ({ onOpenCreateTour }) => {
               </button>
               <div className="absolute bottom-4 left-5 right-5 flex items-end justify-between gap-2">
                 <div>
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-teal-300">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-sky-300">
                     {getTourCategoryDisplay(viewingPackage)}
                   </span>
                   <h3 className="text-xl font-black text-white flex items-center gap-1.5">
-                    <MapPin className="w-4 h-4 text-teal-300 shrink-0" />
+                    <MapPin className="w-4 h-4 text-sky-300 shrink-0" />
                     <span>{viewingPackage.destination}</span>
                   </h3>
                 </div>
@@ -982,7 +982,7 @@ export const ToursView: React.FC<ToursViewProps> = ({ onOpenCreateTour }) => {
             {/* Body */}
             <div className="p-6 space-y-4 text-xs">
               {isFetchingDetail && (
-                <div className="flex items-center gap-2 text-teal-700 font-bold text-[11px] bg-teal-50 px-3 py-1.5 rounded-xl border border-teal-200">
+                <div className="flex items-center gap-2 text-sky-700 font-bold text-[11px] bg-sky-50 px-3 py-1.5 rounded-xl border border-sky-200">
                   <Loader2 className="w-3.5 h-3.5 animate-spin" />
                   <span>Syncing latest details from server...</span>
                 </div>
@@ -1011,7 +1011,7 @@ export const ToursView: React.FC<ToursViewProps> = ({ onOpenCreateTour }) => {
                   <ul className="space-y-1.5">
                     {viewingPackage.highlights.map((item, i) => (
                       <li key={i} className="flex items-center gap-2 text-slate-700 font-medium">
-                        <CheckCircle2 className="w-3.5 h-3.5 text-teal-600 shrink-0" />
+                        <CheckCircle2 className="w-3.5 h-3.5 text-sky-600 shrink-0" />
                         <span>{item}</span>
                       </li>
                     ))}
@@ -1040,7 +1040,7 @@ export const ToursView: React.FC<ToursViewProps> = ({ onOpenCreateTour }) => {
                     setViewingPackage(null);
                     handleEditPackage(target);
                   }}
-                  className="px-4 py-2 rounded-xl text-xs font-bold text-white bg-[#04433d] hover:bg-[#033631] cursor-pointer flex items-center gap-1.5 shadow-xs"
+                  className="px-4 py-2 rounded-xl text-xs font-bold text-white bg-[#0c4a6e] hover:bg-[#082f49] cursor-pointer flex items-center gap-1.5 shadow-xs"
                 >
                   <Edit2 className="w-3.5 h-3.5" />
                   <span>Edit Package</span>

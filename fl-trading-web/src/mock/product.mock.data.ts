@@ -1,4 +1,4 @@
-// SS Healthcare - Centralized Mock Product Data Store
+// FL Trading.co - Centralized Mock Product Data Store
 import { ProductItem } from '@/types/product';
 
 export const MOCK_PRODUCTS: ProductItem[] = [
@@ -29,7 +29,7 @@ export const MOCK_PRODUCTS: ProductItem[] = [
       'IS 5405:2019 Certified Quality',
       'Instant Lifetime ID Activation'
     ],
-    description: 'The official ₹1,500 ID Activation Kit for SS Healthcare associates. Comes with 6 full packs of Skyfee™ Anion Sanitary Pads (20 pads per pack = 120 total pads) to permanently activate your ID for payouts.',
+    description: 'The official ₹1,500 ID Activation Kit for FL Trading.co associates. Comes with 6 full packs of Skyfee™ Anion Sanitary Pads (20 pads per pack = 120 total pads) to permanently activate your ID for payouts.',
     createdAt: '2026-01-01T00:00:00.000Z',
     updatedAt: '2026-11-20T10:00:00.000Z'
   },
@@ -59,7 +59,7 @@ export const MOCK_PRODUCTS: ProductItem[] = [
       'Breathable Bottom Layer with Anti-Leak Barrier',
       'Wings for zero side-leakage confidence'
     ],
-    description: 'The core repeat-order unit of the SS Healthcare business. Designed for monthly organic repurchase at ₹250 per pack. Generates flat 8% generational repurchase commissions (₹8 per pack) across 8 levels for steady passive residual income.',
+    description: 'The core repeat-order unit of the FL Trading.co business. Designed for monthly organic repurchase at ₹250 per pack. Generates flat 8% generational repurchase commissions (₹8 per pack) across 8 levels for steady passive residual income.',
     createdAt: '2026-01-01T00:00:00.000Z',
     updatedAt: '2026-11-20T10:00:00.000Z'
   }

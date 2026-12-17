@@ -18,9 +18,9 @@ export const MOCK_DASHBOARD_DATA: DashboardData = {
     teamBV: 3500,
   },
   referral: {
-    link: 'https://sshealthcare.in/join?ref=SSH-849204',
-    code: 'SSH-849204',
-    whatsappShareText: 'Join SS Healthcare Skyfee™ Sanitary Pads Business with me! Sponsoring ID: SSH-849204. Register for ₹0 Free Registration and unlock 8-Level Generation earnings: https://sshealthcare.in/join?ref=SSH-849204',
+    link: 'https://fltrading.in/register?ref=FLT-849204',
+    code: 'FLT-849204',
+    whatsappShareText: 'Join FL Trading.co Skyfee™ Sanitary Pads Business with me! Sponsoring ID: FLT-849204. Register for ₹0 Free Registration and unlock 8-Level Generation earnings: https://fltrading.in/register?ref=FLT-849204',
   },
   rankProgress: {
     currentRank: null,

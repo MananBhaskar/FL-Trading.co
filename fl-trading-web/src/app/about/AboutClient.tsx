@@ -27,11 +27,11 @@ const AboutPage = () => {
     <div className="w-full pb-14 sm:pb-20 space-y-10 sm:space-y-24 overflow-x-hidden">
 
       {/* ========================================================= */}
-      {/* 1. ABOUT SS HEALTHCARE (Hero & Company Introduction)      */}
+      {/* 1. ABOUT FL TRADING.CO (Hero & Company Introduction)    */}
       {/* ========================================================= */}
-      <section className="relative overflow-hidden bg-gradient-to-b from-[#011a18] via-[#03342e] to-[#011614] text-white pt-6 sm:pt-16 lg:pt-20 pb-10 sm:pb-24 border-b border-[#14b8a6]/30 shadow-2xl">
+      <section className="relative overflow-hidden bg-gradient-to-b from-[#082f49] via-[#0c4a6e] to-[#075985] text-white pt-6 sm:pt-16 lg:pt-20 pb-10 sm:pb-24 border-b border-[#0c4a6e]/30 shadow-2xl">
         {/* Ambient Glows */}
-        <div className="absolute top-0 left-1/4 w-[500px] h-[500px] bg-[#14b8a6]/15 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute top-0 left-1/4 w-[500px] h-[500px] bg-[#0c4a6e]/15 rounded-full blur-3xl pointer-events-none" />
         <div className="absolute bottom-0 right-10 w-[400px] h-[400px] bg-[#1e1b4b]/30 rounded-full blur-3xl pointer-events-none" />
 
         <div className="w-full max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-12 2xl:px-16 relative z-10">
@@ -39,36 +39,36 @@ const AboutPage = () => {
 
             {/* Left Content */}
             <div className="lg:col-span-7 space-y-4 sm:space-y-6 text-center lg:text-left">
-              <div className="inline-flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 max-w-full px-3 sm:px-4 py-1 sm:py-1.5 rounded-full bg-teal-500/15 border border-teal-400/30 text-[#2dd4bf] text-[10px] sm:text-xs font-bold uppercase tracking-wider shadow-sm mb-1 sm:mb-3">
+              <div className="inline-flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 max-w-full px-3 sm:px-4 py-1 sm:py-1.5 rounded-full bg-sky-500/15 border border-sky-400/30 text-[#38bdf8] text-[10px] sm:text-xs font-bold uppercase tracking-wider shadow-sm mb-1 sm:mb-3">
                 <Sparkles className="w-3.5 h-3.5 shrink-0" />
                 <span>Daily Hygiene &amp; Simple Earning</span>
               </div>
 
               <h1 className="text-2xl sm:text-5xl lg:text-6xl font-black text-white tracking-tight leading-[1.15]">
-                About <span className="bg-gradient-to-r from-[#2dd4bf] via-[#5eead4] to-[#a7f3d0] bg-clip-text text-transparent">{companyInfo.name}</span>
+                About <span className="bg-gradient-to-r from-[#38bdf8] via-[#7dd3fc] to-[#bae6fd] bg-clip-text text-transparent">{companyInfo.name}</span>
               </h1>
 
-              <p className="text-sm sm:text-lg text-teal-100/90 leading-relaxed max-w-3xl mx-auto lg:mx-0">
+              <p className="text-sm sm:text-lg text-sky-100/90 leading-relaxed max-w-3xl mx-auto lg:mx-0">
                 {companyInfo.name} is a health and wellness company focused on everyday personal care. We make soft, safe sanitary pads under our own brand, <strong>Skyfee™</strong>, so you can stay comfortable every day—and also earn money by sharing them with others.
               </p>
 
-              <p className="text-xs sm:text-sm text-teal-200/75 leading-relaxed max-w-3xl mx-auto lg:mx-0">
+              <p className="text-xs sm:text-sm text-sky-200/75 leading-relaxed max-w-3xl mx-auto lg:mx-0">
                 Instead of spending big money on TV ads and middlemen, we share those savings directly with families, students, and everyday people—giving you great products and rewarding you when you help our community grow.
               </p>
 
               <div className="pt-1 sm:pt-2 flex flex-col sm:flex-row flex-wrap items-center justify-center lg:justify-start gap-2.5 sm:gap-3">
                 <button
                   onClick={() => setCurrentPage('register')}
-                  className="w-full sm:w-auto px-6 sm:px-7 py-3.5 rounded-full bg-gradient-to-r from-[#14b8a6] via-[#0d9488] to-[#044841] hover:from-[#2dd4bf] hover:to-[#14b8a6] text-white hover:text-[#022421] font-black text-xs uppercase tracking-wider shadow-lg transition-all cursor-pointer flex items-center justify-center gap-2"
+                  className="w-full sm:w-auto px-6 sm:px-7 py-3.5 rounded-full bg-gradient-to-r from-[#0284c7] via-[#0ea5e9] to-[#0284c7] hover:from-[#38bdf8] hover:via-[#38bdf8] hover:to-[#38bdf8] text-white hover:text-white font-black text-xs uppercase tracking-wider shadow-lg transition-all cursor-pointer flex items-center justify-center gap-2"
                 >
                   <Sparkles className="w-4 h-4 shrink-0" />
                   <span>Join Free (₹0)</span>
                 </button>
                 <button
                   onClick={() => setCurrentPage('shop')}
-                  className="w-full sm:w-auto px-6 py-3.5 rounded-full bg-white/5 hover:bg-white/10 text-teal-100 hover:text-white font-bold text-xs uppercase tracking-wider border border-teal-500/30 transition-all cursor-pointer flex items-center justify-center gap-2"
+                  className="w-full sm:w-auto px-6 py-3.5 rounded-full bg-white/5 hover:bg-white/10 text-sky-100 hover:text-white font-bold text-xs uppercase tracking-wider border border-sky-500/30 transition-all cursor-pointer flex items-center justify-center gap-2"
                 >
-                  <ShoppingBag className="w-4 h-4 text-[#2dd4bf] shrink-0" />
+                  <ShoppingBag className="w-4 h-4 text-[#38bdf8] shrink-0" />
                   <span>Explore Skyfee™ Products</span>
                 </button>
               </div>
@@ -76,12 +76,12 @@ const AboutPage = () => {
 
             {/* Right Showcase Card */}
             <div className="lg:col-span-5 flex justify-center">
-              <div className="w-full max-w-lg bg-gradient-to-b from-[#032f29]/90 to-[#011a18]/95 border border-[#14b8a6]/40 rounded-3xl p-4 sm:p-8 shadow-2xl space-y-4 sm:space-y-6 relative overflow-hidden backdrop-blur-xl">
+              <div className="w-full max-w-lg bg-gradient-to-b from-[#082f49]/95 via-[#06243a]/98 to-[#041828] border border-[#38bdf8]/45 rounded-3xl p-4 sm:p-8 shadow-[0_25px_60px_rgba(2,132,199,0.28)] space-y-4 sm:space-y-6 relative overflow-hidden backdrop-blur-xl">
                 <div className="flex items-center justify-between pb-3 border-b border-white/10">
                   <span className="text-xs font-black uppercase tracking-wider text-amber-400 flex items-center gap-1.5">
                     <Award className="w-4 h-4" /> Skyfee™ Hygiene Care
                   </span>
-                  <span className="text-[10px] font-bold bg-[#14b8a6]/20 text-[#2dd4bf] px-2.5 py-0.5 rounded-full">
+                  <span className="text-[10px] font-bold bg-[#0c4a6e]/20 text-[#38bdf8] px-2.5 py-0.5 rounded-full">
                     Anion Green Strip
                   </span>
                 </div>
@@ -96,17 +96,17 @@ const AboutPage = () => {
                   />
                 </div>
 
-                <div className="space-y-2 text-xs text-teal-100/90 border-t border-white/10 pt-4">
+                <div className="space-y-2 text-xs text-sky-100/90 border-t border-white/10 pt-4">
                   <div className="flex items-center gap-2">
-                    <CheckCircle2 className="w-4 h-4 text-[#2dd4bf] shrink-0" />
+                    <CheckCircle2 className="w-4 h-4 text-[#38bdf8] shrink-0" />
                     <span>Soft cotton feel that is gentle on skin</span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <CheckCircle2 className="w-4 h-4 text-[#2dd4bf] shrink-0" />
+                    <CheckCircle2 className="w-4 h-4 text-[#38bdf8] shrink-0" />
                     <span>Special green strip that helps stop bacteria</span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <CheckCircle2 className="w-4 h-4 text-[#2dd4bf] shrink-0" />
+                    <CheckCircle2 className="w-4 h-4 text-[#38bdf8] shrink-0" />
                     <span>Strong day &amp; night leak protection</span>
                   </div>
                 </div>
@@ -125,11 +125,11 @@ const AboutPage = () => {
 
           {/* Mission Card */}
           <div className="bg-white rounded-3xl border border-slate-200/90 p-5 sm:p-10 shadow-lg hover:shadow-xl transition-all space-y-4 relative overflow-hidden group">
-            <div className="w-14 h-14 rounded-2xl bg-teal-50 text-[#0d9488] border border-teal-200 flex items-center justify-center group-hover:scale-105 transition-transform">
+            <div className="w-14 h-14 rounded-2xl bg-sky-50 text-[#0c4a6e] border border-sky-200 flex items-center justify-center group-hover:scale-105 transition-transform">
               <Target className="w-7 h-7" />
             </div>
             <div>
-              <span className="inline-block text-xs font-bold text-[#0d9488] uppercase tracking-wider mb-2">Why We Exist</span>
+              <span className="inline-block text-xs font-bold text-[#0c4a6e] uppercase tracking-wider mb-2">Why We Exist</span>
               <h2 className="text-2xl sm:text-3xl font-black text-slate-900 mt-1">Our Mission</h2>
             </div>
             <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
@@ -159,7 +159,7 @@ const AboutPage = () => {
       {/* ========================================================= */}
       <section className="w-full max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-12 2xl:px-16 space-y-10">
         <div className="text-center max-w-2xl mx-auto space-y-3">
-          <span className="inline-block text-xs font-bold text-[#0d9488] uppercase tracking-wider bg-teal-50 px-4 py-1.5 rounded-full border border-teal-200 mb-3 sm:mb-4">
+          <span className="inline-block text-xs font-bold text-[#0c4a6e] uppercase tracking-wider bg-sky-50 px-4 py-1.5 rounded-full border border-sky-200 mb-3 sm:mb-4">
             Products &amp; How You Earn
           </span>
           <h2 className="text-2xl sm:text-4xl font-black text-slate-900 tracking-tight">
@@ -173,9 +173,9 @@ const AboutPage = () => {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 sm:gap-8">
 
           {/* Product Offering */}
-          <div className="p-5 sm:p-10 rounded-3xl bg-slate-50 border border-slate-200/80 hover:border-teal-400 transition-all space-y-4 flex flex-col justify-between">
+          <div className="p-5 sm:p-10 rounded-3xl bg-slate-50 border border-slate-200/80 hover:border-sky-400 transition-all space-y-4 flex flex-col justify-between">
             <div className="space-y-4">
-              <div className="w-12 h-12 rounded-2xl bg-[#04433d] text-[#2dd4bf] flex items-center justify-center">
+              <div className="w-12 h-12 rounded-2xl bg-[#0c4a6e] text-[#38bdf8] flex items-center justify-center">
                 <ShoppingBag className="w-6 h-6" />
               </div>
               <h3 className="text-xl sm:text-2xl font-black text-slate-900">
@@ -187,10 +187,10 @@ const AboutPage = () => {
             </div>
 
             <div className="pt-4 border-t border-slate-200 flex items-center justify-between">
-              <span className="text-xs font-bold text-[#0d9488]">Needed Every Month</span>
+              <span className="text-xs font-bold text-[#0c4a6e]">Needed Every Month</span>
               <button
                 onClick={() => setCurrentPage('shop')}
-                className="text-xs font-bold text-slate-800 hover:text-[#0d9488] inline-flex items-center gap-1 transition-colors cursor-pointer"
+                className="text-xs font-bold text-slate-800 hover:text-white inline-flex items-center gap-1 transition-colors cursor-pointer"
               >
                 <span>View Products</span>
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -199,7 +199,7 @@ const AboutPage = () => {
           </div>
 
           {/* Business Opportunity Offering */}
-          <div className="p-5 sm:p-10 rounded-3xl bg-slate-50 border border-slate-200/80 hover:border-teal-400 transition-all space-y-4 flex flex-col justify-between">
+          <div className="p-5 sm:p-10 rounded-3xl bg-slate-50 border border-slate-200/80 hover:border-sky-400 transition-all space-y-4 flex flex-col justify-between">
             <div className="space-y-4">
               <div className="w-12 h-12 rounded-2xl bg-[#1e1b4b] text-amber-300 flex items-center justify-center">
                 <TrendingUp className="w-6 h-6" />
@@ -216,7 +216,7 @@ const AboutPage = () => {
               <span className="text-xs font-bold text-amber-700">₹0 Joining • Zero Risk</span>
               <button
                 onClick={() => setCurrentPage('plan')}
-                className="text-xs font-bold text-slate-800 hover:text-[#0d9488] inline-flex items-center gap-1 transition-colors cursor-pointer"
+                className="text-xs font-bold text-slate-800 hover:text-white inline-flex items-center gap-1 transition-colors cursor-pointer"
               >
                 <span>See How It Works</span>
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -232,7 +232,7 @@ const AboutPage = () => {
       {/* ========================================================= */}
       <section className="w-full max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-12 2xl:px-16 space-y-10">
         <div className="text-center max-w-2xl mx-auto space-y-3">
-          <span className="inline-block text-xs font-bold text-[#0d9488] uppercase tracking-wider bg-teal-50 px-4 py-1.5 rounded-full border border-teal-200 mb-3 sm:mb-4">
+          <span className="inline-block text-xs font-bold text-[#0c4a6e] uppercase tracking-wider bg-sky-50 px-4 py-1.5 rounded-full border border-sky-200 mb-3 sm:mb-4">
             Simple Steps
           </span>
           <h2 className="text-2xl sm:text-4xl font-black text-slate-900 tracking-tight">
@@ -245,8 +245,8 @@ const AboutPage = () => {
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8">
 
-          <div className="bg-white p-7 sm:p-8 rounded-3xl border border-slate-200 shadow-md space-y-3 group hover:border-[#14b8a6] transition-all">
-            <div className="w-12 h-12 rounded-2xl bg-teal-50 text-[#0d9488] flex items-center justify-center">
+          <div className="bg-white p-7 sm:p-8 rounded-3xl border border-slate-200 shadow-md space-y-3 group hover:border-[#0c4a6e] transition-all">
+            <div className="w-12 h-12 rounded-2xl bg-sky-50 text-[#0c4a6e] flex items-center justify-center">
               <Users className="w-6 h-6" />
             </div>
             <h3 className="text-lg font-black text-slate-900">Start With Just 5 People</h3>
@@ -255,8 +255,8 @@ const AboutPage = () => {
             </p>
           </div>
 
-          <div className="bg-white p-7 sm:p-8 rounded-3xl border border-slate-200 shadow-md space-y-3 group hover:border-[#14b8a6] transition-all">
-            <div className="w-12 h-12 rounded-2xl bg-teal-50 text-[#0d9488] flex items-center justify-center">
+          <div className="bg-white p-7 sm:p-8 rounded-3xl border border-slate-200 shadow-md space-y-3 group hover:border-[#0c4a6e] transition-all">
+            <div className="w-12 h-12 rounded-2xl bg-sky-50 text-[#0c4a6e] flex items-center justify-center">
               <Repeat className="w-6 h-6" />
             </div>
             <h3 className="text-lg font-black text-slate-900">Grow Step by Step</h3>
@@ -265,8 +265,8 @@ const AboutPage = () => {
             </p>
           </div>
 
-          <div className="bg-white p-7 sm:p-8 rounded-3xl border border-slate-200 shadow-md space-y-3 group hover:border-[#14b8a6] transition-all">
-            <div className="w-12 h-12 rounded-2xl bg-teal-50 text-[#0d9488] flex items-center justify-center">
+          <div className="bg-white p-7 sm:p-8 rounded-3xl border border-slate-200 shadow-md space-y-3 group hover:border-[#0c4a6e] transition-all">
+            <div className="w-12 h-12 rounded-2xl bg-sky-50 text-[#0c4a6e] flex items-center justify-center">
               <Layers className="w-6 h-6" />
             </div>
             <h3 className="text-lg font-black text-slate-900">8 Simple Levels</h3>
@@ -282,9 +282,9 @@ const AboutPage = () => {
       {/* 6. CALL TO ACTION                                         */}
       {/* ========================================================= */}
       <section className="w-full max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-12 2xl:px-16">
-        <div className="rounded-3xl bg-gradient-to-r from-[#011f1c] via-[#043d36] to-[#087f75] p-6 sm:p-14 xl:p-16 text-white text-center relative overflow-hidden shadow-2xl border border-[#14b8a6]/40">
+        <div className="rounded-3xl bg-gradient-to-r from-[#082f49] via-[#0c4a6e] to-[#0284c7] p-6 sm:p-14 xl:p-16 text-white text-center relative overflow-hidden shadow-2xl border border-[#0c4a6e]/40">
           <div className="max-w-3xl mx-auto space-y-4 sm:space-y-6 relative z-10">
-            <div className="inline-flex items-center gap-2 px-3.5 sm:px-4 py-1 sm:py-1.5 rounded-full bg-[#14b8a6]/30 text-[#2dd4bf] text-[10px] sm:text-xs font-bold uppercase tracking-wider border border-[#2dd4bf]/40 mb-1 sm:mb-3">
+            <div className="inline-flex items-center gap-2 px-3.5 sm:px-4 py-1 sm:py-1.5 rounded-full bg-[#0c4a6e]/30 text-[#38bdf8] text-[10px] sm:text-xs font-bold uppercase tracking-wider border border-[#38bdf8]/40 mb-1 sm:mb-3">
               <Sparkles className="w-3.5 h-3.5" />
               <span>Get Started in 2 Minutes</span>
             </div>
@@ -293,20 +293,20 @@ const AboutPage = () => {
               Try Our Products or Start Earning
             </h2>
 
-            <p className="text-teal-100 text-xs sm:text-base leading-relaxed max-w-xl mx-auto">
+            <p className="text-sky-100 text-xs sm:text-base leading-relaxed max-w-xl mx-auto">
               Whether you just want soft, reliable Skyfee™ pads for yourself or want to earn extra income from home, {companyInfo.name} welcomes you.
             </p>
 
             <div className="pt-1 sm:pt-2 flex flex-col sm:flex-row flex-wrap items-center justify-center gap-2.5 sm:gap-3.5">
               <button
                 onClick={() => setCurrentPage('shop')}
-                className="w-full sm:w-auto px-6 sm:px-7 py-3.5 rounded-full bg-gradient-to-r from-[#2dd4bf] to-[#14b8a6] hover:from-white hover:to-[#2dd4bf] text-[#022421] font-black text-xs uppercase tracking-wider shadow-xl transition-all cursor-pointer"
+                className="w-full sm:w-auto px-6 sm:px-7 py-3.5 rounded-full bg-gradient-to-r from-[#0284c7] via-[#0ea5e9] to-[#0284c7] hover:from-[#38bdf8] hover:via-[#38bdf8] hover:to-[#38bdf8] text-white font-black text-xs uppercase tracking-wider shadow-xl transition-all cursor-pointer"
               >
                 See Products
               </button>
               <button
                 onClick={() => setCurrentPage('plan')}
-                className="w-full sm:w-auto px-6 py-3.5 rounded-full bg-white/10 hover:bg-white/20 text-teal-100 hover:text-white font-bold text-xs uppercase tracking-wider border border-white/10 transition-colors cursor-pointer"
+                className="w-full sm:w-auto px-6 py-3.5 rounded-full bg-white/10 hover:bg-white/20 text-sky-100 hover:text-white font-bold text-xs uppercase tracking-wider border border-white/10 transition-colors cursor-pointer"
               >
                 See Earning Plan
               </button>

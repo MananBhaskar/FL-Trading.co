@@ -1,4 +1,4 @@
-// Official Business Opportunity Plan Data for SS HEALTHCARE
+// Official Business Opportunity Plan Data for FL Trading.co
 
 export const COMPANY_INFO = {
   name: "FL Trading.co",
@@ -10,7 +10,9 @@ export const COMPANY_INFO = {
   supportPhone: "+91 6284834343",
   address: "New Delhi, India",
   closingSchedule: "Every Sunday at 12:00 AM (Midnight)",
-  withdrawalWindow: "Anytime Claims 24/7 (Direct Bank NEFT/IMPS/UPI)"
+  withdrawalWindow: "Anytime Claims 24/7 (Direct Bank NEFT/IMPS/UPI)",
+  gstNumber: "",
+  cin: "",
 };
 
 export const RANKS_DATA = [
@@ -79,7 +81,7 @@ export const RANKS_DATA = [
     generationIncome: 150000,
     rankPool: 150000,
     poolDisplay: "₹1.50 Lakh",
-    badgeColor: "from-teal-400 to-cyan-600",
+    badgeColor: "from-sky-400 to-cyan-600",
     icon: "Sparkles",
     targetMonths: 5,
     perks: "Brand-New Smartphone + Manali (2N/3D Tour - Lifetime Validity)"
@@ -128,7 +130,17 @@ export const RANKS_DATA = [
   }
 ];
 
-export const FAST_TRACK_REWARDS = [
+export const FAST_TRACK_REWARDS: Array<{
+  month: string;
+  milestone: string;
+  reward: string;
+  category: string;
+  image: string;
+  status: string;
+  badge: string;
+  secondaryBonus?: string;
+  value?: string;
+}> = [
   {
     month: "Month 1",
     milestone: "5 Direct Joinings (Star)",
@@ -270,6 +282,7 @@ export const PRODUCTS = [
     size: "XL with Wings (290mm)",
     image: "/skyfee-product.jpg",
     isStarterKit: true,
+    bv: 1,
     badge: "Official Activation Kit",
     inStock: true,
     rating: 4.9,
@@ -282,7 +295,7 @@ export const PRODUCTS = [
       "IS 5405:2019 Certified Quality",
       "Instant Lifetime ID Activation"
     ],
-    description: "The official ₹1,500 ID Activation Kit for SS Healthcare associates. Comes with 6 full packs of Skyfee™ Anion Sanitary Pads (20 pads per pack = 120 total pads) to permanently activate your ID for payouts."
+    description: "The official ₹1,500 ID Activation Kit for FL Trading.co associates. Comes with 6 full packs of Skyfee™ Anion Sanitary Pads (20 pads per pack = 120 total pads) to permanently activate your ID for payouts."
   },
   {
     id: "skyfee-single-pack",
@@ -297,6 +310,7 @@ export const PRODUCTS = [
     size: "XL with Wings (290mm)",
     image: "/skyfee-product.jpg",
     isStarterKit: false,
+    bv: 1,
     badge: "Monthly Essential",
     inStock: true,
     rating: 4.9,
@@ -308,14 +322,14 @@ export const PRODUCTS = [
       "Breathable Bottom Layer with Anti-Leak Barrier",
       "Wings for zero side-leakage confidence"
     ],
-    description: "The core repeat-order unit of the SS Healthcare business. Designed for monthly organic repurchase at ₹250 per pack. Generates flat 8% generational repurchase commissions (₹8 per pack) across 8 levels for steady passive residual income."
+    description: "The core repeat-order unit of the FL Trading.co business. Designed for monthly organic repurchase at ₹250 per pack. Generates flat 8% generational repurchase commissions (₹8 per pack) across 8 levels for steady passive residual income."
   }
 ];
 
 export const FAQ_DATA = [
   {
-    q: "Is there any registration or annual fee to join SS Healthcare?",
-    a: "No! SS Healthcare operates a 100% Free Zero-Fee Fresher Onboarding Model. There are zero joining fees, zero registration surcharges, and zero renewal fees. You only buy your personal hygiene starter kit of ₹1,500 to activate your ID."
+    q: "Is there any registration or annual fee to join FL Trading.co?",
+    a: "No! FL Trading.co operates a 100% Free Zero-Fee Fresher Onboarding Model. There are zero joining fees, zero registration surcharges, and zero renewal fees. You only buy your personal hygiene starter kit of ₹1,500 to activate your ID."
   },
   {
     q: "What do I receive in the ₹1,500 Activation Product Package?",
@@ -327,7 +341,7 @@ export const FAQ_DATA = [
   },
   {
     q: "How does the Recurring Monthly Repurchase (BV) model generate passive income?",
-    a: "Sanitary pads are non-discretionary products bought every single month. SS Healthcare pays a flat 8% repurchase commission (₹8 per pack) across all 8 generations. Even with modest repeat orders from team members, you earn steady recurring passive income independent of new recruitments."
+    a: "Sanitary pads are non-discretionary products bought every single month. FL Trading.co pays a flat 8% repurchase commission (₹8 per pack) across all 8 generations. Even with modest repeat orders from team members, you earn steady recurring passive income independent of new recruitments."
   },
   {
     q: "Do the National and International Tours have time limits?",

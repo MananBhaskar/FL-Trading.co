@@ -25,11 +25,11 @@ export const Badge: React.FC<BadgeProps> = ({
   };
 
   const variantStyles = {
-    teal: 'bg-[#14b8a6]/20 text-[#2dd4bf] border border-[#2dd4bf]/40',
-    mint: 'bg-[#04433d] text-[#5eead4] border border-[#14b8a6]/40',
+    teal: 'bg-[#0c4a6e]/20 text-[#38bdf8] border border-[#38bdf8]/40',
+    mint: 'bg-[#0c4a6e] text-[#7dd3fc] border border-[#0c4a6e]/40',
     gold: 'bg-amber-400/20 text-amber-300 border border-amber-400/40',
-    dark: 'bg-[#011d1a]/80 text-teal-200 border border-[#0d9488]/30',
-    outline: 'bg-transparent text-teal-200 border border-[#14b8a6]/40',
+    dark: 'bg-[#082f49]/80 text-sky-200 border border-[#0c4a6e]/30',
+    outline: 'bg-transparent text-sky-200 border border-[#0c4a6e]/40',
     rose: 'bg-rose-500/20 text-rose-300 border border-rose-500/40',
   };
 

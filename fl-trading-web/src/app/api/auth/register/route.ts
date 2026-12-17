@@ -83,7 +83,7 @@ export async function POST(request: Request) {
     }
 
     // 6. Optional Sponsor Validation
-    let sponsorId = 'SSH-10001';
+    let sponsorId = 'FLT-10001';
     let sponsorName = 'Rajesh Verma (Founder Desk)';
 
     if (body.sponsorId && body.sponsorId.trim()) {

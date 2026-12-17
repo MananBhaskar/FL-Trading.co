@@ -72,7 +72,7 @@ export const CustomSelect: React.FC<CustomSelectProps> = ({
         aria-label={ariaLabel || title}
         aria-expanded={open}
         title={title}
-        className={`w-full flex items-center justify-between gap-2 px-3.5 py-2 rounded-full bg-slate-50 hover:bg-teal-50/70 border border-slate-200/90 hover:border-teal-300 text-xs font-extrabold text-slate-800 shadow-2xs transition-all cursor-pointer whitespace-nowrap ${buttonClassName}`}
+        className={`w-full flex items-center justify-between gap-2 px-3.5 py-2 rounded-full bg-slate-50 hover:bg-sky-50/70 border border-slate-200/90 hover:border-sky-300 text-xs font-extrabold text-slate-800 shadow-2xs transition-all cursor-pointer whitespace-nowrap ${buttonClassName}`}
       >
         <span className="truncate">{selectedOption ? selectedOption.label : placeholder}</span>
         <ChevronDown
@@ -110,12 +110,12 @@ export const CustomSelect: React.FC<CustomSelectProps> = ({
                   }}
                   className={`w-full px-3.5 py-2 text-left flex items-center justify-between gap-2 text-xs transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${
                     isSelected
-                      ? 'bg-teal-50 text-[#04433d] font-bold'
+                      ? 'bg-sky-50 text-[#0c4a6e] font-bold'
                       : 'text-slate-700 hover:bg-slate-50 hover:text-slate-900 font-medium'
                   }`}
                 >
                   <span className="truncate">{opt.label}</span>
-                  {isSelected && <Check className="w-3.5 h-3.5 text-[#0d9488] shrink-0" />}
+                  {isSelected && <Check className="w-3.5 h-3.5 text-[#0c4a6e] shrink-0" />}
                 </button>
               </React.Fragment>
             );

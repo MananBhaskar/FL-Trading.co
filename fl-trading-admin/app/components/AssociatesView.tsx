@@ -207,7 +207,7 @@ export const AssociatesView: React.FC = () => {
       case 'Ruby':
         return 'bg-rose-100 text-rose-800 border-rose-300';
       case 'Platinum':
-        return 'bg-teal-100 text-teal-800 border-teal-300';
+        return 'bg-sky-100 text-sky-800 border-sky-300';
       case 'Diamond':
         return 'bg-blue-100 text-blue-800 border-blue-400';
       case 'Crown':
@@ -231,7 +231,7 @@ export const AssociatesView: React.FC = () => {
           <div>
             <h3 className="text-base font-black text-charcoal-900 tracking-tight flex items-center gap-2">
               <span>{t('users.title')}</span>
-              {isBusy && <Loader2 className="w-4 h-4 animate-spin text-[#0d9488]" />}
+              {isBusy && <Loader2 className="w-4 h-4 animate-spin text-[#0c4a6e]" />}
             </h3>
             <p className="text-[11px] text-charcoal-500 font-medium mt-0.5">
               {t('users.subtitle')}
@@ -250,7 +250,7 @@ export const AssociatesView: React.FC = () => {
                   setSearchTerm(e.target.value);
                   setCurrentPage(1);
                 }}
-                className="w-full pl-9 pr-8 py-2 text-xs bg-slate-50 border border-slate-300 rounded-xl font-medium placeholder-slate-400 focus:bg-white focus:outline-none focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 transition-all shadow-xs"
+                className="w-full pl-9 pr-8 py-2 text-xs bg-slate-50 border border-slate-300 rounded-xl font-medium placeholder-slate-400 focus:bg-white focus:outline-none focus:border-[#0c4a6e] focus:ring-2 focus:ring-[#0c4a6e]/20 transition-all shadow-xs"
               />
               {searchTerm && (
                 <button
@@ -294,7 +294,7 @@ export const AssociatesView: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setCurrentTab('register-user')}
-                className="px-3.5 py-2 text-xs font-bold bg-[#04433d] hover:bg-[#065f56] text-white rounded-xl shadow-xs flex items-center justify-center gap-1.5 transition-all cursor-pointer w-full sm:w-auto"
+                className="px-3.5 py-2 text-xs font-bold bg-[#0c4a6e] hover:bg-[#0c4a6e] text-white rounded-xl shadow-xs flex items-center justify-center gap-1.5 transition-all cursor-pointer w-full sm:w-auto"
               >
                 <UserPlus className="w-3.5 h-3.5" />
                 {t('users.registerUser')}
@@ -307,7 +307,7 @@ export const AssociatesView: React.FC = () => {
         <div className="rounded-[10px] border border-slate-200/80 shadow-sm overflow-hidden bg-white w-full min-w-0 max-w-full">
           <div ref={tableContainerRef} className="table-responsive-clean w-full min-w-0">
             <table className="admin-table w-full min-w-[960px]">
-              <thead className="bg-[#04433d] text-white uppercase text-[11px] font-bold tracking-wider">
+              <thead className="bg-[#0c4a6e] text-white uppercase text-[11px] font-bold tracking-wider">
                 <tr>
                   <th className="w-12 text-center whitespace-nowrap">{tr('SR. NO')}</th>
                   <th className="w-[12%] whitespace-nowrap">{t('users.colUserId')}</th>
@@ -351,7 +351,7 @@ export const AssociatesView: React.FC = () => {
 
                         {/* User ID */}
                         <td className="py-2.5 px-2.5 text-center whitespace-nowrap">
-                          <span className="font-mono text-[11px] font-bold bg-teal-50 text-[#04433d] px-2 py-1 rounded-lg border border-teal-200/80 inline-block">
+                          <span className="font-mono text-[11px] font-bold bg-sky-50 text-[#0c4a6e] px-2 py-1 rounded-lg border border-sky-200/80 inline-block">
                             {assoc.id}
                           </span>
                         </td>
@@ -452,10 +452,10 @@ export const AssociatesView: React.FC = () => {
                                 setIsAssociateEditMode(false);
                                 setSelectedAssociate(assoc);
                               }}
-                              className="px-2.5 py-1 rounded-xl text-xs font-bold text-[#04433d] hover:text-[#0d9488] bg-teal-50 hover:bg-teal-100 border border-teal-200 cursor-pointer flex items-center gap-1 shadow-2xs transition-all"
+                              className="px-2.5 py-1 rounded-xl text-xs font-bold text-[#0c4a6e] hover:text-[#0c4a6e] bg-sky-50 hover:bg-sky-100 border border-sky-200 cursor-pointer flex items-center gap-1 shadow-2xs transition-all"
                               title={`Manage ${assoc.name}`}
                             >
-                              <Eye className="w-3.5 h-3.5 text-[#0d9488]" />
+                              <Eye className="w-3.5 h-3.5 text-[#0c4a6e]" />
                               <span>{t('users.manage')}</span>
                             </button>
                           </div>

@@ -237,7 +237,7 @@ export const ToursAndRewardsView: React.FC<ToursAndRewardsViewProps> = ({
                       </td>
                       <td className="p-4">
                         <div className="flex items-center gap-3">
-                          <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-teal-600 to-teal-400 text-white flex items-center justify-center font-bold text-xs shadow-xs shrink-0">
+                          <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-sky-600 to-sky-400 text-white flex items-center justify-center font-bold text-xs shadow-xs shrink-0">
                             {(tour.associateName || 'A').charAt(0).toUpperCase()}
                           </div>
                           <div>
@@ -253,7 +253,7 @@ export const ToursAndRewardsView: React.FC<ToursAndRewardsViewProps> = ({
                       </td>
                       <td className="p-4">
                         <p className="font-bold text-charcoal-900 flex items-center gap-1.5">
-                          <Palmtree className="w-3.5 h-3.5 text-teal-600 shrink-0" />
+                          <Palmtree className="w-3.5 h-3.5 text-sky-600 shrink-0" />
                           <span>{tour.destination}</span>
                         </p>
                         <p className="text-[11px] text-charcoal-500 mt-0.5">{tour.duration} • Lifetime Validity</p>
@@ -287,10 +287,10 @@ export const ToursAndRewardsView: React.FC<ToursAndRewardsViewProps> = ({
                               if (onOpenCreateTour) onOpenCreateTour();
                               else setCurrentTab('create-tour');
                             }}
-                            className="neu-btn px-2.5 py-1 rounded-xl text-[11px] font-bold text-teal-700 hover:text-teal-900 cursor-pointer flex items-center gap-1"
+                            className="neu-btn px-2.5 py-1 rounded-xl text-[11px] font-bold text-sky-700 hover:text-sky-900 cursor-pointer flex items-center gap-1"
                             title="Edit Tour Package in Builder"
                           >
-                            <Edit2 className="w-3.5 h-3.5 text-teal-600" />
+                            <Edit2 className="w-3.5 h-3.5 text-sky-600" />
                             <span>Edit</span>
                           </button>
 
@@ -418,10 +418,10 @@ export const ToursAndRewardsView: React.FC<ToursAndRewardsViewProps> = ({
                             if (onOpenCreateReward) onOpenCreateReward();
                             else setCurrentTab('create-reward');
                           }}
-                          className="neu-btn px-2.5 py-1 rounded-xl text-[11px] font-bold text-teal-700 hover:text-teal-900 cursor-pointer flex items-center gap-1"
+                          className="neu-btn px-2.5 py-1 rounded-xl text-[11px] font-bold text-sky-700 hover:text-sky-900 cursor-pointer flex items-center gap-1"
                           title="Edit Physical Reward in Builder"
                         >
-                          <Edit2 className="w-3.5 h-3.5 text-teal-600" />
+                          <Edit2 className="w-3.5 h-3.5 text-sky-600" />
                           <span>Edit</span>
                         </button>
 
@@ -499,7 +499,7 @@ export const ToursAndRewardsView: React.FC<ToursAndRewardsViewProps> = ({
         <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center z-50 p-4">
           <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 animate-in fade-in-50 zoom-in-95">
             <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
-              <Plane className="w-5 h-5 text-[#0d9488]" />
+              <Plane className="w-5 h-5 text-[#0c4a6e]" />
               Issue Luxury Tour Voucher
             </h3>
             <p className="text-xs text-slate-500 mt-1">
@@ -515,7 +515,7 @@ export const ToursAndRewardsView: React.FC<ToursAndRewardsViewProps> = ({
                   type="text"
                   value={voucherInput}
                   onChange={e => setVoucherInput(e.target.value)}
-                  className="w-full px-3 py-2 text-xs font-mono bg-slate-50 border border-slate-200 rounded-xl focus:border-[#0d9488] outline-none"
+                  className="w-full px-3 py-2 text-xs font-mono bg-slate-50 border border-slate-200 rounded-xl focus:border-[#0c4a6e] outline-none"
                   required
                 />
               </div>
@@ -530,7 +530,7 @@ export const ToursAndRewardsView: React.FC<ToursAndRewardsViewProps> = ({
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 text-xs font-bold bg-[#0d9488] hover:bg-[#0f766e] text-white rounded-xl shadow-md cursor-pointer"
+                  className="px-5 py-2 text-xs font-bold bg-[#0c4a6e] hover:bg-[#0c4a6e] text-white rounded-xl shadow-md cursor-pointer"
                 >
                   Confirm & Send Voucher
                 </button>
@@ -562,7 +562,7 @@ export const ToursAndRewardsView: React.FC<ToursAndRewardsViewProps> = ({
                   value={courierInput}
                   onChange={e => setCourierInput(e.target.value)}
                   placeholder="e.g. DTDC Express (DTDC892019IN)"
-                  className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:border-[#0d9488] outline-none"
+                  className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:border-[#0c4a6e] outline-none"
                   required
                 />
               </div>

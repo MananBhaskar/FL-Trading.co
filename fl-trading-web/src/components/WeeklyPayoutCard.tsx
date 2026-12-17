@@ -20,18 +20,18 @@ export function GenerationWalletCard({
   isInactive = false,
 }: GenerationWalletCardProps) {
   return (
-    <div className="bg-white rounded-2xl border border-slate-200/90 p-4 shadow-xs hover:shadow-md hover:border-teal-300/80 transition-all duration-200 flex flex-col justify-between group">
+    <div className="bg-white rounded-2xl border border-slate-200/90 p-4 shadow-xs hover:shadow-md hover:border-sky-300/80 transition-all duration-200 flex flex-col justify-between group">
       <div>
         <div className="flex items-center justify-between">
           <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
             Total Earnings
           </span>
-          <div className="p-2 rounded-xl bg-teal-50 text-[#0d9488] border border-teal-100/80 group-hover:bg-[#0d9488] group-hover:text-white transition-colors">
+          <div className="p-2 rounded-xl bg-sky-50 text-[#0c4a6e] border border-sky-100/80 group-hover:bg-[#0c4a6e] group-hover:text-white transition-colors">
             <Layers className="w-4 h-4" />
           </div>
         </div>
         <div className="my-2">
-          <div className="text-2xl font-black text-[#04433d] tracking-tight">
+          <div className="text-2xl font-black text-[#0c4a6e] tracking-tight">
             ₹{(isInactive ? 0 : generationWallet).toLocaleString('en-IN')}
           </div>
           <p className="text-xs text-slate-500 mt-0.5 font-medium">
@@ -41,7 +41,7 @@ export function GenerationWalletCard({
       </div>
       <div className="pt-2.5 border-t border-slate-100 flex items-center justify-between text-xs">
         <span className="text-slate-500 font-medium">Can Withdraw:</span>
-        <strong className="text-teal-700 font-bold">
+        <strong className="text-sky-700 font-bold">
           {isInactive ? 'Locked' : `₹${availableInWallet.toLocaleString('en-IN')}`}
         </strong>
       </div>
@@ -78,7 +78,7 @@ export function WeeklyPayoutCard({
           </div>
         </div>
         <div className="my-2">
-          <div className="text-2xl font-black text-[#04433d] tracking-tight">
+          <div className="text-2xl font-black text-[#0c4a6e] tracking-tight">
             ₹{summary.lastWeekPayout.toLocaleString('en-IN')}
           </div>
           <p className="text-xs text-emerald-600 font-semibold mt-0.5">
@@ -96,7 +96,7 @@ export function WeeklyPayoutCard({
           <button
             type="button"
             onClick={onAction}
-            className="text-[#0d9488] hover:text-[#04433d] font-bold cursor-pointer text-[11px] flex items-center gap-1 group/btn shrink-0"
+            className="text-[#0c4a6e] hover:text-white font-bold cursor-pointer text-[11px] flex items-center gap-1 group/btn shrink-0"
           >
             <span>{actionLabel}</span>
             <ChevronRight className="w-3.5 h-3.5 group-hover/btn:translate-x-0.5 transition-transform" />

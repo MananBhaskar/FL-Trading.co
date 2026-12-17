@@ -46,11 +46,11 @@ const CartPage = () => {
   if (!isLoggedIn) {
     return (
       <div className="max-w-4xl mx-auto px-4 py-20 text-center space-y-6">
-        <div className="w-20 h-20 mx-auto rounded-2xl bg-[#032e29] border border-[#2dd4bf]/40 flex items-center justify-center text-[#2dd4bf] shadow-xl">
-          <ShoppingBag className="w-10 h-10 text-[#2dd4bf]" />
+        <div className="w-20 h-20 mx-auto rounded-2xl bg-[#0c4a6e] border border-[#38bdf8]/40 flex items-center justify-center text-[#38bdf8] shadow-xl">
+          <ShoppingBag className="w-10 h-10 text-[#38bdf8]" />
         </div>
         <div className="space-y-2">
-          <span className="inline-block text-xs font-black uppercase tracking-widest text-[#0d9488] bg-teal-50 px-3.5 py-1 rounded-full border border-teal-200 mb-2 sm:mb-3">
+          <span className="inline-block text-xs font-black uppercase tracking-widest text-[#0c4a6e] bg-sky-50 px-3.5 py-1 rounded-full border border-sky-200 mb-2 sm:mb-3">
             Registration Required
           </span>
           <h2 className="text-3xl font-black text-slate-900 tracking-tight">
@@ -66,9 +66,9 @@ const CartPage = () => {
               setCurrentPage('register');
               router.push('/register');
             }}
-            className="px-7 py-3.5 rounded-xl bg-gradient-to-r from-[#14b8a6] via-[#0d9488] to-[#04433d] hover:from-[#2dd4bf] hover:to-[#14b8a6] text-white font-black text-xs uppercase tracking-wider transition-all cursor-pointer shadow-lg shadow-teal-900/30 flex items-center justify-center gap-2"
+            className="px-7 py-3.5 rounded-xl bg-gradient-to-r from-[#0284c7] via-[#0ea5e9] to-[#0284c7] hover:from-[#38bdf8] hover:via-[#38bdf8] hover:to-[#38bdf8] text-white font-black text-xs uppercase tracking-wider transition-all cursor-pointer shadow-lg shadow-sky-900/30 flex items-center justify-center gap-2"
           >
-            <Sparkles className="w-4 h-4 text-[#a7f3d0]" />
+            <Sparkles className="w-4 h-4 text-[#bae6fd]" />
             <span>Register Free Now (₹0 Joining Fee)</span>
           </button>
           <button
@@ -88,8 +88,8 @@ const CartPage = () => {
   if (cart.length === 0) {
     return (
       <div className="max-w-4xl mx-auto px-4 py-20 text-center space-y-6">
-        <div className="w-20 h-20 mx-auto rounded-xl bg-teal-50 border border-teal-200 flex items-center justify-center text-[#04433d]">
-          <ShoppingBag className="w-10 h-10 text-[#0d9488]" />
+        <div className="w-20 h-20 mx-auto rounded-xl bg-sky-50 border border-sky-200 flex items-center justify-center text-[#0c4a6e]">
+          <ShoppingBag className="w-10 h-10 text-[#0c4a6e]" />
         </div>
         <h2 className="text-3xl font-black text-slate-900">Your Cart is Currently Empty</h2>
         <p className="text-slate-600 max-w-md mx-auto text-sm">
@@ -102,7 +102,7 @@ const CartPage = () => {
               setCurrentPage('checkout');
               router.push('/checkout');
             }}
-            className="px-6 py-3.5 rounded-xl bg-[#04433d] hover:bg-[#075951] text-white font-bold text-xs uppercase tracking-wider transition-colors cursor-pointer shadow-lg"
+            className="px-6 py-3.5 rounded-xl bg-[#0c4a6e] hover:bg-[#0c4a6e] text-white font-bold text-xs uppercase tracking-wider transition-colors cursor-pointer shadow-lg"
           >
             Add Starter Kit & Checkout (₹1,500)
           </button>
@@ -133,7 +133,7 @@ const CartPage = () => {
         </div>
         <button
           onClick={() => setCurrentPage('shop')}
-          className="text-xs font-bold text-[#0d9488] hover:text-[#04433d] cursor-pointer flex items-center gap-1"
+          className="text-xs font-bold text-[#0c4a6e] hover:text-white cursor-pointer flex items-center gap-1"
         >
           <span>Continue Shopping</span>
           <ArrowRight className="w-3.5 h-3.5" />
@@ -150,7 +150,7 @@ const CartPage = () => {
               className="bg-white rounded-xl border border-slate-200 p-4 sm:p-6 shadow-sm flex flex-col sm:flex-row items-center gap-6"
             >
               {/* Product Thumbnail */}
-              <div className="w-24 h-24 rounded-xl bg-[#022c28] p-1.5 shrink-0 overflow-hidden border border-[#2dd4bf]/30">
+              <div className="w-24 h-24 rounded-xl bg-[#082f49] p-1.5 shrink-0 overflow-hidden border border-[#38bdf8]/30">
                 <img
                   src={item.image}
                   alt={item.name}
@@ -172,7 +172,7 @@ const CartPage = () => {
                       item.name?.toLowerCase().includes('activation')
                     ) &&
                     Number(item.bv) > 0 && (
-                      <span className="text-[10px] font-bold bg-teal-50 text-[#04433d] border border-teal-200 px-2 py-0.5 rounded-xl">
+                      <span className="text-[10px] font-bold bg-sky-50 text-[#0c4a6e] border border-sky-200 px-2 py-0.5 rounded-xl">
                         {Math.max(0, Number(item.bv) || 0) * item.quantity} BV
                       </span>
                     )}
@@ -207,7 +207,7 @@ const CartPage = () => {
 
               {/* Line Price & Remove */}
               <div className="text-right flex sm:flex-col items-center sm:items-end justify-between w-full sm:w-auto gap-2">
-                <span className="text-lg font-black text-[#04433d]">
+                <span className="text-lg font-black text-[#0c4a6e]">
                   ₹{(item.price * item.quantity).toLocaleString('en-IN')}
                 </span>
                 <button
@@ -271,7 +271,7 @@ const CartPage = () => {
             <div className="pt-4 border-t-2 border-slate-900 flex justify-between items-baseline">
               <span className="text-sm font-bold text-slate-900">Grand Total:</span>
               <div className="text-right">
-                <span className="text-2xl font-black text-[#04433d]">
+                <span className="text-2xl font-black text-[#0c4a6e]">
                   ₹{cartGrandTotal.toLocaleString('en-IN')}
                 </span>
                 <span className="text-[10px] text-slate-400 block">GST 0% (No Tax Deduction)</span>
@@ -284,7 +284,7 @@ const CartPage = () => {
                 setCurrentPage('checkout');
                 router.push('/checkout');
               }}
-              className="w-full py-4 rounded-xl bg-gradient-to-r from-[#14b8a6] via-[#0d9488] to-[#044841] text-white font-extrabold text-xs uppercase tracking-wider hover:from-[#2dd4bf] hover:to-[#14b8a6] hover:text-[#032e2a] shadow-xl shadow-teal-950/40 transition-all cursor-pointer flex items-center justify-center gap-2"
+              className="w-full py-4 rounded-xl bg-gradient-to-r from-[#0284c7] via-[#0ea5e9] to-[#0284c7] text-white font-extrabold text-xs uppercase tracking-wider hover:from-[#38bdf8] hover:via-[#38bdf8] hover:to-[#38bdf8] hover:text-white shadow-xl shadow-sky-950/40 transition-all cursor-pointer flex items-center justify-center gap-2"
             >
               <span>Proceed to Payment</span>
               <ArrowRight className="w-4 h-4" />

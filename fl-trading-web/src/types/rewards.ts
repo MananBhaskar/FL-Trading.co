@@ -7,7 +7,7 @@ export interface FastTrackRewardMilestone {
   secondaryBonus?: string;
   category: string;
   image: string;
-  value: string;
+  value?: string;
   status: 'Achieved' | 'Unlocked' | 'In Progress' | 'Locked' | 'Eligible' | 'Expired' | 'Forfeited';
   progress: number;
   badge: string;
@@ -69,7 +69,7 @@ export interface RewardHistoryItem {
   qualificationPeriod: string;
   claimedDate: string;
   status: 'Approved' | 'Dispatched' | 'Delivered' | 'Requested' | 'Claimed' | 'Rejected';
-  value: string;
+  value?: string;
   referenceNo?: string;
   details: {
     description: string;
@@ -104,7 +104,7 @@ export interface PublicFastTrackRewardItem {
   secondaryBonus?: string;
   category: string;
   image: string;
-  value: string;
+  value?: string;
   requiredRank?: string;
 }
 

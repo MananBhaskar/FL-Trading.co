@@ -80,7 +80,7 @@ export const TablePagination: React.FC<TablePaginationProps> = ({
                   onClick={() => setCurrentPage(p)}
                   className={`w-7 h-7 rounded-xl text-xs font-bold cursor-pointer transition-all flex items-center justify-center ${
                     currentPage === p
-                      ? 'bg-[#04433d] text-white shadow-xs'
+                      ? 'bg-[#0c4a6e] text-white shadow-xs'
                       : 'border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 shadow-xs'
                   }`}
                 >

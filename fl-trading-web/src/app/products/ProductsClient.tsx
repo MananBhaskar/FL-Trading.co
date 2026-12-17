@@ -292,7 +292,7 @@ export default function MemberProductsPage() {
                   placeholder="Search products..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full pl-9 pr-4 py-2 rounded-xl border border-slate-200 text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 bg-slate-50/50 transition-all"
+                  className="w-full pl-9 pr-4 py-2 rounded-xl border border-slate-200 text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-[#0c4a6e] focus:ring-2 focus:ring-[#0c4a6e]/20 bg-slate-50/50 transition-all"
                 />
                 {searchQuery && (
                   <button
@@ -322,7 +322,7 @@ export default function MemberProductsPage() {
                     key={cat}
                     onClick={() => setSelectedCategory(cat)}
                     className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${isSelected
-                      ? 'bg-[#04433d] text-white shadow-sm'
+                      ? 'bg-[#0c4a6e] text-white shadow-sm'
                       : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
                       }`}
                   >
@@ -364,7 +364,7 @@ export default function MemberProductsPage() {
                     setCurrentPage('cart');
                     router.push('/cart');
                   }}
-                  className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-teal-50 border border-teal-200 text-[#0d9488] text-xs font-bold hover:bg-teal-100 transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-sky-50 border border-sky-200 text-[#0c4a6e] text-xs font-bold hover:bg-sky-100 transition-colors cursor-pointer"
                 >
                   <ShoppingBag className="w-3.5 h-3.5" />
                   <span>{cartCount} in Cart (₹{cartGrandTotal.toLocaleString('en-IN')})</span>
@@ -380,7 +380,7 @@ export default function MemberProductsPage() {
         {/* ========================================================================= */}
         {loading && (
           <div className="p-12 rounded-3xl bg-white border border-slate-200 shadow-sm flex flex-col items-center justify-center gap-3 text-slate-600">
-            <RefreshCw className="w-8 h-8 text-[#0d9488] animate-spin" />
+            <RefreshCw className="w-8 h-8 text-[#0c4a6e] animate-spin" />
             <span className="text-sm font-semibold">Loading Official Skyfee™ Catalogue...</span>
           </div>
         )}
@@ -442,7 +442,7 @@ export default function MemberProductsPage() {
             return (
               <div
                 key={product.id}
-                className="bg-white rounded-3xl border border-slate-200/90 shadow-sm hover:shadow-xl transition-all flex flex-col justify-between overflow-hidden group border-t-4 hover:border-t-[#0d9488]"
+                className="bg-white rounded-3xl border border-slate-200/90 shadow-sm hover:shadow-xl transition-all flex flex-col justify-between overflow-hidden group border-t-4 hover:border-t-[#0c4a6e]"
               >
                 <div>
 
@@ -461,13 +461,13 @@ export default function MemberProductsPage() {
 
                     {/* Top Badges */}
                     <div className="absolute top-3.5 left-3.5 flex flex-col gap-1.5">
-                      <span className="text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full bg-[#04433d] text-white shadow-xs">
+                      <span className="text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full bg-[#0c4a6e] text-white shadow-xs">
                         {product.packCount ? `${product.packCount} Packs • ${product.padCount} Pads` : product.size}
                       </span>
                       {product.badge && product.badge.toLowerCase() !== 'monthly repurchase' && (
                         <span className={`text-[9px] font-bold px-2.5 py-0.5 rounded-full shadow-2xs ${product.isStarterKit
                           ? 'bg-amber-100 text-amber-900 border border-amber-300'
-                          : 'bg-teal-50 text-teal-800 border border-teal-200'
+                          : 'bg-sky-50 text-sky-800 border border-sky-200'
                           }`}>
                           {product.badge}
                         </span>
@@ -475,9 +475,9 @@ export default function MemberProductsPage() {
                     </div>
 
                     {/* Hover Quick View Overlay */}
-                    <div className="absolute inset-0 bg-[#022421]/30 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity backdrop-blur-[1px]">
+                    <div className="absolute inset-0 bg-[#0c4a6e]/30 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity backdrop-blur-[1px]">
                       <span className="px-3.5 py-1.5 rounded-full bg-white text-slate-900 text-xs font-bold flex items-center gap-1.5 shadow-lg">
-                        <Eye className="w-3.5 h-3.5 text-[#0d9488]" />
+                        <Eye className="w-3.5 h-3.5 text-[#0c4a6e]" />
                         <span>View Details</span>
                       </span>
                     </div>
@@ -493,7 +493,7 @@ export default function MemberProductsPage() {
                       )}
                       <h3
                         onClick={() => handleOpenDetails(product)}
-                        className="text-lg font-black text-slate-900 hover:text-[#0d9488] transition-colors cursor-pointer mt-0.5"
+                        className="text-lg font-black text-slate-900 hover:text-white transition-colors cursor-pointer mt-0.5"
                         title={product.name}
                       >
                         {product.name}
@@ -512,7 +512,7 @@ export default function MemberProductsPage() {
                         const IconComp = idx % 2 === 0 ? Droplets : Feather;
                         return (
                           <div key={idx} className="flex items-center gap-2">
-                            <IconComp className="w-3.5 h-3.5 text-[#0d9488] shrink-0" />
+                            <IconComp className="w-3.5 h-3.5 text-[#0c4a6e] shrink-0" />
                             <span className="text-[11px] truncate">{feat}</span>
                           </div>
                         );
@@ -529,7 +529,7 @@ export default function MemberProductsPage() {
                     <div>
                       <span className="text-[10px] font-bold text-slate-400 block uppercase">Your Price</span>
                       <div className="flex items-baseline gap-2">
-                        <strong className="text-xl font-black text-[#04433d]">
+                        <strong className="text-xl font-black text-[#0c4a6e]">
                           ₹{product.price.toLocaleString('en-IN')}
                         </strong>
                         {Number(product.mrp) > 0 && (
@@ -548,9 +548,9 @@ export default function MemberProductsPage() {
                   </div>
 
                   {isLoggedIn && !isInactive && spendableWallet.total > 0 && (
-                    <div className="px-3 py-1.5 rounded-xl bg-teal-50/70 border border-teal-200 text-[11px] font-bold text-[#04433d] flex items-center justify-between gap-2">
+                    <div className="px-3 py-1.5 rounded-xl bg-sky-50/70 border border-sky-200 text-[11px] font-bold text-[#0c4a6e] flex items-center justify-between gap-2">
                       <span className="flex items-center gap-1.5">
-                        <Wallet className="w-3.5 h-3.5 text-[#0d9488] shrink-0" />
+                        <Wallet className="w-3.5 h-3.5 text-[#0c4a6e] shrink-0" />
                         <span>
                           {spendableWallet.total >= product.price * (disableCountIncrease ? 1 : qty)
                             ? 'Pay full amount with Wallet'
@@ -609,18 +609,18 @@ export default function MemberProductsPage() {
                       className="py-2.5 px-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs flex items-center justify-center gap-1.5 cursor-pointer transition-colors whitespace-nowrap"
                       title="Add to shopping cart"
                     >
-                      <ShoppingBag className="w-3.5 h-3.5 text-[#04433d] shrink-0" />
+                      <ShoppingBag className="w-3.5 h-3.5 text-[#0c4a6e] shrink-0" />
                       <span>Add to Cart</span>
                     </button>
 
                     <button
                       type="button"
                       onClick={() => handleBuyNow(product)}
-                      className="py-2.5 px-2.5 rounded-xl bg-[#04433d] hover:bg-[#065b53] text-white font-black text-xs uppercase tracking-wider flex items-center justify-center gap-1 cursor-pointer shadow-md transition-all whitespace-nowrap"
+                      className="py-2.5 px-2.5 rounded-xl bg-[#0c4a6e] hover:bg-[#0c4a6e] text-white font-black text-xs uppercase tracking-wider flex items-center justify-center gap-1 cursor-pointer shadow-md transition-all whitespace-nowrap"
                       title="Buy now and proceed to checkout"
                     >
                       <span>Buy Now</span>
-                      <ArrowRight className="w-3.5 h-3.5 text-[#2dd4bf] shrink-0" />
+                      <ArrowRight className="w-3.5 h-3.5 text-[#38bdf8] shrink-0" />
                     </button>
                   </div>
 
@@ -634,11 +634,11 @@ export default function MemberProductsPage() {
         {/* 4. PRODUCT DETAILS POPUP MODAL                                            */}
         {/* ========================================================================= */}
         {detailProduct && (
-          <div className="fixed inset-0 z-50 bg-[#022421]/70 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="fixed inset-0 z-50 bg-[#0c4a6e]/70 backdrop-blur-sm flex items-center justify-center p-4">
             <div className="bg-white rounded-3xl max-w-xl w-full p-6 sm:p-8 space-y-6 shadow-2xl relative max-h-[90vh] overflow-y-auto">
 
               <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-                <span className="text-xs font-bold text-teal-800 uppercase tracking-wider flex items-center gap-1.5">
+                <span className="text-xs font-bold text-sky-800 uppercase tracking-wider flex items-center gap-1.5">
                   <Sparkles className="w-3.5 h-3.5" />
                   Product Specifications
                 </span>
@@ -682,7 +682,7 @@ export default function MemberProductsPage() {
                   </div>
                   <div className="flex justify-between py-1 border-b border-slate-200">
                     <span className="text-slate-500 font-medium">Anti-Bacterial Strip:</span>
-                    <strong className="text-teal-800 font-bold">Green Anion Chip Technology</strong>
+                    <strong className="text-sky-800 font-bold">Green Anion Chip Technology</strong>
                   </div>
                   <div className="flex justify-between py-1 border-b border-slate-200">
                     <span className="text-slate-500 font-medium">Absorption Core:</span>
@@ -705,7 +705,7 @@ export default function MemberProductsPage() {
                   <div>
                     <span className="text-[10px] uppercase font-bold text-slate-400 block">Distributor Price</span>
                     <div className="flex items-baseline gap-2">
-                      <span className="text-2xl font-black text-[#04433d]">
+                      <span className="text-2xl font-black text-[#0c4a6e]">
                         ₹{detailProduct.price?.toLocaleString('en-IN')}
                       </span>
                       {detailProduct.mrp && (
@@ -759,10 +759,10 @@ export default function MemberProductsPage() {
                         <button
                           type="button"
                           onClick={handleBuyNowFromDetails}
-                          className="px-5 py-2.5 rounded-xl bg-[#04433d] hover:bg-[#065b53] text-white font-black text-xs uppercase tracking-wider cursor-pointer shadow-md transition-all flex items-center gap-1.5"
+                          className="px-5 py-2.5 rounded-xl bg-[#0c4a6e] hover:bg-[#0c4a6e] text-white font-black text-xs uppercase tracking-wider cursor-pointer shadow-md transition-all flex items-center gap-1.5"
                         >
                           <span>Buy Now</span>
-                          <ArrowRight className="w-3.5 h-3.5 text-[#2dd4bf]" />
+                          <ArrowRight className="w-3.5 h-3.5 text-[#38bdf8]" />
                         </button>
                       </div>
                     );

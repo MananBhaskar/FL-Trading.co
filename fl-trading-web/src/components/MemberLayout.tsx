@@ -31,8 +31,8 @@ export const MemberLayout: React.FC<MemberLayoutProps> = ({ children, title, sub
   if ((!isClient && authLoading) || (!isClient && !isLoggedIn)) {
     return (
       <div className="min-h-[70vh] bg-[#f8fafc] flex flex-col items-center justify-center p-4">
-        <div className="w-14 h-14 rounded-2xl bg-gradient-to-tr from-[#14b8a6] to-[#04433d] flex items-center justify-center shadow-xl animate-pulse border border-[#2dd4bf]/40 mb-3">
-          <Sparkles className="w-7 h-7 text-[#5eead4] animate-spin" />
+        <div className="w-14 h-14 rounded-2xl bg-gradient-to-tr from-[#0c4a6e] to-[#0c4a6e] flex items-center justify-center shadow-xl animate-pulse border border-[#38bdf8]/40 mb-3">
+          <Sparkles className="w-7 h-7 text-[#7dd3fc] animate-spin" />
         </div>
         <p className="text-slate-600 text-xs font-bold tracking-wide">
           Verifying Associate Session...
@@ -97,10 +97,10 @@ export const MemberLayout: React.FC<MemberLayoutProps> = ({ children, title, sub
                 className={`px-3.5 py-1.5 rounded-xl border text-xs font-bold flex items-center gap-2 ${
                   isInactive
                     ? 'bg-rose-50 border-rose-200 text-rose-900'
-                    : 'bg-teal-50 border-teal-200 text-[#04433d]'
+                    : 'bg-sky-50 border-sky-200 text-[#0c4a6e]'
                 }`}
               >
-                <ShieldCheck className={`w-4 h-4 ${isInactive ? 'text-rose-600' : 'text-[#0d9488]'}`} />
+                <ShieldCheck className={`w-4 h-4 ${isInactive ? 'text-rose-600' : 'text-[#0c4a6e]'}`} />
                 <span>Associate ID: <strong className="font-mono text-slate-900">{user?.id || '—'}</strong></span>
               </div>
               <span className={`inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-1.5 rounded-xl border ${

@@ -60,25 +60,25 @@ const LoginPage = () => {
   };
 
   return (
-    <div className="w-full min-h-screen flex items-center justify-center bg-[radial-gradient(ellipse_at_top_left,_#0d9488_0%,_#03342e_40%,_#011a18_85%)] py-8 sm:py-12 px-4 sm:px-6 relative overflow-hidden overscroll-none">
+    <div className="w-full min-h-screen flex items-center justify-center bg-[radial-gradient(ellipse_at_top_left,_#0c4a6e_0%,_#0c4a6e_40%,_#0c4a6e_85%)] py-8 sm:py-12 px-4 sm:px-6 relative overflow-hidden overscroll-none">
       {/* Flowy Ambient Teal Glow Orbs */}
-      <div className="pointer-events-none absolute -top-32 -left-32 w-[28rem] h-[28rem] rounded-full bg-[#2dd4bf]/20 blur-3xl animate-pulse" />
-      <div className="pointer-events-none absolute top-1/3 -right-32 w-[26rem] h-[26rem] rounded-full bg-[#14b8a6]/15 blur-3xl" />
-      <div className="pointer-events-none absolute -bottom-32 left-1/4 w-[28rem] h-[28rem] rounded-full bg-[#0d9488]/20 blur-3xl animate-pulse" />
+      <div className="pointer-events-none absolute -top-32 -left-32 w-[28rem] h-[28rem] rounded-full bg-[#38bdf8]/20 blur-3xl animate-pulse" />
+      <div className="pointer-events-none absolute top-1/3 -right-32 w-[26rem] h-[26rem] rounded-full bg-[#0c4a6e]/15 blur-3xl" />
+      <div className="pointer-events-none absolute -bottom-32 left-1/4 w-[28rem] h-[28rem] rounded-full bg-[#0c4a6e]/20 blur-3xl animate-pulse" />
 
       <div className="w-full max-w-xl mx-auto space-y-5 relative z-10">
         <div className="text-center space-y-2">
-          <span className="inline-block px-3 py-1 rounded-full bg-white/10 border border-[#2dd4bf]/30 text-[#2dd4bf] text-[10px] font-extrabold uppercase tracking-widest">
+          <span className="inline-block px-3 py-1 rounded-full bg-white/10 border border-[#38bdf8]/30 text-[#38bdf8] text-[10px] font-extrabold uppercase tracking-widest">
             {(companyInfo.name || '').toUpperCase()} • SKYFEE™
           </span>
           <h1 className="text-2xl sm:text-3xl font-black text-white tracking-tight">
-            Associate Portal <span className="text-[#2dd4bf]">Login</span>
+            Associate Portal <span className="text-[#38bdf8]">Login</span>
           </h1>
         </div>
 
         {/* Main Login Card */}
-        <div className="bg-white/95 backdrop-blur-xl rounded-3xl border border-[#2dd4bf]/40 shadow-[0_25px_70px_rgba(0,0,0,0.5)] overflow-hidden">
-          <div className="h-1.5 w-full bg-gradient-to-r from-[#2dd4bf] via-[#0d9488] to-[#04433d]" />
+        <div className="bg-white/95 backdrop-blur-xl rounded-3xl border border-[#38bdf8]/40 shadow-[0_25px_70px_rgba(0,0,0,0.5)] overflow-hidden">
+          <div className="h-1.5 w-full bg-gradient-to-r from-[#38bdf8] via-[#0c4a6e] to-[#0c4a6e]" />
           <div className="p-7 sm:p-10 space-y-5">
         
         {/* Error Alert Banner with Retry */}
@@ -104,7 +104,7 @@ const LoginPage = () => {
           <div className="space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-100">
               <h3 className="text-xs sm:text-sm font-extrabold text-slate-900 uppercase tracking-wider flex items-center gap-2">
-                <span className="w-6 h-6 rounded-full bg-[#04433d] text-white flex items-center justify-center text-xs">1</span>
+                <span className="w-6 h-6 rounded-full bg-[#0c4a6e] text-white flex items-center justify-center text-xs">1</span>
                 Associate Identification
               </h3>
             </div>
@@ -126,7 +126,7 @@ const LoginPage = () => {
                   autoComplete="off"
                   placeholder="Enter ID / Mobile / Email"
                   required
-                  className="w-full pl-10 pr-3.5 py-2.5 text-xs sm:text-sm border border-slate-300 rounded-xl bg-white font-mono font-bold text-slate-800 placeholder:font-sans placeholder:font-normal placeholder:text-slate-400 focus:outline-none focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]"
+                  className="w-full pl-10 pr-3.5 py-2.5 text-xs sm:text-sm border border-slate-300 rounded-xl bg-white font-mono font-bold text-slate-800 placeholder:font-sans placeholder:font-normal placeholder:text-slate-400 focus:outline-none focus:border-[#0c4a6e] focus:ring-2 focus:ring-[#0c4a6e]"
                 />
               </div>
 
@@ -137,7 +137,7 @@ const LoginPage = () => {
           <div className="space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-100">
               <h3 className="text-xs sm:text-sm font-extrabold text-slate-900 uppercase tracking-wider flex items-center gap-2">
-                <span className="w-6 h-6 rounded-full bg-[#04433d] text-white flex items-center justify-center text-xs">2</span>
+                <span className="w-6 h-6 rounded-full bg-[#0c4a6e] text-white flex items-center justify-center text-xs">2</span>
                 Password Authentication
               </h3>
             </div>
@@ -162,7 +162,7 @@ const LoginPage = () => {
                     autoComplete="new-password"
                     placeholder="Enter Password"
                     required
-                    className="w-full pl-10 pr-11 py-2.5 text-xs sm:text-sm border border-slate-300 rounded-xl bg-white placeholder:text-slate-400 focus:outline-none focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]"
+                    className="w-full pl-10 pr-11 py-2.5 text-xs sm:text-sm border border-slate-300 rounded-xl bg-white placeholder:text-slate-400 focus:outline-none focus:border-[#0c4a6e] focus:ring-2 focus:ring-[#0c4a6e]"
                   />
                   <button
                     type="button"
@@ -183,7 +183,7 @@ const LoginPage = () => {
                     type="checkbox"
                     checked={rememberMe}
                     onChange={(e) => setRememberMe(e.target.checked)}
-                    className="w-4 h-4 rounded accent-[#0d9488] text-[#0d9488] focus:ring-[#0d9488] border-slate-300 cursor-pointer"
+                    className="w-4 h-4 rounded accent-[#0c4a6e] text-[#0c4a6e] focus:ring-[#0c4a6e] border-slate-300 cursor-pointer"
                   />
                   <span>Remember my Associate ID on this device</span>
                 </label>
@@ -196,7 +196,7 @@ const LoginPage = () => {
             <button
               type="submit"
               disabled={loading}
-              className="w-full py-3 rounded-full bg-gradient-to-r from-[#14b8a6] via-[#0d9488] to-[#044841] text-white font-black text-sm uppercase tracking-wider hover:from-[#2dd4bf] hover:to-[#14b8a6] hover:text-[#032e2a] shadow-xl shadow-teal-950/40 transition-all cursor-pointer flex items-center justify-center gap-2 active:scale-[0.99]"
+              className="w-full py-3 rounded-full bg-gradient-to-r from-[#0284c7] via-[#0ea5e9] to-[#0284c7] text-white font-black text-sm uppercase tracking-wider hover:from-[#38bdf8] hover:via-[#38bdf8] hover:to-[#38bdf8] hover:text-white shadow-xl shadow-sky-950/40 transition-all cursor-pointer flex items-center justify-center gap-2 active:scale-[0.99]"
             >
               {loading ? (
                 <>
@@ -226,18 +226,18 @@ const LoginPage = () => {
             <button
               type="button"
               onClick={() => setCurrentPage('home')}
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 sm:px-5 py-2.5 rounded-full bg-teal-50 hover:bg-teal-100 border border-teal-200 text-[#04433d] text-xs font-bold uppercase tracking-wider transition-all cursor-pointer shadow-sm"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 sm:px-5 py-2.5 rounded-full bg-sky-50 hover:bg-sky-200 border border-sky-200 text-[#0c4a6e] text-xs font-bold uppercase tracking-wider transition-all cursor-pointer shadow-sm"
             >
               <span>Back to Website</span>
             </button>
             <button
               type="button"
               onClick={() => setCurrentPage('register')}
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 max-w-full px-4 sm:px-5 py-2.5 rounded-full bg-[#04433d] hover:bg-[#0d9488] border border-[#04433d] text-white text-xs font-black uppercase tracking-wider transition-all cursor-pointer shadow-sm"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 max-w-full px-4 sm:px-5 py-2.5 rounded-full bg-[#0c4a6e] hover:bg-[#0284c7] border border-[#0c4a6e] text-white text-xs font-black uppercase tracking-wider transition-all cursor-pointer shadow-sm"
             >
-              <Sparkles className="w-4 h-4 text-[#2dd4bf]" />
+              <Sparkles className="w-4 h-4 text-[#38bdf8]" />
               <span>Register as Associate</span>
-              <ArrowRight className="w-4 h-4 text-teal-200" />
+              <ArrowRight className="w-4 h-4 text-sky-200" />
             </button>
           </div>
         </div>

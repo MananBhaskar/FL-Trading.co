@@ -4,24 +4,28 @@ import React from 'react';
 import { RotateCcw } from 'lucide-react';
 import { COMPANY_INFO } from '@/data/planData';
 import { LegalPageShell } from '@/components/LegalPageShell';
+import { useApp } from '@/context/AppContext';
 
 const RefundPage = () => {
+  const { companyInfo } = useApp();
+  const supportEmail = companyInfo.supportEmail || COMPANY_INFO.supportEmail;
+
   return (
     <LegalPageShell
       activePage="refund"
-      badgeIcon={<RotateCcw className="w-4 h-4 text-[#2dd4bf]" />}
+      badgeIcon={<RotateCcw className="w-4 h-4 text-[#38bdf8]" />}
       badgeText="30-Day Consumer Protection & Buyback Guarantee"
       title="Refund & Return Policy"
       subtitle="Our fair, transparent return, cancellation, and buyback policy for Skyfee™ sanitary products and starter kits."
       ctaTitle="Need help with a return or refund?"
-      ctaDescription={`Call our dedicated support desk or write to ${COMPANY_INFO.supportEmail}.`}
+      ctaDescription={`Call our dedicated support desk or write to ${supportEmail}.`}
       ctaButtonLabel="Contact Support"
       ctaHref="/contact"
     >
       {/* Section 1 */}
       <section className="space-y-3 pb-7">
         <h2 className="text-lg sm:text-xl font-black text-slate-900 flex items-center gap-2.5">
-          <span className="w-7 h-7 rounded-xl bg-[#04433d] text-[#2dd4bf] flex items-center justify-center text-xs shrink-0">
+          <span className="w-7 h-7 rounded-xl bg-[#0c4a6e] text-[#38bdf8] flex items-center justify-center text-xs shrink-0">
             1
           </span>
           30-Day Cooling-Off Period (New Associates)
@@ -37,7 +41,7 @@ const RefundPage = () => {
       {/* Section 2 */}
       <section className="space-y-3 py-7 last:pb-0">
         <h2 className="text-lg sm:text-xl font-black text-slate-900 flex items-center gap-2.5">
-          <span className="w-7 h-7 rounded-xl bg-[#04433d] text-[#2dd4bf] flex items-center justify-center text-xs shrink-0">
+          <span className="w-7 h-7 rounded-xl bg-[#0c4a6e] text-[#38bdf8] flex items-center justify-center text-xs shrink-0">
             2
           </span>
           Damaged, Defective or Transit-Impacted Packages
@@ -47,7 +51,7 @@ const RefundPage = () => {
         </p>
         <ul className="list-disc pl-5 space-y-2 text-slate-600">
           <li>Notify our logistics support desk within <strong>48 hours</strong> of courier delivery.</li>
-          <li>Send a photograph of the outer courier label and damaged contents to <strong className="text-slate-900">{COMPANY_INFO.supportEmail}</strong>.</li>
+          <li>Send a photograph of the outer courier label and damaged contents to <strong className="text-slate-900">{supportEmail}</strong>.</li>
           <li>Upon verification, a free replacement consignment will be dispatched immediately at zero extra cost to you.</li>
         </ul>
       </section>
@@ -55,7 +59,7 @@ const RefundPage = () => {
       {/* Section 3 */}
       <section className="space-y-3 py-7 last:pb-0">
         <h2 className="text-lg sm:text-xl font-black text-slate-900 flex items-center gap-2.5">
-          <span className="w-7 h-7 rounded-xl bg-[#04433d] text-[#2dd4bf] flex items-center justify-center text-xs shrink-0">
+          <span className="w-7 h-7 rounded-xl bg-[#0c4a6e] text-[#38bdf8] flex items-center justify-center text-xs shrink-0">
             3
           </span>
           Distributor Buyback Policy
@@ -68,7 +72,7 @@ const RefundPage = () => {
       {/* Section 4 */}
       <section className="space-y-3 py-7 last:pb-0">
         <h2 className="text-lg sm:text-xl font-black text-slate-900 flex items-center gap-2.5">
-          <span className="w-7 h-7 rounded-xl bg-[#04433d] text-[#2dd4bf] flex items-center justify-center text-xs shrink-0">
+          <span className="w-7 h-7 rounded-xl bg-[#0c4a6e] text-[#38bdf8] flex items-center justify-center text-xs shrink-0">
             4
           </span>
           Refund Processing Timeline

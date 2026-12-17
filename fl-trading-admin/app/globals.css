@@ -13,17 +13,17 @@
   --color-charcoal-300: #CBD5E1;
   --color-charcoal-200: #E2E8F0;
   --color-charcoal-50: #F8FAFC;
-  --color-royal-700: #0d9488;
-  --color-royal-900: #04433d;
+  --color-royal-700: #0c4a6e;
+  --color-royal-900: #0c4a6e;
 }
 
 @layer base {
   :root {
-    --primary-teal: #086d63;
-    --primary-teal-dark: #04433d;
-    --primary-teal-light: #0d9488;
-    --accent-mint: #2dd4bf;
-    --bg-mint-soft: #f0fdf9;
+    --primary-teal: #0c4a6e;
+    --primary-sky-dark: #0c4a6e;
+    --primary-sky-light: #0c4a6e;
+    --accent-mint: #38bdf8;
+    --bg-mint-soft: #f0f9ff;
   }
 
   html,
@@ -60,7 +60,7 @@
   max-width: 100%;
 }
 
-/* Website Style Tables: Signature Deep Forest Teal (#04433d) with crisp dividing lines */
+/* Website Style Tables: Signature Deep Forest Teal (#0c4a6e) with crisp dividing lines */
 .admin-table {
   width: 100%;
   border-collapse: collapse;
@@ -71,7 +71,7 @@
 }
 
 .admin-table thead th {
-  background-color: #04433d !important;
+  background-color: #0c4a6e !important;
   color: #FFFFFF !important;
   font-weight: 700 !important;
   font-size: 0.6875rem !important;
@@ -79,7 +79,7 @@
   letter-spacing: 0.025em !important;
   padding: 0.75rem 0.65rem !important;
   border-right: 1px solid rgba(255, 255, 255, 0.15) !important;
-  border-bottom: 2px solid #032e29 !important;
+  border-bottom: 2px solid #0c4a6e !important;
   white-space: nowrap !important;
   text-align: center !important;
   vertical-align: middle;
@@ -127,7 +127,7 @@
   display: block !important;
   -webkit-overflow-scrolling: touch !important;
   scrollbar-width: thin !important;
-  scrollbar-color: #0d9488 #f1f5f9 !important;
+  scrollbar-color: #0c4a6e #f1f5f9 !important;
 }
 
 .table-responsive-clean::-webkit-scrollbar {
@@ -141,7 +141,7 @@
 }
 
 .table-responsive-clean::-webkit-scrollbar-thumb {
-  background: #0d9488 !important;
+  background: #0c4a6e !important;
   border-radius: 4px !important;
 }
 
@@ -157,7 +157,7 @@
   display: block !important;
   -webkit-overflow-scrolling: touch !important;
   scrollbar-width: thin !important;
-  scrollbar-color: #04433d #f1f5f9 !important;
+  scrollbar-color: #0c4a6e #f1f5f9 !important;
 }
 
 .table-responsive-sliding::-webkit-scrollbar {
@@ -172,12 +172,12 @@
 }
 
 .table-responsive-sliding::-webkit-scrollbar-thumb {
-  background: #04433d !important;
+  background: #0c4a6e !important;
   border-radius: 4px !important;
 }
 
 .table-responsive-sliding::-webkit-scrollbar-thumb:hover {
-  background: #0d9488 !important;
+  background: #0c4a6e !important;
 }
 
 /* Hide scrollbar helper */
@@ -211,7 +211,7 @@
 .neu-btn:hover {
   background: #F8FAFC;
   border-color: #CBD5E1;
-  color: #0d9488;
+  color: #0c4a6e;
 }
 
 .neu-btn:active {
@@ -226,16 +226,16 @@
   border-radius: 12px !important;
   font-weight: 700;
   font-size: 0.75rem !important;
-  background: linear-gradient(135deg, #04433d, #0d9488) !important;
+  background: linear-gradient(135deg, #0c4a6e, #0c4a6e) !important;
   color: #FFFFFF !important;
-  border: 1px solid #04433d !important;
+  border: 1px solid #0c4a6e !important;
   box-shadow: 0 2px 6px rgba(13, 148, 136, 0.25);
   cursor: pointer;
   transition: all 0.18s ease;
 }
 
 .neu-btn-primary:hover {
-  background: linear-gradient(135deg, #032e29, #0f766e) !important;
+  background: linear-gradient(135deg, #0c4a6e, #0c4a6e) !important;
   box-shadow: 0 4px 12px rgba(13, 148, 136, 0.35) !important;
 }
 
@@ -253,7 +253,7 @@
 
 .neu-inset:focus-within {
   background: #FFFFFF;
-  border-color: #0d9488;
+  border-color: #0c4a6e;
   box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.15);
 }
 
@@ -270,7 +270,7 @@
 
 .neu-input:focus {
   background: #FFFFFF;
-  border-color: #0d9488;
+  border-color: #0c4a6e;
   box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.15);
 }
 
@@ -285,12 +285,12 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #0d9488;
+  background: #0c4a6e;
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #0f766e;
+  background: #0c4a6e;
 }
 
 /* Print styles for authentic GST Tax Invoices */

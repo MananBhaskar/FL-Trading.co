@@ -29,7 +29,7 @@ function ThemeShell({ children }: { children: React.ReactNode }) {
       className={`min-h-screen flex flex-col transition-colors duration-300 ${
         isAlertTheme
           ? 'theme-alert-red bg-rose-50/40 text-slate-900 selection:bg-rose-600 selection:text-white'
-          : 'bg-[#f8fafc] text-slate-900 selection:bg-[#14b8a6] selection:text-white'
+          : 'bg-[#f8fafc] text-slate-900 selection:bg-[#0c4a6e] selection:text-white'
       }`}
     >
       <NavigationProgressBar />

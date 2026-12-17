@@ -92,9 +92,9 @@ export const SettingsView: React.FC = () => {
       <div className="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
           <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2">
-            <Building className="w-5 h-5 text-[#0d9488]" />
+            <Building className="w-5 h-5 text-[#0c4a6e]" />
             {t('settings.title')}
-            {isSettingsLoading && <Loader2 className="w-4 h-4 animate-spin text-[#0d9488]" />}
+            {isSettingsLoading && <Loader2 className="w-4 h-4 animate-spin text-[#0c4a6e]" />}
           </h2>
           <p className="text-xs text-slate-500 mt-0.5">
             {t('settings.subtitle')}
@@ -107,7 +107,7 @@ export const SettingsView: React.FC = () => {
         <div className="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-6 sm:p-7">
           <div className="pb-4 border-b border-slate-100 flex items-center justify-between">
             <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
-              <ShieldCheck className="w-4 h-4 text-teal-600" />
+              <ShieldCheck className="w-4 h-4 text-sky-600" />
               Corporate Entity & Tax Credentials
             </h3>
             <span className="text-[11px] text-slate-400">Printed on official invoices and customer receipts</span>
@@ -121,7 +121,7 @@ export const SettingsView: React.FC = () => {
                   type="text"
                   value={formData.name}
                   onChange={e => { setFormData({ ...formData, name: e.target.value }); setFieldErrors(prev => ({ ...prev, name: '' })); }}
-                  className={`w-full px-3.5 py-2.5 text-xs border rounded-xl focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none transition-all shadow-xs ${fieldErrors.name ? 'border-rose-500 bg-rose-50/40' : 'border-slate-300 bg-white'}`}
+                  className={`w-full px-3.5 py-2.5 text-xs border rounded-xl focus:border-[#0c4a6e] focus:ring-2 focus:ring-[#0c4a6e]/20 focus:outline-none transition-all shadow-xs ${fieldErrors.name ? 'border-rose-500 bg-rose-50/40' : 'border-slate-300 bg-white'}`}
                 />
                 {fieldErrors.name && <p className="text-[11px] font-semibold text-rose-600 mt-1">{fieldErrors.name}</p>}
               </div>
@@ -132,7 +132,7 @@ export const SettingsView: React.FC = () => {
                   type="text"
                   value={formData.productBrand}
                   onChange={e => { setFormData({ ...formData, productBrand: e.target.value }); setFieldErrors(prev => ({ ...prev, productBrand: '' })); }}
-                  className={`w-full px-3.5 py-2.5 text-xs border rounded-xl focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none transition-all shadow-xs ${fieldErrors.productBrand ? 'border-rose-500 bg-rose-50/40' : 'border-slate-300 bg-white'}`}
+                  className={`w-full px-3.5 py-2.5 text-xs border rounded-xl focus:border-[#0c4a6e] focus:ring-2 focus:ring-[#0c4a6e]/20 focus:outline-none transition-all shadow-xs ${fieldErrors.productBrand ? 'border-rose-500 bg-rose-50/40' : 'border-slate-300 bg-white'}`}
                 />
                 {fieldErrors.productBrand && <p className="text-[11px] font-semibold text-rose-600 mt-1">{fieldErrors.productBrand}</p>}
               </div>
@@ -145,7 +145,7 @@ export const SettingsView: React.FC = () => {
                   type="text"
                   value={formData.gstNumber}
                   onChange={e => { setFormData({ ...formData, gstNumber: e.target.value }); setFieldErrors(prev => ({ ...prev, gstNumber: '' })); }}
-                  className={`w-full px-3.5 py-2.5 text-xs font-mono border rounded-xl focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none transition-all shadow-xs uppercase ${fieldErrors.gstNumber ? 'border-rose-500 bg-rose-50/40' : 'border-slate-300 bg-white'}`}
+                  className={`w-full px-3.5 py-2.5 text-xs font-mono border rounded-xl focus:border-[#0c4a6e] focus:ring-2 focus:ring-[#0c4a6e]/20 focus:outline-none transition-all shadow-xs uppercase ${fieldErrors.gstNumber ? 'border-rose-500 bg-rose-50/40' : 'border-slate-300 bg-white'}`}
                 />
                 {fieldErrors.gstNumber && <p className="text-[11px] font-semibold text-rose-600 mt-1">{fieldErrors.gstNumber}</p>}
               </div>
@@ -156,7 +156,7 @@ export const SettingsView: React.FC = () => {
                   type="text"
                   value={formData.cin}
                   onChange={e => { setFormData({ ...formData, cin: e.target.value }); setFieldErrors(prev => ({ ...prev, cin: '' })); }}
-                  className={`w-full px-3.5 py-2.5 text-xs font-mono border rounded-xl focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none transition-all shadow-xs uppercase ${fieldErrors.cin ? 'border-rose-500 bg-rose-50/40' : 'border-slate-300 bg-white'}`}
+                  className={`w-full px-3.5 py-2.5 text-xs font-mono border rounded-xl focus:border-[#0c4a6e] focus:ring-2 focus:ring-[#0c4a6e]/20 focus:outline-none transition-all shadow-xs uppercase ${fieldErrors.cin ? 'border-rose-500 bg-rose-50/40' : 'border-slate-300 bg-white'}`}
                 />
                 {fieldErrors.cin && <p className="text-[11px] font-semibold text-rose-600 mt-1">{fieldErrors.cin}</p>}
               </div>
@@ -167,7 +167,7 @@ export const SettingsView: React.FC = () => {
                   type="text"
                   value={formData.isoNumber}
                   onChange={e => { setFormData({ ...formData, isoNumber: e.target.value }); setFieldErrors(prev => ({ ...prev, isoNumber: '' })); }}
-                  className={`w-full px-3.5 py-2.5 text-xs border rounded-xl focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none transition-all shadow-xs ${fieldErrors.isoNumber ? 'border-rose-500 bg-rose-50/40' : 'border-slate-300 bg-white'}`}
+                  className={`w-full px-3.5 py-2.5 text-xs border rounded-xl focus:border-[#0c4a6e] focus:ring-2 focus:ring-[#0c4a6e]/20 focus:outline-none transition-all shadow-xs ${fieldErrors.isoNumber ? 'border-rose-500 bg-rose-50/40' : 'border-slate-300 bg-white'}`}
                 />
                 {fieldErrors.isoNumber && <p className="text-[11px] font-semibold text-rose-600 mt-1">{fieldErrors.isoNumber}</p>}
               </div>
@@ -180,7 +180,7 @@ export const SettingsView: React.FC = () => {
                   type="email"
                   value={formData.supportEmail}
                   onChange={e => { setFormData({ ...formData, supportEmail: e.target.value }); setFieldErrors(prev => ({ ...prev, supportEmail: '' })); }}
-                  className={`w-full px-3.5 py-2.5 text-xs border rounded-xl focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none transition-all shadow-xs ${fieldErrors.supportEmail ? 'border-rose-500 bg-rose-50/40' : 'border-slate-300 bg-white'}`}
+                  className={`w-full px-3.5 py-2.5 text-xs border rounded-xl focus:border-[#0c4a6e] focus:ring-2 focus:ring-[#0c4a6e]/20 focus:outline-none transition-all shadow-xs ${fieldErrors.supportEmail ? 'border-rose-500 bg-rose-50/40' : 'border-slate-300 bg-white'}`}
                 />
                 {fieldErrors.supportEmail && <p className="text-[11px] font-semibold text-rose-600 mt-1">{fieldErrors.supportEmail}</p>}
               </div>
@@ -191,7 +191,7 @@ export const SettingsView: React.FC = () => {
                   type="text"
                   value={formData.supportPhone}
                   onChange={e => { setFormData({ ...formData, supportPhone: e.target.value }); setFieldErrors(prev => ({ ...prev, supportPhone: '' })); }}
-                  className={`w-full px-3.5 py-2.5 text-xs border rounded-xl focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none transition-all shadow-xs ${fieldErrors.supportPhone ? 'border-rose-500 bg-rose-50/40' : 'border-slate-300 bg-white'}`}
+                  className={`w-full px-3.5 py-2.5 text-xs border rounded-xl focus:border-[#0c4a6e] focus:ring-2 focus:ring-[#0c4a6e]/20 focus:outline-none transition-all shadow-xs ${fieldErrors.supportPhone ? 'border-rose-500 bg-rose-50/40' : 'border-slate-300 bg-white'}`}
                 />
                 {fieldErrors.supportPhone && <p className="text-[11px] font-semibold text-rose-600 mt-1">{fieldErrors.supportPhone}</p>}
               </div>
@@ -204,7 +204,7 @@ export const SettingsView: React.FC = () => {
                   type="text"
                   value={formData.address}
                   onChange={e => { setFormData({ ...formData, address: e.target.value }); setFieldErrors(prev => ({ ...prev, address: '' })); }}
-                  className={`w-full px-3.5 py-2.5 text-xs border rounded-xl focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none transition-all shadow-xs ${fieldErrors.address ? 'border-rose-500 bg-rose-50/40' : 'border-slate-300 bg-white'}`}
+                  className={`w-full px-3.5 py-2.5 text-xs border rounded-xl focus:border-[#0c4a6e] focus:ring-2 focus:ring-[#0c4a6e]/20 focus:outline-none transition-all shadow-xs ${fieldErrors.address ? 'border-rose-500 bg-rose-50/40' : 'border-slate-300 bg-white'}`}
                 />
                 {fieldErrors.address && <p className="text-[11px] font-semibold text-rose-600 mt-1">{fieldErrors.address}</p>}
               </div>
@@ -215,7 +215,7 @@ export const SettingsView: React.FC = () => {
                   type="text"
                   value={formData.tagline}
                   onChange={e => setFormData({ ...formData, tagline: e.target.value })}
-                  className="w-full px-3.5 py-2.5 text-xs bg-white border border-slate-300 rounded-xl focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 focus:outline-none transition-all shadow-xs"
+                  className="w-full px-3.5 py-2.5 text-xs bg-white border border-slate-300 rounded-xl focus:border-[#0c4a6e] focus:ring-2 focus:ring-[#0c4a6e]/20 focus:outline-none transition-all shadow-xs"
                 />
               </div>
             </div>
@@ -224,7 +224,7 @@ export const SettingsView: React.FC = () => {
               <button
                 type="submit"
                 disabled={isSaving}
-                className="flex items-center gap-2 bg-gradient-to-r from-[#04433d] to-[#0d9488] hover:from-[#032e29] hover:to-[#0f766e] text-white font-bold text-xs px-6 py-2.5 rounded-xl shadow-md transition-all cursor-pointer disabled:opacity-60"
+                className="flex items-center gap-2 bg-gradient-to-r from-[#0c4a6e] to-[#0c4a6e] hover:from-[#0c4a6e] hover:to-[#0c4a6e] text-white font-bold text-xs px-6 py-2.5 rounded-xl shadow-md transition-all cursor-pointer disabled:opacity-60"
               >
                 {isSaving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
                 <span>{isSaving ? 'Saving Settings...' : 'Save Settings to Server'}</span>
