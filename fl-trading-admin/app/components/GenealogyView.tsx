@@ -554,7 +554,7 @@ export const GenealogyView: React.FC = () => {
                               ? 'bg-sky-50/70 border-2 border-[#0c4a6e] ring-4 ring-[#0c4a6e]/20 shadow-lg'
                               : node.isActive
                                 ? 'bg-white border border-emerald-200/90 hover:border-[#0c4a6e]/60 shadow-xs hover:shadow-md'
-                                : 'bg-slate-50/60 border border-slate-200 hover:border-slate-300 shadow-xs hover:shadow-md'
+                                : 'bg-rose-50/45 border border-rose-200/90 hover:border-rose-300 shadow-xs hover:shadow-md'
                               }`}
                           >
                             {/* Top Status Accent Strip */}
@@ -563,24 +563,29 @@ export const GenealogyView: React.FC = () => {
                                 ? 'bg-gradient-to-r from-[#0c4a6e] to-[#38bdf8]'
                                 : node.isActive
                                   ? 'bg-gradient-to-r from-emerald-500 to-teal-400'
-                                  : 'bg-slate-300'
+                                  : 'bg-gradient-to-r from-rose-500 to-red-400'
                                 }`}
                             />
 
                             <div className="p-3.5 space-y-3 flex-1 flex flex-col justify-between">
                               {/* Top Meta: Level + Status */}
                               <div className="flex items-center justify-between gap-2">
-                                <span className="px-2 py-0.5 rounded-md bg-sky-50 text-[#0c4a6e] border border-sky-200/80 text-[10px] font-black font-mono">
+                                <span
+                                  className={`px-2 py-0.5 rounded-md border text-[10px] font-black font-mono ${node.isActive
+                                    ? 'bg-sky-50 text-[#0c4a6e] border-sky-200/80'
+                                    : 'bg-rose-50 text-rose-700 border-rose-200/80'
+                                    }`}
+                                >
                                   Level {node.level}
                                 </span>
                                 <span
                                   className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${node.isActive
                                     ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                                    : 'bg-slate-100 text-slate-600 border border-slate-200'
+                                    : 'bg-rose-100/80 text-rose-700 border border-rose-200'
                                     }`}
                                 >
                                   <span
-                                    className={`w-1.5 h-1.5 rounded-full ${node.isActive ? 'bg-emerald-500' : 'bg-slate-400'
+                                    className={`w-1.5 h-1.5 rounded-full ${node.isActive ? 'bg-emerald-500' : 'bg-rose-500'
                                       }`}
                                   />
                                   {node.status}
@@ -592,7 +597,7 @@ export const GenealogyView: React.FC = () => {
                                 <div
                                   className={`w-9 h-9 rounded-xl flex items-center justify-center text-xs font-black shrink-0 border ${node.isActive
                                     ? 'bg-gradient-to-br from-sky-50 to-emerald-50 text-[#0c4a6e] border-sky-200'
-                                    : 'bg-slate-100 text-slate-500 border-slate-200'
+                                    : 'bg-rose-100/80 text-rose-700 border-rose-200'
                                     }`}
                                 >
                                   {node.name.charAt(0).toUpperCase()}
@@ -605,7 +610,8 @@ export const GenealogyView: React.FC = () => {
                                     {node.name}
                                   </p>
                                   <p
-                                    className="text-[11px] font-mono font-semibold text-slate-500 truncate mt-0.5"
+                                    className={`text-[11px] font-mono font-semibold truncate mt-0.5 ${node.isActive ? 'text-slate-500' : 'text-rose-700/75'
+                                      }`}
                                     title={node.memberCode}
                                   >
                                     {node.memberCode}
@@ -614,11 +620,16 @@ export const GenealogyView: React.FC = () => {
                               </div>
 
                               {/* Consistent Boxed Metrics */}
-                              <div className="rounded-xl bg-slate-50/90 border border-slate-200/70 p-2.5 space-y-1.5">
+                              <div
+                                className={`rounded-xl border p-2.5 space-y-1.5 ${node.isActive
+                                  ? 'bg-slate-50/90 border-slate-200/70'
+                                  : 'bg-white/85 border-rose-200/70'
+                                  }`}
+                              >
                                 <div className="flex items-center justify-between gap-2 text-[11px]">
                                   <span className="text-slate-500 font-semibold">Generated</span>
                                   <span
-                                    className={`font-mono font-black ${node.directGeneratedAmount > 0 ? 'text-emerald-700' : 'text-slate-400'
+                                    className={`font-mono font-black ${node.directGeneratedAmount > 0 ? 'text-emerald-700' : node.isActive ? 'text-slate-400' : 'text-rose-400'
                                       }`}
                                   >
                                     ₹{formatCurrency(node.directGeneratedAmount)}
@@ -637,7 +648,10 @@ export const GenealogyView: React.FC = () => {
                                       : '—'}
                                   </span>
                                 </div>
-                                <div className="flex items-center justify-between gap-2 text-[10px] pt-1 border-t border-slate-200/60">
+                                <div
+                                  className={`flex items-center justify-between gap-2 text-[10px] pt-1 border-t ${node.isActive ? 'border-slate-200/60' : 'border-rose-200/50'
+                                    }`}
+                                >
                                   <span className="text-slate-400 font-semibold">Downline Team</span>
                                   <span className="font-mono font-bold text-slate-600">
                                     {node.totalDescendants} {node.totalDescendants === 1 ? 'member' : 'members'}
