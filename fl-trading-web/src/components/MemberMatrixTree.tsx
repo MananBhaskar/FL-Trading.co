@@ -347,11 +347,21 @@ export function MemberMatrixTree({
 
     topNodes.forEach(computeSubtreeTotals);
 
+    const genBreakdownTotal =
+      Array.isArray(earningsData?.generationBreakdown) && earningsData.generationBreakdown.length > 0
+        ? earningsData.generationBreakdown.reduce(
+            (sum: number, g: any) => sum + (Number(g?.totalEarned) || 0),
+            0
+          )
+        : null;
+
     const backendTeamEarnings =
+      genBreakdownTotal ??
+      toFiniteNumber(earningsData?.breakdown?.generationEarnings) ??
+      toFiniteNumber(walletData?.currentWeek?.generationAmount) ??
       toFiniteNumber(walletData?.walletOverview?.generationWallet) ??
       toFiniteNumber(dashboardData?.kpis?.generationWallet) ??
       toFiniteNumber(earningsData?.wallet?.generationWallet) ??
-      toFiniteNumber(earningsData?.breakdown?.generationEarnings) ??
       toFiniteNumber(earningsData?.breakdown?.totalEarned) ??
       toFiniteNumber(walletData?.walletOverview?.totalEarned) ??
       toFiniteNumber(dashboardData?.kpis?.totalEarned) ??
