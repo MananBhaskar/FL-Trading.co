@@ -35,7 +35,7 @@ export function GenerationWalletCard({
             ₹{(isInactive ? 0 : generationWallet).toLocaleString('en-IN')}
           </div>
           <p className="text-xs text-slate-500 mt-0.5 font-medium">
-            Earned from your team
+            Team &amp; repurchase earnings
           </p>
         </div>
       </div>
