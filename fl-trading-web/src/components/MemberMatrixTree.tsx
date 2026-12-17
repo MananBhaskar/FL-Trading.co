@@ -111,7 +111,14 @@ export function MemberMatrixTree({
       if (amt <= 0) return;
 
       const code = String(codeRaw || '').trim().toUpperCase();
-      if (code && code !== 'SSH-DIRECT' && code !== 'FLT-DIRECT' && code !== 'DOWNLINE MEMBER') {
+      if (
+        code &&
+        code !== '—' &&
+        code !== 'TEAM MEMBER' &&
+        code !== 'SSH-DIRECT' &&
+        code !== 'FLT-DIRECT' &&
+        code !== 'DOWNLINE MEMBER'
+      ) {
         byCode.set(code, (byCode.get(code) || 0) + amt);
       }
     };
@@ -132,6 +139,10 @@ export function MemberMatrixTree({
       ? dashboardData.recentGenerationEntries
       : [];
 
+    const recentById = new Map<string, any>(
+      recentGen.filter((e: any) => e?.id !== undefined).map((e: any) => [String(e.id), e])
+    );
+
     // Use a single authoritative transaction list to avoid double-counting across endpoints
     const primaryTxns =
       fullEarningsTxns.length > 0
@@ -142,21 +153,36 @@ export function MemberMatrixTree({
     if (primaryTxns.length > 0) {
       primaryTxns.forEach((t: any) => {
         const typeLower = String(t?.type || '').toLowerCase();
-        if (!typeLower.includes('commission') && !typeLower.includes('generation') && !typeLower.includes('repurchase')) {
+        if (
+          typeLower.includes('withdraw') ||
+          typeLower.includes('order_payment') ||
+          typeLower.includes('wallet order') ||
+          typeLower.includes('debit')
+        ) {
           return;
         }
+        const matchedDash = t?.id !== undefined ? recentById.get(String(t.id)) : undefined;
         const resolvedCode =
+          matchedDash?.memberId ||
           t?.fromAssociate ||
           t?.memberId ||
           t?.associateId ||
+          t?.sourceMemberId ||
           t?.sourceMemberCode ||
+          t?.fromMemberId ||
           t?.fromMemberCode ||
+          t?.sourceUserId ||
+          t?.fromUserId ||
           extractCodeFromText(t?.description);
         recordAmount(resolvedCode, t?.amount, t?.id ? String(t.id) : undefined);
       });
     } else {
       recentGen.forEach((e: any) => {
-        const resolvedCode = e?.memberId || e?.fromAssociate || extractCodeFromText(e?.description);
+        const resolvedCode =
+          e?.memberId ||
+          e?.fromAssociate ||
+          e?.sourceMemberId ||
+          extractCodeFromText(e?.description);
         recordAmount(resolvedCode, e?.commission ?? e?.amount, e?.id ? String(e.id) : undefined);
       });
     }
@@ -315,7 +341,8 @@ export function MemberMatrixTree({
           return;
         }
         const codeUpper = node.memberCode.toUpperCase();
-        const ledgerAmt = ledgerByCode.get(codeUpper) ?? 0;
+        const keyUpper = node.key.toUpperCase();
+        const ledgerAmt = ledgerByCode.get(codeUpper) ?? ledgerByCode.get(keyUpper) ?? 0;
 
         if (ledgerAmt > 0) {
           node.directGeneratedAmount = ledgerAmt;
