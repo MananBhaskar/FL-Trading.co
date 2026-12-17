@@ -1,4 +1,4 @@
-// SS Healthcare - Order Domain Types
+// FL Trading.co - Order Domain Types
 
 export interface OrderItem {
   id?: string;

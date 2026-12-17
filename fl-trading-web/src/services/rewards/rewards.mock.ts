@@ -120,7 +120,7 @@ export class RewardsMockService implements IRewardsService {
       claimedDate: new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }),
       status: 'Requested',
       value: 'Processing',
-      referenceNo: `SSH-CLM-${Math.floor(100000 + Math.random() * 900000)}`,
+      referenceNo: `FLT-CLM-${Math.floor(100000 + Math.random() * 900000)}`,
       details: {
         description: `Claim request submitted for ${rewardId}. Awaiting corporate admin review and dispatch scheduling.`,
         achievedTarget: 'Target criteria verified',

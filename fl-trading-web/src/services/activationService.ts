@@ -1,5 +1,5 @@
 /**
- * SS Healthcare Activation Service & Architecture
+ * FL Trading.co Activation Service & Architecture
  * 
  * Separates activation order management and payment verification from UI components.
  * Ready for future backend integration with real banking gateways and webhooks.
@@ -106,7 +106,7 @@ export const activationService = {
     memberId: string, 
     paymentMethod: ActivationOrder['paymentMethod']
   ): Promise<ActivationOrder> {
-    const orderId = `SSH-ACT-${Date.now().toString().slice(-6)}`;
+    const orderId = `FLT-ACT-${Date.now().toString().slice(-6)}`;
     const order: ActivationOrder = {
       orderId,
       memberId,
@@ -236,7 +236,7 @@ export const submitPaymentProof = (orderId: string, transactionRef: string, deta
   );
 
 export const simulateBackendApproval = (memberId: string, orderId?: string) =>
-  activationService.simulateBackendApproval(memberId, orderId || 'SSH-ACT-SIM');
+  activationService.simulateBackendApproval(memberId, orderId || 'FLT-ACT-SIM');
 
 export const resetToInactive = (memberId: string) =>
   activationService.resetToInactive(memberId);

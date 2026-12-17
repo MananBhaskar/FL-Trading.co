@@ -890,7 +890,7 @@ export default function ShopPage() {
                     <input
                       type="tel"
                       required
-                      placeholder="e.g. 9876543210"
+                      placeholder="e.g. 6284834343"
                       value={enquiryForm.phone}
                       onChange={(e) => setEnquiryForm({ ...enquiryForm, phone: e.target.value })}
                       className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg focus:outline-none focus:border-[#0c4a6e]"
@@ -901,7 +901,7 @@ export default function ShopPage() {
                     <input
                       type="text"
                       required
-                      placeholder="e.g. Noida, UP"
+                      placeholder="e.g. New Delhi, Delhi"
                       value={enquiryForm.city}
                       onChange={(e) => setEnquiryForm({ ...enquiryForm, city: e.target.value })}
                       className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg focus:outline-none focus:border-[#0c4a6e]"

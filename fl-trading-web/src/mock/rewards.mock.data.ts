@@ -275,7 +275,7 @@ export const MOCK_REWARD_HISTORY: RewardHistoryItem[] = [
     claimedDate: '18 Oct 2024',
     status: 'Delivered',
     value: '₹250',
-    referenceNo: 'SSH-CLM-849201',
+    referenceNo: 'FLT-CLM-849201',
     details: {
       description: 'First-Time 5 Directs Bonus Stock + 14-Pack Fresher Milestone Pack awarded for direct team activation.',
       achievedTarget: '5 / 5 Direct Associates Active',
@@ -292,12 +292,12 @@ export const MOCK_REWARD_HISTORY: RewardHistoryItem[] = [
     claimedDate: '16 Nov 2024',
     status: 'Dispatched',
     value: '₹500',
-    referenceNo: 'SSH-CLM-849202',
+    referenceNo: 'FLT-CLM-849202',
     details: {
       description: '2-Pack Bonus Stock + Official Silver Associate Certificate for 25-team milestone achievement.',
       achievedTarget: '31 / 25 Total Team Active (124% Target Completion)',
       dispatchTracking: 'BlueDart Logistics #BLUEDART-992144',
-      notes: 'Dispatched from Corporate Fulfillment Center, Sector 62 Noida. Expected delivery within 24 hours.',
+      notes: 'Dispatched from Corporate Fulfillment Center, New Delhi. Expected delivery within 24 hours.',
     },
   },
 ];

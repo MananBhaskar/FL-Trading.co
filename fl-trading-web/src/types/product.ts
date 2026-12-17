@@ -1,4 +1,4 @@
-// SS Healthcare - Product Domain Types
+// FL Trading.co - Product Domain Types
 
 export interface ProductItem {
   id: string;

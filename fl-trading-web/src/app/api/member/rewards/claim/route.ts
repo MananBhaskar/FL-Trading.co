@@ -37,7 +37,7 @@ export async function POST(request: NextRequest) {
             claimedDate: new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }),
             status: 'Requested' as const,
             value: 'Processing',
-            referenceNo: `SSH-CLM-${Math.floor(100000 + Math.random() * 900000)}`,
+            referenceNo: `FLT-CLM-${Math.floor(100000 + Math.random() * 900000)}`,
             details: {
               description: `Claim request submitted for ${rewardId}.`,
               achievedTarget: 'Verified by system ledger',

@@ -77,6 +77,7 @@ export const Navbar = () => {
     { id: 'products', label: 'Products', shortLabel: 'Products', icon: ShoppingBag, restricted: false },
     { id: 'ranks-rewards', label: 'Rewards & Tours', shortLabel: 'Rewards', icon: Gift, restricted: true },
     { id: 'wallet', label: 'Wallet', shortLabel: 'Wallet', icon: Wallet, restricted: true },
+    { id: 'profile', label: 'My Profile', shortLabel: 'Profile', icon: User, restricted: false },
   ];
 
   // Guarantee 100% server/client markup match on initial hydration pass

@@ -16,15 +16,15 @@ export class AdminMockService implements IAdminService {
       data: {
         members: [
           {
-            id: 'SSH-849204',
+            id: 'FLT-849204',
             name: 'Pooja Sharma',
             email: 'pooja.sharma@example.com',
-            phone: '+91 98765 12345',
+            phone: '+91 62848 34343',
             gender: 'Female',
             rank: 'Star',
             level: 1,
-            sponsorId: 'SSH-10001',
-            sponsorName: 'Rajesh Verma (Founder Desk)',
+            sponsorId: 'FLT-10001',
+            sponsorName: 'FL Trading.co (Founder Desk)',
             directCount: 5,
             teamSize: 31,
             bvPoints: 100,

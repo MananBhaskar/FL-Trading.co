@@ -1,4 +1,4 @@
-// SS Healthcare - Team & Genealogy Domain Types
+// FL Trading.co - Team & Genealogy Domain Types
 
 export interface TeamMemberNode {
   id: string;

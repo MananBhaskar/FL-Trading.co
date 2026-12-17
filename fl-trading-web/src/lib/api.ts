@@ -1,7 +1,7 @@
 import { getBackendApiUrl } from './backendUrl';
 import { normalizeThrownError, parseFetchResponse } from './errorUtils';
 
-// SS Healthcare API Service Layer
+// FL Trading.co API Service Layer
 // Communicates with Next.js App Router API endpoints
 
 export interface ApiResponse<T = any> {

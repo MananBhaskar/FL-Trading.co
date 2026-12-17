@@ -1,5 +1,5 @@
 /**
- * SS Healthcare Centralized API Client
+ * FL Trading.co Centralized API Client
  * Standardizes fetch requests, authorization token injection, error handling,
  * and environment-based mock/live switching.
  */

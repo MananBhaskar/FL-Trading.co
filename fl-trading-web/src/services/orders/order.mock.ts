@@ -97,7 +97,7 @@ class OrderMockService implements IOrderService {
 
   async createOrder(orderData: any): Promise<{ success: boolean; data?: any; error?: string }> {
     await new Promise((r) => setTimeout(r, 100));
-    const orderId = orderData.orderId || `SSH-ORD-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`;
+    const orderId = orderData.orderId || `FLT-ORD-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`;
     const walletToDeduct =
       orderData.paymentMethod === 'WALLET' || orderData.paymentMode === 'WALLET'
         ? Number(orderData.walletAmount ?? orderData.totalAmount ?? orderData.amount ?? 0)
@@ -113,8 +113,8 @@ class OrderMockService implements IOrderService {
     const newRecord: OrderRecord = {
       id: orderData.id || orderData.orderId || `ORD-${Date.now()}`,
       orderId,
-      memberId: orderData.memberId || 'SSH-849204',
-      invoiceNo: orderData.invoiceNo || `INV-SSH-${new Date().getFullYear()}-${Math.floor(10000 + Math.random() * 90000)}`,
+      memberId: orderData.memberId || 'FLT-849204',
+      invoiceNo: orderData.invoiceNo || `INV-FLT-${new Date().getFullYear()}-${Math.floor(10000 + Math.random() * 90000)}`,
       date: orderData.date || new Date().toLocaleString('en-IN'),
       createdAt: new Date().toISOString(),
       items: orderData.items || [],
@@ -125,7 +125,7 @@ class OrderMockService implements IOrderService {
       fulfillmentStatus: 'Confirmed - Packaging in Progress',
       trackingNo: orderData.trackingNo || `DTDC${Math.floor(100000000 + Math.random() * 900000000)}IN`,
       shippingAddress: orderData.shippingAddress || {},
-      gstin: '07AAGCS1982Q1Z5',
+      gstin: '03BLNPS9785B1ZM',
       taxBreakdown: orderData.taxBreakdown || { cgst: 0, sgst: 0, taxableAmount: 0 },
     };
     this.orders.unshift(newRecord);
@@ -142,7 +142,7 @@ class OrderMockService implements IOrderService {
         razorpayOrderId: orderId,
         amount: Math.round((Number(payload.amount) || 0) * 100),
         currency: 'INR',
-        receipt: `SSH-ORD-${Date.now().toString().slice(-6)}`,
+        receipt: `FLT-ORD-${Date.now().toString().slice(-6)}`,
         keyId: process.env.NEXT_PUBLIC_RAZORPAY_KEY || 'rzp_test_SNpCTt9AUYnOyq',
       },
     };

@@ -890,7 +890,9 @@ export default function WalletPage() {
                   </div>
 
                   <div className="pt-3 border-t border-sky-500/20 text-[11px] text-sky-200/80">
-                    {currentWeek.generationBreakdownLabel}
+                    {currentWeek.generationAmount > 0
+                      ? '8-Level Generation Bonus • Settled every Sunday'
+                      : 'No team income yet this week'}
                   </div>
                 </div>
 

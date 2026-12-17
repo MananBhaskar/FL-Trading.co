@@ -137,7 +137,7 @@ const RegisterPage = () => {
           ? cleanPhone.slice(-10) 
           : cleanPhone;
         if (!/^[6-9]\d{9}$/.test(phoneDigits)) {
-          return 'Enter a valid 10-digit Indian mobile number (e.g. 9876543210).';
+          return 'Enter a valid 10-digit Indian mobile number (e.g. 6284834343).';
         }
         return '';
 
@@ -237,7 +237,7 @@ const RegisterPage = () => {
 
     // Check sponsor validation
     if (!formData.sponsorId.trim()) {
-      newErrors.sponsorId = `Sponsor ID is required. Don't have one? Contact our helpline at ${COMPANY_INFO.supportPhone}.`;
+      newErrors.sponsorId = `Sponsor ID is required. Don't have one? Contact our helpline at ${companyInfo.supportPhone || COMPANY_INFO.supportPhone}.`;
     } else if (!sponsorVerified || sponsorError) {
       newErrors.sponsorId = sponsorError || 'Please provide a valid, active sponsor Associate ID.';
     }
@@ -362,18 +362,18 @@ const RegisterPage = () => {
                 <Phone className="w-4 h-4 lg:w-3.5 lg:h-3.5 text-amber-700 shrink-0 mt-0.5" />
                 <p className="leading-snug">
                   <strong>Don&apos;t have a Sponsor ID?</strong> Call our helpline at{' '}
-                  <a href={`tel:${COMPANY_INFO.supportPhone.replace(/\s+/g, '')}`} className="font-bold text-[#0c4a6e] underline hover:text-white">
-                    {COMPANY_INFO.supportPhone}
+                  <a href={`tel:${(companyInfo.supportPhone || COMPANY_INFO.supportPhone).replace(/\s+/g, '')}`} className="font-bold text-[#0c4a6e] underline hover:text-white">
+                    {companyInfo.supportPhone || COMPANY_INFO.supportPhone}
                   </a>
                   {' '}and our team will assist you with onboarding.
                 </p>
               </div>
               <a
-                href={`tel:${COMPANY_INFO.supportPhone.replace(/\s+/g, '')}`}
+                href={`tel:${(companyInfo.supportPhone || COMPANY_INFO.supportPhone).replace(/\s+/g, '')}`}
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 lg:py-1 rounded-xl bg-[#0c4a6e] text-white font-bold text-[11px] hover:bg-[#0c4a6e] transition-colors shrink-0 self-start sm:self-auto shadow-sm"
               >
                 <Phone className="w-3 h-3" />
-                Call {COMPANY_INFO.supportPhone}
+                Call {companyInfo.supportPhone || COMPANY_INFO.supportPhone}
               </a>
             </div>
 
@@ -536,7 +536,7 @@ const RegisterPage = () => {
                     type="tel"
                     name="phone"
                     maxLength={13}
-                    placeholder="e.g. 9876543210"
+                    placeholder="e.g. 6284834343"
                     value={formData.phone}
                     onChange={handleChange}
                     onBlur={() => handleBlur('phone')}

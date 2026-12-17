@@ -407,7 +407,7 @@ export default function MemberProfilePage() {
     }
 
     if (bankForm.upiId.trim() && !/^[\w.\-_]{2,256}@[a-zA-Z]{2,64}$/.test(bankForm.upiId.trim())) {
-      errors.upiId = 'Invalid UPI ID format (e.g. name@okhdfcbank or 9876543210@paytm).';
+      errors.upiId = 'Invalid UPI ID format (e.g. name@okhdfcbank or 6284834343@paytm).';
     }
 
     // If bank is already configured (SECOND TIME), require reason

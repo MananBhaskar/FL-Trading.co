@@ -49,6 +49,15 @@ interface BuiltTreeNode {
 
 const PAGE_SIZE = 5;
 
+function toFiniteNumber(value: unknown): number | null {
+  if (typeof value === 'number' && Number.isFinite(value)) return value;
+  if (typeof value === 'string' && value.trim() !== '') {
+    const parsed = Number(value);
+    if (Number.isFinite(parsed)) return parsed;
+  }
+  return null;
+}
+
 function formatCurrency(amount: number): string {
   const safe = Number.isFinite(amount) ? amount : 0;
   if (Math.abs(safe - Math.round(safe)) < 0.005) {
@@ -86,13 +95,12 @@ export function MemberMatrixTree({
   const [expandedPath, setExpandedPath] = useState<string[]>([]);
   const [pageByDepth, setPageByDepth] = useState<Record<number, number>>({});
 
-  // Build map of attributable ledger commission amounts by associate code & name
-  const { ledgerByCode, ledgerByName } = useMemo(() => {
+  // Build map of attributable ledger commission amounts strictly by unique associate code (single source, no name collision)
+  const ledgerByCode = useMemo(() => {
     const byCode = new Map<string, number>();
-    const byName = new Map<string, number>();
     const seenIds = new Set<string>();
 
-    const recordAmount = (codeRaw: unknown, nameRaw: unknown, amtRaw: unknown, entryId?: string) => {
+    const recordAmount = (codeRaw: unknown, amtRaw: unknown, entryId?: string) => {
       if (entryId) {
         if (seenIds.has(entryId)) return;
         seenIds.add(entryId);
@@ -101,41 +109,43 @@ export function MemberMatrixTree({
       if (amt <= 0) return;
 
       const code = String(codeRaw || '').trim().toUpperCase();
-      if (code && code !== 'SSH-DIRECT' && code !== 'DOWNLINE MEMBER') {
+      if (code && code !== 'SSH-DIRECT' && code !== 'FLT-DIRECT' && code !== 'DOWNLINE MEMBER') {
         byCode.set(code, (byCode.get(code) || 0) + amt);
       }
-      const name = String(nameRaw || '').trim().toLowerCase();
-      if (name && name !== 'downline' && name !== 'associate') {
-        byName.set(name, (byName.get(name) || 0) + amt);
-      }
     };
-
-    const recentGen = Array.isArray(dashboardData?.recentGenerationEntries)
-      ? dashboardData.recentGenerationEntries
-      : [];
-    recentGen.forEach((e: any) => {
-      const descNameMatch = String(e?.description || '').match(/from\s+(.+?)\s+Kit/i);
-      recordAmount(e?.memberId, descNameMatch?.[1], e?.commission ?? e?.amount, String(e?.id || ''));
-    });
 
     const walletTxns = Array.isArray(walletData?.recentTransactions)
       ? walletData.recentTransactions
       : [];
-    walletTxns.forEach((t: any) => {
-      const typeLower = String(t?.type || '').toLowerCase();
-      if (!typeLower.includes('commission') && !typeLower.includes('generation') && !typeLower.includes('repurchase')) {
-        return;
-      }
-      recordAmount(
-        t?.memberId || t?.fromAssociate || t?.associateId,
-        t?.associateName || t?.fromAssociateName,
-        t?.amount,
-        t?.id ? String(t.id) : undefined
-      );
-    });
+    const earningsTxns = Array.isArray(earningsData?.recentTransactions)
+      ? earningsData.recentTransactions
+      : [];
+    const recentGen = Array.isArray(dashboardData?.recentGenerationEntries)
+      ? dashboardData.recentGenerationEntries
+      : [];
 
-    return { ledgerByCode: byCode, ledgerByName: byName };
-  }, [dashboardData, walletData]);
+    // Use a single authoritative transaction list to avoid double-counting across endpoints
+    const primaryTxns = walletTxns.length > 0 ? walletTxns : earningsTxns;
+    if (primaryTxns.length > 0) {
+      primaryTxns.forEach((t: any) => {
+        const typeLower = String(t?.type || '').toLowerCase();
+        if (!typeLower.includes('commission') && !typeLower.includes('generation') && !typeLower.includes('repurchase')) {
+          return;
+        }
+        recordAmount(
+          t?.memberId || t?.fromAssociate || t?.associateId,
+          t?.amount,
+          t?.id ? String(t.id) : undefined
+        );
+      });
+    } else {
+      recentGen.forEach((e: any) => {
+        recordAmount(e?.memberId, e?.commission ?? e?.amount, e?.id ? String(e.id) : undefined);
+      });
+    }
+
+    return byCode;
+  }, [dashboardData, earningsData, walletData]);
 
   // Build complete hierarchy tree across all levels (1..8)
   const { rootChildren, totalTreeRevenue, nodeLookup } = useMemo(() => {
@@ -282,8 +292,7 @@ export function MemberMatrixTree({
 
       activeNodes.forEach((node) => {
         const codeUpper = node.memberCode.toUpperCase();
-        const nameLower = node.name.trim().toLowerCase();
-        const ledgerAmt = ledgerByCode.get(codeUpper) ?? ledgerByName.get(nameLower) ?? 0;
+        const ledgerAmt = ledgerByCode.get(codeUpper) ?? 0;
 
         if (ledgerAmt > 0) {
           node.directGeneratedAmount = ledgerAmt;
@@ -338,17 +347,19 @@ export function MemberMatrixTree({
 
     topNodes.forEach(computeSubtreeTotals);
 
-    const treeRevenue = topNodes.reduce((sum, n) => sum + n.branchGeneratedAmount, 0);
-    const earningsTotal = Number(
-      earningsData?.breakdown?.totalEarned ??
-        walletData?.walletOverview?.totalEarned ??
-        dashboardData?.kpis?.totalEarned ??
-        0
-    );
+    const backendTeamEarnings =
+      toFiniteNumber(walletData?.walletOverview?.generationWallet) ??
+      toFiniteNumber(dashboardData?.kpis?.generationWallet) ??
+      toFiniteNumber(earningsData?.wallet?.generationWallet) ??
+      toFiniteNumber(earningsData?.breakdown?.generationEarnings) ??
+      toFiniteNumber(earningsData?.breakdown?.totalEarned) ??
+      toFiniteNumber(walletData?.walletOverview?.totalEarned) ??
+      toFiniteNumber(dashboardData?.kpis?.totalEarned) ??
+      0;
 
     return {
       rootChildren: topNodes,
-      totalTreeRevenue: treeRevenue > 0 ? treeRevenue : earningsTotal,
+      totalTreeRevenue: backendTeamEarnings,
       nodeLookup: nodesByKey,
     };
   }, [
@@ -358,7 +369,6 @@ export function MemberMatrixTree({
     teamTreeData,
     rootUser?.id,
     ledgerByCode,
-    ledgerByName,
     earningsData,
     walletData,
     dashboardData,

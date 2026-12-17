@@ -1,4 +1,4 @@
-// SS Healthcare - Activation & Payment Types
+// FL Trading.co - Activation & Payment Types
 
 export interface ActivationRequestItem {
   id: string;

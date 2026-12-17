@@ -4,9 +4,9 @@ import { OrderRecord, OrderSummary } from '@/types/order';
 export const MOCK_ORDERS: OrderRecord[] = [
   {
     id: 'ord-001',
-    orderId: 'SSH-ORD-2024-9914',
-    memberId: 'SSH-849204',
-    invoiceNo: 'INV-SSH-2024-1290',
+    orderId: 'FLT-ORD-2024-9914',
+    memberId: 'FLT-849204',
+    invoiceNo: 'INV-FLT-2024-1290',
     date: '18 Nov 2024, 02:30 PM',
     items: [
       {
@@ -28,13 +28,13 @@ export const MOCK_ORDERS: OrderRecord[] = [
     trackingNo: 'DTDC8493108IN',
     shippingAddress: {
       name: 'Pooja Sharma',
-      phone: '+91 98765 12345',
+      phone: '+91 62848 34343',
       address: 'Flat 402, Green Valley Apartments, Sector 18',
       city: 'Chandigarh',
       state: 'Punjab',
       pincode: '160018',
     },
-    gstin: '07AAGCS1982Q1Z5',
+    gstin: '03BLNPS9785B1ZM',
     taxBreakdown: {
       cgst: 0,
       sgst: 0,
@@ -44,9 +44,9 @@ export const MOCK_ORDERS: OrderRecord[] = [
   },
   {
     id: 'ord-002',
-    orderId: 'SSH-ORD-2024-9482',
-    memberId: 'SSH-849204',
-    invoiceNo: 'INV-SSH-2024-0852',
+    orderId: 'FLT-ORD-2024-9482',
+    memberId: 'FLT-849204',
+    invoiceNo: 'INV-FLT-2024-0852',
     date: '02 Nov 2024, 11:15 AM',
     items: [
       {
@@ -68,13 +68,13 @@ export const MOCK_ORDERS: OrderRecord[] = [
     trackingNo: 'DTDC8492410IN',
     shippingAddress: {
       name: 'Pooja Sharma',
-      phone: '+91 98765 12345',
+      phone: '+91 62848 34343',
       address: 'Flat 402, Green Valley Apartments, Sector 18',
       city: 'Chandigarh',
       state: 'Punjab',
       pincode: '160018',
     },
-    gstin: '07AAGCS1982Q1Z5',
+    gstin: '03BLNPS9785B1ZM',
     taxBreakdown: {
       cgst: 0,
       sgst: 0,
@@ -84,9 +84,9 @@ export const MOCK_ORDERS: OrderRecord[] = [
   },
   {
     id: 'ord-003',
-    orderId: 'SSH-ORD-2024-9120',
-    memberId: 'SSH-849204',
-    invoiceNo: 'INV-SSH-2024-0491',
+    orderId: 'FLT-ORD-2024-9120',
+    memberId: 'FLT-849204',
+    invoiceNo: 'INV-FLT-2024-0491',
     date: '14 Oct 2024, 04:45 PM',
     items: [
       {
@@ -108,13 +108,13 @@ export const MOCK_ORDERS: OrderRecord[] = [
     trackingNo: 'DTDC8492031IN',
     shippingAddress: {
       name: 'Pooja Sharma',
-      phone: '+91 98765 12345',
+      phone: '+91 62848 34343',
       address: 'Flat 402, Green Valley Apartments, Sector 18',
       city: 'Chandigarh',
       state: 'Punjab',
       pincode: '160018',
     },
-    gstin: '07AAGCS1982Q1Z5',
+    gstin: '03BLNPS9785B1ZM',
     taxBreakdown: {
       cgst: 0,
       sgst: 0,

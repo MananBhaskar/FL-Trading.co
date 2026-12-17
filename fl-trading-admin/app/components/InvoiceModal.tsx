@@ -78,10 +78,12 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({ order, onClose }) =>
             <div>
               <div className="flex items-center gap-2.5">
                 <div className="w-9 h-9 rounded-xl bg-[#0c4a6e] text-white flex items-center justify-center font-black text-lg shadow-xs">
-                  SS
+                  FL
                 </div>
                 <div>
-                  <h1 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">SS HEALTHCARE</h1>
+                  <h1 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight uppercase">
+                    {companyConfig.name || 'FL TRADING.CO'}
+                  </h1>
                   <p className="text-[10px] sm:text-[11px] text-sky-800 font-bold uppercase tracking-wider">
                     {companyConfig.tagline}
                   </p>
@@ -100,10 +102,13 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({ order, onClose }) =>
                 TAX INVOICE
               </span>
               <p className="font-mono text-xs text-slate-700 mt-1">
-                GSTIN: <strong>{companyConfig.gstNumber}</strong>
-              </p>
-              <p className="font-mono text-xs text-slate-700">
-                CIN: <strong>{companyConfig.cin}</strong>
+                GSTIN:{' '}
+                <strong>
+                  {companyConfig.gstNumber &&
+                  !['07AABCS1429B1Z5', '07AAGCS1982Q1Z5'].includes(companyConfig.gstNumber.trim())
+                    ? companyConfig.gstNumber
+                    : '03BLNPS9785B1ZM'}
+                </strong>
               </p>
               <p className="text-xs text-emerald-800 font-semibold">
                 {companyConfig.isoNumber}
@@ -206,7 +211,7 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({ order, onClose }) =>
             <div className="max-w-xs space-y-1">
               <span className="font-bold text-slate-700 block text-[10px] uppercase">Terms & Conditions:</span>
               <p className="text-[10px] text-slate-500 leading-relaxed">
-                1. Goods once sold are covered under SS Healthcare 100% Quality Assurance Guarantee.
+                1. Goods once sold are covered under {companyConfig.name || 'FL Trading.co'} 100% Quality Assurance Guarantee.
                 2. Standard sanitary hygiene goods manufactured in accordance with IS 5405:2019 standards.
                 3. Subject to Delhi/NCR jurisdiction.
               </p>
@@ -234,7 +239,7 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({ order, onClose }) =>
 
           {/* Electronic Invoice Footer */}
           <div className="mt-6 pt-5 border-t border-slate-200 text-center text-[11px] text-slate-500">
-            <p>Generated electronically by SS Healthcare Enterprise ERP.</p>
+            <p>Generated electronically by {companyConfig.name || 'FL Trading.co'} Enterprise ERP.</p>
             <p className="text-[10px] text-slate-400">Authentic computer-generated invoice requiring no physical signature.</p>
           </div>
         </div>

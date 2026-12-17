@@ -11,7 +11,7 @@ import {
 class ActivationMockService implements IActivationService {
   private requests: ActivationRequestItem[] = [];
 
-  async createRazorpayOrder(amount: number = 1500, memberId: string = 'SSH-849204'): Promise<CreateRazorpayOrderResponse> {
+  async createRazorpayOrder(amount: number = 1500, memberId: string = 'FLT-849204'): Promise<CreateRazorpayOrderResponse> {
     await new Promise((r) => setTimeout(r, 150));
     const orderId = `order_mock_${Date.now()}`;
     return {
@@ -20,7 +20,7 @@ class ActivationMockService implements IActivationService {
         orderId,
         amount: amount * 100,
         currency: 'INR',
-        receipt: `SSH-ACT-${Date.now().toString().slice(-6)}`,
+        receipt: `FLT-ACT-${Date.now().toString().slice(-6)}`,
         keyId: process.env.NEXT_PUBLIC_RAZORPAY_KEY || 'rzp_test_SNpCTt9AUYnOyq',
       },
     };
@@ -29,13 +29,13 @@ class ActivationMockService implements IActivationService {
   async verifyPayment(data: VerifyPaymentRequest): Promise<VerifyPaymentResponse> {
     await new Promise((r) => setTimeout(r, 200));
     const requestId = `REQ-ACT-${Date.now().toString().slice(-6)}`;
-    const orderId = `SSH-ACT-${Date.now().toString().slice(-6)}`;
+    const orderId = `FLT-ACT-${Date.now().toString().slice(-6)}`;
     const newReq: ActivationRequestItem = {
       id: requestId,
       orderId,
-      memberId: data.memberId || 'SSH-849204',
+      memberId: data.memberId || 'FLT-849204',
       memberName: data.memberName || 'Pooja Sharma',
-      phone: data.phone || '+91 98765 12345',
+      phone: data.phone || '+91 62848 34343',
       amount: 1500,
       razorpayPaymentId: data.razorpay_payment_id,
       razorpayOrderId: data.razorpay_order_id,
@@ -79,7 +79,7 @@ class ActivationMockService implements IActivationService {
       success: true,
       message: `Activation request #${requestId} approved in mock store. Member is now ACTIVE.`,
       member: {
-        id: req?.memberId || 'SSH-849204',
+        id: req?.memberId || 'FLT-849204',
         name: req?.memberName || 'Pooja Sharma',
         isActivated: true,
         status: 'Active',

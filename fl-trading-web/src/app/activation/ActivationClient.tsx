@@ -1130,7 +1130,7 @@ export default function ActivationPage() {
                               <div className="flex gap-2">
                                 <input
                                   type="text"
-                                  placeholder="e.g. yourname@okhdfcbank or 9876543210@paytm"
+                                  placeholder="e.g. yourname@okhdfcbank or 6284834343@paytm"
                                   value={upiIdInput}
                                   onChange={(e) => {
                                     setUpiIdInput(e.target.value);

@@ -212,7 +212,7 @@ export const normalizeApiOrder = (input: Partial<Order> & Record<string, unknown
     dispatchedAt: raw.dispatchedAt !== undefined ? (raw.dispatchedAt as string | null) : null,
     ...(placedAt ? { placedAt } : {}),
     shippingAddress,
-    gstin: raw.gstin ? String(raw.gstin) : '07AABCS1429B1Z5',
+    gstin: raw.gstin && !['07AABCS1429B1Z5', '07AAGCS1982Q1Z5'].includes(String(raw.gstin).trim()) ? String(raw.gstin) : '03BLNPS9785B1ZM',
     taxBreakdown: {
       cgst,
       sgst,

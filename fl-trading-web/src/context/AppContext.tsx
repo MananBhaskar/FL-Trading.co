@@ -125,8 +125,10 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
         ...(data.name ? { name: String(data.name) } : {}),
         ...(data.tagline ? { tagline: String(data.tagline) } : {}),
         ...(data.productBrand ? { productBrand: String(data.productBrand) } : {}),
-        ...(data.gstNumber ? { gstNumber: String(data.gstNumber) } : {}),
-        ...(data.cin ? { cin: String(data.cin) } : {}),
+        ...(data.gstNumber && !['07AABCS1429B1Z5', '07AAGCS1982Q1Z5'].includes(String(data.gstNumber).trim())
+          ? { gstNumber: String(data.gstNumber) }
+          : { gstNumber: COMPANY_INFO.gstNumber }),
+        cin: '',
         ...(data.isoNumber ? { isoNumber: String(data.isoNumber) } : {}),
         ...(data.supportEmail ? { supportEmail: String(data.supportEmail) } : {}),
         ...(data.supportPhone ? { supportPhone: String(data.supportPhone) } : {}),
@@ -754,7 +756,7 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
       fulfillmentStatus: serverOrder?.fulfillmentStatus || 'Confirmed - Packaging in Progress',
       trackingNo: serverOrder?.trackingNo || `DTDC${Math.floor(100000000 + Math.random() * 900000000)}IN`,
       shippingAddress: orderData.shippingAddress,
-      gstin: '07AAGCS1982Q1Z5',
+      gstin: companyInfo.gstNumber || '03BLNPS9785B1ZM',
       taxBreakdown: {
         cgst: 0,
         sgst: 0,

@@ -1,4 +1,4 @@
-// SS Healthcare - Centralized Mock Downline Team Store
+// FL Trading.co - Centralized Mock Downline Team Store
 import { TeamMemberNode } from '@/types/team';
 
 // Base generation 1 frontline members (5 Directs)

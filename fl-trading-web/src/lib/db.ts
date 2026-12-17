@@ -1,5 +1,5 @@
-// SS Healthcare In-App Database Engine
-// Simulates a persistent database store with realistic business rules from SS Healthcare official plan PDFs
+// FL Trading.co In-App Database Engine
+// Simulates a persistent database store with realistic business rules from FL Trading.co official plan PDFs
 
 import { PRODUCTS, RANKS_DATA, FAST_TRACK_REWARDS, TOURS_DATA } from '@/data/planData';
 import { ProductItem } from '@/types/product';
@@ -654,7 +654,7 @@ class DatabaseStore {
   }
 
   // 1. Razorpay Order Generation
-  createRazorpayOrder(amount: number = 1500, receiptPrefix: string = 'SSH-ACT') {
+  createRazorpayOrder(amount: number = 1500, receiptPrefix: string = 'FLT-ACT') {
     const orderId = `order_${Math.random().toString(36).substring(2, 12)}`;
     const receipt = `${receiptPrefix}-${Date.now().toString().slice(-6)}`;
     return {
@@ -688,7 +688,7 @@ class DatabaseStore {
     const storedMember = memberId ? this.members.get(memberId) : undefined;
     const request: ActivationRequest = {
       id: `REQ-ACT-${Date.now().toString().slice(-6)}`,
-      orderId: `SSH-ACT-${Date.now().toString().slice(-6)}`,
+      orderId: `FLT-ACT-${Date.now().toString().slice(-6)}`,
       memberId,
       memberName: data.memberName || storedMember?.name || 'Associate',
       phone: data.phone || storedMember?.phone || '',
@@ -1240,8 +1240,8 @@ class DatabaseStore {
 
   createOrder(data: any, memberId: string): OrderRecord {
     const year = new Date().getFullYear();
-    const orderId = `SSH-ORD-${year}-${Math.floor(1000 + Math.random() * 9000)}`;
-    const invoiceNo = `INV-SSH-${year}-${Math.floor(10000 + Math.random() * 90000)}`;
+    const orderId = `FLT-ORD-${year}-${Math.floor(1000 + Math.random() * 9000)}`;
+    const invoiceNo = `INV-FLT-${year}-${Math.floor(10000 + Math.random() * 90000)}`;
     const date = new Date().toLocaleString('en-IN', {
       day: 'numeric',
       month: 'short',
@@ -1290,7 +1290,7 @@ class DatabaseStore {
         state: member?.address?.state || '',
         pincode: member?.address?.pincode || '',
       },
-      gstin: '07AAGCS1982Q1Z5',
+      gstin: '03BLNPS9785B1ZM',
       taxBreakdown: {
         cgst: 0,
         sgst: 0,
@@ -1321,8 +1321,8 @@ class DatabaseStore {
       },
       company: {
         name: 'FL Trading.co',
-        gstin: '07AABCS1429B1Z5',
-        cin: 'U85100DL2024PTC123456',
+        gstin: '03BLNPS9785B1ZM',
+        cin: '',
         address: 'New Delhi, India',
       },
       items: order.items,
@@ -1362,7 +1362,7 @@ class DatabaseStore {
       claimedDate: new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }),
       status: 'Requested',
       value: rewardType === 'LIFETIME_TOUR' ? 'All-Inclusive Tour Package' : 'Company Stock/Gift Bonus',
-      referenceNo: `SSH-CLM-${Math.floor(100000 + Math.random() * 900000)}`,
+      referenceNo: `FLT-CLM-${Math.floor(100000 + Math.random() * 900000)}`,
       details: {
         description: `Claim request submitted for ${rewardId}. Awaiting administrative review and fulfillment scheduling.`,
         achievedTarget: 'Verified by system ledger',

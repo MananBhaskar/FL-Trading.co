@@ -58,7 +58,7 @@ const ContactPage = () => {
         const digits = cleaned.replace(/^\+?91/, '').replace(/^0/, '');
         if (cleaned.startsWith('+91') || cleaned.startsWith('91') || !cleaned.startsWith('+')) {
           if (!/^[6-9]\d{9}$/.test(digits)) {
-            return 'Enter a valid 10-digit mobile number (e.g. +91 98765 43210).';
+            return 'Enter a valid 10-digit mobile number (e.g. +91 62848 34343).';
           }
         } else if (cleaned.length < 10 || cleaned.length > 15) {
           return 'Enter a valid phone number (10 to 15 digits).';
@@ -339,7 +339,7 @@ const ContactPage = () => {
                       onChange={(e) => handleFieldChange('phone', e.target.value)}
                       onBlur={() => handleFieldBlur('phone')}
                       aria-invalid={!!errors.phone}
-                      placeholder="+91 98765 43210"
+                      placeholder="+91 62848 34343"
                       className={`w-full px-3.5 py-2.5 rounded-xl border text-slate-900 text-xs focus:outline-none bg-slate-50 ${
                         errors.phone
                           ? 'border-red-500 focus:border-red-500'

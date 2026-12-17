@@ -28,7 +28,7 @@ export async function POST(request: Request) {
       process.env.NEXT_PUBLIC_RAZORPAY_API_SECRET ||
       'KbcunjjIM7UwF2y0vrIZlWdH';
 
-    const receiptPrefix = orderType === 'ACTIVATION' ? 'SSH-ACT' : 'SSH-ORD';
+    const receiptPrefix = orderType === 'ACTIVATION' ? 'FLT-ACT' : 'FLT-ORD';
     const receipt = `${receiptPrefix}-${Date.now().toString().slice(-6)}`;
     let orderId: string = `order_${Math.random().toString(36).substring(2, 12)}`;
 

@@ -11,7 +11,7 @@ export const COMPANY_INFO = {
   address: "New Delhi, India",
   closingSchedule: "Every Sunday at 12:00 AM (Midnight)",
   withdrawalWindow: "Anytime Claims 24/7 (Direct Bank NEFT/IMPS/UPI)",
-  gstNumber: "",
+  gstNumber: "03BLNPS9785B1ZM",
   cin: "",
 };
 

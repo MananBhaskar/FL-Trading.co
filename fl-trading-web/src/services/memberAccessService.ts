@@ -1,5 +1,5 @@
 /**
- * SS Healthcare Centralized Member Access & Authorization Service
+ * FL Trading.co Centralized Member Access & Authorization Service
  * 
  * Defines strict account status management and centralized route guards.
  * Prepares the architecture for seamless backend authorization integration.
