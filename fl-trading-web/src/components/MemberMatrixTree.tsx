@@ -25,6 +25,7 @@ interface MemberMatrixTreeProps {
   teamTreeData?: any;
   dashboardData?: any;
   earningsData?: any;
+  earningsTransactions?: any[];
   walletData?: any;
   activeDirectsCount: number;
   activeTeamCount: number;
@@ -87,6 +88,7 @@ export function MemberMatrixTree({
   teamTreeData,
   dashboardData,
   earningsData,
+  earningsTransactions,
   walletData,
   activeDirectsCount,
   activeTeamCount,
@@ -114,10 +116,16 @@ export function MemberMatrixTree({
       }
     };
 
+    const extractCodeFromText = (text: unknown): string => {
+      const m = String(text || '').match(/\b((?:SSH|FLT)-?\d{3,})\b/i);
+      return m ? m[1].toUpperCase() : '';
+    };
+
+    const fullEarningsTxns = Array.isArray(earningsTransactions) ? earningsTransactions : [];
     const walletTxns = Array.isArray(walletData?.recentTransactions)
       ? walletData.recentTransactions
       : [];
-    const earningsTxns = Array.isArray(earningsData?.recentTransactions)
+    const earningsRecentTxns = Array.isArray(earningsData?.recentTransactions)
       ? earningsData.recentTransactions
       : [];
     const recentGen = Array.isArray(dashboardData?.recentGenerationEntries)
@@ -125,27 +133,36 @@ export function MemberMatrixTree({
       : [];
 
     // Use a single authoritative transaction list to avoid double-counting across endpoints
-    const primaryTxns = walletTxns.length > 0 ? walletTxns : earningsTxns;
+    const primaryTxns =
+      fullEarningsTxns.length > 0
+        ? fullEarningsTxns
+        : walletTxns.length > 0
+        ? walletTxns
+        : earningsRecentTxns;
     if (primaryTxns.length > 0) {
       primaryTxns.forEach((t: any) => {
         const typeLower = String(t?.type || '').toLowerCase();
         if (!typeLower.includes('commission') && !typeLower.includes('generation') && !typeLower.includes('repurchase')) {
           return;
         }
-        recordAmount(
-          t?.memberId || t?.fromAssociate || t?.associateId,
-          t?.amount,
-          t?.id ? String(t.id) : undefined
-        );
+        const resolvedCode =
+          t?.fromAssociate ||
+          t?.memberId ||
+          t?.associateId ||
+          t?.sourceMemberCode ||
+          t?.fromMemberCode ||
+          extractCodeFromText(t?.description);
+        recordAmount(resolvedCode, t?.amount, t?.id ? String(t.id) : undefined);
       });
     } else {
       recentGen.forEach((e: any) => {
-        recordAmount(e?.memberId, e?.commission ?? e?.amount, e?.id ? String(e.id) : undefined);
+        const resolvedCode = e?.memberId || e?.fromAssociate || extractCodeFromText(e?.description);
+        recordAmount(resolvedCode, e?.commission ?? e?.amount, e?.id ? String(e.id) : undefined);
       });
     }
 
     return byCode;
-  }, [dashboardData, earningsData, walletData]);
+  }, [dashboardData, earningsData, earningsTransactions, walletData]);
 
   // Build complete hierarchy tree across all levels (1..8)
   const { rootChildren, totalTreeRevenue, nodeLookup } = useMemo(() => {
@@ -183,7 +200,15 @@ export function MemberMatrixTree({
           joinedDate:
             enriched?.joinedDate ||
             (n.activatedAt ? new Date(n.activatedAt).toLocaleDateString('en-GB') : '—'),
-          directGeneratedAmount: 0,
+          directGeneratedAmount: Number(
+            (n as any).directGeneratedAmount ??
+              (n as any).contributed ??
+              (n as any).commissionGenerated ??
+              (n as any).generatedAmount ??
+              enriched?.directGeneratedAmount ??
+              enriched?.contributed ??
+              0
+          ),
           ownEarned: Number((n as any).totalEarned ?? (n as any).ownEarned ?? 0),
           branchGeneratedAmount: 0,
           totalDescendants: 0,
@@ -227,7 +252,13 @@ export function MemberMatrixTree({
           level: Number(m.generation || m.level || 1),
           bv: Number(m.personalBV ?? 100),
           joinedDate: m.joinedDate || '—',
-          directGeneratedAmount: 0,
+          directGeneratedAmount: Number(
+            (m as any).directGeneratedAmount ??
+              (m as any).contributed ??
+              (m as any).commissionGenerated ??
+              (m as any).generatedAmount ??
+              0
+          ),
           ownEarned: Number((m as any).totalEarned ?? (m as any).ownEarned ?? 0),
           branchGeneratedAmount: 0,
           totalDescendants: 0,
@@ -267,17 +298,7 @@ export function MemberMatrixTree({
       });
     }
 
-    // Assign directGeneratedAmount per node using real ledger records & level breakdown
-    const levelEarnedMap = new Map<number, number>();
-    const genBreakdown: any[] = Array.isArray(earningsData?.generationBreakdown)
-      ? earningsData.generationBreakdown
-      : [];
-    genBreakdown.forEach((g: any) => {
-      const lvl = Number(g?.level || g?.generation || 0);
-      const earned = Number(g?.totalEarned || 0);
-      if (lvl > 0) levelEarnedMap.set(lvl, earned);
-    });
-
+    // Assign directGeneratedAmount strictly from backend node fields or backend ledger records (never average on frontend)
     const nodesByLevel = new Map<number, BuiltTreeNode[]>();
     nodesByKey.forEach((node) => {
       const list = nodesByLevel.get(node.level) || [];
@@ -287,30 +308,23 @@ export function MemberMatrixTree({
 
     nodesByLevel.forEach((levelNodes, lvl) => {
       const activeNodes = levelNodes.filter((n) => n.isActive);
-      let matchedTotal = 0;
       const unmatchedActive: BuiltTreeNode[] = [];
 
       activeNodes.forEach((node) => {
+        if (node.directGeneratedAmount > 0) {
+          return;
+        }
         const codeUpper = node.memberCode.toUpperCase();
         const ledgerAmt = ledgerByCode.get(codeUpper) ?? 0;
 
         if (ledgerAmt > 0) {
           node.directGeneratedAmount = ledgerAmt;
-          matchedTotal += ledgerAmt;
         } else {
           unmatchedActive.push(node);
         }
       });
 
-      const levelTotalEarned = levelEarnedMap.get(lvl) ?? 0;
-      const remainingAtLevel = Math.max(0, levelTotalEarned - matchedTotal);
-
-      if (unmatchedActive.length > 0 && remainingAtLevel > 0) {
-        const share = Number((remainingAtLevel / unmatchedActive.length).toFixed(2));
-        unmatchedActive.forEach((node) => {
-          node.directGeneratedAmount = share;
-        });
-      } else if (isMockMode && unmatchedActive.length > 0) {
+      if (isMockMode && unmatchedActive.length > 0) {
         const rate = getOfficialLevelRate(lvl);
         unmatchedActive.forEach((node) => {
           node.directGeneratedAmount = rate;

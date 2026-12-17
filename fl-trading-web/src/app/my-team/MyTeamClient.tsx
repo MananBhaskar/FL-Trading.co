@@ -63,6 +63,7 @@ export default function MemberMyTeamPage() {
   const [teamTreeData, setTeamTreeData] = useState<any>(null);
   const [dashboardData, setDashboardData] = useState<any>(null);
   const [earningsData, setEarningsData] = useState<any>(null);
+  const [earningsTransactions, setEarningsTransactions] = useState<any[]>([]);
   const [walletData, setWalletData] = useState<any>(null);
   const [apiLifetimeBv, setApiLifetimeBv] = useState<number | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
@@ -82,6 +83,7 @@ export default function MemberMyTeamPage() {
         teamTreeRes,
         dashRes,
         earningsRes,
+        earningsTxnsRes,
         walletRes,
       ] = await Promise.all([
         teamService.getTeamData({
@@ -99,6 +101,7 @@ export default function MemberMyTeamPage() {
           : Promise.resolve(null),
         memberService.getDashboardData().catch(() => null),
         earningsService.getEarningsSummary().catch(() => null),
+        earningsService.getTransactions({ limit: 200 }).catch(() => null),
         walletService.getWalletData().catch(() => null),
       ]);
       if (res.success && res.data) {
@@ -123,6 +126,9 @@ export default function MemberMyTeamPage() {
       }
       if (earningsRes?.success && earningsRes.data) {
         setEarningsData(earningsRes.data);
+      }
+      if (earningsTxnsRes?.success && Array.isArray(earningsTxnsRes.data?.transactions)) {
+        setEarningsTransactions(earningsTxnsRes.data.transactions);
       }
       if (walletRes?.success && walletRes.data) {
         setWalletData(walletRes.data);
@@ -478,6 +484,7 @@ export default function MemberMyTeamPage() {
             teamTreeData={teamTreeData}
             dashboardData={dashboardData}
             earningsData={earningsData}
+            earningsTransactions={earningsTransactions}
             walletData={walletData}
             activeDirectsCount={activeDirectsCount}
             activeTeamCount={activeTeamCount}
