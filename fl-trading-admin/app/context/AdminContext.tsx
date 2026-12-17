@@ -1684,6 +1684,15 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
     data: Partial<Associate> & { password?: string; sponsorCode?: string }
   ): Promise<Associate | null> => {
     const cleanSponsor = (data.sponsorCode || data.sponsorId || '').split(/\s+/)[0].trim();
+    const rawStatus = typeof data.status === 'string' ? data.status.toUpperCase() : undefined;
+    const isActivated = data.isActivated ?? rawStatus === 'ACTIVE';
+    const resolvedStatus: MemberAccountStatus =
+      rawStatus === 'ACTIVE' || rawStatus === 'INACTIVE' || rawStatus === 'SUSPENDED'
+        ? rawStatus
+        : isActivated
+          ? 'ACTIVE'
+          : 'INACTIVE';
+
     const res = await memberService.createMember({
       fullName: data.name || 'New Associate',
       mobile: data.phone || '',
@@ -1694,8 +1703,8 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
       state: data.state || undefined,
       gender: data.gender || 'Female',
       rank: data.rank || 'Registered Associate',
-      status: data.status || (data.isActivated ? 'ACTIVE' : 'INACTIVE'),
-      isActivated: data.isActivated ?? true,
+      status: resolvedStatus,
+      isActivated,
       pan: data.pan || undefined,
       bankDetails: data.bankDetails
     });
@@ -1720,14 +1729,14 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
         phone: data.phone || '',
         gender: data.gender || 'Female',
         rank: (data.rank || 'Registered Associate') as RankType,
-        status: data.status || (data.isActivated ? 'ACTIVE' : 'INACTIVE'),
+        status: resolvedStatus,
         sponsorId: cleanSponsor || 'SSH-10001',
         sponsorName: data.sponsorName || 'Founder Desk',
         directCount: data.directCount || 0,
         teamSize: data.teamSize || 0,
-        bvPoints: data.bvPoints || (data.isActivated ? 100 : 0),
+        bvPoints: data.bvPoints || (isActivated ? 100 : 0),
         joinedDate: new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }),
-        isActivated: data.isActivated ?? true,
+        isActivated,
         kycStatus: data.kycStatus || (data.pan ? 'Verified' : 'Pending'),
         pan: data.pan || 'PENDING-PAN',
         city: data.city || 'Delhi',

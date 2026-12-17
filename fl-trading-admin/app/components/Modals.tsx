@@ -37,7 +37,7 @@ export const RegisterAssociateModal: React.FC<{ isOpen: boolean; onClose: () => 
   onClose,
   asPage = false
 }) => {
-  const { addAssociate, addOrder, associates, products, t, tr } = useAdmin();
+  const { addAssociate, addOrder, getAssociateById, associates, products, t, tr } = useAdmin();
   const [formData, setFormData] = useState({
     sponsorId: '',
     sponsorName: 'SS Healthcare Company Desk (Direct Onboarding)',
@@ -398,6 +398,26 @@ export const RegisterAssociateModal: React.FC<{ isOpen: boolean; onClose: () => 
       }
 
       if (buyProduct && selectedProduct) {
+        let resolvedUserId =
+          typeof createdUser.dbId === 'number' && Number.isFinite(createdUser.dbId) && createdUser.dbId > 0
+            ? createdUser.dbId
+            : undefined;
+
+        if (!resolvedUserId) {
+          const lookupKey = createdUser.referralCode || createdUser.id;
+          if (lookupKey) {
+            const freshUser = await getAssociateById(lookupKey);
+            if (freshUser && typeof freshUser.dbId === 'number' && Number.isFinite(freshUser.dbId) && freshUser.dbId > 0) {
+              resolvedUserId = freshUser.dbId;
+            }
+          }
+        }
+
+        if (!resolvedUserId) {
+          setFormError('User registered, but numeric user ID was not returned by server. Please create the Starter Kit order from Orders.');
+          return;
+        }
+
         const qty = Math.max(1, orderQty);
         const refLabel =
           offlinePaymentMode === 'UPI'
@@ -409,7 +429,7 @@ export const RegisterAssociateModal: React.FC<{ isOpen: boolean; onClose: () => 
               .join(' • ') || 'Razorpay UPI Counter'
             : 'Offline Counter Pickup';
         const orderCreated = await addOrder({
-          userId: createdUser.dbId,
+          userId: resolvedUserId,
           orderType: 'ACTIVATION',
           amount: offlineOrderAmount,
           bv: offlineOrderBv,
@@ -1330,6 +1350,8 @@ export const AssociateDetailModal: React.FC<{
   const [isEditing, setIsEditing] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [isFetchingProfile, setIsFetchingProfile] = useState(false);
+  const [pendingStatusAction, setPendingStatusAction] = useState<'ACTIVATE' | 'DEACTIVATE' | null>(null);
+  const [isTogglingStatus, setIsTogglingStatus] = useState(false);
   const [showEditPassword, setShowEditPassword] = useState(true);
   const [editError, setEditError] = useState<string | null>(null);
   const [editFieldErrors, setEditFieldErrors] = useState<Record<string, string>>({});
@@ -1352,6 +1374,7 @@ export const AssociateDetailModal: React.FC<{
   useEffect(() => {
     setIsEditing(isAssociateEditMode);
     setShowEditPassword(true);
+    setPendingStatusAction(null);
     setEditFieldErrors({});
     setEditError(null);
     if (!associate) return;
@@ -1755,39 +1778,98 @@ export const AssociateDetailModal: React.FC<{
                       </span>
                     </div>
 
-                    <div className="p-4 sm:p-5 bg-slate-50/70 rounded-2xl border border-slate-200/80 flex items-center justify-between gap-3">
-                      <span className="text-xs font-bold text-slate-700">Account Status:</span>
-                      {(() => {
-                        const isActive = Boolean(associate.isActivated || currentAccountStatus === 'ACTIVE');
-                        return (
-                          <button
-                            type="button"
-                            role="switch"
-                            aria-checked={isActive}
-                            onClick={() => toggleAssociateActivation(associate.id)}
-                            className="inline-flex items-center gap-2.5 cursor-pointer group"
-                          >
-                            <span
-                              className={`text-xs font-extrabold ${
-                                isActive ? 'text-emerald-700' : 'text-rose-600'
-                              }`}
-                            >
-                              {isActive ? 'Active' : 'Inactive'}
-                            </span>
-                            <span
-                              className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors ${
-                                isActive ? 'bg-emerald-600' : 'bg-slate-300'
-                              }`}
+                    <div className="p-4 sm:p-5 bg-slate-50/70 rounded-2xl border border-slate-200/80 space-y-3">
+                      <div className="flex items-center justify-between gap-3">
+                        <div>
+                          <span className="text-xs font-bold text-slate-700 block">Account Status:</span>
+                          <span className="text-[11px] text-slate-500">
+                            Requires a paid Starter Kit (ACTIVATION) order to credit upline commissions.
+                          </span>
+                        </div>
+                        {(() => {
+                          const isActive = Boolean(associate.isActivated || currentAccountStatus === 'ACTIVE');
+                          return (
+                            <button
+                              type="button"
+                              role="switch"
+                              aria-checked={isActive}
+                              disabled={isTogglingStatus}
+                              onClick={() => setPendingStatusAction(isActive ? 'DEACTIVATE' : 'ACTIVATE')}
+                              className="inline-flex items-center gap-2.5 cursor-pointer group shrink-0 disabled:opacity-50"
                             >
                               <span
-                                className={`inline-block h-4 w-4 transform rounded-full bg-white shadow-xs transition-transform ${
-                                  isActive ? 'translate-x-6' : 'translate-x-1'
+                                className={`text-xs font-extrabold ${
+                                  isActive ? 'text-emerald-700' : 'text-rose-600'
                                 }`}
-                              />
-                            </span>
-                          </button>
-                        );
-                      })()}
+                              >
+                                {isActive ? 'Active' : 'Inactive'}
+                              </span>
+                              <span
+                                className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors ${
+                                  isActive ? 'bg-emerald-600' : 'bg-slate-300'
+                                }`}
+                              >
+                                <span
+                                  className={`inline-block h-4 w-4 transform rounded-full bg-white shadow-xs transition-transform ${
+                                    isActive ? 'translate-x-6' : 'translate-x-1'
+                                  }`}
+                                />
+                              </span>
+                            </button>
+                          );
+                        })()}
+                      </div>
+
+                      {pendingStatusAction && (
+                        <div
+                          className={`p-3 rounded-xl border text-xs space-y-2.5 ${
+                            pendingStatusAction === 'ACTIVATE'
+                              ? 'bg-amber-50 border-amber-200 text-amber-900'
+                              : 'bg-rose-50 border-rose-200 text-rose-900'
+                          }`}
+                        >
+                          <p className="font-semibold leading-relaxed">
+                            {pendingStatusAction === 'ACTIVATE'
+                              ? 'Activating an Inactive associate should correspond to a paid ₹1,500 Starter Kit (ACTIVATION) order. Direct status change without an activation order will mark the account Active with ₹0 upline contribution unless handled on the backend.'
+                              : 'Confirm setting this associate to Inactive? Existing paid commissions will remain in the ledger, but future upline/payout eligibility will pause.'}
+                          </p>
+                          <div className="flex items-center justify-end gap-2">
+                            <button
+                              type="button"
+                              disabled={isTogglingStatus}
+                              onClick={() => setPendingStatusAction(null)}
+                              className="px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-slate-700 text-[11px] font-bold hover:bg-slate-50 cursor-pointer disabled:opacity-50"
+                            >
+                              Cancel
+                            </button>
+                            <button
+                              type="button"
+                              disabled={isTogglingStatus}
+                              onClick={async () => {
+                                setIsTogglingStatus(true);
+                                try {
+                                  await toggleAssociateActivation(associate.id);
+                                  setPendingStatusAction(null);
+                                } finally {
+                                  setIsTogglingStatus(false);
+                                }
+                              }}
+                              className={`px-3 py-1.5 rounded-lg text-white text-[11px] font-bold cursor-pointer inline-flex items-center gap-1.5 disabled:opacity-50 ${
+                                pendingStatusAction === 'ACTIVATE'
+                                  ? 'bg-amber-600 hover:bg-amber-700'
+                                  : 'bg-rose-600 hover:bg-rose-700'
+                              }`}
+                            >
+                              {isTogglingStatus && <Loader2 className="w-3 h-3 animate-spin" />}
+                              <span>
+                                {pendingStatusAction === 'ACTIVATE'
+                                  ? 'Confirm Activate'
+                                  : 'Confirm Deactivate'}
+                              </span>
+                            </button>
+                          </div>
+                        </div>
+                      )}
                     </div>
                   </div>
                 </div>
