@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { X, Printer } from 'lucide-react';
 import { useAdmin } from '../context/AdminContext';
 import { Order } from '../types';
@@ -12,6 +13,19 @@ interface InvoiceModalProps {
 
 export const InvoiceModal: React.FC<InvoiceModalProps> = ({ order, onClose }) => {
   const { companyConfig } = useAdmin();
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+    const handleAfterPrint = () => {
+      document.body.classList.remove('printing-invoice');
+    };
+    window.addEventListener('afterprint', handleAfterPrint);
+    return () => {
+      window.removeEventListener('afterprint', handleAfterPrint);
+      document.body.classList.remove('printing-invoice');
+    };
+  }, []);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -27,25 +41,39 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({ order, onClose }) =>
     };
   }, [order, onClose]);
 
-  if (!order) return null;
+  if (!order || !mounted) return null;
 
   const handlePrint = () => {
-    window.print();
+    document.body.classList.add('printing-invoice');
+    requestAnimationFrame(() => {
+      window.print();
+    });
   };
 
-  return (
+  const items = Array.isArray(order.items) ? order.items : [];
+  const totalAmount = Number(order.amount ?? 0) || 0;
+  const shipping = order.shippingAddress || {
+    name: 'Associate',
+    address: '—',
+    city: '—',
+    state: '—',
+    pincode: '',
+    phone: '—',
+  };
+
+  const modalContent = (
     <div
-      className="fixed inset-0 bg-slate-900/70 backdrop-blur-xs flex items-center justify-center z-50 p-3 sm:p-6 overflow-hidden print:p-0 print:bg-white print:static print:inset-auto print:block print:h-auto"
+      className="invoice-print-backdrop fixed inset-0 bg-slate-900/70 backdrop-blur-xs flex items-center justify-center z-50 p-3 sm:p-6 overflow-hidden print:p-0 print:bg-white print:static print:inset-auto print:block print:h-auto"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
     >
       <div
-        className="bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] flex flex-col shadow-2xl border border-slate-200/90 animate-in fade-in-50 zoom-in-95 overflow-hidden print:max-h-none print:shadow-none print:border-none print:w-full print:m-0 print:overflow-visible"
+        className="invoice-print-card bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] flex flex-col shadow-2xl border border-slate-200/90 animate-in fade-in-50 zoom-in-95 overflow-hidden print:max-h-none print:shadow-none print:border-none print:w-full print:m-0 print:overflow-visible"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Modal Action Bar (Sticky at top, hidden in print) */}
-        <div className="shrink-0 print:hidden p-3.5 sm:px-6 border-b border-slate-200 flex items-center justify-between bg-slate-50/95 backdrop-blur-xs rounded-t-3xl z-10">
+        <div className="no-print shrink-0 print:hidden p-3.5 sm:px-6 border-b border-slate-200 flex items-center justify-between bg-slate-50/95 backdrop-blur-xs rounded-t-3xl z-10">
           <div className="flex items-center gap-2">
             <span className="font-bold text-slate-800 text-xs sm:text-sm">Official Invoice Preview</span>
             <span className="text-[11px] bg-emerald-100 text-emerald-800 font-bold px-2 py-0.5 rounded border border-emerald-300">
@@ -142,13 +170,13 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({ order, onClose }) =>
               <span className="text-[10px] font-bold uppercase text-slate-500 tracking-wider">
                 Billed & Shipped To:
               </span>
-              <p className="font-bold text-slate-900 text-sm mt-1">{order.shippingAddress.name}</p>
-              <p className="text-slate-600 mt-0.5">{order.shippingAddress.address}</p>
+              <p className="font-bold text-slate-900 text-sm mt-1">{shipping.name}</p>
+              <p className="text-slate-600 mt-0.5">{shipping.address}</p>
               <p className="text-slate-600">
-                {order.shippingAddress.city}, {order.shippingAddress.state} - {order.shippingAddress.pincode}
+                {shipping.city}, {shipping.state}{shipping.pincode ? ` - ${shipping.pincode}` : ''}
               </p>
               <p className="text-slate-600 mt-1">
-                Contact: <strong>{order.shippingAddress.phone}</strong>
+                Contact: <strong>{shipping.phone}</strong>
               </p>
             </div>
 
@@ -160,7 +188,7 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({ order, onClose }) =>
                 Courier Carrier: <strong>{order.courierName || 'DTDC Express Logistics'}</strong>
               </p>
               <p className="text-slate-700">
-                Place of Supply: <strong>{order.shippingAddress.state} (Interstate/Intrastate)</strong>
+                Place of Supply: <strong>{shipping.state || 'India'} (Interstate/Intrastate)</strong>
               </p>
               <p className="text-slate-700">
                 Reverse Charge Applicable: <strong>No</strong>
@@ -182,8 +210,10 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({ order, onClose }) =>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-200">
-                {order.items.map((item, idx) => {
-                  const itemPrice = item.price * item.quantity;
+                {items.map((item, idx) => {
+                  const qty = Number(item.quantity ?? 1) || 1;
+                  const price = Number(item.price ?? 0) || 0;
+                  const itemPrice = price * qty;
                   return (
                     <tr key={idx} className="hover:bg-slate-50/70 border-b border-slate-200">
                       <td className="py-2.5 px-2 text-center font-mono border-r border-slate-200">{idx + 1}</td>
@@ -194,8 +224,8 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({ order, onClose }) =>
                         </span>
                       </td>
                       <td className="py-2.5 px-2 text-center font-mono border-r border-slate-200">96190010</td>
-                      <td className="py-2.5 px-2 text-center font-bold border-r border-slate-200">{item.quantity}</td>
-                      <td className="py-2.5 px-3 text-right font-mono border-r border-slate-200">₹{item.price.toLocaleString('en-IN')}</td>
+                      <td className="py-2.5 px-2 text-center font-bold border-r border-slate-200">{qty}</td>
+                      <td className="py-2.5 px-3 text-right font-mono border-r border-slate-200">₹{price.toLocaleString('en-IN')}</td>
                       <td className="py-2.5 px-3 text-right font-black text-slate-900">
                         ₹{itemPrice.toLocaleString('en-IN')}
                       </td>
@@ -220,7 +250,7 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({ order, onClose }) =>
             <div className="w-full sm:w-72 space-y-1.5">
               <div className="flex justify-between text-slate-600">
                 <span>Subtotal:</span>
-                <span className="font-mono">₹{order.amount.toLocaleString('en-IN')}</span>
+                <span className="font-mono">₹{totalAmount.toLocaleString('en-IN')}</span>
               </div>
               <div className="flex justify-between text-slate-600">
                 <span>GST (0%):</span>
@@ -232,7 +262,7 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({ order, onClose }) =>
               </div>
               <div className="flex justify-between pt-2 border-t-2 border-slate-900 text-sm font-black text-slate-900">
                 <span>Grand Total:</span>
-                <span className="text-base text-sky-800">₹{order.amount.toLocaleString('en-IN')}</span>
+                <span className="text-base text-sky-800">₹{totalAmount.toLocaleString('en-IN')}</span>
               </div>
             </div>
           </div>
@@ -245,8 +275,17 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({ order, onClose }) =>
         </div>
 
         {/* Modal Bottom Close (Hidden in print) */}
-        <div className="shrink-0 print:hidden bg-slate-50 p-3.5 sm:px-6 border-t border-slate-200 flex justify-end rounded-b-3xl">
+        <div className="no-print shrink-0 print:hidden bg-slate-50 p-3.5 sm:px-6 border-t border-slate-200 flex justify-end gap-2.5 rounded-b-3xl">
           <button
+            type="button"
+            onClick={handlePrint}
+            className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#0c4a6e] hover:bg-[#082f49] text-white font-bold rounded-xl text-xs transition-colors cursor-pointer shadow-xs"
+          >
+            <Printer className="w-3.5 h-3.5" />
+            <span>Print / Save PDF</span>
+          </button>
+          <button
+            type="button"
             onClick={onClose}
             className="px-5 py-2 bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold rounded-xl text-xs transition-colors cursor-pointer"
           >
@@ -256,4 +295,6 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({ order, onClose }) =>
       </div>
     </div>
   );
+
+  return createPortal(modalContent, document.body);
 };
