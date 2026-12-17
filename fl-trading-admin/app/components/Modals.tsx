@@ -51,7 +51,8 @@ export const RegisterAssociateModal: React.FC<{ isOpen: boolean; onClose: () => 
     state: 'Delhi NCR',
     pan: ''
   });
-  const [buyProduct, setBuyProduct] = useState<boolean>(false);
+  const [registrationStep, setRegistrationStep] = useState<1 | 2>(1);
+  const [createdAssociate, setCreatedAssociate] = useState<Associate | null>(null);
   const [offlinePaymentMode, setOfflinePaymentMode] = useState<'CASH' | 'UPI'>('CASH');
   const [selectedProductId, setSelectedProductId] = useState<string>('');
   const [orderQty, setOrderQty] = useState<number>(1);
@@ -98,7 +99,8 @@ export const RegisterAssociateModal: React.FC<{ isOpen: boolean; onClose: () => 
       state: 'Delhi NCR',
       pan: ''
     });
-    setBuyProduct(false);
+    setRegistrationStep(1);
+    setCreatedAssociate(null);
     setOfflinePaymentMode('CASH');
     const defaultKit = activationKits[0] || null;
     setSelectedProductId(defaultKit?.id || '');
@@ -157,9 +159,9 @@ export const RegisterAssociateModal: React.FC<{ isOpen: boolean; onClose: () => 
       description: selectedProduct?.name || 'Offline Order Payment',
       order_id: orderData.orderId,
       prefill: {
-        name: formData.name.trim(),
-        email: formData.email.trim(),
-        contact: formData.phone.replace(/\D/g, '').slice(-10)
+        name: (createdAssociate?.name || formData.name).trim(),
+        email: (createdAssociate?.email || formData.email).trim(),
+        contact: (createdAssociate?.phone || formData.phone).replace(/\D/g, '').slice(-10)
       },
       handler: async (response: { razorpay_order_id: string; razorpay_payment_id: string; razorpay_signature: string }) => {
         const vRes = await fetch('/api/razorpay/verify-payment', {
@@ -195,8 +197,8 @@ export const RegisterAssociateModal: React.FC<{ isOpen: boolean; onClose: () => 
         body: JSON.stringify({
           amount: amountToCharge,
           productName: selectedProduct?.name || 'Offline Order',
-          customerName: formData.name.trim(),
-          customerPhone: formData.phone.trim()
+          customerName: (createdAssociate?.name || formData.name).trim(),
+          customerPhone: (createdAssociate?.phone || formData.phone).trim()
         })
       });
       const json = await res.json().catch(() => null);
@@ -295,17 +297,25 @@ export const RegisterAssociateModal: React.FC<{ isOpen: boolean; onClose: () => 
     }
   }, [formData.sponsorId, associates]);
 
+  const handleCloseModal = () => {
+    if (isSubmitting) return;
+    if (registrationStep === 2) {
+      resetForm();
+    }
+    onClose();
+  };
+
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && !isSubmitting) onClose();
+      if (e.key === 'Escape' && !isSubmitting) handleCloseModal();
     };
     if (isOpen) window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, onClose, isSubmitting]);
+  }, [isOpen, isSubmitting, registrationStep]);
 
   if (!isOpen) return null;
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmitStep1 = async (e: React.FormEvent) => {
     e.preventDefault();
     if (isSubmitting) return;
 
@@ -350,20 +360,6 @@ export const RegisterAssociateModal: React.FC<{ isOpen: boolean; onClose: () => 
       }
     }
 
-    if (buyProduct) {
-      if (!selectedProduct) {
-        errors.offlineOrder = 'Please select an Activation Kit to complete product purchase.';
-      }
-      if (!Number.isFinite(offlineOrderAmount) || offlineOrderAmount <= 0) {
-        errors.offlineOrder = 'Please enter a valid activation kit amount greater than ₹0.';
-      }
-      if (offlinePaymentMode === 'UPI' && !razorpayOrder) {
-        errors.offlineOrder = 'Please click "Pay via Razorpay" and complete the UPI payment first.';
-      } else if (offlinePaymentMode === 'UPI' && !razorpayOrder?.paid) {
-        errors.offlineOrder = 'Razorpay UPI payment is not completed yet. Please complete payment to activate the kit.';
-      }
-    }
-
     if (Object.keys(errors).length > 0) {
       setFieldErrors(errors);
       setFormError(Object.values(errors)[0]);
@@ -397,73 +393,142 @@ export const RegisterAssociateModal: React.FC<{ isOpen: boolean; onClose: () => 
         return;
       }
 
-      if (buyProduct && selectedProduct) {
-        let resolvedUserId =
-          typeof createdUser.dbId === 'number' && Number.isFinite(createdUser.dbId) && createdUser.dbId > 0
-            ? createdUser.dbId
-            : undefined;
+      let resolvedUserId =
+        typeof createdUser.dbId === 'number' && Number.isFinite(createdUser.dbId) && createdUser.dbId > 0
+          ? createdUser.dbId
+          : undefined;
 
-        if (!resolvedUserId) {
-          const lookupKey = createdUser.referralCode || createdUser.id;
-          if (lookupKey) {
-            const freshUser = await getAssociateById(lookupKey);
-            if (freshUser && typeof freshUser.dbId === 'number' && Number.isFinite(freshUser.dbId) && freshUser.dbId > 0) {
-              resolvedUserId = freshUser.dbId;
-            }
+      if (!resolvedUserId) {
+        const lookupKey = createdUser.referralCode || createdUser.id;
+        if (lookupKey) {
+          const freshUser = await getAssociateById(lookupKey);
+          if (freshUser && typeof freshUser.dbId === 'number' && Number.isFinite(freshUser.dbId) && freshUser.dbId > 0) {
+            resolvedUserId = freshUser.dbId;
           }
-        }
-
-        if (!resolvedUserId) {
-          setFormError('User registered, but numeric user ID was not returned by server. Please create the Starter Kit order from Orders.');
-          return;
-        }
-
-        const qty = Math.max(1, orderQty);
-        const refLabel =
-          offlinePaymentMode === 'UPI'
-            ? [
-              razorpayOrder?.orderId ? `RZP Order: ${razorpayOrder.orderId}` : '',
-              razorpayOrder?.paymentId || upiRef.trim() ? `Pay ID: ${razorpayOrder?.paymentId || upiRef.trim()}` : ''
-            ]
-              .filter(Boolean)
-              .join(' • ') || 'Razorpay UPI Counter'
-            : 'Offline Counter Pickup';
-        const orderCreated = await addOrder({
-          userId: resolvedUserId,
-          orderType: 'ACTIVATION',
-          amount: offlineOrderAmount,
-          bv: offlineOrderBv,
-          paymentMethod: offlinePaymentMode === 'CASH' ? 'Cash (Offline)' : 'Razorpay UPI',
-          courierName: refLabel,
-          items: [
-            {
-              id: selectedProduct.id,
-              name: selectedProduct.name,
-              price: Number(selectedProduct.price || 0),
-              quantity: qty,
-              bv: Number(selectedProduct.bv || 0),
-              packCount: selectedProduct.packCount
-            }
-          ],
-          shippingAddress: {
-            name: createdUser.name,
-            phone: createdUser.phone || phoneDigits,
-            address: 'Offline Counter Registration',
-            city: createdUser.city || formData.city.trim() || 'Delhi',
-            state: createdUser.state || formData.state.trim() || 'Delhi NCR',
-            pincode: '110001'
-          }
-        });
-        if (!orderCreated) {
-          setFormError('User registered, but starter kit order creation failed. Please retry from Orders.');
-          return;
         }
       }
+
+      setCreatedAssociate({
+        ...createdUser,
+        ...(resolvedUserId ? { dbId: resolvedUserId } : {}),
+      });
+      setRazorpayOrder(null);
+      setScannerError(null);
+      setFormError(null);
+      setFieldErrors({});
+      setRegistrationStep(2);
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const handleActivateStep2 = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (isSubmitting || !createdAssociate) return;
+
+    const errors: Record<string, string> = {};
+    if (!selectedProduct) {
+      errors.offlineOrder = 'Please select an Activation Kit to complete product purchase.';
+    }
+    if (!Number.isFinite(offlineOrderAmount) || offlineOrderAmount <= 0) {
+      errors.offlineOrder = 'Please enter a valid activation kit amount greater than ₹0.';
+    }
+    if (offlinePaymentMode === 'UPI' && !razorpayOrder) {
+      errors.offlineOrder = 'Please click "Pay via Razorpay" and complete the UPI payment first.';
+    } else if (offlinePaymentMode === 'UPI' && !razorpayOrder?.paid) {
+      errors.offlineOrder = 'Razorpay UPI payment is not completed yet. Please complete payment to activate the kit.';
+    }
+
+    if (Object.keys(errors).length > 0) {
+      setFieldErrors(errors);
+      setFormError(Object.values(errors)[0]);
+      return;
+    }
+
+    let resolvedUserId =
+      typeof createdAssociate.dbId === 'number' && Number.isFinite(createdAssociate.dbId) && createdAssociate.dbId > 0
+        ? createdAssociate.dbId
+        : undefined;
+
+    if (!resolvedUserId) {
+      const lookupKey = createdAssociate.referralCode || createdAssociate.id;
+      if (lookupKey) {
+        const freshUser = await getAssociateById(lookupKey);
+        if (freshUser && typeof freshUser.dbId === 'number' && Number.isFinite(freshUser.dbId) && freshUser.dbId > 0) {
+          resolvedUserId = freshUser.dbId;
+        }
+      }
+    }
+
+    if (!resolvedUserId) {
+      setFormError('User registered, but numeric user ID was not returned by server. Please create the Starter Kit order from Orders.');
+      return;
+    }
+
+    setFieldErrors({});
+    setFormError(null);
+    setIsSubmitting(true);
+    try {
+      const qty = Math.max(1, orderQty);
+      const refLabel =
+        offlinePaymentMode === 'UPI'
+          ? [
+            razorpayOrder?.orderId ? `RZP Order: ${razorpayOrder.orderId}` : '',
+            razorpayOrder?.paymentId || upiRef.trim() ? `Pay ID: ${razorpayOrder?.paymentId || upiRef.trim()}` : ''
+          ]
+            .filter(Boolean)
+            .join(' • ') || 'Razorpay UPI Counter'
+          : 'Offline Counter Pickup';
+
+      const cleanPhoneRaw = (createdAssociate.phone || formData.phone).replace(/\D/g, '');
+      const phoneDigits =
+        cleanPhoneRaw.length > 10 && cleanPhoneRaw.startsWith('91')
+          ? cleanPhoneRaw.slice(-10)
+          : cleanPhoneRaw;
+
+      const orderCreated = await addOrder({
+        userId: resolvedUserId,
+        orderType: 'ACTIVATION',
+        amount: offlineOrderAmount,
+        bv: offlineOrderBv,
+        paymentMethod: offlinePaymentMode === 'CASH' ? 'Cash (Offline)' : 'Razorpay UPI',
+        courierName: refLabel,
+        items: [
+          {
+            id: selectedProduct!.id,
+            name: selectedProduct!.name,
+            price: Number(selectedProduct!.price || 0),
+            quantity: qty,
+            bv: Number(selectedProduct!.bv || 0),
+            packCount: selectedProduct!.packCount
+          }
+        ],
+        shippingAddress: {
+          name: createdAssociate.name,
+          phone: createdAssociate.phone || phoneDigits,
+          address: 'Offline Counter Registration',
+          city: createdAssociate.city || formData.city.trim() || 'Delhi',
+          state: createdAssociate.state || formData.state.trim() || 'Delhi NCR',
+          pincode: '110001'
+        }
+      });
+
+      if (!orderCreated) {
+        setFormError('User is registered as Inactive, but starter kit order creation failed. You can retry payment or keep the account Inactive.');
+        return;
+      }
+
       resetForm();
       onClose();
     } finally {
       setIsSubmitting(false);
     }
+  };
+
+  const handleSkipActivation = () => {
+    if (isSubmitting) return;
+    resetForm();
+    onClose();
   };
 
   const innerCard = (
@@ -492,7 +557,7 @@ export const RegisterAssociateModal: React.FC<{ isOpen: boolean; onClose: () => 
           <div className="shrink-0 relative px-5 sm:px-8 pt-5 pb-4 text-center">
             <button
               type="button"
-              onClick={() => !isSubmitting && onClose()}
+              onClick={handleCloseModal}
               className="absolute right-4 top-4 p-2 text-sky-200/80 hover:text-white hover:bg-white/10 rounded-xl cursor-pointer transition-colors"
               aria-label="Close modal"
             >
@@ -510,15 +575,44 @@ export const RegisterAssociateModal: React.FC<{ isOpen: boolean; onClose: () => 
 
         {/* Form Body */}
         <form
-          onSubmit={handleSubmit}
+          onSubmit={registrationStep === 1 ? handleSubmitStep1 : handleActivateStep2}
           noValidate
           autoComplete="off"
           className={
             asPage
-              ? 'bg-white p-6 sm:p-8 space-y-7 flex-1'
-              : 'mx-3 sm:mx-6 mb-5 bg-white rounded-2xl sm:rounded-3xl border-t-4 border-[#0c4a6e] shadow-xl p-6 sm:p-8 space-y-7 flex-1 overflow-y-auto'
+              ? 'bg-white p-6 sm:p-8 space-y-6 flex-1'
+              : 'mx-3 sm:mx-6 mb-5 bg-white rounded-2xl sm:rounded-3xl border-t-4 border-[#0c4a6e] shadow-xl p-6 sm:p-8 space-y-6 flex-1 overflow-y-auto'
           }
         >
+          {/* 2-Step Progress Header */}
+          <div className="flex flex-wrap items-center gap-3 pb-4 border-b border-slate-200">
+            <div
+              className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-bold border ${
+                registrationStep === 1
+                  ? 'bg-[#0c4a6e] text-white border-[#0c4a6e]'
+                  : 'bg-emerald-50 text-emerald-700 border-emerald-200'
+              }`}
+            >
+              <span className="w-5 h-5 rounded-full bg-white/20 flex items-center justify-center text-[11px] font-black">
+                {registrationStep === 2 ? <Check className="w-3.5 h-3.5" /> : '1'}
+              </span>
+              <span>{tr('Step 1: Register & Generate ID')}</span>
+            </div>
+            <ArrowRight className="w-4 h-4 text-slate-400 shrink-0" />
+            <div
+              className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-bold border ${
+                registrationStep === 2
+                  ? 'bg-[#0c4a6e] text-white border-[#0c4a6e]'
+                  : 'bg-slate-50 text-slate-500 border-slate-200'
+              }`}
+            >
+              <span className="w-5 h-5 rounded-full bg-white/20 flex items-center justify-center text-[11px] font-black">
+                2
+              </span>
+              <span>{tr('Step 2: Activation Kit (Optional)')}</span>
+            </div>
+          </div>
+
           {formError && (
             <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold flex items-center gap-2">
               <AlertTriangle className="w-4 h-4 shrink-0" />
@@ -526,7 +620,9 @@ export const RegisterAssociateModal: React.FC<{ isOpen: boolean; onClose: () => 
             </div>
           )}
 
-          {/* Two-Column Layout: Left (1 + 3), Right (2 + 4) so no vertical gap under Sponsor Details */}
+          {registrationStep === 1 ? (
+          <>
+          {/* Two-Column Layout: Left (1 + 3 + 4), Right (2) */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-x-8 gap-y-5 items-start">
             {/* LEFT COLUMN: 1. Sponsor Details + 3. Account Security */}
             <div className="space-y-5">
@@ -811,174 +907,13 @@ export const RegisterAssociateModal: React.FC<{ isOpen: boolean; onClose: () => 
                 </div>
               </div>
             </div>
-
-          {/* 5. PAYMENTS (OPTIONAL BUY PRODUCT) */}
-          <div className="p-4 sm:p-5 bg-slate-50/70 rounded-2xl border border-slate-200/80 space-y-3.5">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-extrabold text-slate-900 uppercase tracking-wider flex items-center gap-2">
-                    <span className="w-5 h-5 rounded-full bg-[#0c4a6e] text-white text-[11px] font-black flex items-center justify-center shrink-0">
-                      5
-                    </span>
-                    <span>{tr('Payments')}</span>
-                  </span>
-                  <span className="text-[10px] font-semibold text-slate-500">{tr('Optional Starter Kit')}</span>
-                </div>
-
-                <label
-                  className={`w-full py-2.5 px-4 rounded-xl text-xs font-bold border transition-all cursor-pointer flex items-center justify-between gap-2 select-none ${
-                    buyProduct
-                      ? 'bg-sky-50/80 text-[#0c4a6e] border-[#0c4a6e] shadow-xs'
-                      : 'bg-white text-slate-700 border-slate-300 hover:bg-sky-50/40 hover:border-sky-300'
-                  }`}
-                >
-                  <span className="flex items-center gap-2.5">
-                    <input
-                      type="checkbox"
-                      checked={buyProduct}
-                      onChange={(e) => {
-                        setBuyProduct(e.target.checked);
-                        setScannerError(null);
-                        setFieldErrors(prev => ({ ...prev, offlineOrder: '' }));
-                      }}
-                      className="w-4 h-4 rounded border-slate-300 accent-[#0c4a6e] cursor-pointer"
-                    />
-                    <ShoppingBag className="w-4 h-4 text-[#0c4a6e]" />
-                    <span>{tr('Buy Product')}</span>
-                  </span>
-                  <span className={`text-[10px] font-extrabold px-2 py-0.5 rounded-full ${
-                    buyProduct ? 'bg-[#0c4a6e] text-white' : 'bg-slate-100 text-slate-500'
-                  }`}>
-                    {buyProduct ? tr('Selected') : tr('Optional')}
-                  </span>
-                </label>
-
-                {!buyProduct ? (
-                  <p className="text-[11px] text-slate-500 font-medium">
-                    {tr('User account will remain Inactive until the Starter Kit is purchased. Check "Buy Product" above to buy and activate now.')}
-                  </p>
-                ) : (
-                  <>
-                {/* Single Activation Kit Summary */}
-                <div className="p-3 bg-white rounded-xl border border-sky-200/80 flex items-center justify-between gap-3">
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-2">
-                      <p className="text-xs font-bold text-slate-900 truncate">
-                        {selectedProduct ? selectedProduct.name : tr('No activation kit available')}
-                      </p>
-                      <span className="px-2 py-0.5 rounded-full text-[9px] font-extrabold bg-sky-50 text-[#0c4a6e] border border-sky-200 shrink-0">
-                        ACTIVATION KIT
-                      </span>
-                    </div>
-                  </div>
-                  {selectedProduct && (
-                    <strong className="text-sm font-black text-slate-900 font-mono shrink-0">
-                      ₹{offlineOrderAmount.toLocaleString('en-IN')}
-                    </strong>
-                  )}
-                </div>
-
-                <div className="grid grid-cols-2 gap-2.5">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setOfflinePaymentMode('CASH');
-                      setFieldErrors(prev => ({ ...prev, offlineOrder: '' }));
-                    }}
-                    className={`py-2.5 px-3 rounded-xl text-xs font-bold border transition-all cursor-pointer flex items-center justify-center gap-1.5 ${offlinePaymentMode === 'CASH'
-                        ? 'bg-emerald-700 text-white border-emerald-700 shadow-xs'
-                        : 'bg-white text-slate-700 border-slate-300 hover:bg-emerald-50'
-                      }`}
-                  >
-                    <Banknote className="w-3.5 h-3.5" />
-                    <span>{tr('Cash')}</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setOfflinePaymentMode('UPI');
-                      setQrImgFailed(false);
-                      setRazorpayOrder(null);
-                      setScannerError(null);
-                      setFieldErrors(prev => ({ ...prev, offlineOrder: '' }));
-                    }}
-                    className={`py-2.5 px-3 rounded-xl text-xs font-bold border transition-all cursor-pointer flex items-center justify-center gap-1.5 ${offlinePaymentMode === 'UPI'
-                        ? 'bg-[#0c4a6e] text-white border-[#0c4a6e] shadow-xs'
-                        : 'bg-white text-slate-700 border-slate-300 hover:bg-sky-50'
-                      }`}
-                  >
-                    <QrCode className="w-3.5 h-3.5" />
-                    <span>{tr('Razorpay UPI')}</span>
-                  </button>
-                </div>
-
-                {offlinePaymentMode === 'UPI' && (
-                  <button
-                    type="button"
-                    onClick={handleGenerateRazorpayScanner}
-                    disabled={isGeneratingScanner || !selectedProduct}
-                    className="w-full py-2.5 px-4 rounded-xl text-xs font-bold bg-[#0c4a6e] hover:bg-[#0c4a6e] text-white shadow-xs transition-all cursor-pointer flex items-center justify-center gap-1.5 disabled:opacity-60"
-                  >
-                    {isGeneratingScanner ? (
-                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                    ) : (
-                      <QrCode className="w-3.5 h-3.5" />
-                    )}
-                    <span>{isGeneratingScanner ? tr('Opening Razorpay...') : tr('Pay via Razorpay')}</span>
-                  </button>
-                )}
-
-                {scannerError && (
-                  <div className="p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-[11px] font-semibold flex items-center gap-1.5">
-                    <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
-                    <span>{scannerError}</span>
-                  </div>
-                )}
-
-                {offlinePaymentMode === 'UPI' && razorpayOrder && (
-                  <div className="p-3 bg-white rounded-xl border border-sky-200 flex flex-wrap items-center justify-between gap-2 text-xs">
-                    <div className="space-y-0.5">
-                      <div className="font-bold text-slate-800 flex items-center gap-2">
-                        <span>{tr('Razorpay Order:')} <span className="font-mono">{razorpayOrder.orderId}</span></span>
-                        <span
-                          className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${razorpayOrder.paid
-                              ? 'bg-emerald-100 text-emerald-700'
-                              : 'bg-amber-100 text-amber-800'
-                            }`}
-                        >
-                          {razorpayOrder.paid ? tr('Paid & Verified') : tr('Awaiting Payment')}
-                        </span>
-                      </div>
-                      {razorpayOrder.paymentId && (
-                        <div className="text-[11px] font-mono text-emerald-700">
-                          {tr('Payment ID:')} {razorpayOrder.paymentId}
-                        </div>
-                      )}
-                    </div>
-                    {!razorpayOrder.paid && (
-                      <button
-                        type="button"
-                        onClick={handleOpenRazorpayCheckout}
-                        className="px-3 py-1.5 rounded-lg bg-[#0c4a6e] hover:bg-[#0c4a6e] text-white text-[11px] font-bold cursor-pointer"
-                      >
-                        {tr('Re-open Razorpay')}
-                      </button>
-                    )}
-                  </div>
-                )}
-
-                {fieldErrors.offlineOrder && (
-                  <p className="text-[11px] font-semibold text-rose-600">{fieldErrors.offlineOrder}</p>
-                )}
-                  </>
-                )}
-          </div>
             </div>
           </div>
 
           <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-200">
             <button
               type="button"
-              onClick={onClose}
+              onClick={handleCloseModal}
               disabled={isSubmitting}
               className="px-5 py-2.5 text-xs font-bold text-slate-600 hover:bg-slate-100 rounded-xl border border-slate-300 cursor-pointer shadow-xs transition-colors disabled:opacity-50"
             >
@@ -987,11 +922,187 @@ export const RegisterAssociateModal: React.FC<{ isOpen: boolean; onClose: () => 
             <button
               type="submit"
               disabled={isSubmitting}
-              className="px-6 py-2.5 text-xs font-bold bg-gradient-to-r from-[#0c4a6e] to-[#0c4a6e] hover:from-[#0c4a6e] hover:to-[#0c4a6e] text-white rounded-xl shadow-md transition-all cursor-pointer disabled:opacity-60"
+              className="px-6 py-2.5 text-xs font-bold bg-gradient-to-r from-[#0c4a6e] to-[#0c4a6e] hover:from-[#0c4a6e] hover:to-[#0c4a6e] text-white rounded-xl shadow-md transition-all cursor-pointer disabled:opacity-60 inline-flex items-center gap-1.5"
             >
-              {isSubmitting ? tr('Registering...') : tr('Complete Registration')}
+              {isSubmitting && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+              <span>{isSubmitting ? tr('Registering...') : tr('Register & Generate ID')}</span>
+              {!isSubmitting && <ArrowRight className="w-3.5 h-3.5" />}
             </button>
           </div>
+          </>
+          ) : (
+          <>
+            {/* Step 2: Created User Summary + Optional Activation Kit */}
+            <div className="p-4 sm:p-5 rounded-2xl bg-emerald-50/70 border border-emerald-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="flex items-start gap-3">
+                <div className="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0">
+                  <CheckCircle2 className="w-5 h-5" />
+                </div>
+                <div className="space-y-0.5">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h4 className="text-sm font-black text-slate-900">
+                      {createdAssociate?.name || formData.name}
+                    </h4>
+                    <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-100 text-amber-800 border border-amber-200">
+                      INACTIVE
+                    </span>
+                  </div>
+                  <p className="text-xs text-slate-600">
+                    Member ID:{' '}
+                    <strong className="font-mono text-[#0c4a6e]">
+                      {createdAssociate?.referralCode || createdAssociate?.id}
+                    </strong>{' '}
+                    • Phone: <span className="font-mono">{createdAssociate?.phone || formData.phone}</span>
+                  </p>
+                </div>
+              </div>
+              <span className="text-[11px] font-semibold text-emerald-800 bg-white px-3 py-1.5 rounded-xl border border-emerald-200 self-start sm:self-auto">
+                User ID created! Choose whether to activate now or keep Inactive.
+              </span>
+            </div>
+
+            <div className="p-4 sm:p-5 bg-slate-50/70 rounded-2xl border border-slate-200/80 space-y-4">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-extrabold text-slate-900 uppercase tracking-wider flex items-center gap-2">
+                  <ShoppingBag className="w-4 h-4 text-[#0c4a6e]" />
+                  <span>{tr('Buy Activation Kit & Activate Account')}</span>
+                </span>
+                <span className="text-[10px] font-semibold text-slate-500">{tr('Optional')}</span>
+              </div>
+
+              {/* Single Activation Kit Summary */}
+              <div className="p-3 bg-white rounded-xl border border-sky-200/80 flex items-center justify-between gap-3">
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2">
+                    <p className="text-xs font-bold text-slate-900 truncate">
+                      {selectedProduct ? selectedProduct.name : tr('No activation kit available')}
+                    </p>
+                    <span className="px-2 py-0.5 rounded-full text-[9px] font-extrabold bg-sky-50 text-[#0c4a6e] border border-sky-200 shrink-0">
+                      ACTIVATION KIT
+                    </span>
+                  </div>
+                </div>
+                {selectedProduct && (
+                  <strong className="text-sm font-black text-slate-900 font-mono shrink-0">
+                    ₹{offlineOrderAmount.toLocaleString('en-IN')}
+                  </strong>
+                )}
+              </div>
+
+              <div className="grid grid-cols-2 gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setOfflinePaymentMode('CASH');
+                    setFieldErrors(prev => ({ ...prev, offlineOrder: '' }));
+                  }}
+                  className={`py-2.5 px-3 rounded-xl text-xs font-bold border transition-all cursor-pointer flex items-center justify-center gap-1.5 ${offlinePaymentMode === 'CASH'
+                      ? 'bg-emerald-700 text-white border-emerald-700 shadow-xs'
+                      : 'bg-white text-slate-700 border-slate-300 hover:bg-emerald-50'
+                    }`}
+                >
+                  <Banknote className="w-3.5 h-3.5" />
+                  <span>{tr('Cash')}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setOfflinePaymentMode('UPI');
+                    setQrImgFailed(false);
+                    setRazorpayOrder(null);
+                    setScannerError(null);
+                    setFieldErrors(prev => ({ ...prev, offlineOrder: '' }));
+                  }}
+                  className={`py-2.5 px-3 rounded-xl text-xs font-bold border transition-all cursor-pointer flex items-center justify-center gap-1.5 ${offlinePaymentMode === 'UPI'
+                      ? 'bg-[#0c4a6e] text-white border-[#0c4a6e] shadow-xs'
+                      : 'bg-white text-slate-700 border-slate-300 hover:bg-sky-50'
+                    }`}
+                >
+                  <QrCode className="w-3.5 h-3.5" />
+                  <span>{tr('Razorpay UPI')}</span>
+                </button>
+              </div>
+
+              {offlinePaymentMode === 'UPI' && (
+                <button
+                  type="button"
+                  onClick={handleGenerateRazorpayScanner}
+                  disabled={isGeneratingScanner || !selectedProduct}
+                  className="w-full py-2.5 px-4 rounded-xl text-xs font-bold bg-[#0c4a6e] hover:bg-[#0c4a6e] text-white shadow-xs transition-all cursor-pointer flex items-center justify-center gap-1.5 disabled:opacity-60"
+                >
+                  {isGeneratingScanner ? (
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  ) : (
+                    <QrCode className="w-3.5 h-3.5" />
+                  )}
+                  <span>{isGeneratingScanner ? tr('Opening Razorpay...') : tr('Pay via Razorpay')}</span>
+                </button>
+              )}
+
+              {scannerError && (
+                <div className="p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-[11px] font-semibold flex items-center gap-1.5">
+                  <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
+                  <span>{scannerError}</span>
+                </div>
+              )}
+
+              {offlinePaymentMode === 'UPI' && razorpayOrder && (
+                <div className="p-3 bg-white rounded-xl border border-sky-200 flex flex-wrap items-center justify-between gap-2 text-xs">
+                  <div className="space-y-0.5">
+                    <div className="font-bold text-slate-800 flex items-center gap-2">
+                      <span>{tr('Razorpay Order:')} <span className="font-mono">{razorpayOrder.orderId}</span></span>
+                      <span
+                        className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${razorpayOrder.paid
+                            ? 'bg-emerald-100 text-emerald-700'
+                            : 'bg-amber-100 text-amber-800'
+                          }`}
+                      >
+                        {razorpayOrder.paid ? tr('Paid & Verified') : tr('Awaiting Payment')}
+                      </span>
+                    </div>
+                    {razorpayOrder.paymentId && (
+                      <div className="text-[11px] font-mono text-emerald-700">
+                        {tr('Payment ID:')} {razorpayOrder.paymentId}
+                      </div>
+                    )}
+                  </div>
+                  {!razorpayOrder.paid && (
+                    <button
+                      type="button"
+                      onClick={handleOpenRazorpayCheckout}
+                      className="px-3 py-1.5 rounded-lg bg-[#0c4a6e] hover:bg-[#0c4a6e] text-white text-[11px] font-bold cursor-pointer"
+                    >
+                      {tr('Re-open Razorpay')}
+                    </button>
+                  )}
+                </div>
+              )}
+
+              {fieldErrors.offlineOrder && (
+                <p className="text-[11px] font-semibold text-rose-600">{fieldErrors.offlineOrder}</p>
+              )}
+            </div>
+
+            <div className="flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-3 pt-4 border-t border-slate-200">
+              <button
+                type="button"
+                onClick={handleSkipActivation}
+                disabled={isSubmitting}
+                className="px-5 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-100 rounded-xl border border-slate-300 cursor-pointer shadow-xs transition-colors disabled:opacity-50"
+              >
+                <span>Skip &amp; Keep Inactive</span>
+              </button>
+              <button
+                type="submit"
+                disabled={isSubmitting || !selectedProduct}
+                className="px-6 py-2.5 text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl shadow-md transition-all cursor-pointer disabled:opacity-60 inline-flex items-center justify-center gap-1.5"
+              >
+                {isSubmitting && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+                <span>{isSubmitting ? 'Activating...' : 'Buy Kit & Activate Account'}</span>
+              </button>
+            </div>
+          </>
+          )}
         </form>
       </div>
   );
@@ -1004,7 +1115,7 @@ export const RegisterAssociateModal: React.FC<{ isOpen: boolean; onClose: () => 
     <div
       className="fixed inset-0 bg-[#082f49]/80 backdrop-blur-sm flex items-center justify-center z-50 p-3 sm:p-5 overflow-hidden"
       onClick={(e) => {
-        if (e.target === e.currentTarget && !isSubmitting) onClose();
+        if (e.target === e.currentTarget && !isSubmitting) handleCloseModal();
       }}
     >
       {innerCard}

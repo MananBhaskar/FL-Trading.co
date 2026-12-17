@@ -5,8 +5,17 @@ import Razorpay from 'razorpay';
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json().catch(() => ({}));
-    const keyId = process.env.RAZORPAY_KEY_ID || '';
-    const keySecret = process.env.RAZORPAY_KEY_SECRET || '';
+    const keyId =
+      process.env.RAZORPAY_KEY_ID ||
+      process.env.RAZORPAY_KEY ||
+      process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID ||
+      process.env.NEXT_PUBLIC_RAZORPAY_KEY ||
+      '';
+    const keySecret =
+      process.env.RAZORPAY_KEY_SECRET ||
+      process.env.RAZORPAY_SECRET_KEY ||
+      process.env.RAZORPAY_API_SECRET ||
+      '';
 
     if (!keyId || !keySecret) {
       return NextResponse.json(
