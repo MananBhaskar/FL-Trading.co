@@ -548,34 +548,64 @@ export const GenealogyView: React.FC = () => {
                             />
                           </div>
 
-                          {/* Compact Member Node Card */}
+                          {/* Enhanced Member Node Card */}
                           <div
-                            className={`w-full min-h-[112px] flex flex-col justify-between rounded-2xl p-3.5 transition-all space-y-2 ${isExpanded
-                              ? 'bg-sky-50/80 border-2 border-[#0c4a6e] ring-4 ring-[#0c4a6e]/30 shadow-lg'
+                            className={`w-full rounded-2xl overflow-hidden flex flex-col justify-between transition-all ${isExpanded
+                              ? 'bg-sky-50/70 border-2 border-[#0c4a6e] ring-4 ring-[#0c4a6e]/20 shadow-lg'
                               : node.isActive
-                                ? 'bg-white border border-emerald-200 hover:border-[#0c4a6e] shadow-xs hover:shadow-md'
-                                : 'bg-white border border-slate-200 hover:border-slate-300 shadow-xs hover:shadow-md'
+                                ? 'bg-white border border-emerald-200/90 hover:border-[#0c4a6e]/60 shadow-xs hover:shadow-md'
+                                : 'bg-slate-50/60 border border-slate-200 hover:border-slate-300 shadow-xs hover:shadow-md'
                               }`}
                           >
-                            <div className="flex items-center justify-between gap-2 min-w-0">
-                              <div className="flex items-center gap-2 min-w-0">
+                            {/* Top Status Accent Strip */}
+                            <div
+                              className={`h-1 w-full ${isExpanded
+                                ? 'bg-gradient-to-r from-[#0c4a6e] to-[#38bdf8]'
+                                : node.isActive
+                                  ? 'bg-gradient-to-r from-emerald-500 to-teal-400'
+                                  : 'bg-slate-300'
+                                }`}
+                            />
+
+                            <div className="p-3.5 space-y-3 flex-1 flex flex-col justify-between">
+                              {/* Top Meta: Level + Status */}
+                              <div className="flex items-center justify-between gap-2">
+                                <span className="px-2 py-0.5 rounded-md bg-sky-50 text-[#0c4a6e] border border-sky-200/80 text-[10px] font-black font-mono">
+                                  Level {node.level}
+                                </span>
+                                <span
+                                  className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${node.isActive
+                                    ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                                    : 'bg-slate-100 text-slate-600 border border-slate-200'
+                                    }`}
+                                >
+                                  <span
+                                    className={`w-1.5 h-1.5 rounded-full ${node.isActive ? 'bg-emerald-500' : 'bg-slate-400'
+                                      }`}
+                                  />
+                                  {node.status}
+                                </span>
+                              </div>
+
+                              {/* Full Name & Member Code (No Cramped Truncation) */}
+                              <div className="flex items-start gap-2.5 min-w-0">
                                 <div
-                                  className={`w-7 h-7 rounded-lg flex items-center justify-center text-[11px] font-black shrink-0 border ${node.isActive
-                                    ? 'bg-sky-50 text-[#0c4a6e] border-sky-200'
-                                    : 'bg-slate-100 text-slate-600 border-slate-200'
+                                  className={`w-9 h-9 rounded-xl flex items-center justify-center text-xs font-black shrink-0 border ${node.isActive
+                                    ? 'bg-gradient-to-br from-sky-50 to-emerald-50 text-[#0c4a6e] border-sky-200'
+                                    : 'bg-slate-100 text-slate-500 border-slate-200'
                                     }`}
                                 >
                                   {node.name.charAt(0).toUpperCase()}
                                 </div>
-                                <div className="min-w-0">
+                                <div className="min-w-0 flex-1">
                                   <p
-                                    className="text-xs font-black text-slate-900 truncate leading-tight"
+                                    className="text-[13px] font-extrabold text-slate-900 leading-snug line-clamp-2 break-words min-h-[2.25rem]"
                                     title={node.name}
                                   >
                                     {node.name}
                                   </p>
                                   <p
-                                    className="text-[10px] font-mono text-slate-500 truncate"
+                                    className="text-[11px] font-mono font-semibold text-slate-500 truncate mt-0.5"
                                     title={node.memberCode}
                                   >
                                     {node.memberCode}
@@ -583,35 +613,37 @@ export const GenealogyView: React.FC = () => {
                                 </div>
                               </div>
 
-                              <span
-                                className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[9px] font-bold shrink-0 ${node.isActive
-                                  ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                                  : 'bg-slate-100 text-slate-600 border border-slate-200'
-                                  }`}
-                              >
-                                <span
-                                  className={`w-1.5 h-1.5 rounded-full ${node.isActive ? 'bg-emerald-500' : 'bg-slate-400'
-                                    }`}
-                                />
-                                {node.status}
-                              </span>
-                            </div>
-
-                            <div className="pt-1.5 border-t border-slate-100 space-y-0.5">
-                              <div className="flex items-center justify-between gap-2 text-[11px]">
-                                <span className="text-slate-500 font-medium">Generated</span>
-                                <span className="font-mono font-black text-emerald-700">
-                                  ₹{formatCurrency(node.directGeneratedAmount)}
-                                </span>
-                              </div>
-                              {node.branchGeneratedAmount > node.directGeneratedAmount && (
-                                <div className="flex items-center justify-between gap-2 text-[10px]">
-                                  <span className="text-slate-400 font-medium">Branch Total</span>
-                                  <span className="font-mono font-bold text-sky-700">
-                                    ₹{formatCurrency(node.branchGeneratedAmount - node.directGeneratedAmount)}
+                              {/* Consistent Boxed Metrics */}
+                              <div className="rounded-xl bg-slate-50/90 border border-slate-200/70 p-2.5 space-y-1.5">
+                                <div className="flex items-center justify-between gap-2 text-[11px]">
+                                  <span className="text-slate-500 font-semibold">Generated</span>
+                                  <span
+                                    className={`font-mono font-black ${node.directGeneratedAmount > 0 ? 'text-emerald-700' : 'text-slate-400'
+                                      }`}
+                                  >
+                                    ₹{formatCurrency(node.directGeneratedAmount)}
                                   </span>
                                 </div>
-                              )}
+                                <div className="flex items-center justify-between gap-2 text-[11px]">
+                                  <span className="text-slate-500 font-semibold">Branch Total</span>
+                                  <span
+                                    className={`font-mono font-bold ${node.branchGeneratedAmount > node.directGeneratedAmount
+                                      ? 'text-sky-700'
+                                      : 'text-slate-400'
+                                      }`}
+                                  >
+                                    {node.branchGeneratedAmount > node.directGeneratedAmount
+                                      ? `₹${formatCurrency(node.branchGeneratedAmount - node.directGeneratedAmount)}`
+                                      : '—'}
+                                  </span>
+                                </div>
+                                <div className="flex items-center justify-between gap-2 text-[10px] pt-1 border-t border-slate-200/60">
+                                  <span className="text-slate-400 font-semibold">Downline Team</span>
+                                  <span className="font-mono font-bold text-slate-600">
+                                    {node.totalDescendants} {node.totalDescendants === 1 ? 'member' : 'members'}
+                                  </span>
+                                </div>
+                              </div>
                             </div>
                           </div>
 

@@ -155,7 +155,7 @@ export const RegisterAssociateModal: React.FC<{ isOpen: boolean; onClose: () => 
       key: orderData.keyId,
       amount: Math.round(orderData.amount * 100),
       currency: 'INR',
-      name: 'SS Healthcare',
+      name: 'FL Trading.co',
       description: selectedProduct?.name || 'Offline Order Payment',
       order_id: orderData.orderId,
       prefill: {
@@ -173,6 +173,11 @@ export const RegisterAssociateModal: React.FC<{ isOpen: boolean; onClose: () => 
         if (vRes.ok && vJson?.paid) {
           setRazorpayOrder(prev => prev ? { ...prev, paid: true, paymentId: response.razorpay_payment_id } : prev);
           setUpiRef(response.razorpay_payment_id);
+          await completeActivationOrder({
+            mode: 'UPI',
+            orderId: response.razorpay_order_id,
+            paymentId: response.razorpay_payment_id,
+          });
         } else {
           setScannerError(vJson?.error || 'Payment verification failed');
         }
@@ -422,26 +427,21 @@ export const RegisterAssociateModal: React.FC<{ isOpen: boolean; onClose: () => 
     }
   };
 
-  const handleActivateStep2 = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const completeActivationOrder = async (rzpOverride?: {
+    mode?: 'CASH' | 'UPI';
+    orderId?: string;
+    paymentId?: string | null;
+  }) => {
     if (isSubmitting || !createdAssociate) return;
 
-    const errors: Record<string, string> = {};
     if (!selectedProduct) {
-      errors.offlineOrder = 'Please select an Activation Kit to complete product purchase.';
+      setFieldErrors({ offlineOrder: 'Please select an Activation Kit to complete product purchase.' });
+      setFormError('Please select an Activation Kit to complete product purchase.');
+      return;
     }
     if (!Number.isFinite(offlineOrderAmount) || offlineOrderAmount <= 0) {
-      errors.offlineOrder = 'Please enter a valid activation kit amount greater than ₹0.';
-    }
-    if (offlinePaymentMode === 'UPI' && !razorpayOrder) {
-      errors.offlineOrder = 'Please click "Pay via Razorpay" and complete the UPI payment first.';
-    } else if (offlinePaymentMode === 'UPI' && !razorpayOrder?.paid) {
-      errors.offlineOrder = 'Razorpay UPI payment is not completed yet. Please complete payment to activate the kit.';
-    }
-
-    if (Object.keys(errors).length > 0) {
-      setFieldErrors(errors);
-      setFormError(Object.values(errors)[0]);
+      setFieldErrors({ offlineOrder: 'Please enter a valid activation kit amount greater than ₹0.' });
+      setFormError('Please enter a valid activation kit amount greater than ₹0.');
       return;
     }
 
@@ -465,16 +465,20 @@ export const RegisterAssociateModal: React.FC<{ isOpen: boolean; onClose: () => 
       return;
     }
 
+    const effectiveMode = rzpOverride?.mode ?? offlinePaymentMode;
+    const effectiveOrderId = rzpOverride?.orderId ?? razorpayOrder?.orderId;
+    const effectivePaymentId = rzpOverride?.paymentId ?? razorpayOrder?.paymentId ?? (upiRef.trim() || undefined);
+
     setFieldErrors({});
     setFormError(null);
     setIsSubmitting(true);
     try {
       const qty = Math.max(1, orderQty);
       const refLabel =
-        offlinePaymentMode === 'UPI'
+        effectiveMode === 'UPI'
           ? [
-            razorpayOrder?.orderId ? `RZP Order: ${razorpayOrder.orderId}` : '',
-            razorpayOrder?.paymentId || upiRef.trim() ? `Pay ID: ${razorpayOrder?.paymentId || upiRef.trim()}` : ''
+            effectiveOrderId ? `RZP Order: ${effectiveOrderId}` : '',
+            effectivePaymentId ? `Pay ID: ${effectivePaymentId}` : ''
           ]
             .filter(Boolean)
             .join(' • ') || 'Razorpay UPI Counter'
@@ -491,16 +495,16 @@ export const RegisterAssociateModal: React.FC<{ isOpen: boolean; onClose: () => 
         orderType: 'ACTIVATION',
         amount: offlineOrderAmount,
         bv: offlineOrderBv,
-        paymentMethod: offlinePaymentMode === 'CASH' ? 'Cash (Offline)' : 'Razorpay UPI',
+        paymentMethod: effectiveMode === 'CASH' ? 'Cash (Offline)' : 'Razorpay UPI',
         courierName: refLabel,
         items: [
           {
-            id: selectedProduct!.id,
-            name: selectedProduct!.name,
-            price: Number(selectedProduct!.price || 0),
+            id: selectedProduct.id,
+            name: selectedProduct.name,
+            price: Number(selectedProduct.price || 0),
             quantity: qty,
-            bv: Number(selectedProduct!.bv || 0),
-            packCount: selectedProduct!.packCount
+            bv: Number(selectedProduct.bv || 0),
+            packCount: selectedProduct.packCount
           }
         ],
         shippingAddress: {
@@ -514,7 +518,7 @@ export const RegisterAssociateModal: React.FC<{ isOpen: boolean; onClose: () => 
       });
 
       if (!orderCreated) {
-        setFormError('User is registered as Inactive, but starter kit order creation failed. You can retry payment or keep the account Inactive.');
+        setFormError('User is registered as Inactive, but starter kit order creation failed. You can retry activation now without paying again.');
         return;
       }
 
@@ -522,6 +526,41 @@ export const RegisterAssociateModal: React.FC<{ isOpen: boolean; onClose: () => 
       onClose();
     } finally {
       setIsSubmitting(false);
+    }
+  };
+
+  const handleActivateStep2 = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (isSubmitting || isGeneratingScanner || !createdAssociate) return;
+
+    if (!selectedProduct) {
+      setFieldErrors({ offlineOrder: 'Please select an Activation Kit to complete product purchase.' });
+      setFormError('Please select an Activation Kit to complete product purchase.');
+      return;
+    }
+    if (!Number.isFinite(offlineOrderAmount) || offlineOrderAmount <= 0) {
+      setFieldErrors({ offlineOrder: 'Please enter a valid activation kit amount greater than ₹0.' });
+      setFormError('Please enter a valid activation kit amount greater than ₹0.');
+      return;
+    }
+
+    if (offlinePaymentMode === 'CASH') {
+      await completeActivationOrder({ mode: 'CASH' });
+      return;
+    }
+
+    // Razorpay UPI selected:
+    // If already paid & verified (e.g. retrying after an order API error), complete activation directly.
+    if (razorpayOrder?.paid) {
+      await completeActivationOrder({ mode: 'UPI' });
+      return;
+    }
+
+    // Otherwise open Razorpay Checkout immediately; handler auto-completes activation once paid.
+    if (razorpayOrder) {
+      await handleOpenRazorpayCheckout();
+    } else {
+      await handleGenerateRazorpayScanner();
     }
   };
 
@@ -647,6 +686,8 @@ export const RegisterAssociateModal: React.FC<{ isOpen: boolean; onClose: () => 
                   <label className="text-xs font-bold text-slate-700 block mb-1.5">{tr('Sponsor Associate ID')}</label>
                   <input
                     type="text"
+                    name="sponsor_associate_code"
+                    autoComplete="off"
                     value={formData.sponsorId}
                     onChange={e => {
                       setFieldErrors(prev => ({ ...prev, sponsorId: '' }));
@@ -693,6 +734,8 @@ export const RegisterAssociateModal: React.FC<{ isOpen: boolean; onClose: () => 
                     <Lock className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                     <input
                       type={showPassword ? 'text' : 'password'}
+                      name="associate_new_password"
+                      autoComplete="new-password"
                       value={formData.password}
                       onChange={e => {
                         setFieldErrors(prev => ({ ...prev, password: '' }));
@@ -723,6 +766,8 @@ export const RegisterAssociateModal: React.FC<{ isOpen: boolean; onClose: () => 
                     <Lock className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                     <input
                       type={showConfirmPassword ? 'text' : 'password'}
+                      name="associate_confirm_password"
+                      autoComplete="new-password"
                       value={formData.confirmPassword}
                       onChange={e => {
                         setFieldErrors(prev => ({ ...prev, confirmPassword: '' }));
@@ -771,6 +816,8 @@ export const RegisterAssociateModal: React.FC<{ isOpen: boolean; onClose: () => 
                   </label>
                   <input
                     type="text"
+                    name="associate_pan_number"
+                    autoComplete="off"
                     maxLength={10}
                     value={formData.pan}
                     onChange={e => {
@@ -814,6 +861,8 @@ export const RegisterAssociateModal: React.FC<{ isOpen: boolean; onClose: () => 
                     <User className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                     <input
                       type="text"
+                      name="associate_full_name"
+                      autoComplete="off"
                       value={formData.name}
                       onChange={e => {
                         setFieldErrors(prev => ({ ...prev, name: '' }));
@@ -992,11 +1041,12 @@ export const RegisterAssociateModal: React.FC<{ isOpen: boolean; onClose: () => 
               <div className="grid grid-cols-2 gap-2.5">
                 <button
                   type="button"
+                  disabled={Boolean(razorpayOrder?.paid)}
                   onClick={() => {
                     setOfflinePaymentMode('CASH');
                     setFieldErrors(prev => ({ ...prev, offlineOrder: '' }));
                   }}
-                  className={`py-2.5 px-3 rounded-xl text-xs font-bold border transition-all cursor-pointer flex items-center justify-center gap-1.5 ${offlinePaymentMode === 'CASH'
+                  className={`py-2.5 px-3 rounded-xl text-xs font-bold border transition-all cursor-pointer flex items-center justify-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed ${offlinePaymentMode === 'CASH'
                       ? 'bg-emerald-700 text-white border-emerald-700 shadow-xs'
                       : 'bg-white text-slate-700 border-slate-300 hover:bg-emerald-50'
                     }`}
@@ -1009,7 +1059,6 @@ export const RegisterAssociateModal: React.FC<{ isOpen: boolean; onClose: () => 
                   onClick={() => {
                     setOfflinePaymentMode('UPI');
                     setQrImgFailed(false);
-                    setRazorpayOrder(null);
                     setScannerError(null);
                     setFieldErrors(prev => ({ ...prev, offlineOrder: '' }));
                   }}
@@ -1023,20 +1072,10 @@ export const RegisterAssociateModal: React.FC<{ isOpen: boolean; onClose: () => 
                 </button>
               </div>
 
-              {offlinePaymentMode === 'UPI' && (
-                <button
-                  type="button"
-                  onClick={handleGenerateRazorpayScanner}
-                  disabled={isGeneratingScanner || !selectedProduct}
-                  className="w-full py-2.5 px-4 rounded-xl text-xs font-bold bg-[#0c4a6e] hover:bg-[#0c4a6e] text-white shadow-xs transition-all cursor-pointer flex items-center justify-center gap-1.5 disabled:opacity-60"
-                >
-                  {isGeneratingScanner ? (
-                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                  ) : (
-                    <QrCode className="w-3.5 h-3.5" />
-                  )}
-                  <span>{isGeneratingScanner ? tr('Opening Razorpay...') : tr('Pay via Razorpay')}</span>
-                </button>
+              {offlinePaymentMode === 'UPI' && !razorpayOrder?.paid && (
+                <p className="text-[11px] text-slate-500 font-medium">
+                  Click <strong>Buy Kit &amp; Activate Account</strong> below to open Razorpay Checkout and automatically activate this ID once paid.
+                </p>
               )}
 
               {scannerError && (
@@ -1066,15 +1105,6 @@ export const RegisterAssociateModal: React.FC<{ isOpen: boolean; onClose: () => 
                       </div>
                     )}
                   </div>
-                  {!razorpayOrder.paid && (
-                    <button
-                      type="button"
-                      onClick={handleOpenRazorpayCheckout}
-                      className="px-3 py-1.5 rounded-lg bg-[#0c4a6e] hover:bg-[#0c4a6e] text-white text-[11px] font-bold cursor-pointer"
-                    >
-                      {tr('Re-open Razorpay')}
-                    </button>
-                  )}
                 </div>
               )}
 
@@ -1087,18 +1117,26 @@ export const RegisterAssociateModal: React.FC<{ isOpen: boolean; onClose: () => 
               <button
                 type="button"
                 onClick={handleSkipActivation}
-                disabled={isSubmitting}
-                className="px-5 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-100 rounded-xl border border-slate-300 cursor-pointer shadow-xs transition-colors disabled:opacity-50"
+                disabled={isSubmitting || isGeneratingScanner || Boolean(razorpayOrder?.paid)}
+                className="px-5 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-100 rounded-xl border border-slate-300 cursor-pointer shadow-xs transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
               >
                 <span>Skip &amp; Keep Inactive</span>
               </button>
               <button
                 type="submit"
-                disabled={isSubmitting || !selectedProduct}
+                disabled={isSubmitting || isGeneratingScanner || !selectedProduct}
                 className="px-6 py-2.5 text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl shadow-md transition-all cursor-pointer disabled:opacity-60 inline-flex items-center justify-center gap-1.5"
               >
-                {isSubmitting && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
-                <span>{isSubmitting ? 'Activating...' : 'Buy Kit & Activate Account'}</span>
+                {(isSubmitting || isGeneratingScanner) && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+                <span>
+                  {isSubmitting
+                    ? 'Activating...'
+                    : isGeneratingScanner
+                      ? tr('Opening Razorpay...')
+                      : razorpayOrder?.paid
+                        ? 'Activate Account (Payment Verified)'
+                        : 'Buy Kit & Activate Account'}
+                </span>
               </button>
             </div>
           </>

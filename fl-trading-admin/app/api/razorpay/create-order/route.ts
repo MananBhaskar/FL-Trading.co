@@ -58,7 +58,7 @@ export async function POST(req: NextRequest) {
     try {
       const qr = await razorpay.qrCode.create({
         type: 'upi_qr',
-        name: 'SS Healthcare Offline Order',
+        name: 'FL Trading.co Offline Order',
         usage: 'single_use',
         fixed_amount: true,
         payment_amount: amountInPaise,
