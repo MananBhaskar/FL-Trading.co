@@ -397,15 +397,14 @@ export function MemberMatrixTree({
         : null;
 
     const backendTeamEarnings =
-      genBreakdownTotal ??
-      toFiniteNumber(earningsData?.breakdown?.generationEarnings) ??
-      toFiniteNumber(walletData?.currentWeek?.generationAmount) ??
-      toFiniteNumber(walletData?.walletOverview?.generationWallet) ??
-      toFiniteNumber(dashboardData?.kpis?.generationWallet) ??
-      toFiniteNumber(earningsData?.wallet?.generationWallet) ??
       toFiniteNumber(earningsData?.breakdown?.totalEarned) ??
       toFiniteNumber(walletData?.walletOverview?.totalEarned) ??
       toFiniteNumber(dashboardData?.kpis?.totalEarned) ??
+      toFiniteNumber(walletData?.walletOverview?.generationWallet) ??
+      toFiniteNumber(earningsData?.wallet?.generationWallet) ??
+      genBreakdownTotal ??
+      toFiniteNumber(earningsData?.breakdown?.generationEarnings) ??
+      toFiniteNumber(walletData?.currentWeek?.generationAmount) ??
       0;
 
     return {
