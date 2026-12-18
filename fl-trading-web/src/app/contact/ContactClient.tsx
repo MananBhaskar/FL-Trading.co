@@ -203,12 +203,27 @@ const ContactPage = () => {
                   </div>
                   <div>
                     <span className="text-[10px] uppercase font-bold text-sky-300 block">Phone & WhatsApp Helpline</span>
-                    <a
-                      href={`tel:${companyInfo.supportPhone.replace(/\s+/g, '')}`}
-                      className="text-sm font-black text-white hover:text-[#7dd3fc] transition-colors"
-                    >
-                      {companyInfo.supportPhone}
-                    </a>
+                    <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+                      {companyInfo.supportPhone?.trim() && (
+                        <a
+                          href={`tel:${companyInfo.supportPhone.replace(/\s+/g, '')}`}
+                          className="text-sm font-black text-white hover:text-[#7dd3fc] transition-colors"
+                        >
+                          {companyInfo.supportPhone}
+                        </a>
+                      )}
+                      {companyInfo.supportPhone2?.trim() && (
+                        <>
+                          {companyInfo.supportPhone?.trim() && <span className="text-sky-400/50 text-xs">•</span>}
+                          <a
+                            href={`tel:${companyInfo.supportPhone2.replace(/\s+/g, '')}`}
+                            className="text-sm font-black text-white hover:text-[#7dd3fc] transition-colors"
+                          >
+                            {companyInfo.supportPhone2}
+                          </a>
+                        </>
+                      )}
+                    </div>
                     <p className="text-[10px] text-sky-200/60 mt-0.5">Mon–Sat (10:00 AM – 06:30 PM IST)</p>
                   </div>
                 </div>
@@ -254,9 +269,16 @@ const ContactPage = () => {
               </div>
 
               {/* Compliance Note */}
-              <div className="text-[11px] text-sky-300/60 flex items-center gap-2 pt-2 border-t border-[#0c4a6e]/30">
+              <div className="text-[11px] text-sky-300/80 flex items-center gap-2 pt-2 border-t border-[#0c4a6e]/30">
                 <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" />
-                <span>GST: {companyInfo.gstNumber} • Consumer Direct Selling Compliant</span>
+                <span>
+                  {companyInfo.gstNumber?.trim() ? (
+                    <>
+                      GSTIN: <strong className="text-white font-mono">{companyInfo.gstNumber.trim()}</strong> •{' '}
+                    </>
+                  ) : null}
+                  Consumer Direct Selling Compliant
+                </span>
               </div>
             </Card>
 

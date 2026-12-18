@@ -413,7 +413,14 @@ export const ProfileApprovalsView: React.FC = () => {
                           <div className="flex items-center gap-2 text-slate-700">
                             <CreditCard className="w-3.5 h-3.5 text-slate-400 shrink-0" />
                             <span className="font-mono">
-                              A/C: {oldBank?.account ? (oldBank.account.length > 4 ? '•••• ' + oldBank.account.slice(-4) + ' (' + oldBank.account + ')' : oldBank.account) : 'Not Registered'}
+                              A/C:{' '}
+                              {oldBank?.account &&
+                              oldBank.account.toUpperCase() !== 'MASKED' &&
+                              oldBank.account.toLowerCase() !== 'not registered'
+                                ? oldBank.account.length > 4
+                                  ? '•••• ' + oldBank.account.slice(-4) + ' (' + oldBank.account + ')'
+                                  : oldBank.account
+                                : 'Not Registered'}
                             </span>
                           </div>
                           <div className="flex items-center gap-2 text-slate-700">

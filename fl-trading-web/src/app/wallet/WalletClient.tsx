@@ -140,10 +140,27 @@ function removeLocallyClaimedVaultId(memberKey: string | undefined, vaultId: str
   }
 }
 
+function isRealBankAccount(num?: string | null): boolean {
+  const clean = String(num || '').trim();
+  if (!clean) return false;
+  const upper = clean.toUpperCase();
+  return upper !== 'NOT REGISTERED' && upper !== 'MASKED' && upper !== 'XXXXXXSKED';
+}
+
+function getSafeBankName(bankName?: string | null, account?: string | null): string {
+  if (!isRealBankAccount(account)) return 'Bank Not Registered';
+  const clean = String(bankName || '').trim();
+  if (!clean || clean === 'Pending Bank Addition' || clean === 'Pending Verification' || clean === 'Registered Bank') {
+    return 'Bank Not Registered';
+  }
+  return clean;
+}
+
 function maskAccount(num?: string) {
-  if (!num) return '•••• •••• ----';
-  if (num.includes('•') || num.includes('*') || num.includes('X')) return num;
-  return `•••• •••• ${num.slice(-4)}`;
+  if (!isRealBankAccount(num)) return 'Not Registered';
+  const clean = String(num).trim();
+  if (clean.includes('•') || clean.includes('*') || clean.includes('X')) return clean;
+  return `•••• •••• ${clean.slice(-4)}`;
 }
 
 function isRepurchaseSourceItem(item: any): boolean {
@@ -308,9 +325,14 @@ export default function WalletPage() {
               status: normalizedStatus,
               withdrawalId: v.withdrawalId,
               rejectionReason: v.rejectionReason,
-              bankName: v.bankName || walletRes.data.bankDetails?.bankName || 'Registered Bank',
+              bankName: getSafeBankName(
+                v.bankName || walletRes.data.bankDetails?.bankName,
+                v.maskedAccount || walletRes.data.bankDetails?.account
+              ),
               maskedAccount: maskAccount(v.maskedAccount || walletRes.data.bankDetails?.account),
-              ifsc: v.ifsc || walletRes.data.bankDetails?.ifsc || '',
+              ifsc: isRealBankAccount(v.maskedAccount || walletRes.data.bankDetails?.account)
+                ? (v.ifsc || walletRes.data.bankDetails?.ifsc || '')
+                : '',
               utrNumber: utr || (normalizedStatus === 'Carried Forward (Below ₹1,000)' ? '—' : 'Pending UTR'),
               disbursedAt:
                 v.disbursedAt ||
@@ -363,9 +385,11 @@ export default function WalletPage() {
                 deductions: tds,
                 netCreditedAmount: net,
                 status: normalizedStatus,
-                bankName: walletRes.data.bankDetails?.bankName || 'Registered Bank',
+                bankName: getSafeBankName(walletRes.data.bankDetails?.bankName, walletRes.data.bankDetails?.account),
                 maskedAccount: maskAccount(walletRes.data.bankDetails?.account),
-                ifsc: walletRes.data.bankDetails?.ifsc || '',
+                ifsc: isRealBankAccount(walletRes.data.bankDetails?.account)
+                  ? (walletRes.data.bankDetails?.ifsc || '')
+                  : '',
                 utrNumber: utr || t.id || 'Pending UTR',
                 disbursedAt:
                   normalizedStatus === 'Pending Approval' ? 'Pending Admin Approval' : t.date || '—',
@@ -546,10 +570,26 @@ export default function WalletPage() {
     },
   };
   const bank = member?.bankDetails;
+  const isBankConfigured = isRealBankAccount(bank?.account);
+  const bankVerificationStatus = String((bank as any)?.status || '').toUpperCase();
 
   // Handle Withdraw button click on a closed Vault 2 week
   const handleClaimVault = async (vault: PastWeeklyVaultRecord) => {
     if (isInactive || claimingVaultId) return;
+    if (!isBankConfigured) {
+      setClaimFeedback({
+        type: 'error',
+        message: 'Please add your payout bank account in My Profile before requesting a withdrawal.',
+      });
+      return;
+    }
+    if (bankVerificationStatus === 'PENDING') {
+      setClaimFeedback({
+        type: 'error',
+        message: 'Your bank account is still pending verification by Admin before withdrawal.',
+      });
+      return;
+    }
     if (vault.totalWithdrawalAmount < MIN_WITHDRAWAL_LIMIT) {
       setClaimFeedback({
         type: 'error',
@@ -1363,6 +1403,44 @@ export default function WalletPage() {
               </div>
             </div>
 
+            {/* Payout Bank Readiness Notice */}
+            {!isInactive && (!isBankConfigured || bankVerificationStatus === 'PENDING' || bankVerificationStatus === 'REJECTED') && (
+              <div
+                className={`p-4 rounded-2xl border text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
+                  bankVerificationStatus === 'REJECTED'
+                    ? 'bg-rose-50 border-rose-200 text-rose-900'
+                    : 'bg-amber-50 border-amber-200 text-amber-900'
+                }`}
+              >
+                <div className="flex items-start gap-2.5">
+                  <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-amber-700" />
+                  <div>
+                    <span className="font-bold block">
+                      {!isBankConfigured
+                        ? 'Bank Account Setup Required for Withdrawals'
+                        : bankVerificationStatus === 'REJECTED'
+                        ? 'Bank Account Verification Rejected'
+                        : 'Bank Account Verification Pending'}
+                    </span>
+                    <span className="opacity-90">
+                      {!isBankConfigured
+                        ? 'Add your payout bank account on My Profile once before withdrawing closed weekly earnings.'
+                        : bankVerificationStatus === 'REJECTED'
+                        ? 'Please submit updated bank details in My Profile for Admin verification.'
+                        : 'Your bank account is awaiting Admin verification before withdrawals can be submitted.'}
+                    </span>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => router.push('/profile')}
+                  className="px-3.5 py-2 rounded-xl bg-white border border-amber-300 hover:bg-amber-100/70 text-amber-900 font-bold text-xs whitespace-nowrap self-start sm:self-auto cursor-pointer transition-colors"
+                >
+                  {!isBankConfigured ? 'Add Bank Details →' : 'View Bank Details →'}
+                </button>
+              </div>
+            )}
+
             {/* Claim Action Feedback Banner */}
             {claimFeedback && (
               <div
@@ -1656,10 +1734,16 @@ export default function WalletPage() {
                       <div className="p-3 rounded-xl bg-white border border-slate-200 text-[11px] text-slate-600 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                         <div className="flex items-center gap-2">
                           <Building2 className="w-3.5 h-3.5 text-slate-500 shrink-0" />
-                          <span>
-                            {isCredited ? 'Credited to ' : 'Destination: '}
-                            <strong className="text-slate-900">{vault.bankName}</strong> ({vault.maskedAccount}) • IFSC: <strong className="font-mono text-slate-900">{vault.ifsc || '—'}</strong>
-                          </span>
+                          {isRealBankAccount(vault.maskedAccount) ? (
+                            <span>
+                              {isCredited ? 'Credited to ' : 'Destination: '}
+                              <strong className="text-slate-900">{vault.bankName}</strong> ({vault.maskedAccount}) • IFSC: <strong className="font-mono text-slate-900">{vault.ifsc || '—'}</strong>
+                            </span>
+                          ) : (
+                            <span className="text-amber-800 font-semibold">
+                              Destination: Bank account not added yet
+                            </span>
+                          )}
                         </div>
                         <div className="flex items-center gap-2 flex-wrap">
                           {isCredited ? (

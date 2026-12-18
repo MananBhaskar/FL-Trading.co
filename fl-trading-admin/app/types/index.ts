@@ -279,6 +279,7 @@ export interface CompanyConfig {
   isoNumber: string;
   supportEmail: string;
   supportPhone: string;
+  supportPhone2: string;
   address: string;
   closingSchedule: string;
   withdrawalWindow: string;

@@ -365,6 +365,14 @@ const RegisterPage = () => {
                   <a href={`tel:${(companyInfo.supportPhone || COMPANY_INFO.supportPhone).replace(/\s+/g, '')}`} className="font-bold text-[#0c4a6e] underline hover:text-white">
                     {companyInfo.supportPhone || COMPANY_INFO.supportPhone}
                   </a>
+                  {companyInfo.supportPhone2?.trim() && (
+                    <>
+                      {' '}or{' '}
+                      <a href={`tel:${companyInfo.supportPhone2.replace(/\s+/g, '')}`} className="font-bold text-[#0c4a6e] underline hover:text-white">
+                        {companyInfo.supportPhone2}
+                      </a>
+                    </>
+                  )}
                   {' '}and our team will assist you with onboarding.
                 </p>
               </div>

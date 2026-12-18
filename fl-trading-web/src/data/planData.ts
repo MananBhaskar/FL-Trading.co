@@ -8,6 +8,7 @@ export const COMPANY_INFO = {
   isoNumber: "IS 5405:2019 Certified",
   supportEmail: "support@fltrading.in",
   supportPhone: "+91 6284834343",
+  supportPhone2: "",
   address: "New Delhi, India",
   closingSchedule: "Every Sunday at 12:00 AM (Midnight)",
   withdrawalWindow: "Anytime Claims 24/7 (Direct Bank NEFT/IMPS/UPI)",

@@ -1528,6 +1528,13 @@ export const AssociateDetailModal: React.FC<{
     setEditError(null);
     if (!associate) return;
 
+    const cleanAcc = (val?: string) => {
+      const s = String(val || '').trim();
+      if (!s || s.toUpperCase() === 'MASKED' || s.toLowerCase() === 'not registered') return '';
+      return s;
+    };
+
+    const initialAccount = cleanAcc(associate.bankDetails?.account);
     setEditForm({
       name: associate.name || '',
       phone: associate.phone || '',
@@ -1537,9 +1544,9 @@ export const AssociateDetailModal: React.FC<{
       state: associate.state || '',
       gender: associate.gender || 'Female',
       pan: associate.pan || '',
-      bankName: associate.bankDetails?.bankName || '',
-      account: associate.bankDetails?.account || '',
-      ifsc: associate.bankDetails?.ifsc || '',
+      bankName: initialAccount ? (associate.bankDetails?.bankName || '') : (associate.bankDetails?.ifsc ? (associate.bankDetails?.bankName || '') : ''),
+      account: initialAccount,
+      ifsc: initialAccount || associate.bankDetails?.ifsc ? (associate.bankDetails?.ifsc || '') : '',
       upi: associate.bankDetails?.upi || ''
     });
 
@@ -1549,6 +1556,7 @@ export const AssociateDetailModal: React.FC<{
     getAssociateById(associate.dbId ?? associate.referralCode ?? associate.id)
       .then(fresh => {
         if (!cancelled && fresh) {
+          const freshAccount = cleanAcc(fresh.bankDetails?.account);
           setEditForm({
             name: fresh.name || '',
             phone: fresh.phone || '',
@@ -1558,9 +1566,9 @@ export const AssociateDetailModal: React.FC<{
             state: fresh.state || '',
             gender: fresh.gender || 'Female',
             pan: fresh.pan || '',
-            bankName: fresh.bankDetails?.bankName || '',
-            account: fresh.bankDetails?.account || '',
-            ifsc: fresh.bankDetails?.ifsc || '',
+            bankName: freshAccount || fresh.bankDetails?.ifsc ? (fresh.bankDetails?.bankName || '') : '',
+            account: freshAccount,
+            ifsc: freshAccount || fresh.bankDetails?.ifsc ? (fresh.bankDetails?.ifsc || '') : '',
             upi: fresh.bankDetails?.upi || ''
           });
         }
@@ -1610,6 +1618,12 @@ export const AssociateDetailModal: React.FC<{
     setEditError(null);
     setIsSaving(true);
     try {
+      const trimmedBankName = editForm.bankName.trim();
+      const trimmedAccount = editForm.account.trim();
+      const trimmedIfsc = editForm.ifsc.trim().toUpperCase();
+      const trimmedUpi = editForm.upi.trim();
+      const hasBankInputs = Boolean(trimmedBankName || trimmedAccount || trimmedIfsc || trimmedUpi);
+
       const ok = await updateAssociate(associate.id, {
         name: editForm.name.trim(),
         phone: editForm.phone.trim(),
@@ -1619,13 +1633,17 @@ export const AssociateDetailModal: React.FC<{
         state: editForm.state.trim(),
         gender: editForm.gender,
         pan: editForm.pan.trim().toUpperCase(),
-        bankDetails: {
-          bankName: editForm.bankName.trim(),
-          account: editForm.account.trim(),
-          ifsc: editForm.ifsc.trim().toUpperCase(),
-          holderName: editForm.name.trim(),
-          ...(editForm.upi.trim() ? { upi: editForm.upi.trim() } : {})
-        }
+        ...(hasBankInputs
+          ? {
+              bankDetails: {
+                bankName: trimmedBankName,
+                account: trimmedAccount,
+                ifsc: trimmedIfsc,
+                holderName: editForm.name.trim(),
+                ...(trimmedUpi ? { upi: trimmedUpi } : {})
+              }
+            }
+          : {})
       });
       if (ok) {
         onClose();
@@ -2151,15 +2169,20 @@ export const AssociateDetailModal: React.FC<{
                     <div className="p-4 sm:p-5 bg-slate-50/70 rounded-2xl border border-slate-200/80 space-y-2">
                       <div className="flex justify-between">
                         <span className="text-slate-500">Bank Name:</span>
-                        <strong className="text-slate-800">{associate.bankDetails?.bankName || 'N/A'}</strong>
+                        <strong className="text-slate-800">{associate.bankDetails?.bankName || 'Not Registered'}</strong>
                       </div>
                       <div className="flex justify-between">
                         <span className="text-slate-500">Account Number:</span>
-                        <strong className="font-mono text-slate-800">{associate.bankDetails?.account || 'N/A'}</strong>
+                        <strong className="font-mono text-slate-800">
+                          {associate.bankDetails?.account &&
+                          associate.bankDetails.account.toUpperCase() !== 'MASKED'
+                            ? associate.bankDetails.account
+                            : 'Not Registered'}
+                        </strong>
                       </div>
                       <div className="flex justify-between">
                         <span className="text-slate-500">IFSC Code:</span>
-                        <strong className="font-mono text-slate-800">{associate.bankDetails?.ifsc || 'N/A'}</strong>
+                        <strong className="font-mono text-slate-800">{associate.bankDetails?.ifsc || 'Not Registered'}</strong>
                       </div>
                       <div className="flex justify-between">
                         <span className="text-slate-500">UPI ID:</span>

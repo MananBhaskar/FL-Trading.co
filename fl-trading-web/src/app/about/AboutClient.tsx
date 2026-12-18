@@ -16,7 +16,11 @@ import {
   Package,
   Compass,
   Award,
-  Zap
+  Zap,
+  Building2,
+  Phone,
+  Mail,
+  MapPin
 } from 'lucide-react';
 import { useApp } from '@/context/AppContext';
 
@@ -275,6 +279,84 @@ const AboutPage = () => {
             </p>
           </div>
 
+        </div>
+      </section>
+
+      {/* ========================================================= */}
+      {/* 5B. COMPANY & COMPLIANCE DETAILS                          */}
+      {/* ========================================================= */}
+      <section className="w-full max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-12 2xl:px-16">
+        <div className="bg-white rounded-3xl border border-slate-200/90 p-6 sm:p-10 shadow-lg space-y-6">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-slate-100">
+            <div className="flex items-center gap-2.5">
+              <div className="w-10 h-10 rounded-xl bg-sky-50 text-[#0c4a6e] border border-sky-200 flex items-center justify-center shrink-0">
+                <Building2 className="w-5 h-5" />
+              </div>
+              <div>
+                <h2 className="text-lg sm:text-xl font-black text-slate-900">Company &amp; Support Details</h2>
+                <p className="text-xs text-slate-500">Official registered entity and verified helpline contacts</p>
+              </div>
+            </div>
+            {companyInfo.gstNumber?.trim() && (
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-mono font-bold w-fit">
+                <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                GSTIN: {companyInfo.gstNumber.trim()}
+              </span>
+            )}
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
+            <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-1">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Organization</span>
+              <p className="text-sm font-black text-slate-900">{companyInfo.name}</p>
+              {companyInfo.productBrand && (
+                <p className="text-[11px] text-[#0c4a6e] font-semibold">{companyInfo.productBrand}</p>
+              )}
+            </div>
+
+            <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-1">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1">
+                <Phone className="w-3 h-3 text-[#0c4a6e]" /> Support Helpline
+              </span>
+              <div className="space-y-0.5">
+                {companyInfo.supportPhone?.trim() && (
+                  <a
+                    href={`tel:${companyInfo.supportPhone.replace(/\s+/g, '')}`}
+                    className="block text-sm font-bold font-mono text-slate-900 hover:text-[#0c4a6e] transition-colors"
+                  >
+                    {companyInfo.supportPhone}
+                  </a>
+                )}
+                {companyInfo.supportPhone2?.trim() && (
+                  <a
+                    href={`tel:${companyInfo.supportPhone2.replace(/\s+/g, '')}`}
+                    className="block text-sm font-bold font-mono text-slate-900 hover:text-[#0c4a6e] transition-colors"
+                  >
+                    {companyInfo.supportPhone2}
+                  </a>
+                )}
+              </div>
+            </div>
+
+            <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-1">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1">
+                <Mail className="w-3 h-3 text-[#0c4a6e]" /> Support Email
+              </span>
+              <a
+                href={`mailto:${companyInfo.supportEmail}`}
+                className="block text-sm font-bold text-slate-900 hover:text-[#0c4a6e] transition-colors break-all"
+              >
+                {companyInfo.supportEmail}
+              </a>
+            </div>
+
+            <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-1">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1">
+                <MapPin className="w-3 h-3 text-[#0c4a6e]" /> Corporate Office
+              </span>
+              <p className="text-xs font-semibold text-slate-800 leading-relaxed">{companyInfo.address}</p>
+            </div>
+          </div>
         </div>
       </section>
 

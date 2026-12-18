@@ -151,13 +151,17 @@ export const normalizeApiMember = (input: Partial<Associate> & Record<string, un
         : undefined;
 
   const rawBank = (raw.bankDetails || raw.bankAccount || {}) as Record<string, unknown>;
-  const rawAccount = String(rawBank.account || rawBank.accountNumber || '').trim();
+  const rawAccount = String(rawBank.account || rawBank.accountNumber || rawBank.account_number || '').trim();
+  const upperRawAccount = rawAccount.toUpperCase();
+  const isLegacyDummyBank = upperRawAccount === 'MASKED' || upperRawAccount === 'XXXXXXSKED';
+  const isMaskedPlaceholder = isLegacyDummyBank || rawAccount.toLowerCase() === 'not registered';
+  const cleanAccount = isMaskedPlaceholder ? '' : rawAccount;
   const bankDetails: BankDetails = {
-    account: rawAccount === 'Not Registered' ? '' : rawAccount,
-    ifsc: String(rawBank.ifsc || rawBank.ifscCode || ''),
-    bankName: String(rawBank.bankName || ''),
-    holderName: String(rawBank.holderName || rawBank.accountHolderName || name),
-    ...(rawBank.upi || rawBank.upiId ? { upi: String(rawBank.upi || rawBank.upiId) } : {})
+    account: cleanAccount,
+    ifsc: isLegacyDummyBank ? '' : String(rawBank.ifsc || rawBank.ifscCode || ''),
+    bankName: isLegacyDummyBank ? '' : String(rawBank.bankName || rawBank.bank_name || ''),
+    holderName: String(rawBank.holderName || rawBank.accountHolderName || rawBank.account_holder || name),
+    ...(rawBank.upi || rawBank.upiId || rawBank.upi_id ? { upi: String(rawBank.upi || rawBank.upiId || rawBank.upi_id) } : {})
   };
 
   const rawAddress = (raw.address || {}) as Record<string, unknown>;
@@ -493,7 +497,23 @@ export const memberService = {
       if (payload.isActivated !== undefined) requestBody.isActivated = payload.isActivated;
       if (payload.pan !== undefined) requestBody.pan = payload.pan;
       if (payload.kycStatus !== undefined) requestBody.kycStatus = payload.kycStatus;
-      if (payload.bankDetails !== undefined) requestBody.bankDetails = payload.bankDetails;
+      if (payload.bankDetails !== undefined) {
+        const b = payload.bankDetails;
+        const rawAcc = String(b.account || '').trim();
+        const safeAcc = rawAcc.toUpperCase() === 'MASKED' || rawAcc.toLowerCase() === 'not registered' ? '' : rawAcc;
+        const safeIfsc = String(b.ifsc || '').trim().toUpperCase();
+        const safeBankName = String(b.bankName || '').trim();
+        const safeUpi = String(b.upi || '').trim();
+        if (safeAcc || safeIfsc || safeBankName || safeUpi) {
+          requestBody.bankDetails = {
+            ...(safeBankName ? { bankName: safeBankName } : {}),
+            ...(safeAcc ? { account: safeAcc } : {}),
+            ...(safeIfsc ? { ifsc: safeIfsc } : {}),
+            ...(b.holderName ? { holderName: String(b.holderName).trim() } : {}),
+            ...(safeUpi ? { upi: safeUpi } : {})
+          };
+        }
+      }
 
       const res = await adminFetch(`${base}/api/admin/members/${encodeURIComponent(String(idOrCode))}`, {
         method: 'PUT',

@@ -39,6 +39,32 @@ import { walletService } from '@/services/wallet';
 import { ProfileChangeRequest } from '@/lib/db';
 import { extractErrorMessage, normalizeThrownError } from '@/lib/errorUtils';
 
+function isRealBankAccount(account?: string | null): boolean {
+  const clean = String(account || '').trim();
+  if (!clean) return false;
+  const upper = clean.toUpperCase();
+  return upper !== 'NOT REGISTERED' && upper !== 'MASKED' && upper !== 'XXXXXXSKED';
+}
+
+function getEditableAccountDigits(account?: string | null): string {
+  const clean = String(account || '').trim();
+  return /^\d{9,18}$/.test(clean) ? clean : '';
+}
+
+function getCleanBankName(bankName?: string | null, hasAccount?: boolean): string {
+  if (!hasAccount) return '';
+  const clean = String(bankName || '').trim();
+  if (
+    !clean ||
+    clean === 'Pending Verification' ||
+    clean === 'Pending Bank Addition' ||
+    clean === 'Not Configured'
+  ) {
+    return '';
+  }
+  return clean;
+}
+
 export default function MemberProfilePage() {
   const router = useRouter();
   const { user, setUser, accountStatus, logout, showToast, companyInfo } = useApp();
@@ -72,7 +98,7 @@ export default function MemberProfilePage() {
   const [bankErrors, setBankErrors] = useState<Record<string, string>>({});
   const [bankApprovalRequest, setBankApprovalRequest] = useState<ProfileChangeRequest | null>(null);
   const [bankForm, setBankForm] = useState({
-    bankName: 'HDFC Bank',
+    bankName: '',
     accountHolderName: '',
     accountNumber: '',
     confirmAccountNumber: '',
@@ -104,12 +130,35 @@ export default function MemberProfilePage() {
     setLoading(true);
     setError(null);
     try {
-      const [res, approvalRes] = await Promise.all([
+      const [res, approvalRes, walletRes] = await Promise.all([
         memberService.getProfile(),
         memberService.getProfileApprovalRequests(),
+        walletService.getWalletData().catch(() => null),
       ]);
 
-      const activeMember = res.success && res.data ? res.data : (user?.id ? user : null);
+      const rawMember = res.success && res.data ? res.data : (user?.id ? user : null);
+      const walletBank = walletRes?.success ? walletRes.data?.bankDetails : undefined;
+      const rawBank = rawMember?.bankDetails;
+      const hasLiveAccount = isRealBankAccount(rawBank?.account) || isRealBankAccount(walletBank?.account);
+      const sanitizedBank = hasLiveAccount
+        ? {
+            account: isRealBankAccount(rawBank?.account) ? rawBank!.account : walletBank!.account,
+            ifsc: rawBank?.ifsc || walletBank?.ifsc || '',
+            bankName: getCleanBankName(rawBank?.bankName || walletBank?.bankName, true),
+            holderName: rawBank?.holderName || walletBank?.holderName || rawMember?.name || '',
+            upi: rawBank?.upi || walletBank?.upi || '',
+            status: rawBank?.status || walletBank?.status,
+          }
+        : {
+            account: 'Not Registered',
+            ifsc: '',
+            bankName: '',
+            holderName: rawMember?.name || '',
+            upi: '',
+            status: 'PENDING',
+          };
+
+      const activeMember = rawMember ? { ...rawMember, bankDetails: sanitizedBank } : null;
       setProfileData(activeMember);
       setEditForm({
         name: activeMember?.name || '',
@@ -124,14 +173,14 @@ export default function MemberProfilePage() {
       });
 
       const currentBank = activeMember?.bankDetails;
-      const cleanAcc = (currentBank?.account && currentBank.account !== 'Not Registered') ? currentBank.account : '';
+      const editableAcc = getEditableAccountDigits(currentBank?.account);
       setBankForm({
-        bankName: currentBank?.bankName && currentBank.bankName !== 'Pending Verification' ? currentBank.bankName : 'HDFC Bank',
+        bankName: getCleanBankName(currentBank?.bankName, isRealBankAccount(currentBank?.account)),
         accountHolderName: currentBank?.holderName || activeMember?.name || '',
-        accountNumber: cleanAcc,
-        confirmAccountNumber: cleanAcc,
-        ifscCode: currentBank?.ifsc || '',
-        upiId: currentBank?.upi || '',
+        accountNumber: editableAcc,
+        confirmAccountNumber: editableAcc,
+        ifscCode: hasLiveAccount ? (currentBank?.ifsc || '') : '',
+        upiId: hasLiveAccount ? (currentBank?.upi || '') : '',
         reason: '',
       });
 
@@ -226,7 +275,7 @@ export default function MemberProfilePage() {
           if (resolvedBankReq.status === 'APPROVED' && resolvedBankReq.requestedChanges?.bankDetails) {
             const approvedBank = resolvedBankReq.requestedChanges.bankDetails;
             const synced = {
-              bankName: approvedBank.bankName || currentBank?.bankName || 'HDFC Bank',
+              bankName: approvedBank.bankName || currentBank?.bankName || '',
               account: approvedBank.account || currentBank?.account || '',
               ifsc: approvedBank.ifsc || currentBank?.ifsc || '',
               holderName: approvedBank.holderName || currentBank?.holderName || activeMember?.name,
@@ -365,11 +414,8 @@ export default function MemberProfilePage() {
   const referralCode = member?.id || '';
   const referralLink = `https://fltrading.in/register?ref=${referralCode}`;
 
-  const isBankConfigured = Boolean(
-    member?.bankDetails?.account &&
-    member.bankDetails.account !== 'Not Registered' &&
-    member.bankDetails.account.trim() !== ''
-  );
+  const isBankConfigured = isRealBankAccount(member?.bankDetails?.account);
+  const bankVerificationStatus = String(member?.bankDetails?.status || '').toUpperCase();
 
   // Handle Save (First-Time Direct Setup) OR Send Change Request (Second-Time Admin Approval)
   const handleSaveBankDetails = async (e: React.FormEvent) => {
@@ -1106,10 +1152,22 @@ export default function MemberProfilePage() {
               <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
                 {isBankConfigured ? (
                   <>
-                    <span className="text-[10px] font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center gap-1 whitespace-nowrap">
-                      <ShieldCheck className="w-3 h-3 text-emerald-600 shrink-0" />
-                      <span>Active Payout Account</span>
-                    </span>
+                    {bankVerificationStatus === 'PENDING' ? (
+                      <span className="text-[10px] font-bold px-2.5 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200 flex items-center gap-1 whitespace-nowrap">
+                        <Clock className="w-3 h-3 text-amber-600 shrink-0" />
+                        <span>Pending Verification</span>
+                      </span>
+                    ) : bankVerificationStatus === 'REJECTED' ? (
+                      <span className="text-[10px] font-bold px-2.5 py-1 rounded-full bg-rose-50 text-rose-700 border border-rose-200 flex items-center gap-1 whitespace-nowrap">
+                        <AlertCircle className="w-3 h-3 text-rose-600 shrink-0" />
+                        <span>Verification Rejected</span>
+                      </span>
+                    ) : (
+                      <span className="text-[10px] font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center gap-1 whitespace-nowrap">
+                        <ShieldCheck className="w-3 h-3 text-emerald-600 shrink-0" />
+                        <span>Active Payout Account</span>
+                      </span>
+                    )}
                     <span className="text-[10px] font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 border border-slate-200 flex items-center gap-1 whitespace-nowrap">
                       <Lock className="w-3 h-3 text-slate-500 shrink-0" />
                       <span>Locked</span>
@@ -1127,14 +1185,15 @@ export default function MemberProfilePage() {
                     type="button"
                     onClick={() => {
                       const currentBank = member?.bankDetails;
-                      const cleanAcc = (currentBank?.account && currentBank.account !== 'Not Registered') ? currentBank.account : '';
+                      const editableAcc = getEditableAccountDigits(currentBank?.account);
+                      const hasAcc = isRealBankAccount(currentBank?.account);
                       setBankForm({
-                        bankName: currentBank?.bankName && currentBank.bankName !== 'Pending Verification' ? currentBank.bankName : 'HDFC Bank',
+                        bankName: getCleanBankName(currentBank?.bankName, hasAcc),
                         accountHolderName: currentBank?.holderName || member?.name || '',
-                        accountNumber: cleanAcc,
-                        confirmAccountNumber: cleanAcc,
-                        ifscCode: currentBank?.ifsc || '',
-                        upiId: currentBank?.upi || '',
+                        accountNumber: editableAcc,
+                        confirmAccountNumber: editableAcc,
+                        ifscCode: hasAcc ? (currentBank?.ifsc || '') : '',
+                        upiId: hasAcc ? (currentBank?.upi || '') : '',
                         reason: '',
                       });
                       setBankErrors({});
@@ -1247,9 +1306,7 @@ export default function MemberProfilePage() {
                       <span>Bank Name:</span>
                     </span>
                     <strong className="text-slate-900 font-extrabold text-sm block pl-5">
-                      {member?.bankDetails?.bankName && member.bankDetails.bankName !== 'Pending Verification' 
-                        ? member.bankDetails.bankName 
-                        : 'Not Configured'}
+                      {getCleanBankName(member?.bankDetails?.bankName, isBankConfigured) || 'Not Configured'}
                     </strong>
                   </div>
 
@@ -1271,7 +1328,7 @@ export default function MemberProfilePage() {
                         <CreditCard className="w-3.5 h-3.5 text-[#0c4a6e]" />
                         <span>Account Number:</span>
                       </span>
-                      {member?.bankDetails?.account && member.bankDetails.account !== 'Not Registered' && (
+                      {isBankConfigured && (
                         <button
                           type="button"
                           onClick={() => setShowMaskedAccount(!showMaskedAccount)}
@@ -1283,12 +1340,12 @@ export default function MemberProfilePage() {
                       )}
                     </div>
                     <strong className="text-slate-900 font-mono font-bold block pl-5">
-                      {member?.bankDetails?.account && member.bankDetails.account !== 'Not Registered'
+                      {isBankConfigured
                         ? showMaskedAccount
-                          ? (member.bankDetails.account.length > 4 
-                              ? '•••• •••• ' + member.bankDetails.account.slice(-4) 
-                              : member.bankDetails.account)
-                          : member.bankDetails.account
+                          ? (member!.bankDetails!.account!.length > 4 
+                              ? '•••• •••• ' + member!.bankDetails!.account!.slice(-4) 
+                              : member!.bankDetails!.account)
+                          : member!.bankDetails!.account
                         : 'Not Registered'}
                     </strong>
                   </div>
@@ -1300,7 +1357,7 @@ export default function MemberProfilePage() {
                       <span>Bank IFSC Code:</span>
                     </span>
                     <strong className="text-slate-900 font-mono font-bold block pl-5">
-                      {member?.bankDetails?.ifsc || 'Not Registered'}
+                      {(isBankConfigured && member?.bankDetails?.ifsc) ? member.bankDetails.ifsc : 'Not Registered'}
                     </strong>
                   </div>
 
@@ -1336,20 +1393,21 @@ export default function MemberProfilePage() {
                     type="button"
                     onClick={() => {
                       const currentBank = member?.bankDetails;
-                      const cleanAcc = (currentBank?.account && currentBank.account !== 'Not Registered') ? currentBank.account : '';
+                      const editableAcc = getEditableAccountDigits(currentBank?.account);
+                      const hasAcc = isRealBankAccount(currentBank?.account);
                       setBankForm({
-                        bankName: currentBank?.bankName && currentBank.bankName !== 'Pending Verification' ? currentBank.bankName : 'HDFC Bank',
+                        bankName: getCleanBankName(currentBank?.bankName, hasAcc),
                         accountHolderName: currentBank?.holderName || member?.name || '',
-                        accountNumber: cleanAcc,
-                        confirmAccountNumber: cleanAcc,
-                        ifscCode: currentBank?.ifsc || '',
-                        upiId: currentBank?.upi || '',
+                        accountNumber: editableAcc,
+                        confirmAccountNumber: editableAcc,
+                        ifscCode: hasAcc ? (currentBank?.ifsc || '') : '',
+                        upiId: hasAcc ? (currentBank?.upi || '') : '',
                         reason: '',
                       });
                       setBankErrors({});
                       setIsEditingBank(true);
                     }}
-                    className="text-xs font-bold text-[#0c4a6e] hover:text-white hover:underline self-end sm:self-auto cursor-pointer"
+                    className="text-xs font-bold text-[#0c4a6e] hover:text-[#082f49] hover:underline self-end sm:self-auto cursor-pointer"
                   >
                     {isBankConfigured ? 'Request Bank Account Change' : '+ Add Bank Account Details (Direct Setup)'}
                   </button>
@@ -1409,6 +1467,7 @@ export default function MemberProfilePage() {
                             bankErrors.bankName ? 'border-rose-400 bg-rose-50/30' : 'border-slate-300 focus:border-[#0c4a6e]'
                           } focus:outline-none focus:ring-2 focus:ring-[#0c4a6e]`}
                         >
+                          <option value="">-- Select Bank --</option>
                           <option value="HDFC Bank">HDFC Bank</option>
                           <option value="State Bank of India">State Bank of India (SBI)</option>
                           <option value="ICICI Bank">ICICI Bank</option>

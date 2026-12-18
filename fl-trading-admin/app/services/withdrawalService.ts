@@ -71,13 +71,19 @@ export const normalizeWithdrawal = (input: Record<string, unknown>): PayoutReque
     associateId: String(input.associateId || input.memberCode || input.referralCode || userObj.referralCode || input.userId || ''),
     associateName: String(input.associateName || input.memberName || userObj.fullName || userObj.name || 'Associate'),
     phone: String(input.phone || input.mobile || userObj.mobile || userObj.phone || ''),
-    bankDetails: {
-      account: String(bankObj.account || bankObj.accountNumber || ''),
-      ifsc: String(bankObj.ifsc || bankObj.ifscCode || ''),
-      bankName: String(bankObj.bankName || ''),
-      holderName: String(bankObj.holderName || bankObj.accountHolderName || userObj.fullName || ''),
-      ...(bankObj.upi || bankObj.upiId ? { upi: String(bankObj.upi || bankObj.upiId) } : {})
-    },
+    bankDetails: (() => {
+      const rawAcc = String(bankObj.account || bankObj.accountNumber || bankObj.account_number || '').trim();
+      const upperRawAcc = rawAcc.toUpperCase();
+      const isLegacyMasked = upperRawAcc === 'MASKED' || upperRawAcc === 'XXXXXXSKED';
+      const isMasked = isLegacyMasked || rawAcc.toLowerCase() === 'not registered';
+      return {
+        account: isMasked ? '' : rawAcc,
+        ifsc: isLegacyMasked ? '' : String(bankObj.ifsc || bankObj.ifscCode || ''),
+        bankName: isLegacyMasked ? '' : String(bankObj.bankName || bankObj.bank_name || ''),
+        holderName: String(bankObj.holderName || bankObj.accountHolderName || userObj.fullName || ''),
+        ...(bankObj.upi || bankObj.upiId ? { upi: String(bankObj.upi || bankObj.upiId) } : {})
+      };
+    })(),
     pan: String(input.pan || input.panNumber || userObj.panNumber || ''),
     requestDate: formattedDate === 'Invalid Date' ? String(rawDate || 'Today') : formattedDate,
     amount: gross,

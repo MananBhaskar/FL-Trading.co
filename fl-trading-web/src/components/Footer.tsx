@@ -86,6 +86,11 @@ export const Footer = () => {
             <p className="text-xs text-slate-400 leading-relaxed max-w-sm">
               Direct-selling sanitary hygiene platform under the Skyfee™ brand — built for transparent 5×5 matrix growth and weekly settlements.
             </p>
+            {companyInfo.gstNumber?.trim() && (
+              <p className="text-[11px] font-mono text-slate-300/90">
+                GSTIN: <span className="font-bold text-white">{companyInfo.gstNumber.trim()}</span>
+              </p>
+            )}
           </div>
 
           {isUserLoggedIn ? (
@@ -150,13 +155,24 @@ export const Footer = () => {
           <div className="lg:col-span-3 lg:justify-self-end space-y-2.5">
             <h4 className="text-slate-200 font-semibold text-xs uppercase tracking-wider">Support</h4>
             <div className="space-y-2 text-xs">
-              <a
-                href={`tel:${companyInfo.supportPhone.replace(/\s+/g, '')}`}
-                className="flex items-center gap-2 hover:text-white transition-colors w-fit"
-              >
-                <Phone className="w-3.5 h-3.5 text-[#38bdf8]/80 shrink-0" />
-                <span className="text-slate-300 font-medium">{companyInfo.supportPhone}</span>
-              </a>
+              {companyInfo.supportPhone?.trim() && (
+                <a
+                  href={`tel:${companyInfo.supportPhone.replace(/\s+/g, '')}`}
+                  className="flex items-center gap-2 hover:text-white transition-colors w-fit"
+                >
+                  <Phone className="w-3.5 h-3.5 text-[#38bdf8]/80 shrink-0" />
+                  <span className="text-slate-300 font-medium">{companyInfo.supportPhone}</span>
+                </a>
+              )}
+              {companyInfo.supportPhone2?.trim() && (
+                <a
+                  href={`tel:${companyInfo.supportPhone2.replace(/\s+/g, '')}`}
+                  className="flex items-center gap-2 hover:text-white transition-colors w-fit"
+                >
+                  <Phone className="w-3.5 h-3.5 text-[#38bdf8]/80 shrink-0" />
+                  <span className="text-slate-300 font-medium">{companyInfo.supportPhone2}</span>
+                </a>
+              )}
               <a
                 href={`mailto:${companyInfo.supportEmail}`}
                 className="flex items-center gap-2 hover:text-white transition-colors w-fit"

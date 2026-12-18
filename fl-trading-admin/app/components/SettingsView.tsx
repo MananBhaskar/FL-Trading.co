@@ -173,7 +173,7 @@ export const SettingsView: React.FC = () => {
               </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div>
                 <label className="text-xs font-bold text-slate-700 block mb-1">Official Support & Grievance Email: *</label>
                 <input
@@ -186,14 +186,25 @@ export const SettingsView: React.FC = () => {
               </div>
 
               <div>
-                <label className="text-xs font-bold text-slate-700 block mb-1">Associate Support Phone Helpline: *</label>
+                <label className="text-xs font-bold text-slate-700 block mb-1">Primary Support Phone Helpline: *</label>
                 <input
-                  type="text"
+                  type="tel"
                   value={formData.supportPhone}
                   onChange={e => { setFormData({ ...formData, supportPhone: e.target.value }); setFieldErrors(prev => ({ ...prev, supportPhone: '' })); }}
                   className={`w-full px-3.5 py-2.5 text-xs border rounded-xl focus:border-[#0c4a6e] focus:ring-2 focus:ring-[#0c4a6e]/20 focus:outline-none transition-all shadow-xs ${fieldErrors.supportPhone ? 'border-rose-500 bg-rose-50/40' : 'border-slate-300 bg-white'}`}
                 />
                 {fieldErrors.supportPhone && <p className="text-[11px] font-semibold text-rose-600 mt-1">{fieldErrors.supportPhone}</p>}
+              </div>
+
+              <div>
+                <label className="text-xs font-bold text-slate-700 block mb-1">Secondary Support Phone:</label>
+                <input
+                  type="tel"
+                  value={formData.supportPhone2 || ''}
+                  onChange={e => setFormData({ ...formData, supportPhone2: e.target.value })}
+                  placeholder="+91 98765 43211"
+                  className="w-full px-3.5 py-2.5 text-xs bg-white border border-slate-300 rounded-xl focus:border-[#0c4a6e] focus:ring-2 focus:ring-[#0c4a6e]/20 focus:outline-none transition-all shadow-xs"
+                />
               </div>
             </div>
 

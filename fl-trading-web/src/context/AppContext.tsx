@@ -125,13 +125,12 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
         ...(data.name ? { name: String(data.name) } : {}),
         ...(data.tagline ? { tagline: String(data.tagline) } : {}),
         ...(data.productBrand ? { productBrand: String(data.productBrand) } : {}),
-        ...(data.gstNumber && !['07AABCS1429B1Z5', '07AAGCS1982Q1Z5'].includes(String(data.gstNumber).trim())
-          ? { gstNumber: String(data.gstNumber) }
-          : { gstNumber: COMPANY_INFO.gstNumber }),
+        ...(data.gstNumber ? { gstNumber: String(data.gstNumber).trim() } : {}),
         cin: '',
         ...(data.isoNumber ? { isoNumber: String(data.isoNumber) } : {}),
         ...(data.supportEmail ? { supportEmail: String(data.supportEmail) } : {}),
         ...(data.supportPhone ? { supportPhone: String(data.supportPhone) } : {}),
+        ...(data.supportPhone2 !== undefined ? { supportPhone2: String(data.supportPhone2).trim() } : {}),
         ...(data.address ? { address: String(data.address) } : {}),
         ...(data.closingSchedule ? { closingSchedule: String(data.closingSchedule) } : {}),
         ...(data.withdrawalWindow ? { withdrawalWindow: String(data.withdrawalWindow) } : {}),

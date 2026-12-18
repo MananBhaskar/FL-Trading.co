@@ -49,6 +49,7 @@ export default function ActivationPage() {
   const { user, accountStatus, updateAccountStatus, setCurrentPage, showToast, triggerConfetti, starterProduct, companyInfo } = useApp();
   const brandName = companyInfo.name || 'FL Trading.co';
   const supportPhone = companyInfo.supportPhone || '+91 6284834343';
+  const supportPhone2 = companyInfo.supportPhone2?.trim() || '';
   const supportEmail = companyInfo.supportEmail || 'support@fltrading.in';
   const kitName = starterProduct?.name || OFFICIAL_ACTIVATION_KIT.name;
   const kitTagline = starterProduct?.tagline || OFFICIAL_ACTIVATION_KIT.tagline;
@@ -620,7 +621,10 @@ export default function ActivationPage() {
                     Need expedited payment clearance? Contact the {brandName} accounts desk with your UTR:
                   </p>
                   <div className="text-xs font-mono space-y-1 text-sky-200">
-                    <p>WhatsApp: <strong className="text-white">{supportPhone}</strong></p>
+                    <p>
+                      WhatsApp: <strong className="text-white">{supportPhone}</strong>
+                      {supportPhone2 && <> / <strong className="text-white">{supportPhone2}</strong></>}
+                    </p>
                     <p>Email: <strong className="text-white">{supportEmail}</strong></p>
                   </div>
                 </div>

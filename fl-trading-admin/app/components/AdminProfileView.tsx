@@ -14,7 +14,8 @@ import {
   ArrowLeft,
   Globe,
   Eye,
-  EyeOff
+  EyeOff,
+  ShieldCheck
 } from 'lucide-react';
 import { useAdmin } from '../context/AdminContext';
 import { isValidEmail, isValidPhone } from '../utils/validation';
@@ -67,7 +68,9 @@ export const AdminProfileView: React.FC<AdminProfileViewProps> = ({ onBack }) =>
   const [rightForm, setRightForm] = useState({
     organization: companyConfig?.name || '',
     role: profile.role || 'Super Admin • Founder Desk',
+    gstNumber: companyConfig?.gstNumber || '',
     supportPhone: companyConfig?.supportPhone || '',
+    supportPhone2: companyConfig?.supportPhone2 || '',
     supportEmail: companyConfig?.supportEmail || '',
     address: companyConfig?.address || '',
     tagline: companyConfig?.tagline || ''
@@ -88,7 +91,9 @@ export const AdminProfileView: React.FC<AdminProfileViewProps> = ({ onBack }) =>
     setRightForm({
       organization: companyConfig?.name || '',
       role: adminUser?.role || 'Super Admin • Founder Desk',
+      gstNumber: companyConfig?.gstNumber || '',
       supportPhone: companyConfig?.supportPhone || '',
+      supportPhone2: companyConfig?.supportPhone2 || '',
       supportEmail: companyConfig?.supportEmail || '',
       address: companyConfig?.address || '',
       tagline: companyConfig?.tagline || ''
@@ -109,7 +114,9 @@ export const AdminProfileView: React.FC<AdminProfileViewProps> = ({ onBack }) =>
     return (
       rightForm.organization !== (companyConfig?.name || '') ||
       rightForm.role !== (adminUser?.role || 'Super Admin • Founder Desk') ||
+      rightForm.gstNumber !== (companyConfig?.gstNumber || '') ||
       rightForm.supportPhone !== (companyConfig?.supportPhone || '') ||
+      rightForm.supportPhone2 !== (companyConfig?.supportPhone2 || '') ||
       rightForm.supportEmail !== (companyConfig?.supportEmail || '') ||
       rightForm.address !== (companyConfig?.address || '') ||
       rightForm.tagline !== (companyConfig?.tagline || '')
@@ -171,6 +178,9 @@ export const AdminProfileView: React.FC<AdminProfileViewProps> = ({ onBack }) =>
     if (rightForm.supportPhone.trim() && !isValidPhone(rightForm.supportPhone)) {
       errors.supportPhone = t('val.phone10');
     }
+    if (rightForm.supportPhone2.trim() && !isValidPhone(rightForm.supportPhone2)) {
+      errors.supportPhone2 = t('val.phone10');
+    }
     if (rightForm.supportEmail.trim() && !isValidEmail(rightForm.supportEmail)) {
       errors.supportEmail = t('val.emailValid');
     }
@@ -185,7 +195,9 @@ export const AdminProfileView: React.FC<AdminProfileViewProps> = ({ onBack }) =>
     try {
       const cfgOk = await updateCompanyConfig({
         name: rightForm.organization.trim(),
+        gstNumber: rightForm.gstNumber.trim().toUpperCase(),
         supportPhone: rightForm.supportPhone.trim(),
+        supportPhone2: rightForm.supportPhone2.trim(),
         supportEmail: rightForm.supportEmail.trim(),
         address: rightForm.address.trim(),
         tagline: rightForm.tagline.trim()
@@ -475,29 +487,72 @@ export const AdminProfileView: React.FC<AdminProfileViewProps> = ({ onBack }) =>
                 </div>
               </div>
 
-              {/* Website Support Phone */}
+              {/* GST Number */}
               <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
                 <label className="text-slate-600 font-semibold flex items-center gap-1.5 mb-1">
-                  <Phone className="w-3.5 h-3.5 text-slate-400" />
-                  <span>{tr('Website Support Phone')}</span>
+                  <ShieldCheck className="w-3.5 h-3.5 text-slate-400" />
+                  <span>{tr('GST Number')}</span>
                 </label>
                 <input
-                  type="tel"
-                  value={rightForm.supportPhone}
-                  onChange={(e) => {
-                    setRightErrors((p) => ({ ...p, supportPhone: '' }));
-                    setRightForm({ ...rightForm, supportPhone: e.target.value });
-                  }}
-                  placeholder="+91 98765 43210"
-                  className={`w-full px-3 py-2 text-sm font-mono font-bold text-slate-900 bg-white border rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500/20 focus:border-sky-600 transition-all ${
-                    rightErrors.supportPhone ? 'border-rose-500 bg-rose-50/40' : 'border-slate-300'
-                  }`}
+                  type="text"
+                  value={rightForm.gstNumber}
+                  onChange={(e) => setRightForm({ ...rightForm, gstNumber: e.target.value.toUpperCase() })}
+                  placeholder="07AABCS1429B1Z5"
+                  className="w-full px-3 py-2 text-sm font-mono font-bold uppercase text-slate-900 bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500/20 focus:border-sky-600 transition-all"
                 />
-                {rightErrors.supportPhone && (
-                  <p className="text-[11px] font-semibold text-rose-600 mt-1">
-                    {rightErrors.supportPhone}
-                  </p>
-                )}
+              </div>
+
+              {/* Primary & Secondary Support Phones */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {/* Primary Website Support Phone */}
+                <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
+                  <label className="text-slate-600 font-semibold flex items-center gap-1.5 mb-1">
+                    <Phone className="w-3.5 h-3.5 text-slate-400" />
+                    <span>{tr('Primary Website Support Phone')}</span>
+                  </label>
+                  <input
+                    type="tel"
+                    value={rightForm.supportPhone}
+                    onChange={(e) => {
+                      setRightErrors((p) => ({ ...p, supportPhone: '' }));
+                      setRightForm({ ...rightForm, supportPhone: e.target.value });
+                    }}
+                    placeholder="+91 98765 43210"
+                    className={`w-full px-3 py-2 text-sm font-mono font-bold text-slate-900 bg-white border rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500/20 focus:border-sky-600 transition-all ${
+                      rightErrors.supportPhone ? 'border-rose-500 bg-rose-50/40' : 'border-slate-300'
+                    }`}
+                  />
+                  {rightErrors.supportPhone && (
+                    <p className="text-[11px] font-semibold text-rose-600 mt-1">
+                      {rightErrors.supportPhone}
+                    </p>
+                  )}
+                </div>
+
+                {/* Secondary Support Phone */}
+                <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
+                  <label className="text-slate-600 font-semibold flex items-center gap-1.5 mb-1">
+                    <Phone className="w-3.5 h-3.5 text-slate-400" />
+                    <span>{tr('Secondary Support Phone')}</span>
+                  </label>
+                  <input
+                    type="tel"
+                    value={rightForm.supportPhone2}
+                    onChange={(e) => {
+                      setRightErrors((p) => ({ ...p, supportPhone2: '' }));
+                      setRightForm({ ...rightForm, supportPhone2: e.target.value });
+                    }}
+                    placeholder="+91 98765 43211"
+                    className={`w-full px-3 py-2 text-sm font-mono font-bold text-slate-900 bg-white border rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500/20 focus:border-sky-600 transition-all ${
+                      rightErrors.supportPhone2 ? 'border-rose-500 bg-rose-50/40' : 'border-slate-300'
+                    }`}
+                  />
+                  {rightErrors.supportPhone2 && (
+                    <p className="text-[11px] font-semibold text-rose-600 mt-1">
+                      {rightErrors.supportPhone2}
+                    </p>
+                  )}
+                </div>
               </div>
 
               {/* Website Support Email */}

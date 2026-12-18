@@ -9,6 +9,7 @@ export const INITIAL_COMPANY_CONFIG: CompanyConfig = {
   isoNumber: "",
   supportEmail: "",
   supportPhone: "",
+  supportPhone2: "",
   address: "",
   closingSchedule: "",
   withdrawalWindow: "",

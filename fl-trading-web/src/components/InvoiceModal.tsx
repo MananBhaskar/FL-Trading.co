@@ -62,11 +62,9 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({ order, onClose }) =>
 
   const rawGst = companyInfo.gstNumber || order.companyDetails?.gstin || COMPANY_INFO.gstNumber;
   const companyAddress = companyInfo.address || order.companyDetails?.address || COMPANY_INFO.address;
-  const companyGstin =
-    rawGst && !['07AABCS1429B1Z5', '07AAGCS1982Q1Z5'].includes(String(rawGst).trim())
-      ? rawGst
-      : '03BLNPS9785B1ZM';
+  const companyGstin = rawGst ? String(rawGst).trim() : '';
   const companyPhone = companyInfo.supportPhone || COMPANY_INFO.supportPhone;
+  const companyPhone2 = companyInfo.supportPhone2?.trim() || '';
   const companyEmail = companyInfo.supportEmail || COMPANY_INFO.supportEmail;
 
   const modalContent = (
@@ -126,7 +124,8 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({ order, onClose }) =>
                 {companyAddress}
               </p>
               <p className="text-xs text-slate-600">
-                <strong>Phone:</strong> {companyPhone} <span className="text-slate-300 mx-1">|</span> <strong>Email:</strong> {companyEmail}
+                <strong>Phone:</strong> {companyPhone}
+                {companyPhone2 && <> / {companyPhone2}</>} <span className="text-slate-300 mx-1">|</span> <strong>Email:</strong> {companyEmail}
               </p>
               {companyGstin && (
                 <p className="text-xs text-slate-600">

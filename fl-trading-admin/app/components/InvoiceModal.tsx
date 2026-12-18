@@ -121,7 +121,11 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({ order, onClose }) =>
                 {companyConfig.address}
               </p>
               <p className="text-xs text-slate-600 mt-0.5">
-                Phone: <strong>{companyConfig.supportPhone}</strong> • Email: <strong>{companyConfig.supportEmail}</strong>
+                Phone: <strong>{companyConfig.supportPhone}</strong>
+                {companyConfig.supportPhone2?.trim() && (
+                  <> / <strong>{companyConfig.supportPhone2.trim()}</strong></>
+                )}{' '}
+                • Email: <strong>{companyConfig.supportEmail}</strong>
               </p>
             </div>
 
@@ -132,10 +136,7 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({ order, onClose }) =>
               <p className="font-mono text-xs text-slate-700 mt-1">
                 GSTIN:{' '}
                 <strong>
-                  {companyConfig.gstNumber &&
-                  !['07AABCS1429B1Z5', '07AAGCS1982Q1Z5'].includes(companyConfig.gstNumber.trim())
-                    ? companyConfig.gstNumber
-                    : '03BLNPS9785B1ZM'}
+                  {companyConfig.gstNumber?.trim() || '03BLNPS9785B1ZM'}
                 </strong>
               </p>
               <p className="text-xs text-emerald-800 font-semibold">

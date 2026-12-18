@@ -11,7 +11,11 @@ export const isValidEmail = (email: string): boolean =>
 
 export const isValidPhone = (phone: string): boolean => {
   const digits = phone.replace(/\D/g, '');
-  return digits.length === 10;
+  return (
+    digits.length === 10 ||
+    (digits.length === 12 && digits.startsWith('91')) ||
+    (digits.length === 11 && digits.startsWith('0'))
+  );
 };
 
 export const isValidPan = (pan: string): boolean =>
