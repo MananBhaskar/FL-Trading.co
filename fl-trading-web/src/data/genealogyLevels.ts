@@ -24,7 +24,7 @@ export interface GenealogyLevelConfig {
 export const GENEALOGY_LEVELS: GenealogyLevelConfig[] = [
   {
     level: 1,
-    name: 'Star Level',
+    name: 'Star Leader',
     shortName: 'Star',
     usersPerStar: 1, // 5 / 5 = 1 user per star
     totalTarget: RANKS_DATA[0].teamSize,
@@ -43,11 +43,11 @@ export const GENEALOGY_LEVELS: GenealogyLevelConfig[] = [
   },
   {
     level: 2,
-    name: 'Silver Level',
+    name: 'Silver Leader',
     shortName: 'Silver',
     usersPerStar: 5, // 25 / 5 = 5 users per star
     totalTarget: RANKS_DATA[1].teamSize,
-    qualificationRule: 'Help 5 direct frontline associates each achieve Star Level (5 Star Leaders across 5 legs).',
+    qualificationRule: 'Help 5 direct frontline associates each achieve Star Leader (5 Star Leaders across 5 legs).',
     rewardAmount: RANKS_DATA[1].generationIncome,
     starColor: {
       text: 'text-[#A8B8CC]',
@@ -62,11 +62,11 @@ export const GENEALOGY_LEVELS: GenealogyLevelConfig[] = [
   },
   {
     level: 3,
-    name: 'Gold Level',
+    name: 'Gold Leader',
     shortName: 'Gold',
     usersPerStar: 25, // 125 / 5 = 25 users per star
     totalTarget: RANKS_DATA[2].teamSize,
-    qualificationRule: 'Duplicate Star leadership so 5 associates achieve Silver Level (5 Silver Leaders across 5 legs).',
+    qualificationRule: 'Duplicate Star leadership so 5 associates achieve Silver Leader (5 Silver Leaders across 5 legs).',
     rewardAmount: RANKS_DATA[2].generationIncome,
     starColor: {
       text: 'text-[#FFD000]',
@@ -81,11 +81,11 @@ export const GENEALOGY_LEVELS: GenealogyLevelConfig[] = [
   },
   {
     level: 4,
-    name: 'Ruby Level',
+    name: 'Ruby Leader',
     shortName: 'Ruby',
     usersPerStar: 125, // 625 / 5 = 125 users per star
     totalTarget: RANKS_DATA[3].teamSize,
-    qualificationRule: 'Duplicate Silver leadership so 5 associates achieve Gold Level (5 Gold Leaders across 5 legs).',
+    qualificationRule: 'Duplicate Silver leadership so 5 associates achieve Gold Leader (5 Gold Leaders across 5 legs).',
     rewardAmount: RANKS_DATA[3].generationIncome,
     starColor: {
       text: 'text-[#F12B62]',
@@ -100,11 +100,11 @@ export const GENEALOGY_LEVELS: GenealogyLevelConfig[] = [
   },
   {
     level: 5,
-    name: 'Platinum Level',
+    name: 'Platinum Leader',
     shortName: 'Platinum',
     usersPerStar: 625, // 3,125 / 5 = 625 users per star
     totalTarget: RANKS_DATA[4].teamSize,
-    qualificationRule: 'Duplicate Gold leadership so 5 associates achieve Ruby Level (5 Ruby Leaders across 5 legs).',
+    qualificationRule: 'Duplicate Gold leadership so 5 associates achieve Ruby Leader (5 Ruby Leaders across 5 legs).',
     rewardAmount: RANKS_DATA[4].generationIncome,
     starColor: {
       text: 'text-[#20B8D5]',
@@ -119,11 +119,11 @@ export const GENEALOGY_LEVELS: GenealogyLevelConfig[] = [
   },
   {
     level: 6,
-    name: 'Diamond Level',
+    name: 'Diamond Leader',
     shortName: 'Diamond',
     usersPerStar: 3125, // 15,625 / 5 = 3,125 users per star
     totalTarget: RANKS_DATA[5].teamSize,
-    qualificationRule: 'Duplicate Ruby leadership so 5 associates achieve Platinum Level (5 Platinum Leaders across 5 legs).',
+    qualificationRule: 'Duplicate Ruby leadership so 5 associates achieve Platinum Leader (5 Platinum Leaders across 5 legs).',
     rewardAmount: RANKS_DATA[5].generationIncome,
     starColor: {
       text: 'text-[#3985FF]',
@@ -138,11 +138,11 @@ export const GENEALOGY_LEVELS: GenealogyLevelConfig[] = [
   },
   {
     level: 7,
-    name: 'Crown Level',
+    name: 'Crown Leader',
     shortName: 'Crown',
     usersPerStar: 15625, // 78,125 / 5 = 15,625 users per star
     totalTarget: RANKS_DATA[6].teamSize,
-    qualificationRule: 'Duplicate Platinum leadership so 5 associates achieve Diamond Level (5 Diamond Leaders across 5 legs).',
+    qualificationRule: 'Duplicate Platinum leadership so 5 associates achieve Diamond Leader (5 Diamond Leaders across 5 legs).',
     rewardAmount: RANKS_DATA[6].generationIncome,
     starColor: {
       text: 'text-[#A855F7]',
@@ -157,11 +157,11 @@ export const GENEALOGY_LEVELS: GenealogyLevelConfig[] = [
   },
   {
     level: 8,
-    name: 'King Level',
+    name: 'King Leader',
     shortName: 'King',
     usersPerStar: 78125, // 390,625 / 5 = 78,125 users per star
     totalTarget: RANKS_DATA[7].teamSize,
-    qualificationRule: 'Duplicate Diamond leadership so 5 associates achieve Crown Level (5 Crown Leaders across 5 legs).',
+    qualificationRule: 'Duplicate Diamond leadership so 5 associates achieve Crown Leader (5 Crown Leaders across 5 legs).',
     rewardAmount: RANKS_DATA[7].generationIncome,
     starColor: {
       text: 'text-[#E6A817]',

@@ -462,7 +462,7 @@ export default function MemberMyTeamPage() {
                   ? 'Activate kit to start'
                   : isRanked
                   ? 'Current star level'
-                  : 'Working toward Star'}
+                  : 'Working toward Star Leader'}
               </p>
             </div>
           </div>

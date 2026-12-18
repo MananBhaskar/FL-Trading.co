@@ -437,14 +437,14 @@ export default function MyEarningsPage() {
                     <tbody className="divide-y divide-sky-500/10">
                       {summary.generationBreakdown.map(item => {
                         const stageNames: Record<number, string> = {
-                          1: 'Star Rank',
-                          2: 'Silver Rank',
-                          3: 'Gold Rank',
-                          4: 'Ruby Rank',
-                          5: 'Platinum Rank',
-                          6: 'Diamond Rank',
-                          7: 'Crown Rank',
-                          8: 'King Rank',
+                          1: 'Star Leader',
+                          2: 'Silver Leader',
+                          3: 'Gold Leader',
+                          4: 'Ruby Leader',
+                          5: 'Platinum Leader',
+                          6: 'Diamond Leader',
+                          7: 'Crown Leader',
+                          8: 'King Leader',
                         };
                         return (
                           <tr key={item.level} className="hover:bg-sky-500/5 transition-colors">

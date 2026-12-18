@@ -17,6 +17,7 @@ import {
 import { MemberLayout } from '@/components/MemberLayout';
 import { useApp } from '@/context/AppContext';
 import { RANKS_DATA, FAST_TRACK_REWARDS, TOURS_DATA } from '@/data/planData';
+import { formatLeaderRank } from '@/lib/rankUtils';
 
 const MatrixCalculator = dynamic(
   () => import('@/components/MatrixCalculator').then((mod) => mod.MatrixCalculator),
@@ -94,7 +95,7 @@ export default function MemberBusinessPlanPage() {
                   <td className="py-3.5 px-4 font-mono font-bold text-slate-900">Level {rank.level}</td>
                   <td className="py-3.5 px-4">
                     <span className={`inline-block px-2.5 py-0.5 rounded-full font-bold text-[10px] text-white bg-gradient-to-r ${rank.badgeColor}`}>
-                      {rank.rank}
+                      {formatLeaderRank(rank.rank)}
                     </span>
                   </td>
                   <td className="py-3.5 px-4 text-center font-bold text-slate-800">{rank.teamSize}</td>
