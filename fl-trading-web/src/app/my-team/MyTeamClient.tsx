@@ -17,10 +17,10 @@ import {
   X,
   UserCheck,
   Award,
-  Share2
+  Share2,
+  TrendingUp
 } from 'lucide-react';
 import { MemberLayout } from '@/components/MemberLayout';
-import { IndividualBvCard } from '@/components/IndividualBvCard';
 import { MemberMatrixTree } from '@/components/MemberMatrixTree';
 
 const GenealogyTree = dynamic(
@@ -243,6 +243,14 @@ export default function MemberMyTeamPage() {
     user,
   });
 
+  const teamBV = isInactive
+    ? 0
+    : typeof teamData?.summary?.totalTeamBV === 'number'
+    ? teamData.summary.totalTeamBV
+    : typeof dashboardData?.kpis?.teamBV === 'number'
+    ? dashboardData.kpis.teamBV
+    : allMembers.reduce((sum: number, m: any) => sum + (Number(m?.personalBV ?? m?.teamBV) || 0), 0);
+
   // Only show cleared levels, current active level, or levels where members have already joined
   const visibleTabLevels = progression.visibleLevels.filter((lvl) => {
     const isCleared = progression.clearedLevelNumbers.includes(lvl.level);
@@ -374,8 +382,33 @@ export default function MemberMyTeamPage() {
           </div>
         </div>
 
-        {/* 3. Individual BV Volume */}
-        <IndividualBvCard bvVolume={individualBV} isInactive={isInactive} />
+        {/* 3. Team BV Points */}
+        <div className="bg-white rounded-2xl border border-slate-200/90 p-4 shadow-xs hover:shadow-md hover:border-purple-300/80 transition-all duration-200 flex flex-col justify-between group">
+          <div>
+            <div className="flex items-center justify-between">
+              <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                Team BV Points
+              </span>
+              <div className="p-2 rounded-xl bg-purple-50 text-purple-600 border border-purple-100/80 group-hover:bg-purple-600 group-hover:text-white transition-colors">
+                <TrendingUp className="w-4 h-4" />
+              </div>
+            </div>
+            <div className="my-2">
+              <div className="text-2xl font-black text-purple-700 tracking-tight">
+                {teamBV.toLocaleString('en-IN')} <span className="text-sm font-bold">BV</span>
+              </div>
+              <p className="text-xs text-slate-500 mt-0.5 font-medium">
+                Repurchase BV across your team
+              </p>
+            </div>
+          </div>
+          <div className="pt-2.5 border-t border-slate-100 flex items-center justify-between text-xs">
+            <span className="text-slate-500 font-medium">Your Personal BV:</span>
+            <strong className="text-purple-700 font-bold">
+              {individualBV.toLocaleString('en-IN')} BV
+            </strong>
+          </div>
+        </div>
 
         {/* 4. Your Star */}
         <div className="bg-white rounded-2xl border border-slate-200/90 p-4 shadow-xs hover:shadow-md hover:border-slate-300 transition-all duration-200 flex flex-col justify-between group">
