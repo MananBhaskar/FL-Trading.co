@@ -155,23 +155,31 @@ export const Footer = () => {
           <div className="lg:col-span-3 lg:justify-self-end space-y-2.5">
             <h4 className="text-slate-200 font-semibold text-xs uppercase tracking-wider">Support</h4>
             <div className="space-y-2 text-xs">
-              {companyInfo.supportPhone?.trim() && (
-                <a
-                  href={`tel:${companyInfo.supportPhone.replace(/\s+/g, '')}`}
-                  className="flex items-center gap-2 hover:text-white transition-colors w-fit"
-                >
+              {(companyInfo.supportPhone?.trim() || companyInfo.supportPhone2?.trim()) && (
+                <div className="flex items-center gap-2 whitespace-nowrap">
                   <Phone className="w-3.5 h-3.5 text-[#38bdf8]/80 shrink-0" />
-                  <span className="text-slate-300 font-medium">{companyInfo.supportPhone}</span>
-                </a>
-              )}
-              {companyInfo.supportPhone2?.trim() && (
-                <a
-                  href={`tel:${companyInfo.supportPhone2.replace(/\s+/g, '')}`}
-                  className="flex items-center gap-2 hover:text-white transition-colors w-fit"
-                >
-                  <Phone className="w-3.5 h-3.5 text-[#38bdf8]/80 shrink-0" />
-                  <span className="text-slate-300 font-medium">{companyInfo.supportPhone2}</span>
-                </a>
+                  <div className="flex items-center gap-1.5 text-slate-300 font-medium">
+                    {companyInfo.supportPhone?.trim() && (
+                      <a
+                        href={`tel:${companyInfo.supportPhone.replace(/\s+/g, '')}`}
+                        className="hover:text-white transition-colors whitespace-nowrap"
+                      >
+                        {companyInfo.supportPhone.trim()}
+                      </a>
+                    )}
+                    {companyInfo.supportPhone?.trim() && companyInfo.supportPhone2?.trim() && (
+                      <span className="text-slate-500">/</span>
+                    )}
+                    {companyInfo.supportPhone2?.trim() && (
+                      <a
+                        href={`tel:${companyInfo.supportPhone2.replace(/\s+/g, '')}`}
+                        className="hover:text-white transition-colors whitespace-nowrap"
+                      >
+                        {companyInfo.supportPhone2.trim()}
+                      </a>
+                    )}
+                  </div>
+                </div>
               )}
               <a
                 href={`mailto:${companyInfo.supportEmail}`}
