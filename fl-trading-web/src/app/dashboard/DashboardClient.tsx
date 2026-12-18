@@ -186,6 +186,12 @@ function RankStarBadge({
   );
 }
 
+const formatStarLabel = (rank?: string): string => {
+  const clean = String(rank || '').trim();
+  if (!clean || clean.toLowerCase() === 'star') return 'Star';
+  return clean.toLowerCase().endsWith(' star') ? clean : `${clean} Star`;
+};
+
 export default function DashboardPage() {
   const { user, setUser, accountStatus, authLoading, setCurrentPage, showToast, triggerConfetti, companyInfo } = useApp();
   const brandName = companyInfo.name || 'FL Trading.co';
@@ -726,7 +732,7 @@ export default function DashboardPage() {
               />
             </div>
             <h3 className="text-sm font-black text-slate-900">
-              {!isInactive && isRanked && matchedRank ? `${matchedRank.rank} Star` : 'No Star Yet'}
+              {!isInactive && isRanked && matchedRank ? formatStarLabel(matchedRank.rank) : 'No Star Yet'}
             </h3>
           </div>
 
@@ -795,7 +801,7 @@ export default function DashboardPage() {
                   </div>
                 </div>
                 <h3 className="text-sm font-black text-slate-900">
-                  {nextRankInfo?.rank || 'Star'} Star
+                  {formatStarLabel(nextRankInfo?.rank)}
                 </h3>
               </div>
             );
