@@ -263,7 +263,7 @@ export const ToursView: React.FC<ToursViewProps> = ({ onOpenCreateTour }) => {
     updateTourStatus(
       editingTour.id,
       'Confirmed',
-      voucherInput || `SSH-TRV-${Math.floor(1000 + Math.random() * 9000)}`
+      voucherInput || `FLT-TRV-${Math.floor(1000 + Math.random() * 9000)}`
     );
     setEditingTour(null);
   };
@@ -662,7 +662,7 @@ export const ToursView: React.FC<ToursViewProps> = ({ onOpenCreateTour }) => {
                               </div>
                               <div className="min-w-0">
                                 <p className="font-bold text-charcoal-900 text-xs truncate">{tour.associateName || 'Associate'}</p>
-                                <span className="font-mono text-[9px] text-royal-700 font-semibold">{tour.associateId || 'SSH-LEAD'}</span>
+                                <span className="font-mono text-[9px] text-royal-700 font-semibold">{tour.associateId || 'FLT-LEAD'}</span>
                               </div>
                             </div>
                           </td>
@@ -713,7 +713,7 @@ export const ToursView: React.FC<ToursViewProps> = ({ onOpenCreateTour }) => {
                                 <button
                                   onClick={() => {
                                     setEditingTour(tour);
-                                    setVoucherInput(`SSH-TRV-${Math.floor(1000 + Math.random() * 9000)}`);
+                                    setVoucherInput(`FLT-TRV-${Math.floor(1000 + Math.random() * 9000)}`);
                                   }}
                                   className="px-2 py-1 rounded-xl text-[11px] font-bold text-[#0c4a6e] hover:text-sky-950 bg-sky-50 border border-sky-200/80 cursor-pointer flex items-center gap-1 shadow-2xs transition-all"
                                 >

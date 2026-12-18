@@ -13,7 +13,7 @@ export interface SettingsResponse {
 }
 
 const normalizeCompanyConfig = (raw: Record<string, unknown>): CompanyConfig => ({
-  name: String(raw.name || 'SS Healthcare Pvt. Ltd.'),
+  name: String(raw.name || 'FL Trading.co'),
   tagline: String(raw.tagline || 'Empowering Women Health & Financial Freedom'),
   productBrand: String(raw.productBrand || 'Skyfee™ Anion Sanitary Pads'),
   gstNumber: String(raw.gstNumber || ''),

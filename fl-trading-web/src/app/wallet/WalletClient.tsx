@@ -299,13 +299,19 @@ export default function WalletPage() {
             const utr = v.utrNumber || '';
             const effectiveStatus = v.withdrawalStatus || v.status;
             const normalizedStatus = normalizeVault2Status(effectiveStatus, totalAmt, utr);
+            const rawDed = Number(v.deductions) || 0;
             const resolvedDeductions =
-              Number(v.deductions) ||
-              (normalizedStatus !== 'Carried Forward (Below ₹1,000)' && totalAmt >= MIN_WITHDRAWAL_LIMIT
-                ? Number((totalAmt * 0.05).toFixed(2))
-                : 0);
+              rawDed > 0
+                ? rawDed
+                : normalizedStatus !== 'Carried Forward (Below ₹1,000)' && totalAmt >= MIN_WITHDRAWAL_LIMIT
+                  ? Number((totalAmt * 0.05).toFixed(2))
+                  : 0;
+            const rawNet = Number(v.netCreditedAmount) || 0;
+            const hasStaleNet = rawDed === 0 && resolvedDeductions > 0 && rawNet >= totalAmt;
             const resolvedNet =
-              Number(v.netCreditedAmount) || Math.max(0, Number((totalAmt - resolvedDeductions).toFixed(2)));
+              rawNet > 0 && !hasStaleNet
+                ? rawNet
+                : Math.max(0, Number((totalAmt - resolvedDeductions).toFixed(2)));
             return {
               id: v.id,
               weekNumber: v.weekNumber,
@@ -1530,7 +1536,8 @@ export default function WalletPage() {
                     : Number((vault.totalWithdrawalAmount * 0.05).toFixed(2));
                   const vaultNet = isCarriedForward
                     ? vault.totalWithdrawalAmount
-                    : vault.netCreditedAmount > 0
+                    : vault.netCreditedAmount > 0 &&
+                      !(vaultTds > 0 && vault.netCreditedAmount >= vault.totalWithdrawalAmount)
                     ? vault.netCreditedAmount
                     : Math.max(0, Number((vault.totalWithdrawalAmount - vaultTds).toFixed(2)));
                   const isCredited =
@@ -1907,8 +1914,13 @@ export default function WalletPage() {
                     <tbody className="divide-y divide-slate-100">
                       {withdrawalTransactions.map((tx: any) => {
                         const gross = Math.abs(Number(tx.amount) || 0);
-                        const tds = Number(tx.deductions) || Number((gross * 0.05).toFixed(2));
-                        const net = Number(tx.netAmount) || Math.max(0, Number((gross - tds).toFixed(2)));
+                        const rawDed = Number(tx.deductions) || 0;
+                        const tds = rawDed > 0 ? rawDed : Number((gross * 0.05).toFixed(2));
+                        const rawNet = Number(tx.netAmount) || 0;
+                        const net =
+                          rawNet > 0 && !(rawDed === 0 && tds > 0 && rawNet >= gross)
+                            ? rawNet
+                            : Math.max(0, Number((gross - tds).toFixed(2)));
                         const rawStatus = String(tx.status || '').trim().toUpperCase();
                         const statusLabel =
                           rawStatus === 'PAID' || rawStatus === 'SETTLED' || rawStatus === 'CREDITED'

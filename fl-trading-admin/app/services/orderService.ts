@@ -121,7 +121,7 @@ export const normalizeApiOrder = (input: Partial<Order> & Record<string, unknown
 
   const orderNo = raw.orderNo ? String(raw.orderNo) : undefined;
   const orderId = String(raw.orderId || orderNo || (numericId !== undefined ? numericId : ''));
-  const invoiceNo = String(raw.invoiceNo || (orderId ? `INV-${orderId}` : 'INV-SSH'));
+  const invoiceNo = String(raw.invoiceNo || (orderId ? `INV-${orderId}` : 'INV-FLT'));
 
   const amount = Number(raw.amount ?? raw.totalAmount ?? 0) || 0;
   const bv = Number(raw.bv ?? raw.totalBv ?? 0) || 0;

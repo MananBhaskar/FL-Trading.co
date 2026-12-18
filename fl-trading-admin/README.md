@@ -1,6 +1,6 @@
-# SS Healthcare - Admin & Enterprise Portal
+# FL Trading.co - Admin & Enterprise Portal
 
-The official enterprise administrative management console for **SS Healthcare** and **Skyfee™** sanitary hygiene operations.
+The official enterprise administrative management console for **FL Trading.co** and **Skyfee™** sanitary hygiene operations.
 
 Designed to oversee the **5×5 Matrix Network**, distributor ID activations, Business Volume (BV) accounting, e-commerce order fulfillment, GST Tax Invoices, weekly Sunday midnight closing cycles, and banking settlements.
 

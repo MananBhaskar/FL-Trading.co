@@ -67,7 +67,7 @@ const AdminContent: React.FC = () => {
       <div className="min-h-screen flex items-center justify-center bg-[#0c4a6e]">
         <div className="flex flex-col items-center gap-3">
           <div className="w-10 h-10 border-3 border-sky-500/30 border-t-sky-400 rounded-full animate-spin" />
-          <p className="text-xs font-bold text-sky-300 tracking-wider uppercase">Loading SS Healthcare Portal...</p>
+          <p className="text-xs font-bold text-sky-300 tracking-wider uppercase">Loading FL Trading.co Portal...</p>
         </div>
       </div>
     );

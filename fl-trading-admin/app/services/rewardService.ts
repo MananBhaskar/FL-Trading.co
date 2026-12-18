@@ -106,7 +106,7 @@ export const normalizeRewardClaim = (raw: any): FastTrackRewardClaim => {
     userObj?.memberId ??
     userObj?.id ??
     raw?.userId ??
-    'SSH-MEMBER'
+    'FLT-MEMBER'
   );
   const associateName = String(
     raw?.associateName ??

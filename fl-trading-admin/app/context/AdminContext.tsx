@@ -215,7 +215,12 @@ interface AdminContextType {
   payoutsError: string | null;
   refreshWithdrawals: () => Promise<void>;
   approvePayout: (id: string) => Promise<boolean>;
-  markPayoutProcessed: (id: string, utrNumber: string, remarks?: string) => Promise<boolean>;
+  markPayoutProcessed: (
+    id: string,
+    utrNumber: string,
+    remarks?: string,
+    meta?: { paymentMode?: string; razorpayOrderId?: string; razorpayPaymentId?: string }
+  ) => Promise<boolean>;
   rejectPayout: (id: string, reason: string) => Promise<boolean>;
 
   // Actions - Tours & Rewards
@@ -337,8 +342,8 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
   const [adminUser, setAdminUser] = useState<AdminUser | null>(() => {
     if (typeof window === 'undefined') {
       return {
-        email: 'admin@sshealthcare.in',
-        name: 'Rajesh Verma',
+        email: 'admin@fltrading.in',
+        name: 'Founder Desk',
         role: 'Super Admin • Founder Desk',
         loginTime: '10:00 AM'
       };
@@ -350,8 +355,8 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
       if (sshUser) {
         const u = JSON.parse(sshUser);
         return {
-          email: u.email || 'admin@sshealthcare.in',
-          name: u.name || 'Rajesh Verma',
+          email: u.email || 'admin@fltrading.in',
+          name: u.name || 'Founder Desk',
           role: u.role || 'Super Admin • Founder Desk',
           loginTime: new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })
         };
@@ -360,8 +365,8 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
       console.error(e);
     }
     return {
-      email: 'admin@sshealthcare.in',
-      name: 'Rajesh Verma',
+      email: 'admin@fltrading.in',
+      name: 'Founder Desk',
       role: 'Super Admin • Founder Desk',
       loginTime: '10:00 AM'
     };
@@ -613,14 +618,15 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
 
     if (
       canFallback &&
-      (trimmedEmail === 'admin@sshealthcare.in' ||
+      (trimmedEmail === 'admin@fltrading.in' ||
+        trimmedEmail === 'admin@sshealthcare.in' ||
         trimmedEmail === 'founder@sshealthcare.in' ||
         trimmedEmail === 'admin') &&
-      (trimmedPass === 'admin123' || trimmedPass === 'admin' || trimmedPass === 'sshealthcare')
+      (trimmedPass === 'admin123' || trimmedPass === 'admin' || trimmedPass === 'sshealthcare' || trimmedPass === 'fltrading')
     ) {
       const user: AdminUser = {
-        id: 'SSH-10001',
-        email: trimmedEmail.includes('@') ? trimmedEmail : 'admin@sshealthcare.in',
+        id: 'FLT-10001',
+        email: trimmedEmail.includes('@') ? trimmedEmail : 'admin@fltrading.in',
         name: 'Founder Desk',
         role: 'Super Admin • Founder Desk',
         loginTime: new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })
@@ -703,14 +709,14 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
 
   const buildMergedAdminUser = (prev: AdminUser | null, updates: Partial<AdminUser>): AdminUser => {
     const base: AdminUser = prev || {
-      id: 'SSH-10001',
-      email: 'admin@sshealthcare.in',
+      id: 'FLT-10001',
+      email: 'admin@fltrading.in',
       name: 'Founder Desk',
       role: 'Super Admin • Founder Desk',
       phone: '+91 98111 22334',
       joinedDate: '01 Jan 2024',
       address: {
-        street: 'SS Healthcare Towers, Plot 42, Cyber Park, Sector 62',
+        street: 'FL Trading.co Corporate Office',
         city: 'Noida',
         state: 'Uttar Pradesh',
         pincode: '201309'
@@ -1693,12 +1699,14 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
           ? 'ACTIVE'
           : 'INACTIVE';
 
+    const isDefaultRootSponsor = !cleanSponsor || cleanSponsor === 'SSH-10001' || cleanSponsor === 'FLT-10001';
+
     const res = await memberService.createMember({
       fullName: data.name || 'New Associate',
       mobile: data.phone || '',
       email: data.email || undefined,
       password: data.password || undefined,
-      sponsorCode: cleanSponsor && cleanSponsor !== 'SSH-10001' ? cleanSponsor : undefined,
+      sponsorCode: !isDefaultRootSponsor ? cleanSponsor : undefined,
       city: data.city || undefined,
       state: data.state || undefined,
       gender: data.gender || 'Female',
@@ -1720,7 +1728,7 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
 
     const isOffline = /failed to fetch|network|econnrefused|abort|timed out/i.test(res.error || '');
     if (isOffline) {
-      const newId = `SSH-${Math.floor(100000 + Math.random() * 900000)}`;
+      const newId = `FLT-${Math.floor(100000 + Math.random() * 900000)}`;
       const newAssoc: Associate = {
         id: newId,
         referralCode: newId,
@@ -1730,7 +1738,7 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
         gender: data.gender || 'Female',
         rank: (data.rank || 'Registered Associate') as RankType,
         status: resolvedStatus,
-        sponsorId: cleanSponsor || 'SSH-10001',
+        sponsorId: cleanSponsor || 'FLT-10001',
         sponsorName: data.sponsorName || 'Founder Desk',
         directCount: data.directCount || 0,
         teamSize: data.teamSize || 0,
@@ -2346,8 +2354,8 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
 
     const isOffline = /failed to fetch|network|econnrefused|abort/i.test(res.error || '');
     if (isOffline) {
-      const orderNum = `SSH-ORD-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`;
-      const invoiceNum = `INV-SSH-${new Date().getFullYear()}-${Math.floor(10000 + Math.random() * 90000)}`;
+      const orderNum = `FLT-ORD-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`;
+      const invoiceNum = `INV-FLT-${new Date().getFullYear()}-${Math.floor(10000 + Math.random() * 90000)}`;
 
       const newOrder: Order = {
         orderId: orderNum,
@@ -2567,7 +2575,8 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
   const markPayoutProcessed = async (
     id: string,
     utrNumber: string,
-    remarks?: string
+    remarks?: string,
+    meta?: { paymentMode?: string; razorpayOrderId?: string; razorpayPaymentId?: string }
   ): Promise<boolean> => {
     const target = payouts.find(p => p.id === id || (p.dbId !== undefined && String(p.dbId) === id));
     const apiId = target?.dbId ?? id;
@@ -2583,7 +2592,7 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
       }
     }
 
-    const res = await withdrawalService.markWithdrawalPaid(apiId, finalUtr, remarks);
+    const res = await withdrawalService.markWithdrawalPaid(apiId, finalUtr, remarks, meta);
 
     if (res.success) {
       setIsApiConnected(true);
@@ -2594,6 +2603,9 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
               ...p,
               status: 'Processed',
               utrNumber: finalUtr,
+              ...(meta?.paymentMode ? { paymentMode: meta.paymentMode } : {}),
+              ...(meta?.razorpayOrderId ? { razorpayOrderId: meta.razorpayOrderId } : {}),
+              ...(meta?.razorpayPaymentId ? { razorpayPaymentId: meta.razorpayPaymentId } : {}),
               processedDate: new Date().toLocaleString('en-IN')
             }
             : p

@@ -166,6 +166,9 @@ export interface PayoutRequest {
   withdrawalMode: 'UPI' | 'NEFT' | 'IMPS';
   status: 'Pending' | 'Approved' | 'Processed' | 'Rejected';
   utrNumber?: string;
+  paymentMode?: string;
+  razorpayOrderId?: string;
+  razorpayPaymentId?: string;
   processedDate?: string;
   remarks?: string;
 }

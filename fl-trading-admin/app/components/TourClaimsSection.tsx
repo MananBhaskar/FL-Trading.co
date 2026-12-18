@@ -18,7 +18,7 @@ import { TourClaim } from '../types';
 import { TablePagination } from './TablePagination';
 import { CustomSelect } from './CustomSelect';
 
-const generateDefaultVoucher = () => `SSH-TRV-${Math.floor(1000 + Math.random() * 9000)}`;
+const generateDefaultVoucher = () => `FLT-TRV-${Math.floor(1000 + Math.random() * 9000)}`;
 
 export const TourClaimsSection: React.FC = () => {
   const {

@@ -125,7 +125,7 @@ export const normalizeApiMember = (input: Partial<Associate> & Record<string, un
       ? String(raw.sponsorId)
       : String(raw.sponsorCode || sponsorObj.referralCode || sponsorObj.id || '');
   const sponsorName = String(
-    raw.sponsorName || sponsorObj.fullName || sponsorObj.name || 'SS Healthcare Corporate'
+    raw.sponsorName || sponsorObj.fullName || sponsorObj.name || 'FL Trading.co Corporate'
   );
 
   const rawDate = raw.joinedDate || raw.createdAt;

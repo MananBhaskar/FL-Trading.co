@@ -52,12 +52,23 @@ export const normalizeWithdrawal = (input: Record<string, unknown>): PayoutReque
   const rawDeductions = Number(input.tdsDeduction ?? input.tdsAmount ?? input.deductions ?? 0);
   const adminFee = Number(input.adminCharge ?? input.adminFee ?? 0);
   const rawNet = input.netPayable ?? input.netAmount;
-  const fallbackTds = rawDeductions > 0 ? rawDeductions : Number((gross * 0.05).toFixed(2));
+  const effectiveTds =
+    rawDeductions > 0
+      ? rawDeductions
+      : gross > 0
+        ? Number((gross * 0.05).toFixed(2))
+        : 0;
+  const hasStaleUndeductedNet =
+    rawNet !== undefined &&
+    rawDeductions === 0 &&
+    gross > 0 &&
+    Number(rawNet) >= gross &&
+    effectiveTds > 0;
   const net =
-    rawNet !== undefined && Number(rawNet) > 0
+    rawNet !== undefined && Number(rawNet) > 0 && !hasStaleUndeductedNet
       ? Number(rawNet)
-      : Math.max(0, Number((gross - fallbackTds - adminFee).toFixed(2)));
-  const tds = rawDeductions > 0 ? rawDeductions : Math.max(0, Number((gross - net - adminFee).toFixed(2)));
+      : Math.max(0, Number((gross - effectiveTds - adminFee).toFixed(2)));
+  const tds = effectiveTds;
 
   const modeRaw = String(input.withdrawalMode || input.payoutMode || input.mode || (bankObj.upi || bankObj.upiId ? 'UPI' : 'NEFT')).toUpperCase();
   const withdrawalMode: PayoutRequest['withdrawalMode'] =
@@ -118,6 +129,9 @@ export const normalizeWithdrawal = (input: Record<string, unknown>): PayoutReque
     withdrawalMode,
     status: mapWithdrawalStatus(input.status),
     ...(input.utrNumber || input.utr ? { utrNumber: String(input.utrNumber || input.utr) } : {}),
+    ...(input.paymentMode ? { paymentMode: String(input.paymentMode) } : {}),
+    ...(input.razorpayOrderId ? { razorpayOrderId: String(input.razorpayOrderId) } : {}),
+    ...(input.razorpayPaymentId ? { razorpayPaymentId: String(input.razorpayPaymentId) } : {}),
     ...(input.processedDate || input.paidAt ? { processedDate: String(input.processedDate || input.paidAt) } : {}),
     ...(input.remarks || input.rejectionReason ? { remarks: String(input.remarks || input.rejectionReason) } : {})
   };
@@ -230,7 +244,8 @@ export const withdrawalService = {
   async markWithdrawalPaid(
     id: string | number,
     utrNumber: string,
-    remarks?: string
+    remarks?: string,
+    meta?: { paymentMode?: string; razorpayOrderId?: string; razorpayPaymentId?: string }
   ): Promise<WithdrawalActionResponse> {
     try {
       const base = getApiBase();
@@ -240,7 +255,10 @@ export const withdrawalService = {
         body: JSON.stringify({
           utrNumber,
           utr: utrNumber,
-          ...(remarks ? { remarks } : {})
+          ...(remarks ? { remarks } : {}),
+          ...(meta?.paymentMode ? { paymentMode: meta.paymentMode } : {}),
+          ...(meta?.razorpayOrderId ? { razorpayOrderId: meta.razorpayOrderId } : {}),
+          ...(meta?.razorpayPaymentId ? { razorpayPaymentId: meta.razorpayPaymentId } : {})
         })
       });
 

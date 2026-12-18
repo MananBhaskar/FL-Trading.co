@@ -217,7 +217,7 @@ export const Header: React.FC<HeaderProps> = ({
                       <span className="truncate">{displayName}</span>
                       <ShieldCheck className="w-3.5 h-3.5 text-sky-600 shrink-0" />
                     </h4>
-                    <p className="text-[11px] text-slate-500">{adminUser?.id || 'SSH-10001'}</p>
+                    <p className="text-[11px] text-slate-500">{adminUser?.id || 'FLT-10001'}</p>
                   </div>
                 </div>
               </div>

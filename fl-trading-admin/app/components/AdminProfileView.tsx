@@ -41,9 +41,9 @@ export const AdminProfileView: React.FC<AdminProfileViewProps> = ({ onBack }) =>
   } = useAdmin();
 
   const profile = adminUser || {
-    id: 'SSH-10001',
+    id: 'FLT-10001',
     name: 'Founder Desk',
-    email: 'admin@sshealthcare.in',
+    email: 'admin@fltrading.in',
     role: 'Super Admin • Founder Desk',
     phone: '+91 98111 22334',
     joinedDate: '01 Jan 2024',
@@ -582,7 +582,7 @@ export const AdminProfileView: React.FC<AdminProfileViewProps> = ({ onBack }) =>
                     setRightErrors((p) => ({ ...p, supportEmail: '' }));
                     setRightForm({ ...rightForm, supportEmail: e.target.value });
                   }}
-                  placeholder="support@sshealthcare.in"
+                  placeholder="support@fltrading.in"
                   className={`w-full px-3 py-2 text-sm font-medium text-slate-900 bg-white border rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500/20 focus:border-sky-600 transition-all ${
                     rightErrors.supportEmail ? 'border-rose-500 bg-rose-50/40' : 'border-slate-300'
                   }`}

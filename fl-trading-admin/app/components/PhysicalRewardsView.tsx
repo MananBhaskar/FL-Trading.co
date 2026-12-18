@@ -530,7 +530,7 @@ export const PhysicalRewardsView: React.FC<PhysicalRewardsViewProps> = ({ onOpen
                               </div>
                               <div className="text-left">
                                 <p className="font-bold text-charcoal-900 text-xs">{rew.associateName || 'Associate'}</p>
-                                <p className="font-mono text-[9px] text-royal-700">{rew.associateId || 'SSH-LEAD'}</p>
+                                <p className="font-mono text-[9px] text-royal-700">{rew.associateId || 'FLT-LEAD'}</p>
                               </div>
                             </div>
                           </td>

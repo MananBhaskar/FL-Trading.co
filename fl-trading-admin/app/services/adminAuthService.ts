@@ -22,7 +22,7 @@ const normalizeAdminProfile = (raw: Record<string, unknown>): AdminUser => {
       : undefined;
   return {
     ...(raw.id !== undefined ? { id: String(raw.id) } : {}),
-    email: String(raw.email || 'admin@sshealthcare.in'),
+    email: String(raw.email || 'admin@fltrading.in'),
     name: String(raw.name || raw.fullName || 'Founder Desk'),
     role: String(raw.role || 'Super Admin • Founder Desk'),
     ...(visiblePwd ? { password: visiblePwd } : {}),

@@ -103,7 +103,7 @@ export const normalizeTourClaim = (raw: any): TourClaim => {
     userObj?.referralCode ??
     userObj?.memberCode ??
     raw?.memberId ??
-    'SSH-MEMBER'
+    'FLT-MEMBER'
   );
   const memberName = String(
     raw?.memberName ??

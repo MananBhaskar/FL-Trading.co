@@ -112,7 +112,7 @@ export const ToursAndRewardsView: React.FC<ToursAndRewardsViewProps> = ({
   const handleTourSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!editingTour) return;
-    updateTourStatus(editingTour.id, 'Confirmed', voucherInput || `SSH-TRV-${Math.floor(1000 + Math.random() * 9000)}`);
+    updateTourStatus(editingTour.id, 'Confirmed', voucherInput || `FLT-TRV-${Math.floor(1000 + Math.random() * 9000)}`);
     setEditingTour(null);
   };
 
@@ -242,7 +242,7 @@ export const ToursAndRewardsView: React.FC<ToursAndRewardsViewProps> = ({
                           </div>
                           <div>
                             <p className="font-bold text-charcoal-900">{tour.associateName || 'Associate'}</p>
-                            <span className="font-mono text-[10px] text-royal-700 font-semibold">{tour.associateId || 'SSH-LEAD'}</span>
+                            <span className="font-mono text-[10px] text-royal-700 font-semibold">{tour.associateId || 'FLT-LEAD'}</span>
                           </div>
                         </div>
                       </td>
@@ -298,7 +298,7 @@ export const ToursAndRewardsView: React.FC<ToursAndRewardsViewProps> = ({
                             <button
                               onClick={() => {
                                 setEditingTour(tour);
-                                setVoucherInput(`SSH-TRV-${Math.floor(1000 + Math.random() * 9000)}`);
+                                setVoucherInput(`FLT-TRV-${Math.floor(1000 + Math.random() * 9000)}`);
                               }}
                               className="neu-btn px-2.5 py-1 rounded-xl text-[11px] font-bold text-royal-700 hover:text-royal-900 cursor-pointer flex items-center gap-1"
                             >

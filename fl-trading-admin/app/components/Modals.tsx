@@ -40,7 +40,7 @@ export const RegisterAssociateModal: React.FC<{ isOpen: boolean; onClose: () => 
   const { addAssociate, addOrder, getAssociateById, associates, products, t, tr } = useAdmin();
   const [formData, setFormData] = useState({
     sponsorId: '',
-    sponsorName: 'SS Healthcare Company Desk (Direct Onboarding)',
+    sponsorName: 'FL Trading.co Company Desk (Direct Onboarding)',
     name: '',
     phone: '',
     email: '',
@@ -88,7 +88,7 @@ export const RegisterAssociateModal: React.FC<{ isOpen: boolean; onClose: () => 
   const resetForm = () => {
     setFormData({
       sponsorId: '',
-      sponsorName: 'SS Healthcare Company Desk (Direct Onboarding)',
+      sponsorName: 'FL Trading.co Company Desk (Direct Onboarding)',
       name: '',
       phone: '',
       email: '',
@@ -270,10 +270,10 @@ export const RegisterAssociateModal: React.FC<{ isOpen: boolean; onClose: () => 
 
   useEffect(() => {
     const rawCode = formData.sponsorId.trim().toUpperCase();
-    if (!rawCode || rawCode === 'SSH-10001') {
+    if (!rawCode || rawCode === 'SSH-10001' || rawCode === 'FLT-10001' || rawCode === 'ADMIN@FLTRADING.IN') {
       setFormData(prev => ({
         ...prev,
-        sponsorName: 'SS Healthcare Company Desk (Direct Onboarding)'
+        sponsorName: 'FL Trading.co Company Desk (Direct Onboarding)'
       }));
       setFieldErrors(prev => {
         if (!prev.sponsorId) return prev;
@@ -354,7 +354,7 @@ export const RegisterAssociateModal: React.FC<{ isOpen: boolean; onClose: () => 
     }
 
     const rawSponsor = formData.sponsorId.trim().toUpperCase();
-    if (rawSponsor && rawSponsor !== 'SSH-10001') {
+    if (rawSponsor && rawSponsor !== 'SSH-10001' && rawSponsor !== 'FLT-10001') {
       const matchedSponsor = associates.find(
         a =>
           a.id.toUpperCase() === rawSponsor ||
@@ -381,9 +381,9 @@ export const RegisterAssociateModal: React.FC<{ isOpen: boolean; onClose: () => 
         email: formData.email.trim().toLowerCase(),
         password: formData.password,
         gender: formData.gender,
-        sponsorCode: rawSponsor && rawSponsor !== 'SSH-10001' ? rawSponsor : undefined,
-        sponsorId: rawSponsor || 'SSH-10001',
-        sponsorName: formData.sponsorName || 'SS Healthcare Company Desk',
+        sponsorCode: rawSponsor && rawSponsor !== 'SSH-10001' && rawSponsor !== 'FLT-10001' ? rawSponsor : undefined,
+        sponsorId: rawSponsor || 'FLT-10001',
+        sponsorName: formData.sponsorName || 'FL Trading.co Company Desk',
         isActivated: false,
         status: 'INACTIVE',
         rank: 'Registered Associate',
@@ -588,7 +588,7 @@ export const RegisterAssociateModal: React.FC<{ isOpen: boolean; onClose: () => 
                 <span className="text-[#38bdf8]">{tr('Registration')}</span>
               </h3>
               <p className="text-[11px] text-sky-100/80 font-medium">
-                SS HEALTHCARE • SKYFEE™
+                FL TRADING.CO • SKYFEE™
               </p>
             </div>
           </div>
@@ -603,7 +603,7 @@ export const RegisterAssociateModal: React.FC<{ isOpen: boolean; onClose: () => 
               <X className="w-5 h-5" />
             </button>
             <span className="inline-block px-3 py-1 rounded-full bg-white/10 border border-[#38bdf8]/30 text-[10px] font-extrabold tracking-widest uppercase text-sky-200 mb-1.5">
-              SS HEALTHCARE • SKYFEE™
+              FL TRADING.CO • SKYFEE™
             </span>
             <h3 className="font-black text-white text-xl sm:text-2xl tracking-tight">
               {tr('Associate Portal')}{' '}
@@ -693,7 +693,7 @@ export const RegisterAssociateModal: React.FC<{ isOpen: boolean; onClose: () => 
                       setFieldErrors(prev => ({ ...prev, sponsorId: '' }));
                       setFormData({ ...formData, sponsorId: e.target.value.toUpperCase() });
                     }}
-                    placeholder={tr('e.g. SSH-10001')}
+                    placeholder={tr('e.g. FLT-10001')}
                     className={`w-full px-3.5 py-2.5 text-xs font-mono bg-white border rounded-xl focus:border-[#0c4a6e] focus:ring-2 focus:ring-[#0c4a6e]/20 focus:outline-none uppercase ${fieldErrors.sponsorId ? 'border-rose-500 bg-rose-50/40' : 'border-slate-300'
                       }`}
                   />
@@ -1688,7 +1688,7 @@ export const AssociateDetailModal: React.FC<{
               )}
             </div>
             <p className="text-[11px] text-sky-100/80 font-medium mt-0.5">
-              {isEditing ? 'Edit Associate Profile' : 'Associate Information'} • SS HEALTHCARE • SKYFEE™
+              {isEditing ? 'Edit Associate Profile' : 'Associate Information'} • FL TRADING.CO • SKYFEE™
             </p>
           </div>
           <button

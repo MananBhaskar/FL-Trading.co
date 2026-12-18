@@ -317,7 +317,7 @@ export const PHRASE_TRANSLATIONS: Record<string, { hi: string; pa: string }> = {
   },
 
   // Placeholders (Register User, Orders, Products, Tours, Rewards, Settings)
-  'e.g. SSH-10001': { hi: 'जैसे SSH-10001', pa: 'ਜਿਵੇਂ SSH-10001' },
+  'e.g. FLT-10001': { hi: 'जैसे FLT-10001', pa: 'ਜਿਵੇਂ FLT-10001' },
   'e.g. Ananya Sen': { hi: 'जैसे अनन्या सेन', pa: 'ਜਿਵੇਂ ਅਨਨਿਆ ਸੇਨ' },
   'e.g. 9876543210': { hi: 'जैसे 9876543210', pa: 'ਜਿਵੇਂ 9876543210' },
   'associate@example.com': { hi: 'associate@example.com', pa: 'associate@example.com' },

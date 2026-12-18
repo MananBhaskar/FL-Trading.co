@@ -56,18 +56,20 @@ export const PayoutsView: React.FC = () => {
 
   // State for Customer & Order Detail Modal (Eye Button)
   const [viewingOrderInfo, setViewingOrderInfo] = useState<Order | null>(null);
+  const [viewingPayout, setViewingPayout] = useState<PayoutRequest | null>(null);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         setViewingOrderInfo(null);
+        setViewingPayout(null);
       }
     };
-    if (viewingOrderInfo) {
+    if (viewingOrderInfo || viewingPayout) {
       window.addEventListener('keydown', handleKeyDown);
     }
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [viewingOrderInfo]);
+  }, [viewingOrderInfo, viewingPayout]);
 
   useEffect(() => {
     if (userTableRef.current) {
@@ -191,7 +193,7 @@ export const PayoutsView: React.FC = () => {
     link.setAttribute('href', encodedUri);
     link.setAttribute(
       'download',
-      `SSH_User_Payments_Ledger_${new Date().toISOString().slice(0, 10)}.csv`
+      `FLT_User_Payments_Ledger_${new Date().toISOString().slice(0, 10)}.csv`
     );
     document.body.appendChild(link);
     link.click();
@@ -200,7 +202,7 @@ export const PayoutsView: React.FC = () => {
   };
 
   // --- Associate Payouts (Withdrawals) State ---
-  const [payoutTab, setPayoutTab] = useState<'pending' | 'processed' | 'all'>('pending');
+  const [payoutTab, setPayoutTab] = useState<'pending' | 'approved' | 'processed' | 'all'>('pending');
   const [selectedForUTR, setSelectedForUTR] = useState<PayoutRequest | null>(null);
   const [payMethod, setPayMethod] = useState<'RAZORPAY' | 'UTR'>('RAZORPAY');
   const [isLaunchingRazorpay, setIsLaunchingRazorpay] = useState(false);
@@ -226,7 +228,8 @@ export const PayoutsView: React.FC = () => {
 
   const filteredPayouts = useMemo(() => {
     return payouts.filter(p => {
-      if (payoutTab === 'pending') return p.status === 'Pending' || p.status === 'Approved';
+      if (payoutTab === 'pending') return p.status === 'Pending';
+      if (payoutTab === 'approved') return p.status === 'Approved';
       if (payoutTab === 'processed') return p.status === 'Processed';
       return true;
     });
@@ -325,30 +328,42 @@ export const PayoutsView: React.FC = () => {
     setUtrInput('');
     setUtrError('');
     setRazorpayPayError('');
-    if (payoutTab === 'pending') {
-      const hasOtherPending = payouts.some(
-        p => p.id !== paidId && (p.status === 'Pending' || p.status === 'Approved')
+    if (payoutTab === 'approved' || payoutTab === 'pending') {
+      const targetStatus = payoutTab === 'approved' ? 'Approved' : 'Pending';
+      const hasOtherInTab = payouts.some(
+        p => p.id !== paidId && p.status === targetStatus
       );
-      if (!hasOtherPending) {
+      if (!hasOtherInTab) {
         setPayoutTab('processed');
         setPayoutPage(1);
       }
     }
   };
 
+  const getPayoutTdsAndNet = (p: PayoutRequest) => {
+    const tds =
+      p.tdsDeduction > 0
+        ? p.tdsDeduction
+        : p.amount > 0
+          ? Number((p.amount * 0.05).toFixed(2))
+          : 0;
+    const net =
+      p.netPayable > 0 && !(p.tdsDeduction === 0 && p.netPayable >= p.amount && tds > 0)
+        ? p.netPayable
+        : Math.max(0, Number((p.amount - tds - (p.adminCharge || 0)).toFixed(2)));
+    return { tds, net };
+  };
+
   const handleRazorpayPayout = async () => {
     if (!selectedForUTR || processingPayoutId || isLaunchingRazorpay) return;
     const payoutTarget = selectedForUTR;
-    const settleAmount =
-      payoutTarget.netPayable > 0
-        ? payoutTarget.netPayable
-        : Math.max(1, Number((payoutTarget.amount - (payoutTarget.tdsDeduction || payoutTarget.amount * 0.05)).toFixed(2)));
+    const { net: settleAmount } = getPayoutTdsAndNet(payoutTarget);
 
     setRazorpayPayError('');
     setIsLaunchingRazorpay(true);
     try {
       await launchRazorpayCheckout({
-        amount: settleAmount,
+        amount: Math.max(1, settleAmount),
         description: `Payout #${payoutTarget.id} — ${payoutTarget.associateName} (${payoutTarget.associateId})`,
         customerName: payoutTarget.associateName,
         customerPhone: payoutTarget.phone,
@@ -358,7 +373,12 @@ export const PayoutsView: React.FC = () => {
             const ok = await markPayoutProcessed(
               payoutTarget.id,
               paymentId,
-              `Settled via Razorpay (Order: ${orderId})`
+              `Settled via Razorpay (Order: ${orderId})`,
+              {
+                paymentMode: 'RAZORPAY',
+                razorpayOrderId: orderId,
+                razorpayPaymentId: paymentId
+              }
             );
             if (ok) {
               finalizePaidView(payoutTarget.id);
@@ -391,9 +411,12 @@ export const PayoutsView: React.FC = () => {
     }
     setUtrError('');
     const paidId = selectedForUTR.id;
+    const mode = selectedForUTR.withdrawalMode || 'NEFT';
     setProcessingPayoutId(paidId);
     try {
-      const ok = await markPayoutProcessed(paidId, utrInput || `UTR${Date.now()}`);
+      const ok = await markPayoutProcessed(paidId, utrInput || `UTR${Date.now()}`, undefined, {
+        paymentMode: mode
+      });
       if (ok) {
         finalizePaidView(paidId);
       }
@@ -426,7 +449,14 @@ export const PayoutsView: React.FC = () => {
     if (processingPayoutId) return;
     setProcessingPayoutId(id);
     try {
-      await approvePayout(id);
+      const ok = await approvePayout(id);
+      if (ok && payoutTab === 'pending') {
+        const hasOtherPending = payouts.some(p => p.id !== id && p.status === 'Pending');
+        if (!hasOtherPending) {
+          setPayoutTab('approved');
+          setPayoutPage(1);
+        }
+      }
     } finally {
       setProcessingPayoutId(null);
     }
@@ -493,7 +523,7 @@ export const PayoutsView: React.FC = () => {
     link.setAttribute('href', encodedUri);
     link.setAttribute(
       'download',
-      `SSH_Payout_Ledger_${new Date().toISOString().slice(0, 10)}.csv`
+      `FLT_Payout_Ledger_${new Date().toISOString().slice(0, 10)}.csv`
     );
     document.body.appendChild(link);
     link.click();
@@ -857,12 +887,20 @@ export const PayoutsView: React.FC = () => {
                     : 'text-slate-600 hover:text-slate-900'
                     }`}
                 >
-                  Pending (
-                  {
-                    payouts.filter(p => p.status === 'Pending' || p.status === 'Approved')
-                      .length
-                  }
-                  )
+                  {tr('Pending')} ({payouts.filter(p => p.status === 'Pending').length})
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setPayoutTab('approved');
+                    setPayoutPage(1);
+                  }}
+                  className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap shrink-0 ${payoutTab === 'approved'
+                    ? 'bg-[#0c4a6e] text-white shadow-2xs'
+                    : 'text-slate-600 hover:text-slate-900'
+                    }`}
+                >
+                  {tr('Approved')} ({payouts.filter(p => p.status === 'Approved').length})
                 </button>
                 <button
                   type="button"
@@ -979,14 +1017,7 @@ export const PayoutsView: React.FC = () => {
                           p.balanceLeft !== undefined
                             ? p.balanceLeft
                             : Math.max(0, totalPayout - p.amount);
-                        const tdsCutout =
-                          p.tdsCutout !== undefined
-                            ? p.tdsCutout
-                            : Number((totalPayout * 0.05).toFixed(2));
-                        const netPayable =
-                          p.netPayable > 0
-                            ? p.netPayable
-                            : Math.max(0, Number((p.amount - (p.tdsDeduction || p.amount * 0.05)).toFixed(2)));
+                        const { tds: tdsCutout, net: netPayable } = getPayoutTdsAndNet(p);
                         const hasBankName = Boolean(p.bankDetails?.bankName);
                         const hasAccount = Boolean(p.bankDetails?.account);
                         const hasIfsc = Boolean(p.bankDetails?.ifsc);
@@ -1148,9 +1179,14 @@ export const PayoutsView: React.FC = () => {
                               )}
 
                               {p.status === 'Processed' && (
-                                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200">
-                                  <CheckCircle className="w-3.5 h-3.5" /> {tr('Paid')}
-                                </span>
+                                <button
+                                  type="button"
+                                  onClick={() => setViewingPayout(p)}
+                                  className="px-3 py-1.5 text-[11px] font-bold text-[#0c4a6e] bg-sky-50 hover:bg-sky-100 border border-sky-200 rounded-xl flex items-center gap-1.5 cursor-pointer shadow-xs transition-all"
+                                  title="View transaction & settlement details"
+                                >
+                                  <Eye className="w-3.5 h-3.5" /> {tr('View')}
+                                </button>
                               )}
 
                               {p.status === 'Rejected' && (
@@ -1184,11 +1220,7 @@ export const PayoutsView: React.FC = () => {
 
       {/* Settle Payout Modal (Razorpay or Manual UTR) */}
       {selectedForUTR && (() => {
-        const modalNet =
-          selectedForUTR.netPayable > 0
-            ? selectedForUTR.netPayable
-            : Math.max(1, Number((selectedForUTR.amount - (selectedForUTR.tdsDeduction || selectedForUTR.amount * 0.05)).toFixed(2)));
-        const modalTds = Math.max(0, Number((selectedForUTR.amount - modalNet).toFixed(2)));
+        const { tds: modalTds, net: modalNet } = getPayoutTdsAndNet(selectedForUTR);
         const isModalBusy = Boolean(processingPayoutId) || isLaunchingRazorpay;
 
         return (
@@ -1564,6 +1596,135 @@ export const PayoutsView: React.FC = () => {
           </div>
         </div>
       )}
+      {/* Transaction Details Modal for Paid Withdrawals */}
+      {viewingPayout && (() => {
+        const { tds: paidTds, net: paidNet } = getPayoutTdsAndNet(viewingPayout);
+        return (
+          <div
+            className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center z-50 p-4 animate-in fade-in-50"
+            onClick={(e) => {
+              if (e.target === e.currentTarget) setViewingPayout(null);
+            }}
+          >
+            <div
+              className="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-slate-200/90 animate-in zoom-in-95 space-y-4"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="flex items-start justify-between gap-2 pb-3 border-b border-slate-100">
+                <div>
+                  <h3 className="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2">
+                    <Receipt className="w-5 h-5 text-emerald-600" />
+                    <span>Payout Transaction Details</span>
+                  </h3>
+                  <p className="text-xs font-mono text-slate-500 mt-0.5">
+                    Claim #{viewingPayout.id} • {viewingPayout.associateName} ({viewingPayout.associateId})
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setViewingPayout(null)}
+                  className="p-1.5 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-lg cursor-pointer"
+                  aria-label="Close"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3 text-xs">
+                <div className="p-3 rounded-2xl bg-emerald-50 border border-emerald-200">
+                  <span className="text-[10px] font-bold uppercase text-emerald-700 block">Status</span>
+                  <span className="inline-flex items-center gap-1 text-sm font-black text-emerald-800 mt-0.5">
+                    <CheckCircle className="w-4 h-4" /> Paid
+                  </span>
+                </div>
+                <div className="p-3 rounded-2xl bg-slate-50 border border-slate-200">
+                  <span className="text-[10px] font-bold uppercase text-slate-500 block">Payment Mode</span>
+                  <span className="text-sm font-bold text-slate-900 mt-0.5 block">
+                    {viewingPayout.paymentMode || viewingPayout.withdrawalMode || 'NEFT'}
+                  </span>
+                </div>
+              </div>
+
+              <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2 text-xs">
+                <div className="flex justify-between gap-2">
+                  <span className="text-slate-500">UTR / Payment Reference:</span>
+                  <strong className="font-mono text-slate-900">{viewingPayout.utrNumber || 'N/A'}</strong>
+                </div>
+                {viewingPayout.razorpayPaymentId && (
+                  <div className="flex justify-between gap-2">
+                    <span className="text-slate-500">Razorpay Payment ID:</span>
+                    <strong className="font-mono text-slate-900">{viewingPayout.razorpayPaymentId}</strong>
+                  </div>
+                )}
+                {viewingPayout.razorpayOrderId && (
+                  <div className="flex justify-between gap-2">
+                    <span className="text-slate-500">Razorpay Order ID:</span>
+                    <strong className="font-mono text-slate-900">{viewingPayout.razorpayOrderId}</strong>
+                  </div>
+                )}
+                <div className="flex justify-between gap-2">
+                  <span className="text-slate-500">Requested Date:</span>
+                  <span className="font-medium text-slate-800">{viewingPayout.requestDate || '—'}</span>
+                </div>
+                <div className="flex justify-between gap-2">
+                  <span className="text-slate-500">Processed / Paid Date:</span>
+                  <span className="font-medium text-slate-800">{viewingPayout.processedDate || '—'}</span>
+                </div>
+                <div className="flex justify-between gap-2 pt-2 border-t border-slate-200">
+                  <span className="text-slate-500">Bank Account:</span>
+                  <strong className="text-slate-800 text-right">
+                    {viewingPayout.bankDetails?.bankName || 'N/A'}
+                    {viewingPayout.bankDetails?.account ? ` • ${viewingPayout.bankDetails.account}` : ''}
+                  </strong>
+                </div>
+                {viewingPayout.bankDetails?.ifsc && (
+                  <div className="flex justify-between gap-2">
+                    <span className="text-slate-500">IFSC Code:</span>
+                    <strong className="font-mono text-slate-800">{viewingPayout.bankDetails.ifsc}</strong>
+                  </div>
+                )}
+                {viewingPayout.bankDetails?.upi && (
+                  <div className="flex justify-between gap-2">
+                    <span className="text-slate-500">UPI ID:</span>
+                    <strong className="font-mono text-sky-700">{viewingPayout.bankDetails.upi}</strong>
+                  </div>
+                )}
+                {viewingPayout.phone && (
+                  <div className="flex justify-between gap-2">
+                    <span className="text-slate-500">Associate Mobile:</span>
+                    <strong className="font-mono text-slate-800">{viewingPayout.phone}</strong>
+                  </div>
+                )}
+              </div>
+
+              <div className="p-4 rounded-2xl bg-emerald-50/70 border border-emerald-200 space-y-1.5 text-xs">
+                <div className="flex justify-between">
+                  <span className="text-slate-600">Gross Withdrawal Amount:</span>
+                  <strong className="font-mono text-slate-900">₹{viewingPayout.amount.toLocaleString('en-IN')}</strong>
+                </div>
+                <div className="flex justify-between text-amber-800">
+                  <span>TDS Deducted (5%):</span>
+                  <strong className="font-mono">-₹{paidTds.toLocaleString('en-IN')}</strong>
+                </div>
+                <div className="flex justify-between pt-2 border-t border-emerald-200 text-sm font-black text-emerald-900">
+                  <span>Net Paid Amount:</span>
+                  <span className="font-mono">₹{paidNet.toLocaleString('en-IN')}</span>
+                </div>
+              </div>
+
+              <div className="flex justify-end pt-1">
+                <button
+                  type="button"
+                  onClick={() => setViewingPayout(null)}
+                  className="px-4 py-2 text-xs font-bold text-white bg-[#0c4a6e] hover:bg-[#082f49] rounded-xl cursor-pointer transition-colors"
+                >
+                  Close
+                </button>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
     </div>
   );
 };
