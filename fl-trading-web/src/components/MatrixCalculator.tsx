@@ -13,7 +13,6 @@ import {
   Sparkles
 } from 'lucide-react';
 import { RANKS_DATA } from '../data/planData';
-import { formatLeaderRank } from '../lib/rankUtils';
 import { useApp } from '../context/AppContext';
 
 export const MatrixCalculator = () => {
@@ -59,7 +58,7 @@ export const MatrixCalculator = () => {
               <div className="flex items-center justify-between gap-1">
                 <span className="text-[11px] font-bold text-sky-300 uppercase tracking-wider">Level {rank.level} Target</span>
                 <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full bg-gradient-to-r ${rank.badgeColor} text-white shrink-0`}>
-                  {formatLeaderRank(rank.rank)}
+                  {rank.rank}
                 </span>
               </div>
               <div className="mt-3">
@@ -147,7 +146,7 @@ export const MatrixCalculator = () => {
                       }`}>
                         L{row.level}
                       </span>
-                      <span className={`text-xs sm:text-sm font-extrabold truncate ${isSelected ? 'text-[#0c4a6e]' : 'text-slate-900'}`}>{formatLeaderRank(row.rank)}</span>
+                      <span className={`text-xs sm:text-sm font-extrabold truncate ${isSelected ? 'text-[#0c4a6e]' : 'text-slate-900'}`}>{row.rank}</span>
                       <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border shrink-0 ${
                         isSelected
                           ? 'bg-[#0c4a6e] text-white border-[#0c4a6e]'

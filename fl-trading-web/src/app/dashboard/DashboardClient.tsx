@@ -36,7 +36,7 @@ import { walletService } from '@/services/wallet';
 import { earningsService } from '@/services/earnings';
 import { RANKS_DATA, COMPANY_INFO } from '@/data/planData';
 import { calculateSundayMidnightCountdown } from '@/data/weeklyVaultData';
-import { resolveMemberRank, formatLeaderRank } from '@/lib/rankUtils';
+import { resolveMemberRank } from '@/lib/rankUtils';
 import { getLevelConfig } from '@/data/genealogyLevels';
 import { resolveWeeklyPayoutSummary } from '@/lib/weeklyPayout';
 import { fetchIndividualBv, resolveIndividualBv } from '@/lib/individualBv';
@@ -185,6 +185,12 @@ function RankStarBadge({
     </div>
   );
 }
+
+const formatLeaderLabel = (rank?: string): string => {
+  const clean = String(rank || '').trim();
+  if (!clean) return 'Star Leader';
+  return clean.toLowerCase().endsWith(' leader') ? clean : `${clean} Leader`;
+};
 
 export default function DashboardPage() {
   const { user, setUser, accountStatus, authLoading, setCurrentPage, showToast, triggerConfetti, companyInfo } = useApp();
@@ -532,7 +538,7 @@ export default function DashboardPage() {
                 </span>
               ) : isRanked && matchedRank ? (
                 <span className={`text-[11px] font-extrabold px-3 py-1 rounded-full bg-gradient-to-r ${matchedRank.badgeColor} animate-gradient-flow text-white drop-shadow-[0_1px_1px_rgba(0,0,0,0.35)] shadow-sm border border-amber-200/40 whitespace-nowrap`}>
-                  {formatLeaderRank(matchedRank.rank)} (Level {matchedRank.level})
+                  {matchedRank.rank} Leader (Level {matchedRank.level})
                 </span>
               ) : (
                 <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-300 text-[11px] font-bold shadow-sm whitespace-nowrap">
@@ -726,7 +732,7 @@ export default function DashboardPage() {
               />
             </div>
             <h3 className="text-sm font-black text-slate-900">
-              {!isInactive && isRanked && matchedRank ? formatLeaderRank(matchedRank.rank) : 'No Star Yet'}
+              {!isInactive && isRanked && matchedRank ? formatLeaderLabel(matchedRank.rank) : 'No Star Yet'}
             </h3>
           </div>
 
@@ -736,11 +742,11 @@ export default function DashboardPage() {
               <span className="font-bold text-slate-800">
                 {isMaxRank && !isInactive ? (
                   <>
-                    Highest Star Achieved: <span className="text-[#0c4a6e]">{formatLeaderRank(matchedRank?.rank, 'King Leader')}</span>
+                    Highest Star Achieved: <span className="text-[#0c4a6e]">{formatLeaderLabel(matchedRank?.rank || 'King')}</span>
                   </>
                 ) : (
                   <>
-                    Progress to <span className="text-[#0c4a6e]">{formatLeaderRank(nextRankInfo?.rank)}</span>
+                    Progress to <span className="text-[#0c4a6e]">{formatLeaderLabel(nextRankInfo?.rank)}</span>
                   </>
                 )}
               </span>
@@ -757,8 +763,8 @@ export default function DashboardPage() {
             </div>
 
             <div className="flex items-center justify-between text-[11px] font-medium text-slate-500">
-              <span>{!isInactive && isRanked && matchedRank ? formatLeaderRank(matchedRank.rank) : 'Start'}</span>
-              <span>{isMaxRank && !isInactive ? 'Max Rank Achieved' : `Next: ${formatLeaderRank(nextRankInfo?.rank)}`}</span>
+              <span>{!isInactive && isRanked && matchedRank ? formatLeaderLabel(matchedRank.rank) : 'Start'}</span>
+              <span>{isMaxRank && !isInactive ? 'Max Rank Achieved' : `Next: ${formatLeaderLabel(nextRankInfo?.rank)}`}</span>
             </div>
           </div>
 
@@ -795,7 +801,7 @@ export default function DashboardPage() {
                   </div>
                 </div>
                 <h3 className="text-sm font-black text-slate-900">
-                  {formatLeaderRank(nextRankInfo?.rank)}
+                  {formatLeaderLabel(nextRankInfo?.rank)}
                 </h3>
               </div>
             );

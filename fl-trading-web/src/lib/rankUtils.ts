@@ -22,24 +22,9 @@ export interface ResolvedMemberRank {
 /** Match an official rank name ("Star", "Star Leader", etc.) against RANKS_DATA. */
 export function parseOfficialRank(rankName?: string | null): RankEntry | null {
   if (!rankName) return null;
-  const normalized = rankName.replace(/\s+(leader|star|rank|level)$/i, '').trim().toLowerCase();
+  const normalized = rankName.replace(/\s+leader$/i, '').trim().toLowerCase();
   if (!normalized) return null;
   return RANKS_DATA.find((r) => r.rank.toLowerCase() === normalized) || null;
-}
-
-/**
- * Format any official rank ("Star", "Silver", ..., "King") consistently as
- * "Star Leader", "Silver Leader", etc. for UI headings and badges.
- */
-export function formatLeaderRank(
-  rankName?: string | null,
-  fallback = 'Star Leader'
-): string {
-  const clean = String(rankName || '').trim();
-  if (!clean) return fallback;
-  const base = clean.replace(/\s+(leader|star|rank|level)$/i, '').trim();
-  if (!base) return fallback;
-  return `${base} Leader`;
 }
 
 /**

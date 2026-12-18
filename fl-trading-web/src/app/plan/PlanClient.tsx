@@ -29,7 +29,6 @@ import {
   Calendar
 } from 'lucide-react';
 import { RANKS_DATA } from '@/data/planData';
-import { formatLeaderRank } from '@/lib/rankUtils';
 import { useApp } from '@/context/AppContext';
 
 // Clear, easy-to-understand level-by-level explanations for the 5x5 plan
@@ -348,7 +347,7 @@ export default function BusinessPlanPage() {
                   <span>Click any Level card below to see how it works and what you earn:</span>
                 </span>
                 <span className="text-[11px] font-mono text-amber-300 hidden sm:inline">
-                  Viewing: <strong>Level {activeDupRank.level} ({formatLeaderRank(activeDupRank.rank)})</strong>
+                  Viewing: <strong>Level {activeDupRank.level} ({activeDupRank.rank})</strong>
                 </span>
               </div>
 
@@ -369,7 +368,7 @@ export default function BusinessPlanPage() {
                         <span className={`text-[10px] font-bold block ${isSelected ? 'text-amber-300' : 'text-sky-300'}`}>
                           Level {r.level}
                         </span>
-                        <span className="text-xs font-black text-white block mt-0.5">{formatLeaderRank(r.rank)}</span>
+                        <span className="text-xs font-black text-white block mt-0.5">{r.rank}</span>
                       </div>
 
                       <div className="my-2 min-h-[44px] flex flex-col justify-center">
@@ -396,7 +395,7 @@ export default function BusinessPlanPage() {
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
                         <h4 className="text-base sm:text-xl font-black text-white">
-                          Level {activeDupRank.level}: {formatLeaderRank(activeDupRank.rank)}
+                          Level {activeDupRank.level}: {activeDupRank.rank} Leader
                         </h4>
                         <span className="text-[10px] font-extrabold uppercase px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/40 whitespace-nowrap shrink-0">
                           5×5 Step-by-Step
@@ -519,7 +518,7 @@ export default function BusinessPlanPage() {
                       <span className="text-xs font-black text-[#0c4a6e] bg-sky-50 px-2 py-0.5 rounded-md border border-sky-200">
                         L{row.level}
                       </span>
-                      <span className="text-sm font-extrabold text-slate-900">{formatLeaderRank(row.rank)}</span>
+                      <span className="text-sm font-extrabold text-slate-900">{row.rank}</span>
                     </div>
                     <p className="text-xs text-slate-500 mt-1">{row.qualification}</p>
                   </div>
@@ -546,7 +545,7 @@ export default function BusinessPlanPage() {
                   <tr key={row.level} className="even:bg-slate-50/60 hover:bg-sky-50/60 transition-colors">
                     <td className="py-4 px-5 sm:px-6 lg:px-8 font-bold text-[#0c4a6e] whitespace-nowrap">L{row.level}</td>
                     <td className="py-4 px-5 sm:px-6 lg:px-8 whitespace-nowrap">
-                      <span className="font-extrabold text-slate-900">{formatLeaderRank(row.rank)}</span>
+                      <span className="font-extrabold text-slate-900">{row.rank}</span>
                     </td>
                     <td className="py-4 px-5 sm:px-6 lg:px-8 text-slate-600 text-xs sm:text-sm whitespace-nowrap">{row.qualification}</td>
                     <td className="py-4 px-5 sm:px-6 lg:px-8 text-right font-black text-amber-600 tabular-nums whitespace-nowrap">
