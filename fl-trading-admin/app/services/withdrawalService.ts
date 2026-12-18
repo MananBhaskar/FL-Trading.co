@@ -23,7 +23,21 @@ const mapWithdrawalStatus = (raw: unknown): PayoutRequest['status'] => {
 
 export const normalizeWithdrawal = (input: Record<string, unknown>): PayoutRequest => {
   const userObj = (input.user || input.member || {}) as Record<string, unknown>;
-  const bankObj = (input.bankDetails || input.bankAccount || userObj.bankDetails || {}) as Record<string, unknown>;
+  const nestedBank = (input.bankDetails || input.bankAccount || userObj.bankDetails || {}) as Record<string, unknown>;
+  const bankObj: Record<string, unknown> = {
+    ...(typeof userObj.bankDetails === 'object' && userObj.bankDetails ? (userObj.bankDetails as Record<string, unknown>) : {}),
+    ...(typeof input.bankAccount === 'object' && input.bankAccount ? (input.bankAccount as Record<string, unknown>) : {}),
+    ...(typeof input.bankDetails === 'object' && input.bankDetails ? (input.bankDetails as Record<string, unknown>) : {}),
+    ...(nestedBank.account || input.account === undefined ? {} : { account: input.account }),
+    ...(nestedBank.accountNumber || input.accountNumber === undefined ? {} : { accountNumber: input.accountNumber }),
+    ...(nestedBank.accountNumberMasked || input.accountNumberMasked === undefined ? {} : { accountNumberMasked: input.accountNumberMasked }),
+    ...(nestedBank.ifsc || input.ifsc === undefined ? {} : { ifsc: input.ifsc }),
+    ...(nestedBank.bankName || input.bankName === undefined ? {} : { bankName: input.bankName }),
+    ...(nestedBank.holderName || input.holderName === undefined ? {} : { holderName: input.holderName }),
+    ...(nestedBank.accountHolder || input.accountHolder === undefined ? {} : { accountHolder: input.accountHolder }),
+    ...(nestedBank.upi || nestedBank.upiId || input.upiId === undefined ? {} : { upiId: input.upiId }),
+    ...(nestedBank.upi || input.upi === undefined ? {} : { upi: input.upi }),
+  };
 
   const dbId =
     typeof input.dbId === 'number'
@@ -35,11 +49,17 @@ export const normalizeWithdrawal = (input: Record<string, unknown>): PayoutReque
           : undefined;
 
   const gross = Number(input.amount ?? input.grossAmount ?? 0);
-  const tds = Number(input.tdsDeduction ?? input.tdsAmount ?? 0);
+  const rawDeductions = Number(input.tdsDeduction ?? input.tdsAmount ?? input.deductions ?? 0);
   const adminFee = Number(input.adminCharge ?? input.adminFee ?? 0);
-  const net = Number(input.netPayable ?? input.netAmount ?? Math.max(0, gross - tds - adminFee));
+  const rawNet = input.netPayable ?? input.netAmount;
+  const fallbackTds = rawDeductions > 0 ? rawDeductions : Number((gross * 0.05).toFixed(2));
+  const net =
+    rawNet !== undefined && Number(rawNet) > 0
+      ? Number(rawNet)
+      : Math.max(0, Number((gross - fallbackTds - adminFee).toFixed(2)));
+  const tds = rawDeductions > 0 ? rawDeductions : Math.max(0, Number((gross - net - adminFee).toFixed(2)));
 
-  const modeRaw = String(input.withdrawalMode || input.payoutMode || input.mode || (bankObj.upi ? 'UPI' : 'NEFT')).toUpperCase();
+  const modeRaw = String(input.withdrawalMode || input.payoutMode || input.mode || (bankObj.upi || bankObj.upiId ? 'UPI' : 'NEFT')).toUpperCase();
   const withdrawalMode: PayoutRequest['withdrawalMode'] =
     modeRaw === 'UPI' ? 'UPI' : modeRaw === 'IMPS' ? 'IMPS' : 'NEFT';
 
@@ -68,20 +88,22 @@ export const normalizeWithdrawal = (input: Record<string, unknown>): PayoutReque
   return {
     ...(dbId !== undefined ? { dbId } : {}),
     id: String(input.withdrawalNo || input.referenceId || input.requestId || input.id || `WTH-${dbId || Date.now()}`),
-    associateId: String(input.associateId || input.memberCode || input.referralCode || userObj.referralCode || input.userId || ''),
+    associateId: String(input.associateId || input.memberCode || input.referralCode || userObj.memberCode || userObj.referralCode || input.userId || ''),
     associateName: String(input.associateName || input.memberName || userObj.fullName || userObj.name || 'Associate'),
     phone: String(input.phone || input.mobile || userObj.mobile || userObj.phone || ''),
     bankDetails: (() => {
-      const rawAcc = String(bankObj.account || bankObj.accountNumber || bankObj.account_number || '').trim();
+      const rawAcc = String(bankObj.account || bankObj.accountNumber || bankObj.accountNumberMasked || bankObj.account_number || '').trim();
       const upperRawAcc = rawAcc.toUpperCase();
       const isLegacyMasked = upperRawAcc === 'MASKED' || upperRawAcc === 'XXXXXXSKED';
       const isMasked = isLegacyMasked || rawAcc.toLowerCase() === 'not registered';
       return {
         account: isMasked ? '' : rawAcc,
-        ifsc: isLegacyMasked ? '' : String(bankObj.ifsc || bankObj.ifscCode || ''),
-        bankName: isLegacyMasked ? '' : String(bankObj.bankName || bankObj.bank_name || ''),
-        holderName: String(bankObj.holderName || bankObj.accountHolderName || userObj.fullName || ''),
-        ...(bankObj.upi || bankObj.upiId ? { upi: String(bankObj.upi || bankObj.upiId) } : {})
+        ifsc: isLegacyMasked ? '' : String(bankObj.ifsc || bankObj.ifscCode || '').trim(),
+        bankName: isLegacyMasked ? '' : String(bankObj.bankName || bankObj.bank_name || '').trim(),
+        holderName: String(bankObj.holderName || bankObj.accountHolderName || bankObj.accountHolder || userObj.fullName || '').trim(),
+        ...(bankObj.upi || bankObj.upiId || bankObj.upi_id
+          ? { upi: String(bankObj.upi || bankObj.upiId || bankObj.upi_id).trim() }
+          : {})
       };
     })(),
     pan: String(input.pan || input.panNumber || userObj.panNumber || ''),

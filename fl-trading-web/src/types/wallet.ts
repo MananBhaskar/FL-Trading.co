@@ -105,6 +105,7 @@ export interface Vault2PastWeekApi {
   deductions: number;
   netCreditedAmount: number;
   status: Vault2PastWeekStatus | string;
+  withdrawalStatus?: string | null;
   withdrawalId?: string | number;
   rejectionReason?: string;
   bankName: string;

@@ -8,7 +8,18 @@ export type TransactionType =
   | 'ORDER_PAYMENT'
   | 'Wallet Order Debit';
 
-export type TransactionStatus = 'Credited' | 'Settled' | 'Processing' | 'Failed';
+export type TransactionStatus =
+  | 'Credited'
+  | 'Settled'
+  | 'Processing'
+  | 'Failed'
+  | 'Pending'
+  | 'PENDING'
+  | 'REQUESTED'
+  | 'APPROVED'
+  | 'PAID'
+  | 'REJECTED'
+  | 'PROCESSING';
 
 export interface EarningTransactionItem {
   id: string;

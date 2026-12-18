@@ -18,7 +18,7 @@ import {
   ShieldCheck
 } from 'lucide-react';
 import { useAdmin } from '../context/AdminContext';
-import { isValidEmail, isValidPhone } from '../utils/validation';
+import { isValidEmail, isValidPhone, isValidGstin } from '../utils/validation';
 
 interface AdminProfileViewProps {
   onBack?: () => void;
@@ -174,6 +174,9 @@ export const AdminProfileView: React.FC<AdminProfileViewProps> = ({ onBack }) =>
     const errors: Record<string, string> = {};
     if (!rightForm.organization.trim()) {
       errors.organization = t('val.companyNameReq');
+    }
+    if (rightForm.gstNumber.trim() && !isValidGstin(rightForm.gstNumber)) {
+      errors.gstNumber = 'GST Number must be 15 characters (e.g. 03BLNPS9785B1ZM).';
     }
     if (rightForm.supportPhone.trim() && !isValidPhone(rightForm.supportPhone)) {
       errors.supportPhone = t('val.phone10');
@@ -495,11 +498,22 @@ export const AdminProfileView: React.FC<AdminProfileViewProps> = ({ onBack }) =>
                 </label>
                 <input
                   type="text"
+                  maxLength={15}
                   value={rightForm.gstNumber}
-                  onChange={(e) => setRightForm({ ...rightForm, gstNumber: e.target.value.toUpperCase() })}
-                  placeholder="07AABCS1429B1Z5"
-                  className="w-full px-3 py-2 text-sm font-mono font-bold uppercase text-slate-900 bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500/20 focus:border-sky-600 transition-all"
+                  onChange={(e) => {
+                    setRightErrors((p) => ({ ...p, gstNumber: '' }));
+                    setRightForm({ ...rightForm, gstNumber: e.target.value.toUpperCase() });
+                  }}
+                  placeholder="03BLNPS9785B1ZM"
+                  className={`w-full px-3 py-2 text-sm font-mono font-bold uppercase text-slate-900 bg-white border rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500/20 focus:border-sky-600 transition-all ${
+                    rightErrors.gstNumber ? 'border-rose-500 bg-rose-50/40' : 'border-slate-300'
+                  }`}
                 />
+                {rightErrors.gstNumber && (
+                  <p className="text-[11px] font-semibold text-rose-600 mt-1">
+                    {rightErrors.gstNumber}
+                  </p>
+                )}
               </div>
 
               {/* Primary & Secondary Support Phones */}

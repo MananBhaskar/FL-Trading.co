@@ -36,6 +36,67 @@ import {
   EarningsTransactionFilter 
 } from '@/types/earnings';
 
+function getTransactionStatusMeta(txn: EarningTransactionItem) {
+  const upper = String(txn.status || '').trim().toUpperCase();
+  const isWithdrawal = txn.type === 'Withdrawal Payout' || String(txn.id || '').startsWith('WDR-');
+
+  if (isWithdrawal) {
+    if (upper === 'PAID' || upper === 'SETTLED' || upper === 'CREDITED' || upper.includes('CREDITED')) {
+      return {
+        label: 'Paid',
+        badgeClass: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30',
+        Icon: CheckCircle2,
+      };
+    }
+    if (upper === 'APPROVED') {
+      return {
+        label: 'Approved',
+        badgeClass: 'bg-sky-500/20 text-sky-300 border-sky-500/30',
+        Icon: ShieldCheck,
+      };
+    }
+    if (upper === 'REJECTED' || upper === 'FAILED') {
+      return {
+        label: 'Rejected',
+        badgeClass: 'bg-rose-500/20 text-rose-300 border-rose-500/30',
+        Icon: AlertCircle,
+      };
+    }
+    if (upper === 'PROCESSING') {
+      return {
+        label: 'Processing',
+        badgeClass: 'bg-sky-500/20 text-sky-300 border-sky-500/30',
+        Icon: Clock,
+      };
+    }
+    return {
+      label: 'Pending Approval',
+      badgeClass: 'bg-amber-500/20 text-amber-300 border-amber-500/30',
+      Icon: Clock,
+    };
+  }
+
+  if (upper === 'PAID' || upper === 'SETTLED' || upper === 'CREDITED' || upper === 'CLEARED') {
+    return {
+      label: 'Settled',
+      badgeClass: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30',
+      Icon: CheckCircle2,
+    };
+  }
+  if (upper === 'REJECTED' || upper === 'FAILED') {
+    return {
+      label: 'Failed',
+      badgeClass: 'bg-rose-500/20 text-rose-300 border-rose-500/30',
+      Icon: AlertCircle,
+    };
+  }
+  return {
+    label: 'Pending',
+    badgeClass: 'bg-amber-500/20 text-amber-300 border-amber-500/30',
+    Icon: Clock,
+  };
+}
+
 export default function MyEarningsPage() {
   const router = useRouter();
   const { user, accountStatus, showToast, companyInfo } = useApp();
@@ -101,6 +162,20 @@ export default function MyEarningsPage() {
   useEffect(() => {
     fetchTransactions();
   }, [fetchTransactions]);
+
+  const visibleTransactions = React.useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return (transactions || []).filter((txn) => {
+      const matchesType = typeFilter === 'ALL' || String(txn.type) === typeFilter;
+      const matchesSearch =
+        !q ||
+        String(txn.id || '').toLowerCase().includes(q) ||
+        String(txn.description || '').toLowerCase().includes(q) ||
+        String(txn.status || '').toLowerCase().includes(q) ||
+        String(txn.utrNumber || '').toLowerCase().includes(q);
+      return matchesType && matchesSearch;
+    });
+  }, [transactions, typeFilter, searchQuery]);
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -481,22 +556,23 @@ export default function MyEarningsPage() {
                           <th className="py-3 px-4">Txn ID / Date</th>
                           <th className="py-3 px-4">Type</th>
                           <th className="py-3 px-4">Description</th>
+                          <th className="py-3 px-4 text-center">Status</th>
                           <th className="py-3 px-4 text-right">Amount</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-sky-500/10">
                         {txnLoading && (
                           <tr>
-                            <td colSpan={4} className="py-12 text-center text-slate-400 text-xs">
+                            <td colSpan={5} className="py-12 text-center text-slate-400 text-xs">
                               <RefreshCw className="w-5 h-5 animate-spin mx-auto mb-2 text-sky-400" />
                               Updating transactions...
                             </td>
                           </tr>
                         )}
 
-                        {!txnLoading && transactions.length === 0 && (
+                        {!txnLoading && visibleTransactions.length === 0 && (
                           <tr>
-                            <td colSpan={4} className="py-14 text-center text-slate-400 text-xs">
+                            <td colSpan={5} className="py-14 text-center text-slate-400 text-xs">
                               <Coins className="w-8 h-8 mx-auto mb-2 text-slate-600" />
                               {typeFilter === 'ALL' && !searchQuery.trim()
                                 ? 'No earnings transactions recorded yet.'
@@ -505,10 +581,12 @@ export default function MyEarningsPage() {
                           </tr>
                         )}
 
-                        {!txnLoading && transactions.map(txn => {
+                        {!txnLoading && visibleTransactions.map(txn => {
                           const isCredit = txn.amount >= 0;
                           const displayType =
                             String(txn.type) === 'ORDER_PAYMENT' ? 'Wallet Order Payment' : txn.type;
+                          const statusMeta = getTransactionStatusMeta(txn);
+                          const StatusIcon = statusMeta.Icon;
                           return (
                             <tr key={txn.id} className="hover:bg-sky-500/5 transition-colors">
                               <td className="py-3.5 px-4">
@@ -523,8 +601,21 @@ export default function MyEarningsPage() {
                                   </span>
                                 ) : null}
                               </td>
-                              <td className="py-3.5 px-4 text-slate-300 text-xs max-w-xs truncate">
-                                {txn.description}
+                              <td className="py-3.5 px-4 text-slate-300 text-xs max-w-xs">
+                                <span className="block truncate">{txn.description}</span>
+                                {txn.utrNumber && (
+                                  <span className="text-[10px] font-mono text-emerald-300 block mt-0.5">
+                                    UTR: {txn.utrNumber}
+                                  </span>
+                                )}
+                              </td>
+                              <td className="py-3.5 px-4 text-center whitespace-nowrap">
+                                <span
+                                  className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${statusMeta.badgeClass}`}
+                                >
+                                  <StatusIcon className="w-3 h-3 shrink-0" />
+                                  <span>{statusMeta.label}</span>
+                                </span>
                               </td>
                               <td className="py-3.5 px-4 text-right font-bold font-mono">
                                 <span className={isCredit ? 'text-emerald-400' : 'text-rose-400'}>
@@ -538,9 +629,9 @@ export default function MyEarningsPage() {
                     </table>
                   </div>
 
-                  {!txnLoading && transactions.length > 0 && (
+                  {!txnLoading && visibleTransactions.length > 0 && (
                     <div className="flex items-center justify-between pt-2 text-xs text-slate-400">
-                      <span>Showing {transactions.length} of {txnTotal} transactions</span>
+                      <span>Showing {visibleTransactions.length} of {txnTotal} transactions</span>
                       <span>Scroll inside the table to view all entries</span>
                     </div>
                   )}

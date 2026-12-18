@@ -78,8 +78,8 @@
   text-transform: uppercase !important;
   letter-spacing: 0.025em !important;
   padding: 0.75rem 0.65rem !important;
-  border-right: 1px solid rgba(255, 255, 255, 0.15) !important;
-  border-bottom: 2px solid #0c4a6e !important;
+  border-right: 1px solid rgba(255, 255, 255, 0.25) !important;
+  border-bottom: 2px solid #082f49 !important;
   white-space: nowrap !important;
   text-align: center !important;
   vertical-align: middle;
@@ -93,21 +93,25 @@
 }
 
 .admin-table tbody tr {
-  border-bottom: 1px solid #E2E8F0 !important;
+  border-bottom: 1px solid #CBD5E1 !important;
   transition: background-color 0.15s ease;
 }
 
+.admin-table tbody tr:nth-child(even) {
+  background-color: #F8FAFC;
+}
+
 .admin-table tbody tr:hover {
-  background-color: rgba(240, 253, 249, 0.65) !important;
+  background-color: rgba(224, 242, 254, 0.45) !important;
 }
 
 .admin-table tbody td {
-  padding: 0.8rem 0.65rem !important;
+  padding: 0.8rem 0.75rem !important;
   font-size: 0.75rem !important;
   font-family: inherit !important;
   color: #1E293B !important;
-  border-right: 1px solid #F1F5F9 !important;
-  border-bottom: 1px solid #E2E8F0 !important;
+  border-right: 1px solid #CBD5E1 !important;
+  border-bottom: 1px solid #CBD5E1 !important;
   vertical-align: middle;
 }
 

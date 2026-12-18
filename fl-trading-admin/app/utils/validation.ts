@@ -24,6 +24,9 @@ export const isValidPan = (pan: string): boolean =>
 export const isValidIfsc = (ifsc: string): boolean =>
   /^[A-Z]{4}0[A-Z0-9]{6}$/.test(ifsc.trim().toUpperCase());
 
+export const isValidGstin = (gstin: string): boolean =>
+  /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/.test(gstin.trim().toUpperCase());
+
 export interface ProductValidationInput {
   name: string;
   price: number;

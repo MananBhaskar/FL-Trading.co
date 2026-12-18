@@ -297,7 +297,8 @@ export default function WalletPage() {
           const mappedVaults: PastWeeklyVaultRecord[] = apiPastVaults.map((v: Vault2PastWeekApi) => {
             const totalAmt = Number(v.totalWithdrawalAmount) || 0;
             const utr = v.utrNumber || '';
-            const normalizedStatus = normalizeVault2Status(v.status, totalAmt, utr);
+            const effectiveStatus = v.withdrawalStatus || v.status;
+            const normalizedStatus = normalizeVault2Status(effectiveStatus, totalAmt, utr);
             const resolvedDeductions =
               Number(v.deductions) ||
               (normalizedStatus !== 'Carried Forward (Below ₹1,000)' && totalAmt >= MIN_WITHDRAWAL_LIMIT
@@ -703,6 +704,11 @@ export default function WalletPage() {
       t.type === 'Order Payment' ||
       t.type === 'Wallet Order Debit' ||
       (Number(t.amount) < 0 && t.type !== 'Withdrawal Payout')
+  );
+
+  const withdrawalTransactions = (walletData?.recentTransactions || []).filter(
+    (t: any) =>
+      t.type === 'Withdrawal Payout' || String(t.id || '').startsWith('WDR-')
   );
 
   // Filtered withdrawal source items for Vault 1
@@ -1536,8 +1542,10 @@ export default function WalletPage() {
                   const displayBadgeLabel =
                     vault.status === 'Ready to Claim'
                       ? 'Ready to Withdraw'
-                      : vault.status === 'Auto-Credited to Bank Account'
-                      ? 'Credited to Bank Account'
+                      : isCredited
+                      ? 'Paid'
+                      : isApproved
+                      ? 'Approved'
                       : vault.status === 'Pending Approval'
                       ? 'Pending Admin Approval'
                       : vault.status;
@@ -1747,12 +1755,21 @@ export default function WalletPage() {
                         </div>
                         <div className="flex items-center gap-2 flex-wrap">
                           {isCredited ? (
-                            <div className="flex items-center gap-1.5 font-mono text-[10px] text-slate-500">
+                            <div className="flex items-center gap-2 font-mono text-[10px] text-slate-500 flex-wrap">
+                              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg bg-emerald-50 border border-emerald-200 font-sans font-bold text-emerald-800">
+                                <CheckCircle2 className="w-3 h-3 text-emerald-600" />
+                                <span>Paid</span>
+                              </span>
                               <span>UTR:</span>
                               <span className="bg-slate-100 px-2 py-0.5 rounded border border-slate-200 font-bold text-slate-800">
                                 {vault.utrNumber}
                               </span>
                             </div>
+                          ) : isApproved ? (
+                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg bg-sky-50 border border-sky-200 text-[10px] font-bold text-sky-800">
+                              <ShieldCheck className="w-3 h-3 text-sky-600" />
+                              <span>Approved • Payout in Progress</span>
+                            </span>
                           ) : isPendingApproval ? (
                             <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg bg-amber-50 border border-amber-200 text-[10px] font-bold text-amber-800">
                               <Clock className="w-3 h-3 text-amber-600" />
@@ -1855,6 +1872,113 @@ export default function WalletPage() {
                     </div>
                   );
                 })}
+              </div>
+            )}
+
+            {/* Withdrawal Transactions Status History */}
+            {!isInactive && withdrawalTransactions.length > 0 && (
+              <div className="pt-4 border-t border-slate-200 space-y-3">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <h4 className="text-sm font-black text-slate-900">
+                      Withdrawal Transactions &amp; Approval Status
+                    </h4>
+                    <p className="text-[11px] text-slate-500">
+                      Live status of every bank withdrawal request submitted from your wallet.
+                    </p>
+                  </div>
+                  <span className="text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-100 border border-slate-200 text-slate-700">
+                    {withdrawalTransactions.length} Request{withdrawalTransactions.length > 1 ? 's' : ''}
+                  </span>
+                </div>
+
+                <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white">
+                  <table className="w-full text-left text-xs">
+                    <thead className="bg-slate-50 text-slate-600 border-b border-slate-200 uppercase font-black tracking-wider text-[10px]">
+                      <tr>
+                        <th className="py-2.5 px-4">Reference / Date</th>
+                        <th className="py-2.5 px-4">Details</th>
+                        <th className="py-2.5 px-4 text-right">Gross</th>
+                        <th className="py-2.5 px-4 text-right">TDS (5%)</th>
+                        <th className="py-2.5 px-4 text-right">Net Payout</th>
+                        <th className="py-2.5 px-4 text-center">Status</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100">
+                      {withdrawalTransactions.map((tx: any) => {
+                        const gross = Math.abs(Number(tx.amount) || 0);
+                        const tds = Number(tx.deductions) || Number((gross * 0.05).toFixed(2));
+                        const net = Number(tx.netAmount) || Math.max(0, Number((gross - tds).toFixed(2)));
+                        const rawStatus = String(tx.status || '').trim().toUpperCase();
+                        const statusLabel =
+                          rawStatus === 'PAID' || rawStatus === 'SETTLED' || rawStatus === 'CREDITED'
+                            ? 'Paid'
+                            : rawStatus === 'APPROVED'
+                            ? 'Approved'
+                            : rawStatus === 'REJECTED' || rawStatus === 'FAILED'
+                            ? 'Rejected'
+                            : rawStatus === 'PROCESSING'
+                            ? 'Processing'
+                            : 'Pending Approval';
+                        const badgeClass =
+                          statusLabel === 'Paid'
+                            ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                            : statusLabel === 'Approved'
+                            ? 'bg-sky-50 text-sky-800 border-sky-200'
+                            : statusLabel === 'Rejected'
+                            ? 'bg-rose-50 text-rose-700 border-rose-200'
+                            : 'bg-amber-50 text-amber-800 border-amber-200';
+
+                        return (
+                          <tr key={tx.id} className="hover:bg-slate-50/70">
+                            <td className="py-3 px-4 whitespace-nowrap">
+                              <span className="font-mono font-bold text-slate-900 block">{tx.id}</span>
+                              <span className="text-[10px] text-slate-500">{tx.date}</span>
+                            </td>
+                            <td className="py-3 px-4 text-slate-700">
+                              <span className="font-medium block">{tx.description}</span>
+                              {tx.utrNumber && (
+                                <span className="text-[10px] font-mono text-emerald-700 block mt-0.5">
+                                  UTR: {tx.utrNumber}
+                                </span>
+                              )}
+                              {tx.rejectionReason && (
+                                <span className="text-[10px] text-rose-600 block mt-0.5">
+                                  Reason: {tx.rejectionReason}
+                                </span>
+                              )}
+                            </td>
+                            <td className="py-3 px-4 text-right font-mono font-bold text-slate-800 whitespace-nowrap">
+                              ₹{gross.toLocaleString('en-IN')}
+                            </td>
+                            <td className="py-3 px-4 text-right font-mono text-amber-700 whitespace-nowrap">
+                              -₹{tds.toLocaleString('en-IN')}
+                            </td>
+                            <td className="py-3 px-4 text-right font-mono font-black text-emerald-700 whitespace-nowrap">
+                              ₹{net.toLocaleString('en-IN')}
+                            </td>
+                            <td className="py-3 px-4 text-center whitespace-nowrap">
+                              <span
+                                className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-black border ${badgeClass}`}
+                              >
+                                {statusLabel === 'Paid' ? (
+                                  <CheckCircle2 className="w-3 h-3" />
+                                ) : statusLabel === 'Approved' ? (
+                                  <ShieldCheck className="w-3 h-3" />
+                                ) : statusLabel === 'Rejected' ? (
+                                  <XCircle className="w-3 h-3" />
+                                ) : (
+                                  <Clock className="w-3 h-3" />
+                                )}
+                                <span>{statusLabel}</span>
+                              </span>
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
               </div>
             )}
 
