@@ -4,39 +4,32 @@
  */
 
 export const ADMIN_CONFIG = {
-  email: 'admin@sshealthcare.in',
-  password: 'Admin@SSHealth2026',
+  email: 'admin@fltrading.co',
+  password: 'Admin@12345',
   aliases: [
-    'admin@sshealthcare.in',
-    'founder@sshealthcare.in',
+    'admin@fltrading.co',
+    'admin@flthub.net',
+    'fl_admin',
     'admin',
-    'ssh-admin',
-    'ssh-10001',
-    'ssh-admin-01',
     'superadmin',
     'administrator',
-    'admin@sshealth.in',
-    'admin@sshealthcare.com',
-    'rajesh@sshealthcare.in',
-    '9876543210'
+    '9999999999',
+    'admin@sshealthcare.in',
   ],
   alternativePasswords: [
+    'Admin@12345',
     'Admin@SSHealth2026',
     'admin123',
     'Admin123',
     'admin@123',
     'Admin@123',
-    'admin',
-    'Admin',
-    'sshealthcare',
-    'SSHealth@2026',
-    'Password123'
+    'Password123',
   ],
   user: {
-    id: 'SSH-ADMIN-01',
-    name: 'Rajesh Verma',
-    email: 'admin@sshealthcare.in',
-    phone: '9876543210',
+    id: 'FL_ADMIN',
+    name: 'FL Trading',
+    email: 'admin@fltrading.co',
+    phone: '9999999999',
     role: 'Super Admin • Founder Desk',
     isAdmin: true,
   }

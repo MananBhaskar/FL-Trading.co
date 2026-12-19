@@ -70,6 +70,8 @@ function triggerGoogleTranslateCombo(lang: SupportedLanguage, attemptsLeft = 20)
   }
   if (attemptsLeft > 0) {
     setTimeout(() => triggerGoogleTranslateCombo(lang, attemptsLeft - 1), 150);
+  } else if (lang !== 'en') {
+    window.location.reload();
   }
 }
 
@@ -118,7 +120,7 @@ export function GoogleTranslateBootstrap() {
   return (
     <div
       id="google_translate_element"
-      className="hidden"
+      className="fixed -left-[9999px] -top-[9999px] w-px h-px overflow-hidden opacity-0 pointer-events-none"
       aria-hidden="true"
       suppressHydrationWarning
     />
