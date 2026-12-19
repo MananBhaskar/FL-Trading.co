@@ -330,9 +330,9 @@ export default function DashboardPage() {
 
   const memberId = member?.id || user?.id || '';
   const referral = dashboardData?.referral || {
-    link: memberId ? `https://fltrading.in/register?ref=${memberId}` : '',
+    link: memberId ? `https://flthub.net/register?ref=${memberId}` : '',
     code: memberId || '—',
-    whatsappShareText: memberId ? `Join ${brandName} Skyfee™ Sanitary Pads Business with me! Sponsoring ID: ${memberId}. Register for ₹0 Free Registration and unlock 8-Level Generation earnings: https://fltrading.in/register?ref=${memberId}` : '',
+    whatsappShareText: memberId ? `Join ${brandName} Skyfee™ Sanitary Pads Business with me! Sponsoring ID: ${memberId}. Register for ₹0 Free Registration and unlock 8-Level Generation earnings: https://flthub.net/register?ref=${memberId}` : '',
   };
 
   const apiRankProgress = dashboardData?.rankProgress;
