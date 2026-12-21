@@ -281,13 +281,23 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
                 rankName: meRes.member.rank,
                 directCount: meRes.member.directCount,
               });
-              setUser({
+              const syncedMember = {
                 ...meRes.member,
+                accountStatus: meStatus,
+                isActivated: meStatus === 'ACTIVE',
+                status: meStatus === 'ACTIVE' ? 'Active' : (meStatus === 'PENDING' ? 'Pending Verification' : 'Inactive'),
                 rank: resolvedMeRank.displayTitle,
                 level: resolvedMeRank.level,
-              });
+              };
+              setUser(syncedMember);
               setAccountStatus(meStatus);
               setIsLoggedIn(true);
+              if (typeof window !== 'undefined') {
+                localStorage.setItem('ssh_user', JSON.stringify(syncedMember));
+                if (syncedMember.id) {
+                  localStorage.setItem(`ssh_account_status_${syncedMember.id}`, meStatus);
+                }
+              }
             } else if ((meRes as any).unauthorized) {
               localStorage.removeItem('ssh_auth_token');
               localStorage.removeItem('ssh_user');
@@ -544,18 +554,8 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
         }
         setIsLoggedIn(true);
 
-        // Determine activation status (defaults to INACTIVE for unactivated members)
-        let targetStatus: AccountStatus = 'INACTIVE';
-        if (typeof window !== 'undefined' && res.member?.id) {
-          const savedOverride = localStorage.getItem(`ssh_account_status_${res.member.id}`) as AccountStatus;
-          if (savedOverride && ['INACTIVE', 'PENDING', 'ACTIVE'].includes(savedOverride)) {
-            targetStatus = savedOverride;
-          } else {
-            targetStatus = normalizeAccountStatus(res.member);
-          }
-        } else {
-          targetStatus = normalizeAccountStatus(res.member);
-        }
+        // Always trust live backend activation status on login (overwrite any stale localStorage cache)
+        const targetStatus: AccountStatus = normalizeAccountStatus(res.member);
 
         const isFirst = Boolean(
           res.isFirstLogin ||
