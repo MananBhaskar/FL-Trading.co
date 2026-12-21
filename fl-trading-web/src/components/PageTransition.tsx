@@ -39,6 +39,16 @@ function scrollInstant(y: number) {
   document.documentElement.style.scrollBehavior = originalScroll;
 }
 
+function isGoogleTranslateActive(): boolean {
+  if (typeof document === 'undefined') return false;
+  const docLang = document.documentElement.lang;
+  if (docLang === 'hi' || docLang === 'pa') return true;
+  if (document.documentElement.classList.contains('translated-ltr') || document.documentElement.classList.contains('translated-rtl')) {
+    return true;
+  }
+  return /(?:^|;\s*)googtrans=\/en\/(?:hi|pa)(?:;|$)/.test(document.cookie);
+}
+
 export function PageTransition({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const [displayChildren, setDisplayChildren] = useState(children);
@@ -122,6 +132,19 @@ export function PageTransition({ children }: { children: React.ReactNode }) {
       }
 
       prevPathnameRef.current = pathname;
+
+      // When Google Translate (Hindi/Punjabi) is active, avoid holding a stale
+      // translated DOM snapshot across a 100ms timeout or running ResizeObserver reflow loops.
+      if (isGoogleTranslateActive()) {
+        isBackNavRef.current = false;
+        isTransitioningRef.current = false;
+        navigatingLockRef.current = false;
+        setIsTransitioning(false);
+        setDisplayChildren(children);
+        scrollInstant(0);
+        return;
+      }
+
       isTransitioningRef.current = true;
       setIsTransitioning(true);
 

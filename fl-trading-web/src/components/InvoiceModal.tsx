@@ -12,6 +12,25 @@ interface InvoiceModalProps {
   onClose: () => void;
 }
 
+const FULL_COMPANY_NAME = 'Future Live Trading Company';
+const DEFAULT_TAGLINE = 'Empowering Freshers • Elevating Hygiene';
+
+const resolveInvoiceCompanyName = (rawName?: string): string => {
+  const clean = String(rawName || '').trim();
+  if (!clean || /^(fl\s*trading(\.co)?|flt|ss\s*healthcare.*)$/i.test(clean)) {
+    return FULL_COMPANY_NAME;
+  }
+  return clean;
+};
+
+const resolveInvoiceTagline = (rawTagline?: string): string => {
+  const clean = String(rawTagline || '').trim();
+  if (!clean || /^your tagline here$/i.test(clean)) {
+    return DEFAULT_TAGLINE;
+  }
+  return clean;
+};
+
 export const InvoiceModal: React.FC<InvoiceModalProps> = ({ order, onClose }) => {
   const { products, starterProduct, companyInfo } = useApp();
   const [mounted, setMounted] = useState(false);
@@ -61,6 +80,8 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({ order, onClose }) =>
   );
 
   const rawGst = companyInfo.gstNumber || order.companyDetails?.gstin || COMPANY_INFO.gstNumber;
+  const companyFullName = resolveInvoiceCompanyName(companyInfo.name);
+  const companyTagline = resolveInvoiceTagline(companyInfo.tagline);
   const companyAddress = companyInfo.address || order.companyDetails?.address || COMPANY_INFO.address;
   const companyGstin = rawGst ? String(rawGst).trim() : '';
   const companyPhone = companyInfo.supportPhone || COMPANY_INFO.supportPhone;
@@ -107,16 +128,20 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({ order, onClose }) =>
           {/* Header */}
           <div className="flex flex-col sm:flex-row justify-between items-start gap-4 pb-5 border-b border-slate-200">
             <div className="space-y-1.5 max-w-md">
-              <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-xl bg-[#0c4a6e] text-white font-black flex items-center justify-center text-sm shrink-0">
-                  FL
+              <div className="flex items-center gap-3">
+                <div className="w-14 h-12 rounded-xl bg-white border border-slate-200 overflow-hidden flex items-center justify-center p-1 shadow-xs shrink-0">
+                  <img
+                    src="/flt-logo.jpg"
+                    alt={companyFullName}
+                    className="w-full h-full object-contain"
+                  />
                 </div>
                 <div>
-                  <h2 className="text-xl font-black text-[#0c4a6e] tracking-tight leading-none">
-                    {companyInfo.name}
+                  <h2 className="text-lg sm:text-xl font-black text-[#0c4a6e] tracking-tight leading-tight uppercase">
+                    {companyFullName}
                   </h2>
-                  <p className="text-[11px] text-sky-700 font-semibold mt-1">
-                    {companyInfo.isoNumber || COMPANY_INFO.isoNumber}
+                  <p className="text-[11px] text-sky-700 font-semibold mt-0.5">
+                    {companyTagline} • {companyInfo.isoNumber || COMPANY_INFO.isoNumber}
                   </p>
                 </div>
               </div>
@@ -292,7 +317,7 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({ order, onClose }) =>
           {/* Notes & Tax Breakdown */}
           <div className="flex flex-col-reverse sm:flex-row justify-between items-start gap-6 pt-1">
             <ul className="text-[11px] text-slate-500 max-w-sm space-y-1.5 list-disc pl-4 leading-relaxed">
-              <li>Goods once sold are covered under {companyInfo.name} 100% Quality Assurance.</li>
+              <li>Goods once sold are covered under {companyFullName} 100% Quality Assurance.</li>
               <li>This is a computer-generated tax invoice and requires no physical signature.</li>
               {totalBv > 0 && (
                 <li>{totalBv} BV has been allocated to your associate account ID upon confirmation.</li>
@@ -325,7 +350,7 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({ order, onClose }) =>
 
           {/* Footer Note */}
           <div className="pt-4 border-t border-slate-200 text-center text-[11px] text-slate-500">
-            Thank you for choosing {companyInfo.name} &amp; Skyfee™ • Empowering Wellness &amp; Entrepreneurship
+            Thank you for choosing {companyFullName} &amp; Skyfee™ • Empowering Wellness &amp; Entrepreneurship
           </div>
         </div>
 

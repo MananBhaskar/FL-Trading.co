@@ -769,14 +769,23 @@ export default function ActivationPage() {
             {/* Official Order Receipt & Invoice Summary */}
             <div className="bg-white rounded-3xl border border-slate-200/90 shadow-lg p-6 sm:p-7 space-y-4">
               <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-                <div>
-                  <h4 className="text-sm font-black text-slate-900 uppercase tracking-wider flex items-center gap-2">
-                    <BadgeCheck className="w-4 h-4 text-emerald-600" />
-                    <span>Official Kit Invoice &amp; Activation Receipt</span>
-                  </h4>
-                  <p className="text-xs text-slate-500 mt-0.5">
-                    Official company record registered in {brandName} accounts ledger
-                  </p>
+                <div className="flex items-center gap-3">
+                  <div className="w-11 h-10 rounded-xl bg-white border border-slate-200 overflow-hidden flex items-center justify-center p-1 shadow-xs shrink-0">
+                    <img
+                      src="/flt-logo.jpg"
+                      alt="Future Live Trading Company"
+                      className="w-full h-full object-contain"
+                    />
+                  </div>
+                  <div>
+                    <h4 className="text-sm font-black text-slate-900 uppercase tracking-wider flex items-center gap-2">
+                      <BadgeCheck className="w-4 h-4 text-emerald-600" />
+                      <span>Official Kit Invoice &amp; Activation Receipt</span>
+                    </h4>
+                    <p className="text-xs text-slate-500 mt-0.5">
+                      Official company record registered in Future Live Trading Company ({brandName}) accounts ledger
+                    </p>
+                  </div>
                 </div>
 
                 <span className="text-[11px] font-black text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-300">

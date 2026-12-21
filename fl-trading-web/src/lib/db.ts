@@ -1320,7 +1320,7 @@ class DatabaseStore {
         address: order.shippingAddress,
       },
       company: {
-        name: 'FL Trading.co',
+        name: 'Future Live Trading Company',
         gstin: '03BLNPS9785B1ZM',
         cin: '',
         address: 'New Delhi, India',

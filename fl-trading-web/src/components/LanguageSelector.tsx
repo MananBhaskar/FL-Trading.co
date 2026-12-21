@@ -21,6 +21,40 @@ export const LANGUAGE_OPTIONS: LanguageOption[] = [
 const STORAGE_KEY = 'ssh_language';
 const EVENT_NAME = 'ssh-language-change';
 
+/**
+ * Guard React 19 DOM reconciliation against Google Translate / browser translation
+ * extensions that wrap or reparent text nodes inside <font> tags.
+ */
+export function installDomTranslateGuard() {
+  if (typeof window === 'undefined' || typeof Node === 'undefined') return;
+  const proto = Node.prototype as unknown as { __fltTranslateGuardInstalled?: boolean };
+  if (proto.__fltTranslateGuardInstalled) return;
+  proto.__fltTranslateGuardInstalled = true;
+
+  const originalRemoveChild = Node.prototype.removeChild;
+  Node.prototype.removeChild = function <T extends Node>(child: T): T {
+    if (child && child.parentNode !== this) {
+      return child;
+    }
+    return originalRemoveChild.call(this, child) as T;
+  };
+
+  const originalInsertBefore = Node.prototype.insertBefore;
+  Node.prototype.insertBefore = function <T extends Node>(
+    newNode: T,
+    referenceNode: Node | null
+  ): T {
+    if (referenceNode && referenceNode.parentNode !== this) {
+      return newNode;
+    }
+    return originalInsertBefore.call(this, newNode, referenceNode) as T;
+  };
+}
+
+if (typeof window !== 'undefined') {
+  installDomTranslateGuard();
+}
+
 declare global {
   interface Window {
     google?: any;
@@ -78,6 +112,7 @@ function triggerGoogleTranslateCombo(lang: SupportedLanguage, attemptsLeft = 20)
 export function GoogleTranslateBootstrap() {
   useEffect(() => {
     if (typeof window === 'undefined') return;
+    installDomTranslateGuard();
 
     const saved = (localStorage.getItem(STORAGE_KEY) as SupportedLanguage | null) || getCookieLang() || 'en';
     if (saved !== 'en') {
@@ -178,8 +213,9 @@ export const LanguageSelector: React.FC<LanguageSelectorProps> = ({
     document.documentElement.lang = lang;
     window.dispatchEvent(new CustomEvent(EVENT_NAME, { detail: lang }));
 
-    if (lang === 'en' && previousLang !== 'en') {
-      // Reload once after clearing googtrans cookie to restore pristine original English DOM
+    if (previousLang !== 'en') {
+      // Reload once when leaving or switching between translated DOM states (hi <-> pa or -> en)
+      // so Google Translate always translates a pristine React DOM without double-wrapping <font> nodes.
       window.location.reload();
       return;
     }
