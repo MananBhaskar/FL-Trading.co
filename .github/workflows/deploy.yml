@@ -1,0 +1,75 @@
+name: Deploy Web & Admin (flthub-web + flthub-admin)
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-flthub-frontend
+  cancel-in-progress: true
+
+jobs:
+  deploy-frontend:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Build fl-trading-web
+        working-directory: fl-trading-web
+        env:
+          NEXT_PUBLIC_API_BASE_URL: https://api.flthub.net
+          NEXT_PUBLIC_API_URL: https://api.flthub.net
+          NEXT_PUBLIC_SITE_URL: https://flthub.net
+          NEXT_PUBLIC_ADMIN_URL: https://admin.flthub.net
+          NEXT_PUBLIC_USE_MOCK_API: 'false'
+          NEXT_PUBLIC_RAZORPAY_KEY: ${{ secrets.NEXT_PUBLIC_RAZORPAY_KEY }}
+        run: |
+          npm ci
+          npm run build
+
+      - name: Build fl-trading-admin
+        working-directory: fl-trading-admin
+        env:
+          NEXT_PUBLIC_API_URL: https://api.flthub.net
+          BACKEND_API_URL: https://api.flthub.net
+          NEXT_PUBLIC_SITE_URL: https://flthub.net
+          NEXT_PUBLIC_ADMIN_URL: https://admin.flthub.net
+          NEXT_PUBLIC_RAZORPAY_KEY_ID: ${{ secrets.NEXT_PUBLIC_RAZORPAY_KEY }}
+        run: |
+          npm ci
+          npm run build
+
+      - name: Setup SSH key
+        uses: webfactory/ssh-agent@v0.9.0
+        with:
+          ssh-private-key: ${{ secrets.VPS_SSH_KEY }}
+
+      - name: Add VPS host key
+        run: |
+          mkdir -p ~/.ssh
+          ssh-keyscan -H "${{ secrets.VPS_HOST }}" >> ~/.ssh/known_hosts
+
+      - name: Sync Web & Admin builds to VPS & reload PM2
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+        run: |
+          ssh "$VPS_USER@$VPS_HOST" "sudo chown -R $VPS_USER:$VPS_USER /opt/flthub-web /opt/flthub-admin"
+
+          rsync -az --delete fl-trading-web/.next/ "$VPS_USER@$VPS_HOST:/opt/flthub-web/.next/"
+          rsync -az fl-trading-web/public fl-trading-web/package.json fl-trading-web/package-lock.json fl-trading-web/next.config.mjs "$VPS_USER@$VPS_HOST:/opt/flthub-web/"
+
+          rsync -az --delete fl-trading-admin/.next/ "$VPS_USER@$VPS_HOST:/opt/flthub-admin/.next/"
+          rsync -az fl-trading-admin/public fl-trading-admin/package.json fl-trading-admin/package-lock.json fl-trading-admin/next.config.ts "$VPS_USER@$VPS_HOST:/opt/flthub-admin/"
+
+          ssh "$VPS_USER@$VPS_HOST" "sudo pm2 reload flthub-web flthub-admin --update-env || sudo pm2 restart flthub-web flthub-admin --update-env"
+          sleep 5
+          curl -fsS -o /dev/null -w "Web https://flthub.net -> HTTP %{http_code}\n" "https://flthub.net"
+          curl -fsS -o /dev/null -w "Admin https://admin.flthub.net -> HTTP %{http_code}\n" "https://admin.flthub.net"
