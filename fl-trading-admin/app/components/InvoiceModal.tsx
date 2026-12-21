@@ -11,6 +11,25 @@ interface InvoiceModalProps {
   onClose: () => void;
 }
 
+const FULL_COMPANY_NAME = 'Future Live Trading Company';
+const DEFAULT_TAGLINE = 'Empowering Freshers • Elevating Hygiene';
+
+const resolveInvoiceCompanyName = (rawName?: string): string => {
+  const clean = String(rawName || '').trim();
+  if (!clean || /^(fl\s*trading(\.co)?|flt|ss\s*healthcare.*)$/i.test(clean)) {
+    return FULL_COMPANY_NAME;
+  }
+  return clean;
+};
+
+const resolveInvoiceTagline = (rawTagline?: string): string => {
+  const clean = String(rawTagline || '').trim();
+  if (!clean || /^your tagline here$/i.test(clean)) {
+    return DEFAULT_TAGLINE;
+  }
+  return clean;
+};
+
 export const InvoiceModal: React.FC<InvoiceModalProps> = ({ order, onClose }) => {
   const { companyConfig } = useAdmin();
   const [mounted, setMounted] = useState(false);
@@ -52,6 +71,8 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({ order, onClose }) =>
 
   const items = Array.isArray(order.items) ? order.items : [];
   const totalAmount = Number(order.amount ?? 0) || 0;
+  const companyFullName = resolveInvoiceCompanyName(companyConfig.name);
+  const companyTagline = resolveInvoiceTagline(companyConfig.tagline);
   const shipping = order.shippingAddress || {
     name: 'Associate',
     address: '—',
@@ -104,16 +125,20 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({ order, onClose }) =>
           {/* Header */}
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between pb-5 border-b-2 border-slate-900 gap-4">
             <div>
-              <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-xl bg-[#0c4a6e] text-white flex items-center justify-center font-black text-lg shadow-xs">
-                  FL
+              <div className="flex items-center gap-3">
+                <div className="w-14 h-12 rounded-xl bg-white border border-slate-200 overflow-hidden flex items-center justify-center p-1 shadow-xs shrink-0">
+                  <img
+                    src="/flt-logo.jpg"
+                    alt={companyFullName}
+                    className="w-full h-full object-contain"
+                  />
                 </div>
                 <div>
-                  <h1 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight uppercase">
-                    {companyConfig.name || 'FL TRADING.CO'}
+                  <h1 className="text-lg sm:text-xl font-black text-slate-900 tracking-tight uppercase leading-tight">
+                    {companyFullName}
                   </h1>
-                  <p className="text-[10px] sm:text-[11px] text-sky-800 font-bold uppercase tracking-wider">
-                    {companyConfig.tagline}
+                  <p className="text-[10px] sm:text-[11px] text-sky-800 font-bold uppercase tracking-wider mt-0.5">
+                    {companyTagline}
                   </p>
                 </div>
               </div>
@@ -242,7 +267,7 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({ order, onClose }) =>
             <div className="max-w-xs space-y-1">
               <span className="font-bold text-slate-700 block text-[10px] uppercase">Terms & Conditions:</span>
               <p className="text-[10px] text-slate-500 leading-relaxed">
-                1. Goods once sold are covered under {companyConfig.name || 'FL Trading.co'} 100% Quality Assurance Guarantee.
+                1. Goods once sold are covered under {companyFullName} 100% Quality Assurance Guarantee.
                 2. Standard sanitary hygiene goods manufactured in accordance with IS 5405:2019 standards.
                 3. Subject to Delhi/NCR jurisdiction.
               </p>
@@ -270,7 +295,7 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({ order, onClose }) =>
 
           {/* Electronic Invoice Footer */}
           <div className="mt-6 pt-5 border-t border-slate-200 text-center text-[11px] text-slate-500">
-            <p>Generated electronically by {companyConfig.name || 'FL Trading.co'} Enterprise ERP.</p>
+            <p>Generated electronically by {companyFullName} Enterprise ERP.</p>
             <p className="text-[10px] text-slate-400">Authentic computer-generated invoice requiring no physical signature.</p>
           </div>
         </div>

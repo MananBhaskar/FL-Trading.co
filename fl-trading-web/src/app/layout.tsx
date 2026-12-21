@@ -7,9 +7,6 @@ export const metadata: Metadata = {
   title: 'FL Trading.co • Future Live Trading',
   description:
     'FL Trading.co (Future Live Trading) — Official digital commerce and partner network platform for quality products, seamless orders, and weekly rewards.',
-  icons: {
-    icon: '/flt-logo.jpg',
-  },
   openGraph: {
     title: 'FL Trading.co • Future Live Trading',
     description:
