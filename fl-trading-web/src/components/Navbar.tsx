@@ -382,7 +382,7 @@ export const Navbar = () => {
                       <span className="text-white font-bold text-xs max-w-[70px] xl:max-w-[95px] truncate">
                         {user?.name || 'Associate'}
                       </span>
-                      <span className={`text-[9px] font-mono font-semibold ${isAlertTheme ? 'text-rose-200' : 'text-[#38bdf8]'}`}>
+                      <span className="text-[11px] font-mono font-bold text-white/95 tracking-wide">
                         {user?.id || '—'}
                       </span>
                     </div>
@@ -424,7 +424,7 @@ export const Navbar = () => {
                           </div>
                           <div className="min-w-0 flex-1">
                             <h4 className="text-xs font-black text-white truncate">{user?.name}</h4>
-                            <p className={`text-[10px] font-mono font-bold ${isAlertTheme ? 'text-rose-300' : 'text-[#38bdf8]'}`}>{user?.id}</p>
+                            <p className="text-xs font-mono font-bold text-white/95 tracking-wide mt-0.5">{user?.id}</p>
                           </div>
                         </div>
 
