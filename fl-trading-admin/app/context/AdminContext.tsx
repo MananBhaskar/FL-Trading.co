@@ -2,6 +2,30 @@
 
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import confetti from 'canvas-confetti';
+
+if (typeof window !== 'undefined' && typeof Node !== 'undefined') {
+  const proto = Node.prototype as unknown as { __fltTranslateGuardInstalled?: boolean };
+  if (!proto.__fltTranslateGuardInstalled) {
+    proto.__fltTranslateGuardInstalled = true;
+    const originalRemoveChild = Node.prototype.removeChild;
+    Node.prototype.removeChild = function <T extends Node>(child: T): T {
+      if (child && child.parentNode !== this) {
+        return child;
+      }
+      return originalRemoveChild.call(this, child) as T;
+    };
+    const originalInsertBefore = Node.prototype.insertBefore;
+    Node.prototype.insertBefore = function <T extends Node>(
+      newNode: T,
+      referenceNode: Node | null
+    ): T {
+      if (referenceNode && referenceNode.parentNode !== this) {
+        return newNode;
+      }
+      return originalInsertBefore.call(this, newNode, referenceNode) as T;
+    };
+  }
+}
 import {
   AdminLanguage,
   ADMIN_TRANSLATIONS,

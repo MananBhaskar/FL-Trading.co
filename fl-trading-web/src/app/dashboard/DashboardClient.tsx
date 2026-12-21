@@ -31,6 +31,7 @@ import {
 import { useApp } from '@/context/AppContext';
 import { MemberLayout } from '@/components/MemberLayout';
 import { api } from '@/lib/api';
+import { apiClient } from '@/services/apiClient';
 import { memberService } from '@/services/member';
 import { walletService } from '@/services/wallet';
 import { earningsService } from '@/services/earnings';
@@ -199,6 +200,7 @@ export default function DashboardPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [dashboardData, setDashboardData] = useState<any>(null);
+  const [rankData, setRankData] = useState<any>(null);
   const [walletData, setWalletData] = useState<any>(null);
   const [earningsTxns, setEarningsTxns] = useState<any[]>([]);
   const [apiLifetimeBv, setApiLifetimeBv] = useState<number | null>(null);
@@ -211,8 +213,11 @@ export default function DashboardPage() {
     setLoading(true);
     setError(null);
     try {
-      const [res, walletRes, lifetimeBv, earningsRes] = await Promise.all([
+      const [res, rankRes, walletRes, lifetimeBv, earningsRes] = await Promise.all([
         memberService.getDashboardData(user?.rank),
+        apiClient.isMockMode()
+          ? Promise.resolve(null)
+          : apiClient.get<any>('/api/ranks/me').catch(() => null),
         walletService.getWalletData().catch(() => null),
         fetchIndividualBv(),
         earningsService.getTransactions({ limit: 100 }).catch(() => null),
@@ -221,6 +226,9 @@ export default function DashboardPage() {
         setDashboardData(res.data);
       } else {
         setError(extractErrorMessage(res, 'Failed to load dashboard data'));
+      }
+      if (rankRes?.success && rankRes.data) {
+        setRankData(rankRes.data);
       }
       if (walletRes?.success && walletRes.data) {
         setWalletData(walletRes.data);
@@ -336,14 +344,30 @@ export default function DashboardPage() {
   };
 
   const apiRankProgress = dashboardData?.rankProgress;
-  const directCurrentCount = apiRankProgress?.directCurrent ?? kpis.directsCount ?? member?.directCount ?? 0;
+  const directCurrentCount =
+    typeof rankData?.directActiveCount === 'number'
+      ? rankData.directActiveCount
+      : (apiRankProgress?.directCurrent ?? kpis.directsCount ?? member?.directCount ?? 0);
+  const isBelowStarRequirement =
+    !isInactive &&
+    directCurrentCount < 5 &&
+    (rankData ? Number(rankData.currentLevel || 0) === 0 : true);
+  const effectiveNextRankLevel = isBelowStarRequirement
+    ? 1
+    : (rankData?.nextRank?.level ?? apiRankProgress?.nextRank?.level);
+  const effectiveOfficialLevel = isBelowStarRequirement
+    ? 0
+    : (typeof rankData?.currentLevel === 'number' ? rankData.currentLevel : undefined);
+
   const { isRanked, isMaxRank, matchedRank, nextRankInfo, displayTitle: resolvedRankTitle } = resolveMemberRank({
     isInactive,
     rankName:
-      apiRankProgress?.nextRank?.level === 1
+      isBelowStarRequirement ||
+      (rankData ? Number(rankData.currentLevel || 0) === 0 : apiRankProgress?.nextRank?.level === 1)
         ? undefined
-        : apiRankProgress?.currentRank?.rank || member?.rank || user?.rank,
-    nextRankLevel: apiRankProgress?.nextRank?.level,
+        : rankData?.currentRank || apiRankProgress?.currentRank?.rank || member?.rank || user?.rank,
+    officialLevel: effectiveOfficialLevel,
+    nextRankLevel: effectiveNextRankLevel,
     directCount: isInactive ? 0 : directCurrentCount,
   });
 
@@ -359,33 +383,48 @@ export default function DashboardPage() {
   }, [isInactive, dashboardData, isRanked, matchedRank, resolvedRankTitle, user?.rank, user?.level, setUser]);
 
   const currentRankInfo = matchedRank;
-  const teamTarget =
-    typeof apiRankProgress?.teamTarget === 'number' && apiRankProgress.teamTarget > 0
-      ? apiRankProgress.teamTarget
-      : isRanked
-        ? (nextRankInfo?.teamSize || matchedRank?.teamSize || 25)
-        : 5;
+  const teamTarget = isBelowStarRequirement
+    ? 5
+    : typeof rankData?.nextRank?.teamTarget === 'number' && rankData.nextRank.teamTarget > 0
+      ? rankData.nextRank.teamTarget
+      : typeof apiRankProgress?.teamTarget === 'number' && apiRankProgress.teamTarget > 0
+        ? apiRankProgress.teamTarget
+        : isRanked
+          ? (nextRankInfo?.teamSize || matchedRank?.teamSize || 25)
+          : 5;
   const teamCurrent = isInactive
     ? 0
-    : typeof apiRankProgress?.teamCurrent === 'number'
-      ? apiRankProgress.teamCurrent
-      : isRanked
-        ? 0
-        : directCurrentCount;
+    : isBelowStarRequirement
+      ? directCurrentCount
+      : typeof rankData?.activeTeam === 'number'
+        ? rankData.activeTeam
+        : typeof apiRankProgress?.teamCurrent === 'number'
+          ? apiRankProgress.teamCurrent
+          : isRanked
+            ? 0
+            : directCurrentCount;
   const progressPercent = isInactive
     ? 0
-    : isMaxRank
-      ? 100
-      : typeof apiRankProgress?.progressPercent === 'number'
-        ? Math.min(100, Math.max(0, apiRankProgress.progressPercent))
-        : Math.min(100, Math.round((teamCurrent / teamTarget) * 100));
+    : isBelowStarRequirement
+      ? Math.min(100, Math.round((directCurrentCount / 5) * 100))
+      : isMaxRank
+        ? 100
+        : typeof rankData?.nextRank?.progressPercent === 'number'
+          ? Math.min(100, Math.max(0, rankData.nextRank.progressPercent))
+          : typeof apiRankProgress?.progressPercent === 'number'
+            ? Math.min(100, Math.max(0, apiRankProgress.progressPercent))
+            : Math.min(100, Math.round((teamCurrent / teamTarget) * 100));
   const remainingTeam = isInactive
     ? teamTarget
-    : isMaxRank
-      ? 0
-      : typeof apiRankProgress?.remainingTeam === 'number'
-        ? apiRankProgress.remainingTeam
-        : Math.max(0, teamTarget - teamCurrent);
+    : isBelowStarRequirement
+      ? Math.max(0, 5 - directCurrentCount)
+      : isMaxRank
+        ? 0
+        : rankData
+          ? Math.max(0, teamTarget - teamCurrent)
+          : typeof apiRankProgress?.remainingTeam === 'number'
+            ? apiRankProgress.remainingTeam
+            : Math.max(0, teamTarget - teamCurrent);
 
   const rankProgress = {
     currentRank: currentRankInfo,
