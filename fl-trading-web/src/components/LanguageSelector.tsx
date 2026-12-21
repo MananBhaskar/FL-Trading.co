@@ -76,21 +76,40 @@ function getCookieLang(): SupportedLanguage | null {
   return null;
 }
 
+function getCookieDomains(hostname: string): string[] {
+  const parts = hostname.split('.').filter(Boolean);
+  const domains = new Set<string>();
+  if (hostname) {
+    domains.add(hostname);
+    domains.add(`.${hostname}`);
+  }
+  // Include parent/root domain (e.g. for www.flthub.net -> flthub.net and .flthub.net)
+  if (parts.length >= 2) {
+    const root = parts.slice(-2).join('.');
+    domains.add(root);
+    domains.add(`.${root}`);
+  }
+  return Array.from(domains);
+}
+
 function setGoogTransCookie(lang: SupportedLanguage) {
   if (typeof document === 'undefined') return;
   const hostname = window.location.hostname;
+  const isLocal = !hostname || hostname === 'localhost' || hostname === '127.0.0.1';
+  const domains = isLocal ? [] : getCookieDomains(hostname);
+
   if (lang === 'en') {
     document.cookie = 'googtrans=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/';
-    document.cookie = `googtrans=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/; domain=${hostname}`;
-    if (hostname.includes('.')) {
-      document.cookie = `googtrans=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/; domain=.${hostname}`;
+    for (const d of domains) {
+      document.cookie = `googtrans=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/; domain=${d}`;
     }
     return;
   }
+
   const value = `/en/${lang}`;
   document.cookie = `googtrans=${value}; path=/`;
-  if (hostname && hostname !== 'localhost' && hostname !== '127.0.0.1') {
-    document.cookie = `googtrans=${value}; path=/; domain=.${hostname}`;
+  for (const d of domains) {
+    document.cookie = `googtrans=${value}; path=/; domain=${d}`;
   }
 }
 
@@ -187,10 +206,10 @@ export const LanguageSelector: React.FC<LanguageSelectorProps> = ({
 
   useEffect(() => {
     const initial =
-      getCookieLang() ||
       (typeof window !== 'undefined'
         ? (localStorage.getItem(STORAGE_KEY) as SupportedLanguage | null)
         : null) ||
+      getCookieLang() ||
       'en';
     setCurrentLang(initial);
 

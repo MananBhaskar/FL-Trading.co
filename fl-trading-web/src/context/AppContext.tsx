@@ -40,6 +40,7 @@ export interface AppContextType {
   setSelectedProduct: React.Dispatch<React.SetStateAction<any>>;
   cart: any[];
   addToCart: (product: any, quantity?: number) => void;
+  buyNow: (product: any, quantity?: number) => boolean;
   removeFromCart: (productId: string | number) => void;
   updateQuantity: (productId: string | number, delta: number) => void;
   clearCart: () => void;
@@ -281,13 +282,23 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
                 rankName: meRes.member.rank,
                 directCount: meRes.member.directCount,
               });
-              setUser({
+              const syncedMember = {
                 ...meRes.member,
+                accountStatus: meStatus,
+                isActivated: meStatus === 'ACTIVE',
+                status: meStatus === 'ACTIVE' ? 'Active' : (meStatus === 'PENDING' ? 'Pending Verification' : 'Inactive'),
                 rank: resolvedMeRank.displayTitle,
                 level: resolvedMeRank.level,
-              });
+              };
+              setUser(syncedMember);
               setAccountStatus(meStatus);
               setIsLoggedIn(true);
+              if (typeof window !== 'undefined') {
+                localStorage.setItem('ssh_user', JSON.stringify(syncedMember));
+                if (syncedMember.id) {
+                  localStorage.setItem(`ssh_account_status_${syncedMember.id}`, meStatus);
+                }
+              }
             } else if ((meRes as any).unauthorized) {
               localStorage.removeItem('ssh_auth_token');
               localStorage.removeItem('ssh_user');
@@ -368,8 +379,7 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
           (p: any) =>
             String(p.id) === String(item.id) ||
             (p.dbId !== undefined && item.dbId !== undefined && String(p.dbId) === String(item.dbId)) ||
-            (p.sku && item.sku && String(p.sku) === String(item.sku)) ||
-            (p.name && item.name && p.name.toLowerCase() === String(item.name).toLowerCase())
+            (p.sku && item.sku && String(p.sku) === String(item.sku))
         );
         if (!latest) return item;
         if (
@@ -461,6 +471,22 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
     showToast(`Added ${finalQty} × ${product.name} to cart!`, 'success');
   };
 
+  const buyNow = (product: any, quantity: number = 1): boolean => {
+    if (!isLoggedIn) {
+      showToast('Please register for free or log in to order products.', 'info');
+      navigateTo('register');
+      return false;
+    }
+    const isStarterPack = product.id === 'skyfee-starter-kit' || product.isStarterKit;
+    const finalQty = (accountStatus !== 'ACTIVE' && isStarterPack) ? 1 : Math.max(1, quantity);
+    const singleCart = [{ ...product, quantity: finalQty }];
+    setCart(singleCart);
+    if (typeof window !== 'undefined') {
+      localStorage.setItem('ssh_cart', JSON.stringify(singleCart));
+    }
+    return true;
+  };
+
   const removeFromCart = (productId: string | number) => {
     setCart((prev: any[]) => prev.filter((item: any) => item.id !== productId));
     showToast('Item removed from cart', 'info');
@@ -544,18 +570,8 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
         }
         setIsLoggedIn(true);
 
-        // Determine activation status (defaults to INACTIVE for unactivated members)
-        let targetStatus: AccountStatus = 'INACTIVE';
-        if (typeof window !== 'undefined' && res.member?.id) {
-          const savedOverride = localStorage.getItem(`ssh_account_status_${res.member.id}`) as AccountStatus;
-          if (savedOverride && ['INACTIVE', 'PENDING', 'ACTIVE'].includes(savedOverride)) {
-            targetStatus = savedOverride;
-          } else {
-            targetStatus = normalizeAccountStatus(res.member);
-          }
-        } else {
-          targetStatus = normalizeAccountStatus(res.member);
-        }
+        // Always trust live backend activation status on login (overwrite any stale localStorage cache)
+        const targetStatus: AccountStatus = normalizeAccountStatus(res.member);
 
         const isFirst = Boolean(
           res.isFirstLogin ||
@@ -854,6 +870,7 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
         setSelectedProduct,
         cart,
         addToCart,
+        buyNow,
         removeFromCart,
         updateQuantity,
         clearCart,

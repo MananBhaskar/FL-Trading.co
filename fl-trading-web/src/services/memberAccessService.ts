@@ -22,15 +22,7 @@ export type MemberFeature =
 export function normalizeAccountStatus(user: any): AccountStatus {
   if (!user) return 'INACTIVE';
 
-  // Check browser-level member status override
-  if (typeof window !== 'undefined' && user?.id) {
-    const override = localStorage.getItem(`ssh_account_status_${user.id}`);
-    if (override && ['INACTIVE', 'PENDING', 'ACTIVE'].includes(override)) {
-      return override as AccountStatus;
-    }
-  }
-
-  const rawStatus = (user.accountStatus || user.status || '').toString().toUpperCase();
+  const rawStatus = (user.accountStatus || user.status || '').toString().trim().toUpperCase();
 
   if (rawStatus === 'INACTIVE' || user.isActivated === false) {
     return 'INACTIVE';
@@ -40,8 +32,16 @@ export function normalizeAccountStatus(user: any): AccountStatus {
     return 'PENDING';
   }
 
-  if (rawStatus === 'ACTIVE' && user.isActivated === true) {
+  if (rawStatus === 'ACTIVE' || user.isActivated === true) {
     return 'ACTIVE';
+  }
+
+  // Fallback to browser-level cached status only when payload omits status fields
+  if (typeof window !== 'undefined' && user?.id) {
+    const override = localStorage.getItem(`ssh_account_status_${user.id}`);
+    if (override && ['INACTIVE', 'PENDING', 'ACTIVE'].includes(override)) {
+      return override as AccountStatus;
+    }
   }
 
   return 'INACTIVE';

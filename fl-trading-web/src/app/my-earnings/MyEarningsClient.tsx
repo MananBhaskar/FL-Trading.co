@@ -163,19 +163,32 @@ export default function MyEarningsPage() {
     fetchTransactions();
   }, [fetchTransactions]);
 
+  const displayTxnIdMap = React.useMemo(() => {
+    const list = transactions || [];
+    const total = list.length;
+    const map = new Map<string, string>();
+    list.forEach((txn, idx) => {
+      const seq = total - idx;
+      map.set(String(txn.id), `TXN-${String(seq).padStart(3, '0')}`);
+    });
+    return map;
+  }, [transactions]);
+
   const visibleTransactions = React.useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     return (transactions || []).filter((txn) => {
       const matchesType = typeFilter === 'ALL' || String(txn.type) === typeFilter;
+      const displayId = (displayTxnIdMap.get(String(txn.id)) || '').toLowerCase();
       const matchesSearch =
         !q ||
+        displayId.includes(q) ||
         String(txn.id || '').toLowerCase().includes(q) ||
         String(txn.description || '').toLowerCase().includes(q) ||
         String(txn.status || '').toLowerCase().includes(q) ||
         String(txn.utrNumber || '').toLowerCase().includes(q);
       return matchesType && matchesSearch;
     });
-  }, [transactions, typeFilter, searchQuery]);
+  }, [transactions, typeFilter, searchQuery, displayTxnIdMap]);
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -556,14 +569,13 @@ export default function MyEarningsPage() {
                           <th className="py-3 px-4">Txn ID / Date</th>
                           <th className="py-3 px-4">Type</th>
                           <th className="py-3 px-4">Description</th>
-                          <th className="py-3 px-4 text-center">Status</th>
                           <th className="py-3 px-4 text-right">Amount</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-sky-500/10">
                         {txnLoading && (
                           <tr>
-                            <td colSpan={5} className="py-12 text-center text-slate-400 text-xs">
+                            <td colSpan={4} className="py-12 text-center text-slate-400 text-xs">
                               <RefreshCw className="w-5 h-5 animate-spin mx-auto mb-2 text-sky-400" />
                               Updating transactions...
                             </td>
@@ -572,7 +584,7 @@ export default function MyEarningsPage() {
 
                         {!txnLoading && visibleTransactions.length === 0 && (
                           <tr>
-                            <td colSpan={5} className="py-14 text-center text-slate-400 text-xs">
+                            <td colSpan={4} className="py-14 text-center text-slate-400 text-xs">
                               <Coins className="w-8 h-8 mx-auto mb-2 text-slate-600" />
                               {typeFilter === 'ALL' && !searchQuery.trim()
                                 ? 'No earnings transactions recorded yet.'
@@ -585,12 +597,12 @@ export default function MyEarningsPage() {
                           const isCredit = txn.amount >= 0;
                           const displayType =
                             String(txn.type) === 'ORDER_PAYMENT' ? 'Wallet Order Payment' : txn.type;
-                          const statusMeta = getTransactionStatusMeta(txn);
-                          const StatusIcon = statusMeta.Icon;
                           return (
                             <tr key={txn.id} className="hover:bg-sky-500/5 transition-colors">
                               <td className="py-3.5 px-4">
-                                <span className="font-mono font-semibold text-white block text-xs">{txn.id}</span>
+                                <span className="font-mono font-semibold text-white block text-xs">
+                                  {displayTxnIdMap.get(String(txn.id)) || txn.id}
+                                </span>
                                 <span className="text-[11px] text-slate-400">{txn.date}</span>
                               </td>
                               <td className="py-3.5 px-4 font-medium text-slate-200">
@@ -608,14 +620,6 @@ export default function MyEarningsPage() {
                                     UTR: {txn.utrNumber}
                                   </span>
                                 )}
-                              </td>
-                              <td className="py-3.5 px-4 text-center whitespace-nowrap">
-                                <span
-                                  className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${statusMeta.badgeClass}`}
-                                >
-                                  <StatusIcon className="w-3 h-3 shrink-0" />
-                                  <span>{statusMeta.label}</span>
-                                </span>
                               </td>
                               <td className="py-3.5 px-4 text-right font-bold font-mono">
                                 <span className={isCredit ? 'text-emerald-400' : 'text-rose-400'}>
