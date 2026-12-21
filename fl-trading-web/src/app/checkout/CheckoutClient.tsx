@@ -166,8 +166,7 @@ const CheckoutPage = () => {
         (p: any) =>
           String(p.id) === String(item.id) ||
           (p.dbId !== undefined && item.dbId !== undefined && String(p.dbId) === String(item.dbId)) ||
-          (p.sku && item.sku && String(p.sku) === String(item.sku)) ||
-          (p.name && item.name && p.name.toLowerCase() === String(item.name).toLowerCase())
+          (p.sku && item.sku && String(p.sku) === String(item.sku))
       );
       const resolvedProductId = item.dbId ?? catalogMatch?.dbId ?? item.productId ?? item.id;
       const resolvedSku = item.sku ?? catalogMatch?.sku;

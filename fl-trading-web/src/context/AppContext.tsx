@@ -40,6 +40,7 @@ export interface AppContextType {
   setSelectedProduct: React.Dispatch<React.SetStateAction<any>>;
   cart: any[];
   addToCart: (product: any, quantity?: number) => void;
+  buyNow: (product: any, quantity?: number) => boolean;
   removeFromCart: (productId: string | number) => void;
   updateQuantity: (productId: string | number, delta: number) => void;
   clearCart: () => void;
@@ -378,8 +379,7 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
           (p: any) =>
             String(p.id) === String(item.id) ||
             (p.dbId !== undefined && item.dbId !== undefined && String(p.dbId) === String(item.dbId)) ||
-            (p.sku && item.sku && String(p.sku) === String(item.sku)) ||
-            (p.name && item.name && p.name.toLowerCase() === String(item.name).toLowerCase())
+            (p.sku && item.sku && String(p.sku) === String(item.sku))
         );
         if (!latest) return item;
         if (
@@ -469,6 +469,22 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
       return [...prev, { ...product, quantity: finalQty }];
     });
     showToast(`Added ${finalQty} × ${product.name} to cart!`, 'success');
+  };
+
+  const buyNow = (product: any, quantity: number = 1): boolean => {
+    if (!isLoggedIn) {
+      showToast('Please register for free or log in to order products.', 'info');
+      navigateTo('register');
+      return false;
+    }
+    const isStarterPack = product.id === 'skyfee-starter-kit' || product.isStarterKit;
+    const finalQty = (accountStatus !== 'ACTIVE' && isStarterPack) ? 1 : Math.max(1, quantity);
+    const singleCart = [{ ...product, quantity: finalQty }];
+    setCart(singleCart);
+    if (typeof window !== 'undefined') {
+      localStorage.setItem('ssh_cart', JSON.stringify(singleCart));
+    }
+    return true;
   };
 
   const removeFromCart = (productId: string | number) => {
@@ -854,6 +870,7 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
         setSelectedProduct,
         cart,
         addToCart,
+        buyNow,
         removeFromCart,
         updateQuantity,
         clearCart,

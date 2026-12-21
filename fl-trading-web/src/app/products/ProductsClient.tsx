@@ -39,6 +39,7 @@ export default function MemberProductsPage() {
     cartGrandTotal,
     cartTotalBV,
     addToCart,
+    buyNow,
     setCurrentPage,
     showToast
   } = useApp();
@@ -203,18 +204,13 @@ export default function MemberProductsPage() {
     addToCart(product, qty);
   };
 
-  // Buy Now action: adds to cart and navigates to checkout or cart
+  // Buy Now action: replaces cart with only this product and proceeds to checkout
   const handleBuyNow = (product: any) => {
     const isActivationPack = Boolean(product.isStarterKit);
     const qty = isInactive && isActivationPack ? 1 : (cardQuantities[product.id] || 1);
-    addToCart(product, qty);
-    if (isActivationPack) {
-      setCurrentPage('checkout');
-      router.push('/checkout');
-    } else {
-      setCurrentPage('cart');
-      router.push('/cart');
-    }
+    if (!buyNow(product, qty)) return;
+    setCurrentPage('checkout');
+    router.push('/checkout');
   };
 
   // Open Details Modal (hydrates latest item from GET /api/member/products/:id)
@@ -252,15 +248,10 @@ export default function MemberProductsPage() {
     if (!detailProduct) return;
     const isActivationPack = Boolean(detailProduct.isStarterKit);
     const qty = (isInactive && isActivationPack) ? 1 : detailQty;
-    addToCart(detailProduct, qty);
+    if (!buyNow(detailProduct, qty)) return;
     setDetailProduct(null);
-    if (isActivationPack) {
-      setCurrentPage('checkout');
-      router.push('/checkout');
-    } else {
-      setCurrentPage('cart');
-      router.push('/cart');
-    }
+    setCurrentPage('checkout');
+    router.push('/checkout');
   };
 
   return (

@@ -37,7 +37,7 @@ import { extractErrorMessage, normalizeThrownError } from '@/lib/errorUtils';
 
 export default function ShopPage() {
   const router = useRouter();
-  const { addToCart, setCurrentPage, isLoggedIn, showToast, companyInfo } = useApp();
+  const { addToCart, buyNow, setCurrentPage, isLoggedIn, showToast, companyInfo } = useApp();
 
   // Products Data State
   const [productsList, setProductsList] = useState<ProductItem[]>([]);
@@ -147,7 +147,7 @@ export default function ShopPage() {
       router.push('/register');
       return;
     }
-    addToCart(product, qty);
+    if (!buyNow(product, qty)) return;
     setCurrentPage('checkout');
     router.push('/checkout');
   };
