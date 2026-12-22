@@ -470,7 +470,7 @@ const HomePage = () => {
               >
                 <button
                   onClick={() => setOpenFaqIndex(isOpen ? -1 : i)}
-                  className="w-full p-4 sm:p-6 text-left flex items-center justify-between gap-3 sm:gap-4 font-bold text-slate-900 text-xs sm:text-base hover:text-white cursor-pointer"
+                  className="w-full p-4 sm:p-6 text-left flex items-center justify-between gap-3 sm:gap-4 font-bold text-slate-900 text-xs sm:text-base hover:text-[#0c4a6e] hover:bg-slate-50/70 transition-colors cursor-pointer"
                 >
                   <span className="flex items-center gap-2.5 sm:gap-3">
                     <HelpCircle className="w-4 h-4 sm:w-5 sm:h-5 text-[#0c4a6e] shrink-0" />

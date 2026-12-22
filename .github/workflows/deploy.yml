@@ -56,12 +56,12 @@ jobs:
           mkdir -p ~/.ssh
           ssh-keyscan -H "${{ secrets.VPS_HOST }}" >> ~/.ssh/known_hosts
 
-      - name: Sync Web & Admin builds to VPS & reload PM2
+      - name: Sync Web & Admin builds to VPS & restart PM2
         env:
           VPS_HOST: ${{ secrets.VPS_HOST }}
           VPS_USER: ${{ secrets.VPS_USER }}
         run: |
-          ssh "$VPS_USER@$VPS_HOST" "sudo chown -R $VPS_USER:$VPS_USER /opt/flthub-web /opt/flthub-admin"
+          ssh "$VPS_USER@$VPS_HOST" "sudo pm2 stop flthub-web flthub-admin || true; sudo chown -R $VPS_USER:$VPS_USER /opt/flthub-web /opt/flthub-admin"
 
           rsync -az --delete fl-trading-web/.next/ "$VPS_USER@$VPS_HOST:/opt/flthub-web/.next/"
           rsync -az fl-trading-web/public fl-trading-web/package.json fl-trading-web/package-lock.json fl-trading-web/next.config.mjs "$VPS_USER@$VPS_HOST:/opt/flthub-web/"
@@ -69,7 +69,12 @@ jobs:
           rsync -az --delete fl-trading-admin/.next/ "$VPS_USER@$VPS_HOST:/opt/flthub-admin/.next/"
           rsync -az fl-trading-admin/public fl-trading-admin/package.json fl-trading-admin/package-lock.json fl-trading-admin/next.config.ts "$VPS_USER@$VPS_HOST:/opt/flthub-admin/"
 
-          ssh "$VPS_USER@$VPS_HOST" "sudo pm2 reload flthub-web flthub-admin --update-env || sudo pm2 restart flthub-web flthub-admin --update-env"
+          ssh "$VPS_USER@$VPS_HOST" "sudo pm2 restart flthub-web flthub-admin --update-env"
           sleep 5
           curl -fsS -o /dev/null -w "Web https://flthub.net -> HTTP %{http_code}\n" "https://flthub.net"
-          curl -fsS -o /dev/null -w "Admin https://admin.flthub.net -> HTTP %{http_code}\n" "https://admin.flthub.net"
+          admin_html="$(curl -fsS "https://admin.flthub.net")"
+          echo "Admin https://admin.flthub.net -> HTTP 200"
+          first_chunk="$(echo "$admin_html" | grep -oE '/_next/static/chunks/[^"'\'' ]+' | head -n 1)"
+          if [ -n "$first_chunk" ]; then
+            curl -fsS -o /dev/null -w "Admin chunk $first_chunk -> HTTP %{http_code}\n" "https://admin.flthub.net$first_chunk"
+          fi
