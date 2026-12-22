@@ -30,7 +30,8 @@ const LoginPage = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!associateId.trim()) {
+    const cleanIdentifier = associateId.replace(/\s+/g, '');
+    if (!cleanIdentifier) {
       showToast('Please enter your Associate ID, Admin Email, or registered mobile.', 'error');
       return;
     }
@@ -43,7 +44,7 @@ const LoginPage = () => {
     setError(null);
     try {
       const success = await login({
-        associateId: associateId.trim(),
+        associateId: cleanIdentifier,
         password: password,
       });
       if (!success) {
@@ -120,6 +121,7 @@ const LoginPage = () => {
                   name="associate_identifier"
                   value={associateId}
                   onChange={(e) => setAssociateId(e.target.value)}
+                  onBlur={() => setAssociateId((prev) => prev.replace(/\s+/g, ''))}
                   onFocus={() => setPreventAutofill(false)}
                   onMouseDown={() => setPreventAutofill(false)}
                   readOnly={preventAutofill}

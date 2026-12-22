@@ -86,7 +86,7 @@ const RegisterPage = () => {
       setSponsorVerifying(true);
       setSponsorError(null);
       try {
-        const cleanCode = rawCode.split(' ')[0].trim().toUpperCase();
+        const cleanCode = rawCode.replace(/\s+/g, '').toUpperCase();
         const res = await authService.verifySponsor(cleanCode);
         if (res.success && res.valid) {
           setSponsorVerified(true);
@@ -141,12 +141,14 @@ const RegisterPage = () => {
         }
         return '';
 
-      case 'email':
-        if (!value || !value.trim()) return 'Email address is required.';
-        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim())) {
+      case 'email': {
+        const cleanEmail = typeof value === 'string' ? value.replace(/\s+/g, '') : '';
+        if (!cleanEmail) return 'Email address is required.';
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
           return 'Please enter a valid email address (e.g. associate@example.com).';
         }
         return '';
+      }
 
       case 'password':
         if (!value) return 'Password is required.';
@@ -158,12 +160,14 @@ const RegisterPage = () => {
         if (value !== formData.password) return 'Passwords do not match.';
         return '';
 
-      case 'pan':
-        if (!value || !value.trim()) return 'PAN Card number is required for income tax & TDS compliance.';
-        if (!/^[A-Z]{5}[0-9]{4}[A-Z]{1}$/.test(value.trim().toUpperCase())) {
+      case 'pan': {
+        const cleanPan = typeof value === 'string' ? value.replace(/\s+/g, '').toUpperCase() : '';
+        if (!cleanPan) return 'PAN Card number is required for income tax & TDS compliance.';
+        if (!/^[A-Z]{5}[0-9]{4}[A-Z]{1}$/.test(cleanPan)) {
           return 'Please enter a valid 10-character alphanumeric PAN number (e.g. ABCDE1234F).';
         }
         return '';
+      }
 
       case 'termsAccepted':
         if (!value) return 'You must accept the terms and conditions to register.';
@@ -176,11 +180,29 @@ const RegisterPage = () => {
 
   const handleBlur = (field: string) => {
     setTouched(prev => ({ ...prev, [field]: true }));
+    const rawValue = formData[field as keyof typeof formData];
+    let normalizedValue = rawValue;
+
+    if (typeof rawValue === 'string') {
+      if (field === 'sponsorId') {
+        normalizedValue = rawValue.replace(/\s+/g, '').toUpperCase();
+      } else if (field === 'email') {
+        normalizedValue = rawValue.replace(/\s+/g, '');
+      } else if (field === 'pan') {
+        normalizedValue = rawValue.replace(/\s+/g, '').toUpperCase();
+      } else if (field === 'fullName' || field === 'city' || field === 'state') {
+        normalizedValue = rawValue.trim().replace(/\s+/g, ' ');
+      }
+      if (normalizedValue !== rawValue) {
+        setFormData(prev => ({ ...prev, [field]: normalizedValue }));
+      }
+    }
+
     if (field === 'sponsorId' && sponsorVerified) {
       setErrors(prev => ({ ...prev, sponsorId: '' }));
       return;
     }
-    const errorMsg = validateField(field, formData[field as keyof typeof formData]);
+    const errorMsg = validateField(field, normalizedValue);
     setErrors(prev => ({ ...prev, [field]: errorMsg }));
   };
 
@@ -257,17 +279,17 @@ const RegisterPage = () => {
         : cleanPhone;
 
       const payload = {
-        fullName: formData.fullName.trim(),
+        fullName: formData.fullName.trim().replace(/\s+/g, ' '),
         phone: phoneDigits,
-        email: formData.email.trim().toLowerCase(),
+        email: formData.email.replace(/\s+/g, '').toLowerCase(),
         password: formData.password,
         confirmPassword: formData.confirmPassword,
-        sponsorId: formData.sponsorId.trim() || 'FLT-10001',
+        sponsorId: formData.sponsorId.replace(/\s+/g, '').toUpperCase() || 'FLT-10001',
         sponsorName: formData.sponsorName,
         gender: formData.gender,
-        city: formData.city.trim() || 'Delhi',
-        state: formData.state.trim() || 'Delhi NCR',
-        pan: formData.pan.trim().toUpperCase() || 'PENDING-KYC',
+        city: formData.city.trim().replace(/\s+/g, ' ') || 'Delhi',
+        state: formData.state.trim().replace(/\s+/g, ' ') || 'Delhi NCR',
+        pan: formData.pan.replace(/\s+/g, '').toUpperCase() || 'PENDING-KYC',
         aadhaar: 'PENDING-KYC',
         kitOption: 'free' as const,
       };
