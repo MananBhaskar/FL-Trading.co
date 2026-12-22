@@ -29,6 +29,7 @@ import { CheckCircle2, AlertTriangle, Info, LogOut } from 'lucide-react';
 
 const AdminContent: React.FC = () => {
   const {
+    t,
     isLoggingOut,
     currentTab,
     setCurrentTab,
@@ -79,7 +80,7 @@ const AdminContent: React.FC = () => {
         <div className="flex flex-col items-center gap-3">
           <div className="w-10 h-10 border-3 border-sky-500/30 border-t-sky-400 rounded-full animate-spin" />
           <p className="text-xs font-bold text-sky-300 tracking-wider uppercase">
-            Signing out and redirecting to website...
+            {t('logout.signingOut')}
           </p>
         </div>
       </div>
@@ -189,9 +190,9 @@ const AdminContent: React.FC = () => {
             <div className="w-12 h-12 mx-auto mb-3 rounded-2xl bg-rose-50 border border-rose-200 flex items-center justify-center text-rose-600 shadow-2xs">
               <LogOut className="w-6 h-6" />
             </div>
-            <h4 className="text-base font-black text-slate-900">Sign out of the Admin Portal?</h4>
+            <h4 className="text-base font-black text-slate-900">{t('logout.title')}</h4>
             <p className="text-xs text-slate-500 mt-1.5 leading-relaxed">
-              Your current admin session will end and you will be redirected to the login screen.
+              {t('logout.message')}
             </p>
             <div className="flex items-center gap-3 pt-5">
               <button
@@ -199,7 +200,7 @@ const AdminContent: React.FC = () => {
                 onClick={() => setIsLogoutConfirmOpen(false)}
                 className="flex-1 py-2.5 px-4 rounded-xl text-xs font-bold text-slate-700 bg-white hover:bg-slate-100 border border-slate-300 transition-all cursor-pointer shadow-xs"
               >
-                Cancel
+                {t('common.cancel')}
               </button>
               <button
                 type="button"
@@ -209,7 +210,7 @@ const AdminContent: React.FC = () => {
                 }}
                 className="flex-1 py-2.5 px-4 rounded-xl text-xs font-bold text-white bg-rose-600 hover:bg-rose-700 border border-rose-700 shadow-md transition-all cursor-pointer"
               >
-                Log Out
+                {t('nav.exitPortal')}
               </button>
             </div>
           </div>

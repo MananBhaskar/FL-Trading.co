@@ -202,7 +202,10 @@ const en = {
   'val.tdsRange': 'TDS percentage must be between 0 and 100.',
   'val.adminChargeRange': 'Admin charge percentage must be between 0 and 100.',
   'val.productImageReq': 'Product image is required.',
-  'val.tourImageReq': 'Tour image is required.'
+  'val.tourImageReq': 'Tour image is required.',
+  'logout.title': 'Sign out of the Admin Portal?',
+  'logout.message': 'Your current admin session will end and you will be redirected to the login screen.',
+  'logout.signingOut': 'Signing out and redirecting to website...'
 } as const;
 
 export type TranslationKey = keyof typeof en;
@@ -399,7 +402,10 @@ const hi: Record<TranslationKey, string> = {
   'val.tdsRange': 'टीडीएस प्रतिशत 0 से 100 के बीच होना चाहिए।',
   'val.adminChargeRange': 'प्रशासनिक शुल्क प्रतिशत 0 से 100 के बीच होना चाहिए।',
   'val.productImageReq': 'उत्पाद की छवि आवश्यक है।',
-  'val.tourImageReq': 'टूर की छवि आवश्यक है।'
+  'val.tourImageReq': 'टूर की छवि आवश्यक है।',
+  'logout.title': 'क्या आप एडमिन पोर्टल से साइन आउट करना चाहते हैं?',
+  'logout.message': 'आपका वर्तमान एडमिन सत्र समाप्त हो जाएगा और आपको लॉगिन स्क्रीन पर भेज दिया जाएगा।',
+  'logout.signingOut': 'साइन आउट हो रहा है और वेबसाइट पर भेजा जा रहा है...'
 };
 
 const pa: Record<TranslationKey, string> = {
@@ -594,7 +600,10 @@ const pa: Record<TranslationKey, string> = {
   'val.tdsRange': 'TDS ਪ੍ਰਤੀਸ਼ਤ 0 ਤੋਂ 100 ਦੇ ਵਿਚਕਾਰ ਹੋਣਾ ਚਾਹੀਦਾ ਹੈ।',
   'val.adminChargeRange': 'ਪ੍ਰਸ਼ਾਸਕੀ ਚਾਰਜ ਪ੍ਰਤੀਸ਼ਤ 0 ਤੋਂ 100 ਦੇ ਵਿਚਕਾਰ ਹੋਣਾ ਚਾਹੀਦਾ ਹੈ।',
   'val.productImageReq': 'ਉਤਪਾਦ ਦੀ ਤਸਵੀਰ ਲੋੜੀਂਦੀ ਹੈ।',
-  'val.tourImageReq': 'ਟੂਰ ਦੀ ਤਸਵੀਰ ਲੋੜੀਂਦੀ ਹੈ।'
+  'val.tourImageReq': 'ਟੂਰ ਦੀ ਤਸਵੀਰ ਲੋੜੀਂਦੀ ਹੈ।',
+  'logout.title': 'ਕੀ ਤੁਸੀਂ ਐਡਮਿਨ ਪੋਰਟਲ ਤੋਂ ਸਾਈਨ ਆਊਟ ਕਰਨਾ ਚਾਹੁੰਦੇ ਹੋ?',
+  'logout.message': 'ਤੁਹਾਡਾ ਮੌਜੂਦਾ ਐਡਮਿਨ ਸੈਸ਼ਨ ਖਤਮ ਹੋ ਜਾਵੇਗਾ ਅਤੇ ਤੁਹਾਨੂੰ ਲੌਗਇਨ ਸਕ੍ਰੀਨ ਤੇ ਭੇਜਿਆ ਜਾਵੇਗਾ।',
+  'logout.signingOut': 'ਸਾਈਨ ਆਊਟ ਹੋ ਰਿਹਾ ਹੈ ਅਤੇ ਵੈੱਬਸਾਈਟ ਤੇ ਭੇਜਿਆ ਜਾ ਰਿਹਾ ਹੈ...'
 };
 
 export const ADMIN_TRANSLATIONS: Record<AdminLanguage, Record<TranslationKey, string>> = {
