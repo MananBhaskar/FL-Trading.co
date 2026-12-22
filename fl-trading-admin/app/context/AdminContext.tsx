@@ -684,8 +684,8 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
       setAdminUser(null);
       setCurrentTabState('dashboard');
 
-      // Redirect directly to the public website login page
-      window.location.replace(`${websiteOrigin}/login`);
+      // Redirect to the public website home page
+      window.location.replace(`${websiteOrigin}/`);
     }
   };
 
