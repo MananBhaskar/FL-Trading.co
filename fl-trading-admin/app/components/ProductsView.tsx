@@ -481,7 +481,9 @@ export const ProductsView: React.FC<ProductsViewProps> = ({ onOpenProductModal }
                   </div>
                   <div className="flex-1 min-w-0">
                     <p className="text-xs font-semibold text-slate-700">Change product photo</p>
-                    <p className="text-[10px] text-slate-400">PNG, JPG, WEBP up to 5MB</p>
+                    <p className="text-[10px] text-slate-500">
+                      Recommended: <span className="font-semibold text-slate-700">800 × 800 px (1:1 Square)</span> • PNG, JPG, WEBP up to 5MB
+                    </p>
                     <label className={`inline-flex items-center gap-1.5 mt-1.5 text-[11px] font-bold text-sky-700 bg-white px-2.5 py-1 rounded-lg border border-sky-300 hover:bg-sky-50 shadow-2xs transition-colors ${isUploadingEditImage ? 'opacity-60 cursor-wait' : 'cursor-pointer'}`}>
                       {isUploadingEditImage && <Loader2 className="w-3 h-3 animate-spin" />}
                       <span>{isUploadingEditImage ? 'Uploading Photo...' : 'Upload New Photo'}</span>

@@ -420,7 +420,7 @@ export const CreateProductView: React.FC<CreateProductViewProps> = ({ onBack }) 
                     <span className="text-sm text-slate-500"> or drag and drop image here</span>
                   </div>
                   <p className="text-xs text-slate-500">
-                    Supports high-resolution PNG, JPG, JPEG, WEBP up to 5MB
+                    Recommended: <span className="font-semibold text-slate-700">800 × 800 px (1:1 Square)</span> • PNG, JPG, JPEG, WEBP up to 5MB
                   </p>
                 </div>
               </label>

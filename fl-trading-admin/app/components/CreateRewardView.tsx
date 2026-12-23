@@ -555,8 +555,8 @@ export const CreateRewardView: React.FC<CreateRewardViewProps> = ({ onBack }) =>
                           </>
                         )}
                       </p>
-                      <p className="text-[10px] text-slate-400 mt-0.5">
-                        PNG, JPG, JPEG, WEBP up to 5MB
+                      <p className="text-[10px] text-slate-500 mt-0.5">
+                        Recommended: <span className="font-semibold text-slate-700">1200 × 675 px (16:9 Landscape)</span> • PNG, JPG, JPEG, WEBP up to 5MB
                       </p>
                     </div>
                   </div>
