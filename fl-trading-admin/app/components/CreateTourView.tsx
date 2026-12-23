@@ -564,8 +564,8 @@ export const CreateTourView: React.FC<CreateTourViewProps> = ({ onBack }) => {
                         {tr('Drag & Drop destination image here, or')}{' '}
                         <span className="text-[#0c4a6e] underline">{tr('browse files')}</span>
                       </p>
-                      <p className="text-[10px] text-slate-400 mt-0.5">
-                        {tr('Supports PNG, JPG, JPEG, WEBP up to 5MB')}
+                      <p className="text-[10px] text-slate-500 mt-0.5">
+                        Recommended: <span className="font-semibold text-slate-700">1200 × 675 px (16:9 Landscape)</span> • {tr('Supports PNG, JPG, JPEG, WEBP up to 5MB')}
                       </p>
                     </div>
                   </div>

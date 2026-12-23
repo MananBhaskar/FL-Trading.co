@@ -704,13 +704,36 @@ export const RegisterAssociateModal: React.FC<{ isOpen: boolean; onClose: () => 
                 <div>
                   <label className="text-xs font-bold text-slate-700 block mb-1.5">{tr('Sponsor Name (Auto-verified)')}</label>
                   <div className="relative">
-                    <User className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-                    <input
-                      type="text"
-                      readOnly
-                      value={formData.sponsorName || (formData.sponsorId.trim() ? tr('Sponsor ID not found') : '')}
-                      className="w-full pl-8 pr-3 py-2.5 text-xs bg-slate-100 text-slate-700 border border-slate-200 rounded-xl focus:outline-none cursor-default"
-                    />
+                    {(() => {
+                      const hasEnteredSponsor = Boolean(formData.sponsorId.trim());
+                      const isSponsorVerified = hasEnteredSponsor && Boolean(formData.sponsorName);
+                      const isSponsorMissing = hasEnteredSponsor && !formData.sponsorName;
+                      return (
+                        <>
+                          <User
+                            className={`w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none ${
+                              isSponsorVerified
+                                ? 'text-emerald-600'
+                                : isSponsorMissing
+                                  ? 'text-rose-500'
+                                  : 'text-slate-400'
+                            }`}
+                          />
+                          <input
+                            type="text"
+                            readOnly
+                            value={formData.sponsorName || (hasEnteredSponsor ? tr('Sponsor ID not found') : '')}
+                            className={`w-full pl-8 pr-3 py-2.5 text-xs border rounded-xl focus:outline-none cursor-default transition-colors ${
+                              isSponsorVerified
+                                ? 'bg-emerald-50 text-emerald-800 font-semibold border-emerald-300'
+                                : isSponsorMissing
+                                  ? 'bg-rose-50 text-rose-700 font-semibold border-rose-300'
+                                  : 'bg-slate-100 text-slate-700 border-slate-200'
+                            }`}
+                          />
+                        </>
+                      );
+                    })()}
                   </div>
                 </div>
               </div>
