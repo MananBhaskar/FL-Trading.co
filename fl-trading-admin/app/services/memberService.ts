@@ -639,6 +639,37 @@ export const memberService = {
         error: msg || 'Failed to adjust member BV'
       };
     }
+  },
+
+  async getMemberGenealogy(id: string | number): Promise<{
+    success: boolean;
+    data?: Record<string, unknown>;
+    error?: string;
+  }> {
+    try {
+      const base = getApiBase();
+      const res = await adminFetch(`${base}/api/admin/genealogy/${encodeURIComponent(String(id))}`, {
+        method: 'GET',
+        headers: getAuthHeaders(false)
+      });
+      const body = await res.json().catch(() => null);
+      if (!res.ok || !body?.data) {
+        return {
+          success: false,
+          error: extractErrorMessage(body, res.status)
+        };
+      }
+      return {
+        success: body?.success !== false,
+        data: body.data as Record<string, unknown>
+      };
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : String(err);
+      return {
+        success: false,
+        error: msg || 'Failed to fetch member genealogy'
+      };
+    }
   }
 };
 
