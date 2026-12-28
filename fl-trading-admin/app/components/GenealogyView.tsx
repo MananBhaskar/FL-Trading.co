@@ -13,8 +13,9 @@ import {
   Users
 } from 'lucide-react';
 import { useAdmin } from '../context/AdminContext';
-import { Associate } from '../types';
+import { Associate, Order } from '../types';
 import { BackendRankTier } from '../services/withdrawalService';
+import { memberService } from '../services/memberService';
 import { TablePagination } from './TablePagination';
 import { CustomSelect } from './CustomSelect';
 
@@ -97,11 +98,32 @@ function getDesktopGridCols(count: number): string {
   return 'lg:grid-cols-5';
 }
 
+function getRepurchaseBonusForAssociate(
+  node: Associate,
+  repurchaseByMemberKey: Map<string, number>
+): number {
+  const keys = [
+    node.id,
+    node.referralCode || '',
+    node.dbId !== undefined ? String(node.dbId) : ''
+  ]
+    .map((k) => k.trim().toLowerCase())
+    .filter(Boolean);
+
+  for (const key of keys) {
+    const val = repurchaseByMemberKey.get(key);
+    if (val !== undefined && val > 0) return val;
+  }
+  return 0;
+}
+
 function buildSubtree(
   node: Associate,
   level: number,
   allAssociates: Associate[],
   ranksList: BackendRankTier[],
+  repurchaseByMemberKey: Map<string, number>,
+  rootIsActive: boolean,
   visited: Set<string>
 ): BuiltTreeNode {
   const nodeKey = String(node.dbId ?? node.referralCode ?? node.id);
@@ -109,19 +131,34 @@ function buildSubtree(
   nextVisited.add(node.id);
 
   const active = isAssociateActive(node);
-  const directGeneratedAmount = active ? getLevelRate(level, ranksList) : 0;
+  const activationAmount = active ? getLevelRate(level, ranksList) : 0;
+  const repurchaseAmount =
+    rootIsActive && active ? getRepurchaseBonusForAssociate(node, repurchaseByMemberKey) : 0;
+  const directGeneratedAmount = Number((activationAmount + repurchaseAmount).toFixed(2));
 
   const children: BuiltTreeNode[] =
     level < MAX_TREE_DEPTH
       ? getDirectChildren(node, allAssociates)
         .filter((child) => !nextVisited.has(child.id))
         .map((child) =>
-          buildSubtree(child, level + 1, allAssociates, ranksList, nextVisited)
+          buildSubtree(
+            child,
+            level + 1,
+            allAssociates,
+            ranksList,
+            repurchaseByMemberKey,
+            rootIsActive,
+            nextVisited
+          )
         )
       : [];
 
-  const branchGeneratedAmount =
-    directGeneratedAmount + children.reduce((sum, c) => sum + c.branchGeneratedAmount, 0);
+  const branchGeneratedAmount = Number(
+    (
+      directGeneratedAmount +
+      children.reduce((sum, c) => sum + c.branchGeneratedAmount, 0)
+    ).toFixed(2)
+  );
   const totalDescendants =
     children.length + children.reduce((sum, c) => sum + c.totalDescendants, 0);
 
@@ -140,7 +177,7 @@ function buildSubtree(
 }
 
 export const GenealogyView: React.FC = () => {
-  const { associates, ranksList, t, tr } = useAdmin();
+  const { associates, orders, ranksList, t, tr } = useAdmin();
 
   const [searchTerm, setSearchTerm] = useState('');
   const [unifiedFilter, setUnifiedFilter] = useState<string>('all');
@@ -164,6 +201,53 @@ export const GenealogyView: React.FC = () => {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [selectedRootId]);
 
+  // Precompute paid REPURCHASE commission (8% of BV) per associate from orders
+  const repurchaseByMemberKey = useMemo(() => {
+    const byKey = new Map<string, number>();
+    const seenOrders = new Set<string>();
+
+    (orders as Order[]).forEach((o) => {
+      const uniqueKey = String(o.id ?? o.orderNo ?? o.orderId ?? '');
+      if (uniqueKey) {
+        if (seenOrders.has(uniqueKey)) return;
+        seenOrders.add(uniqueKey);
+      }
+
+      const orderType = String(o.orderType || o.type || '').toUpperCase();
+      if (orderType !== 'REPURCHASE') return;
+
+      const isPaid =
+        o.paymentStatus === 'Paid' || String(o.status || '').toUpperCase() === 'PAID';
+      const isCancelled =
+        o.fulfillmentStatus === 'Cancelled' ||
+        String(o.dispatchStatus || '').toUpperCase() === 'CANCELLED' ||
+        String(o.status || '').toUpperCase() === 'CANCELLED';
+      if (!isPaid || isCancelled) return;
+
+      const orderBv = Number(o.totalBv ?? o.bv ?? 0) || 0;
+      const bonus = Number((orderBv * 0.08).toFixed(2));
+      if (bonus <= 0) return;
+
+      const memberKeys = [
+        o.userId !== undefined ? String(o.userId) : '',
+        o.memberId || ''
+      ]
+        .map((k) => k.trim().toLowerCase())
+        .filter(Boolean);
+
+      memberKeys.forEach((key) => {
+        byKey.set(key, Number(((byKey.get(key) || 0) + bonus).toFixed(2)));
+      });
+    });
+
+    return byKey;
+  }, [orders]);
+
+  // Backend ledger override for the currently selected root (when backend provides directGeneratedAmount)
+  const [backendLedgerByNodeKey, setBackendLedgerByNodeKey] = useState<Map<string, number> | null>(
+    null
+  );
+
   // Precompute direct count, 8-level downline count, and generated amount for every user
   const userMetricsMap = useMemo(() => {
     const metrics = new Map<
@@ -173,15 +257,34 @@ export const GenealogyView: React.FC = () => {
 
     for (const user of associates) {
       const visited = new Set<string>([user.id]);
+      const rootIsActive = isAssociateActive(user);
       const directChildren = getDirectChildren(user, associates);
       const directNodes = directChildren.map((child) =>
-        buildSubtree(child, 1, associates, ranksList, visited)
+        buildSubtree(
+          child,
+          1,
+          associates,
+          ranksList,
+          repurchaseByMemberKey,
+          rootIsActive,
+          visited
+        )
       );
       const treeDownlineCount =
         directNodes.length + directNodes.reduce((sum, n) => sum + n.totalDescendants, 0);
       const directsCount = Math.max(directNodes.length, user.directCount || 0);
       const totalDownlineCount = Math.max(treeDownlineCount, user.teamSize || 0);
-      const generatedAmount = directNodes.reduce((sum, n) => sum + n.branchGeneratedAmount, 0);
+      const computedGenerated = Number(
+        directNodes.reduce((sum, n) => sum + n.branchGeneratedAmount, 0).toFixed(2)
+      );
+      const backendMemberGenerated = Number(
+        (user as unknown as Record<string, unknown>).totalGeneratedAmount ??
+          (user as unknown as Record<string, unknown>).treeGeneratedAmount
+      );
+      const generatedAmount =
+        Number.isFinite(backendMemberGenerated) && backendMemberGenerated >= 0
+          ? backendMemberGenerated
+          : computedGenerated;
 
       metrics.set(user.id, {
         directsCount,
@@ -192,7 +295,7 @@ export const GenealogyView: React.FC = () => {
     }
 
     return metrics;
-  }, [associates, ranksList]);
+  }, [associates, ranksList, repurchaseByMemberKey]);
 
   // Filtered & paginated users list
   const filteredAssociates = useMemo(() => {
@@ -239,10 +342,96 @@ export const GenealogyView: React.FC = () => {
     [associates, selectedRootId]
   );
 
-  const selectedRootMetrics = useMemo(
-    () => (selectedRootUser ? userMetricsMap.get(selectedRootUser.id) : undefined),
-    [selectedRootUser, userMetricsMap]
-  );
+  const [backendRootTeamTotal, setBackendRootTeamTotal] = useState<number | null>(null);
+
+  useEffect(() => {
+    if (!selectedRootUser) {
+      setBackendLedgerByNodeKey(null);
+      setBackendRootTeamTotal(null);
+      return;
+    }
+
+    let cancelled = false;
+    const rootIdentifier = selectedRootUser.dbId ?? getMemberCode(selectedRootUser);
+    memberService.getMemberGenealogy(rootIdentifier).then((res) => {
+      if (cancelled || !res.success || !res.data) return;
+
+      const byKey = new Map<string, number>();
+      let hasLedgerAmounts = false;
+
+      const walk = (node: Record<string, unknown>, depth: number) => {
+        if (depth > 0) {
+          const rawAmt = node.directGeneratedAmount ?? node.generatedAmount;
+          if (rawAmt !== undefined && rawAmt !== null && Number.isFinite(Number(rawAmt))) {
+            hasLedgerAmounts = true;
+            const amt = Number(rawAmt);
+            [node.id, node.referralCode, node.memberCode, node.dbId]
+              .map((k) => (k !== undefined && k !== null ? String(k).trim().toLowerCase() : ''))
+              .filter(Boolean)
+              .forEach((k) => byKey.set(k, amt));
+          }
+        }
+        const children = Array.isArray(node.children) ? node.children : [];
+        children.forEach((child) => {
+          if (child && typeof child === 'object') {
+            walk(child as Record<string, unknown>, depth + 1);
+          }
+        });
+      };
+
+      walk(res.data, 0);
+      setBackendLedgerByNodeKey(hasLedgerAmounts ? byKey : null);
+
+      const rawTotal = res.data.totalTeamGenerated;
+      setBackendRootTeamTotal(
+        rawTotal !== undefined && rawTotal !== null && Number.isFinite(Number(rawTotal))
+          ? Number(rawTotal)
+          : null
+      );
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [selectedRootUser]);
+
+  const selectedRootMetrics = useMemo(() => {
+    if (!selectedRootUser) return undefined;
+    const baseMetrics = userMetricsMap.get(selectedRootUser.id);
+    if (!baseMetrics) return undefined;
+    if (!backendLedgerByNodeKey) return baseMetrics;
+
+    const applyBackendLedger = (node: BuiltTreeNode): BuiltTreeNode => {
+      const children = node.children.map(applyBackendLedger);
+      const ledgerAmt =
+        backendLedgerByNodeKey.get(node.memberCode.trim().toLowerCase()) ??
+        backendLedgerByNodeKey.get(node.key.trim().toLowerCase());
+      const directGeneratedAmount =
+        ledgerAmt !== undefined ? ledgerAmt : node.directGeneratedAmount;
+      const branchGeneratedAmount = Number(
+        (
+          directGeneratedAmount +
+          children.reduce((sum, c) => sum + c.branchGeneratedAmount, 0)
+        ).toFixed(2)
+      );
+      return {
+        ...node,
+        directGeneratedAmount,
+        branchGeneratedAmount,
+        children
+      };
+    };
+
+    const directNodes = baseMetrics.directNodes.map(applyBackendLedger);
+    const computedTotal = Number(
+      directNodes.reduce((sum, n) => sum + n.branchGeneratedAmount, 0).toFixed(2)
+    );
+    return {
+      ...baseMetrics,
+      directNodes,
+      generatedAmount: backendRootTeamTotal !== null ? backendRootTeamTotal : computedTotal
+    };
+  }, [selectedRootUser, userMetricsMap, backendLedgerByNodeKey, backendRootTeamTotal]);
 
   const topRootUser = useMemo(() => {
     if (associates.length === 0) return null;
