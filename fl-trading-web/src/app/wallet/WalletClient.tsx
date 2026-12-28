@@ -253,7 +253,7 @@ export default function WalletPage() {
   
   // Current Week Collective Progress Data
   const [currentWeek, setCurrentWeek] = useState<CurrentWeekProgress>(() =>
-    getMockCurrentWeekData(isInactive, new Date(), user?.joinedDate)
+    getMockCurrentWeekData(false, new Date(), user?.joinedDate)
   );
   
   // Past Weekly Vaults
@@ -282,7 +282,7 @@ export default function WalletPage() {
       ]);
 
       const memberJoinedDate = profileRes?.data?.joinedDate || profileData?.joinedDate || user?.joinedDate;
-      const baseWeek = getMockCurrentWeekData(isInactive, new Date(), memberJoinedDate);
+      const baseWeek = getMockCurrentWeekData(false, new Date(), memberJoinedDate);
 
       if (walletRes.success && walletRes.data) {
         setWalletData(walletRes.data);
@@ -405,7 +405,7 @@ export default function WalletPage() {
             });
 
           const fallbackVaults: PastWeeklyVaultRecord[] = [...fallbackPayoutVaults];
-          if (availableBal > 0 && !isInactive) {
+          if (availableBal > 0) {
             const isClaimed = locallyClaimed.has('VAULT-AVAILABLE-BALANCE');
             const status: PastWeeklyVaultStatus =
               availableBal < MIN_WITHDRAWAL_LIMIT
@@ -452,9 +452,7 @@ export default function WalletPage() {
         }
 
         // 2. Populate Vault 1 (Current Week Collective Progress)
-        if (isInactive) {
-          setCurrentWeek(getMockCurrentWeekData(true, new Date(), memberJoinedDate));
-        } else if (apiCurrentWeek) {
+        if (apiCurrentWeek) {
           const mappedSources = mapSourceItems(apiCurrentWeek.sources || []);
           setCurrentWeek({
             ...baseWeek,

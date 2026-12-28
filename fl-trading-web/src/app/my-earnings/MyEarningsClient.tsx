@@ -328,10 +328,10 @@ export default function MyEarningsPage() {
                   </div>
                 </div>
                 <div className="text-2xl font-bold text-white tracking-tight">
-                  ₹{isInactive ? '0.00' : summary.wallet.generationWallet.toLocaleString('en-IN')}
+                  ₹{summary.wallet.generationWallet.toLocaleString('en-IN')}
                 </div>
                 <div className="text-[11px] text-sky-400/80 mt-1 flex items-center gap-1">
-                  <span>{isInactive ? 'Locked • Activation Required' : '8 Generations • L1: ₹300 to L8: ₹51.20'}</span>
+                  <span>8 Generations • L1: ₹300 to L8: ₹51.20</span>
                 </div>
               </div>
 
@@ -348,7 +348,7 @@ export default function MyEarningsPage() {
                   8%
                 </div>
                 <div className="text-[11px] text-emerald-400/80 mt-1 flex items-center gap-1">
-                  <span>{isInactive ? 'Locked • Activation Required' : 'Flat 8% across all 8 generations'}</span>
+                  <span>Flat 8% across all 8 generations</span>
                 </div>
               </div>
 
@@ -362,10 +362,10 @@ export default function MyEarningsPage() {
                   </div>
                 </div>
                 <div className="text-2xl font-bold text-white tracking-tight">
-                  ₹{isInactive ? '0.00' : summary.repurchaseBreakdown.totalEarned.toLocaleString('en-IN')}
+                  ₹{summary.repurchaseBreakdown.totalEarned.toLocaleString('en-IN')}
                 </div>
                 <div className="text-[11px] text-sky-400/80 mt-1 flex items-center gap-1">
-                  <span>{isInactive ? 'Locked • Activation Required' : 'Credited directly to available balance without cuts'}</span>
+                  <span>Credited directly to available balance without cuts</span>
                 </div>
               </div>
 
@@ -378,11 +378,11 @@ export default function MyEarningsPage() {
                   </div>
                 </div>
                 <div className="text-2xl font-bold text-white tracking-tight">
-                  ₹{isInactive ? '0.00' : summary.wallet.availableWithdrawal.toLocaleString('en-IN')}
+                  ₹{summary.wallet.availableWithdrawal.toLocaleString('en-IN')}
                 </div>
                 <div className="text-[11px] text-sky-300/90 mt-1 flex items-center justify-between">
-                  <span>{isInactive ? 'Locked • Kit Required' : '5% TDS Applicable on Payout'}</span>
-                  {isInactive ? (
+                  <span>{isInactive ? 'Withdraw Locked • Kit Required' : '5% TDS Applicable on Payout'}</span>
+                  {false ? (
                     <button
                       type="button"
                       onClick={() => {
@@ -417,7 +417,7 @@ export default function MyEarningsPage() {
                 </span>
               </div>
 
-              {isInactive ? (
+              {false ? (
                 <div className="p-8 text-center rounded-2xl bg-black/30 border border-sky-500/20 text-slate-300 space-y-4">
                   <div className="w-14 h-14 rounded-2xl bg-amber-500/10 text-amber-400 flex items-center justify-center mx-auto">
                     <Lock className="w-7 h-7" />
@@ -541,7 +541,7 @@ export default function MyEarningsPage() {
               </div>
 
               {/* Ledger Table */}
-              {isInactive ? (
+              {false ? (
                 <div className="p-8 text-center rounded-2xl bg-black/30 border border-sky-500/20 text-slate-300 space-y-4">
                   <div className="w-14 h-14 rounded-2xl bg-amber-500/10 text-amber-400 flex items-center justify-center mx-auto">
                     <Lock className="w-7 h-7" />

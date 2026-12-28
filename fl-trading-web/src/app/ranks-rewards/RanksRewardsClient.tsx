@@ -429,16 +429,16 @@ export default function FastTrackAndToursPage({ defaultTab = 'fast-track' }: { d
     matchedRank: resolvedMatchedRank,
     displayTitle: resolvedRankTitle,
   } = resolveMemberRank({
-    isInactive,
+    isInactive: false,
     rankName: rewardsData?.currentRank || user?.rank,
     officialLevel: rewardsData?.currentLevel,
-    directCount: isInactive ? 0 : (rewardsData?.directCount ?? user?.directCount ?? 0),
+    directCount: rewardsData?.directCount ?? user?.directCount ?? 0,
   });
-  const currentRank = isInactive ? 'Pending Kit Activation' : resolvedRankTitle;
-  const directCount = isInactive ? 0 : (rewardsData?.directCount ?? 0);
+  const currentRank = resolvedRankTitle;
+  const directCount = rewardsData?.directCount ?? 0;
 
   useEffect(() => {
-    if (isInactive || !rewardsData || !isResolvedRanked || !resolvedMatchedRank) return;
+    if (!rewardsData || !isResolvedRanked || !resolvedMatchedRank) return;
     if (user?.rank !== resolvedRankTitle || user?.level !== resolvedMatchedRank.level) {
       setUser((prev: any) => ({
         ...prev,
@@ -446,27 +446,26 @@ export default function FastTrackAndToursPage({ defaultTab = 'fast-track' }: { d
         level: resolvedMatchedRank.level,
       }));
     }
-  }, [isInactive, rewardsData, isResolvedRanked, resolvedMatchedRank, resolvedRankTitle, user?.rank, user?.level, setUser]);
-  const teamSize = isInactive ? 0 : (rewardsData?.teamSize ?? 0);
-  const daysRemaining = isInactive ? 0 : (rewardsData?.currentPeriodDaysRemaining ?? 0);
-  const rewardsWonCount = isInactive
-    ? 0
-    : fastTrackList.filter(
-        (m) =>
-          m.status === 'Achieved' ||
-          m.claimStatus === 'Claimed' ||
-          m.claimStatus === 'Delivered' ||
-          m.claimStatus === 'Approved' ||
-          m.claimStatus === 'Dispatched' ||
-          currentLevel >= m.monthNumber
-      ).length +
-      toursList.filter(
-        (t) =>
-          t.claimStatus === 'Approved' ||
-          t.claimStatus === 'Dispatched' ||
-          t.claimStatus === 'Delivered'
-      ).length;
-  const currentGoingMonth = Math.min(8, (isInactive ? 0 : currentLevel) + 1);
+  }, [rewardsData, isResolvedRanked, resolvedMatchedRank, resolvedRankTitle, user?.rank, user?.level, setUser]);
+  const teamSize = rewardsData?.teamSize ?? 0;
+  const daysRemaining = rewardsData?.currentPeriodDaysRemaining ?? 0;
+  const rewardsWonCount =
+    fastTrackList.filter(
+      (m) =>
+        m.status === 'Achieved' ||
+        m.claimStatus === 'Claimed' ||
+        m.claimStatus === 'Delivered' ||
+        m.claimStatus === 'Approved' ||
+        m.claimStatus === 'Dispatched' ||
+        currentLevel >= m.monthNumber
+    ).length +
+    toursList.filter(
+      (t) =>
+        t.claimStatus === 'Approved' ||
+        t.claimStatus === 'Dispatched' ||
+        t.claimStatus === 'Delivered'
+    ).length;
+  const currentGoingMonth = Math.min(8, currentLevel + 1);
 
   // Tick live countdown every second synced to server deadlines (deadlineAt / remainingSeconds)
   useEffect(() => {
