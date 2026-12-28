@@ -162,9 +162,8 @@ export default function MemberMyTeamPage() {
   const level1Breakdown = generationBreakdown?.find((g: any) => Number(g?.generation) === 1);
 
   const activeDirectsFromList = directs.filter((d: any) => isActiveAssociate(d)).length;
-  const activeDirectsCount = isInactive
-    ? 0
-    : typeof level1Breakdown?.activeCount === 'number'
+  const activeDirectsCount =
+    typeof level1Breakdown?.activeCount === 'number'
     ? level1Breakdown.activeCount
     : directs.length > 0
     ? activeDirectsFromList
@@ -172,9 +171,8 @@ export default function MemberMyTeamPage() {
     ? rankData.directActiveCount
     : 0;
 
-  const activeTeamCount = isInactive
-    ? 0
-    : typeof teamData?.summary?.activeMembers === 'number'
+  const activeTeamCount =
+    typeof teamData?.summary?.activeMembers === 'number'
     ? teamData.summary.activeMembers
     : allMembers.length > 0
     ? allMembers.filter((m: any) => isActiveAssociate(m)).length
@@ -185,7 +183,7 @@ export default function MemberMyTeamPage() {
   const isDirectQualified = activeDirectsCount >= 5;
 
   const { isRanked, matchedRank, displayTitle: effectiveRankTitle } = resolveMemberRank({
-    isInactive,
+    isInactive: false,
     rankName: rankData?.currentRank || user?.rank,
     officialLevel: rankData?.currentLevel,
     nextRankLevel: rankData?.nextRank?.level,
@@ -203,10 +201,10 @@ export default function MemberMyTeamPage() {
         nextLevelNumber: rankData?.nextRank?.level,
         nextLevelActiveCount: rankData?.activeTeam,
         resolvedRankLevel: matchedRank?.level ?? 0,
-        isInactive,
+        isInactive: false,
         includeRankCompletion: true,
       }),
-    isInactive
+    false
   );
 
   const handleShareWhatsApp = () => {
@@ -223,7 +221,7 @@ export default function MemberMyTeamPage() {
   // Sync resolved leadership rank into app context when confirmed by team/rank APIs
 
   useEffect(() => {
-    if (isInactive || !teamData || !isRanked || !matchedRank) return;
+    if (!teamData || !isRanked || !matchedRank) return;
     if (user?.rank !== effectiveRankTitle || user?.level !== matchedRank.level) {
       setUser((prev: any) => ({
         ...prev,
@@ -231,21 +229,20 @@ export default function MemberMyTeamPage() {
         level: matchedRank.level,
       }));
     }
-  }, [isInactive, teamData, isRanked, matchedRank, effectiveRankTitle, user?.rank, user?.level, setUser]);
+  }, [teamData, isRanked, matchedRank, effectiveRankTitle, user?.rank, user?.level, setUser]);
 
   const matchedLevelConfig = GENEALOGY_LEVELS.find(
     (lvl) => lvl.name.toLowerCase() === (matchedRank?.rank || effectiveRankTitle.replace(/\s+leader$/i, '')).trim().toLowerCase()
   ) || GENEALOGY_LEVELS[0];
 
   const individualBV = resolveIndividualBv({
-    isInactive,
+    isInactive: false,
     apiLifetimeBv,
     user,
   });
 
-  const teamBV = isInactive
-    ? 0
-    : typeof teamData?.summary?.totalTeamBV === 'number'
+  const teamBV =
+    typeof teamData?.summary?.totalTeamBV === 'number'
     ? teamData.summary.totalTeamBV
     : typeof dashboardData?.kpis?.teamBV === 'number'
     ? dashboardData.kpis.teamBV
@@ -322,22 +319,18 @@ export default function MemberMyTeamPage() {
                 <span className="text-2xl font-black text-slate-900 tracking-tight">
                   {activeDirectsCount}
                 </span>
-                {!isInactive && (
-                  <span
-                    className={`text-[11px] font-bold px-2 py-0.5 rounded-full border ${
-                      isDirectQualified
-                        ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                        : 'bg-amber-50 text-amber-700 border-amber-200'
-                    }`}
-                  >
-                    {isDirectQualified ? 'Qualified' : 'Active'}
-                  </span>
-                )}
+                <span
+                  className={`text-[11px] font-bold px-2 py-0.5 rounded-full border ${
+                    isDirectQualified
+                      ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                      : 'bg-amber-50 text-amber-700 border-amber-200'
+                  }`}
+                >
+                  {isDirectQualified ? 'Qualified' : 'Active'}
+                </span>
               </div>
               <p className="text-xs text-slate-500 mt-0.5 font-medium">
-                {isInactive
-                  ? 'Activate account first'
-                  : isDirectQualified
+                {isDirectQualified
                   ? 'Star goal completed'
                   : 'People you invited'}
               </p>
@@ -345,9 +338,7 @@ export default function MemberMyTeamPage() {
           </div>
           <div className="pt-2.5 border-t border-slate-100 flex items-center justify-between text-xs">
             <span className="text-slate-500 font-medium">Status:</span>
-            {isInactive ? (
-              <span className="text-amber-600 font-semibold">Locked</span>
-            ) : isDirectQualified ? (
+            {isDirectQualified ? (
               <strong className="text-emerald-600 font-bold">Qualified</strong>
             ) : (
               <strong className="text-amber-600 font-bold">In Progress</strong>
@@ -446,31 +437,21 @@ export default function MemberMyTeamPage() {
                 )}
                 <span
                   className={`text-2xl font-black tracking-tight ${
-                    isInactive
-                      ? 'text-amber-700'
-                      : isRanked
-                      ? 'text-slate-900'
-                      : 'text-slate-700'
+                    isRanked ? 'text-slate-900' : 'text-slate-700'
                   }`}
                   style={isRanked ? { color: matchedLevelConfig.starColor.hex } : undefined}
                 >
-                  {isInactive ? 'Not Active' : effectiveRankTitle}
+                  {effectiveRankTitle}
                 </span>
               </div>
               <p className="text-xs text-slate-500 mt-0.5 font-medium">
-                {isInactive
-                  ? 'Activate kit to start'
-                  : isRanked
-                  ? 'Current star level'
-                  : 'Working toward Star'}
+                {isRanked ? 'Current star level' : 'Working toward Star'}
               </p>
             </div>
           </div>
           <div className="pt-2.5 border-t border-slate-100 flex items-center justify-between text-xs">
             <span className="text-slate-500 font-medium">Status:</span>
-            {isInactive ? (
-              <span className="text-amber-600 font-semibold">Activate Kit</span>
-            ) : isRanked ? (
+            {isRanked ? (
               <strong className="text-emerald-600 font-bold">{effectiveRankTitle}</strong>
             ) : (
               <strong className="text-amber-600 font-bold">No Star Yet</strong>
@@ -480,8 +461,8 @@ export default function MemberMyTeamPage() {
 
       </div>
 
-      {/* Inactive State: Activation Required */}
-      {isInactive ? (
+      {/* Team Directory & Matrix Tree */}
+      {false ? (
         <div className="p-8 sm:p-12 text-center rounded-2xl bg-amber-50/50 border border-amber-200 space-y-4">
           <div className="w-14 h-14 rounded-2xl bg-amber-100 text-amber-800 flex items-center justify-center mx-auto shadow-sm">
             <Lock className="w-7 h-7" />

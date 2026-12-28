@@ -62,7 +62,7 @@ export const MemberLayout: React.FC<MemberLayoutProps> = ({ children, title, sub
                   Account Inactive • ₹1,500 Starter Kit Required
                 </span>
                 <span className="text-[11px] font-semibold text-rose-100 block">
-                  You are browsing in preview mode. Member functionalities (automated payouts, referral links, team tree, earnings) are locked until your activation kit purchase.
+                  You can invite members, track your team, and view earnings. Purchase the ₹1,500 Starter Kit to activate your ID and unlock payout withdrawals.
                 </span>
               </div>
             </div>

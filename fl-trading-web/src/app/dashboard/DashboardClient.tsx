@@ -310,26 +310,16 @@ export default function DashboardPage() {
     teamBV: 0,
   };
 
-  // For unactivated associates, balance & matrix figures remain at 0 until kit purchase
-  const kpis = isInactive ? {
-    generationWallet: 0,
-    repurchaseBVWallet: 0,
-    activeTeam: 0,
-    availableWithdrawal: 0,
-    directsCount: 0,
-    totalEarned: 0,
-    totalWithdrawn: 0,
-    teamBV: 0,
-  } : rawKpis;
+  const kpis = rawKpis;
 
   const weeklyPayoutSummary = resolveWeeklyPayoutSummary({
-    isInactive,
+    isInactive: false,
     dashboardData,
     walletData,
   });
 
   const individualBV = resolveIndividualBv({
-    isInactive,
+    isInactive: false,
     apiLifetimeBv,
     dashboardData,
     walletData,
@@ -349,7 +339,6 @@ export default function DashboardPage() {
       ? rankData.directActiveCount
       : (apiRankProgress?.directCurrent ?? kpis.directsCount ?? member?.directCount ?? 0);
   const isBelowStarRequirement =
-    !isInactive &&
     directCurrentCount < 5 &&
     (rankData ? Number(rankData.currentLevel || 0) === 0 : true);
   const effectiveNextRankLevel = isBelowStarRequirement
@@ -360,7 +349,7 @@ export default function DashboardPage() {
     : (typeof rankData?.currentLevel === 'number' ? rankData.currentLevel : undefined);
 
   const { isRanked, isMaxRank, matchedRank, nextRankInfo, displayTitle: resolvedRankTitle } = resolveMemberRank({
-    isInactive,
+    isInactive: false,
     rankName:
       isBelowStarRequirement ||
       (rankData ? Number(rankData.currentLevel || 0) === 0 : apiRankProgress?.nextRank?.level === 1)
@@ -368,11 +357,11 @@ export default function DashboardPage() {
         : rankData?.currentRank || apiRankProgress?.currentRank?.rank || member?.rank || user?.rank,
     officialLevel: effectiveOfficialLevel,
     nextRankLevel: effectiveNextRankLevel,
-    directCount: isInactive ? 0 : directCurrentCount,
+    directCount: directCurrentCount,
   });
 
   useEffect(() => {
-    if (isInactive || !dashboardData || !isRanked || !matchedRank) return;
+    if (!dashboardData || !isRanked || !matchedRank) return;
     if (user?.rank !== resolvedRankTitle || user?.level !== matchedRank.level) {
       setUser((prev: any) => ({
         ...prev,
@@ -380,7 +369,7 @@ export default function DashboardPage() {
         level: matchedRank.level,
       }));
     }
-  }, [isInactive, dashboardData, isRanked, matchedRank, resolvedRankTitle, user?.rank, user?.level, setUser]);
+  }, [dashboardData, isRanked, matchedRank, resolvedRankTitle, user?.rank, user?.level, setUser]);
 
   const currentRankInfo = matchedRank;
   const teamTarget = isBelowStarRequirement
@@ -392,39 +381,33 @@ export default function DashboardPage() {
         : isRanked
           ? (nextRankInfo?.teamSize || matchedRank?.teamSize || 25)
           : 5;
-  const teamCurrent = isInactive
-    ? 0
-    : isBelowStarRequirement
-      ? directCurrentCount
-      : typeof rankData?.activeTeam === 'number'
-        ? rankData.activeTeam
-        : typeof apiRankProgress?.teamCurrent === 'number'
-          ? apiRankProgress.teamCurrent
-          : isRanked
-            ? 0
-            : directCurrentCount;
-  const progressPercent = isInactive
-    ? 0
-    : isBelowStarRequirement
-      ? Math.min(100, Math.round((directCurrentCount / 5) * 100))
-      : isMaxRank
-        ? 100
-        : typeof rankData?.nextRank?.progressPercent === 'number'
-          ? Math.min(100, Math.max(0, rankData.nextRank.progressPercent))
-          : typeof apiRankProgress?.progressPercent === 'number'
-            ? Math.min(100, Math.max(0, apiRankProgress.progressPercent))
-            : Math.min(100, Math.round((teamCurrent / teamTarget) * 100));
-  const remainingTeam = isInactive
-    ? teamTarget
-    : isBelowStarRequirement
-      ? Math.max(0, 5 - directCurrentCount)
-      : isMaxRank
-        ? 0
-        : rankData
-          ? Math.max(0, teamTarget - teamCurrent)
-          : typeof apiRankProgress?.remainingTeam === 'number'
-            ? apiRankProgress.remainingTeam
-            : Math.max(0, teamTarget - teamCurrent);
+  const teamCurrent = isBelowStarRequirement
+    ? directCurrentCount
+    : typeof rankData?.activeTeam === 'number'
+      ? rankData.activeTeam
+      : typeof apiRankProgress?.teamCurrent === 'number'
+        ? apiRankProgress.teamCurrent
+        : isRanked
+          ? 0
+          : directCurrentCount;
+  const progressPercent = isBelowStarRequirement
+    ? Math.min(100, Math.round((directCurrentCount / 5) * 100))
+    : isMaxRank
+      ? 100
+      : typeof rankData?.nextRank?.progressPercent === 'number'
+        ? Math.min(100, Math.max(0, rankData.nextRank.progressPercent))
+        : typeof apiRankProgress?.progressPercent === 'number'
+          ? Math.min(100, Math.max(0, apiRankProgress.progressPercent))
+          : Math.min(100, Math.round((teamCurrent / teamTarget) * 100));
+  const remainingTeam = isBelowStarRequirement
+    ? Math.max(0, 5 - directCurrentCount)
+    : isMaxRank
+      ? 0
+      : rankData
+        ? Math.max(0, teamTarget - teamCurrent)
+        : typeof apiRankProgress?.remainingTeam === 'number'
+          ? apiRankProgress.remainingTeam
+          : Math.max(0, teamTarget - teamCurrent);
 
   const rankProgress = {
     currentRank: currentRankInfo,
@@ -470,20 +453,12 @@ export default function DashboardPage() {
     return route || 'dashboard';
   };
 
-  const defaultQuickAccess = isInactive
-    ? [
-      { id: 'genealogy', title: '5×5 Matrix Team', subtitle: '5×5 Downline Matrix & Team Hierarchy', route: 'my-team', iconName: 'Users', badge: '0 Members (Locked)' },
-      { id: 'repurchase-store', title: 'Products & Repurchase', subtitle: 'Skyfee™ Pads & Starter Kit Activation', route: 'products', iconName: 'ShoppingBag', badge: 'Member Store' },
-      { id: 'my-orders', title: 'My Orders & Invoices', subtitle: 'Order Tracking, GST Receipts & Reorders', route: 'orders', iconName: 'FileText', badge: 'GST Invoices' },
-      { id: 'fast-track-tours', title: 'Rewards & Tours', subtitle: 'Monthly Rewards & Lifetime Tour Bonanza', route: 'ranks-rewards', iconName: 'Trophy', badge: 'Locked • Activation Required' },
-      { id: 'payout-wallet', title: 'Payout Wallet', subtitle: 'Weekly Vault, Breakdown & Auto-Settlements', route: 'wallet', iconName: 'Wallet', badge: '₹0 Available (Locked)' },
-    ]
-    : [
+  const defaultQuickAccess = [
       { id: 'genealogy', title: '5×5 Matrix Team', subtitle: '5×5 Downline Matrix & Team Hierarchy', route: 'my-team', iconName: 'Users', badge: `${kpis.activeTeam} Members` },
       { id: 'repurchase-store', title: 'Products & Repurchase', subtitle: 'Order Skyfee™ Anion Sanitary Packs', route: 'products', iconName: 'ShoppingBag', badge: `${individualBV} BV` },
       { id: 'my-orders', title: 'My Orders & Invoices', subtitle: 'Order Tracking, GST Receipts & Reorders', route: 'orders', iconName: 'FileText', badge: 'GST Invoices' },
       { id: 'fast-track-tours', title: 'Rewards & Tours', subtitle: 'Fast-Track Months 1–8 & 5 Lifetime Tours', route: 'ranks-rewards', iconName: 'Trophy', badge: (currentRankInfo && currentRankInfo.level >= 4) ? 'Tour Unlocked' : resolvedRankTitle },
-      { id: 'payout-wallet', title: 'Payout Wallet', subtitle: 'Generation Ledger, Vault & Withdrawals', route: 'wallet', iconName: 'Wallet', badge: `₹${Math.round(weeklyPayoutSummary.availableInWallet || kpis.availableWithdrawal || 0).toLocaleString('en-IN')} Available` },
+      { id: 'payout-wallet', title: 'Payout Wallet', subtitle: 'Generation Ledger, Vault & Withdrawals', route: 'wallet', iconName: 'Wallet', badge: isInactive ? `₹${Math.round(weeklyPayoutSummary.availableInWallet || kpis.availableWithdrawal || 0).toLocaleString('en-IN')} (Withdraw Locked)` : `₹${Math.round(weeklyPayoutSummary.availableInWallet || kpis.availableWithdrawal || 0).toLocaleString('en-IN')} Available` },
     ];
 
   const apiQuickAccess = Array.isArray(dashboardData?.quickAccess) && dashboardData.quickAccess.length >= 5
@@ -493,7 +468,7 @@ export default function DashboardPage() {
     }))
     : null;
 
-  const quickAccess = isInactive ? defaultQuickAccess : (apiQuickAccess || defaultQuickAccess);
+  const quickAccess = apiQuickAccess || defaultQuickAccess;
 
   // Actions
   const handleCopyMemberId = () => {
@@ -625,15 +600,14 @@ export default function DashboardPage() {
             </div>
 
             {/* Sponsor & Joining Info */}
-            {isInactive ? (
-              <p className="text-xs text-amber-300/90 pt-0.5 font-medium">
-                Status: <strong>Account Pending Activation</strong> • Purchase the ₹1,500 Starter Kit to activate business rights and sponsor frontline associates.
-              </p>
-            ) : (
-              <p className="text-xs text-sky-200/80 pt-0.5">
-                Sponsor ID: <strong className="text-white font-mono">{member?.sponsorId || '—'}</strong> • Joined: {member?.joinedDate || '—'}
-              </p>
-            )}
+            <p className="text-xs text-sky-200/80 pt-0.5">
+              Sponsor ID: <strong className="text-white font-mono">{member?.sponsorId || '—'}</strong> • Joined: {member?.joinedDate || '—'}
+              {isInactive && (
+                <span className="ml-2 text-amber-300 font-semibold">
+                  • Activate ₹1,500 Starter Kit to unlock withdrawals
+                </span>
+              )}
+            </p>
           </div>
 
           {/* Referral Card (Clear & balanced on top-right) */}
@@ -689,11 +663,11 @@ export default function DashboardPage() {
           <GenerationWalletCard
             generationWallet={weeklyPayoutSummary.generationWallet}
             availableInWallet={weeklyPayoutSummary.availableInWallet}
-            isInactive={isInactive}
+            isInactive={false}
           />
 
           {/* KPI 2: Your BV Points */}
-          <IndividualBvCard bvVolume={individualBV} isInactive={isInactive} />
+          <IndividualBvCard bvVolume={individualBV} isInactive={false} />
 
           {/* KPI 3: Your Team */}
           <div className="bg-white rounded-2xl border border-slate-200/90 p-4 shadow-xs hover:shadow-md hover:border-blue-300/80 transition-all duration-200 flex flex-col justify-between group">
@@ -716,7 +690,7 @@ export default function DashboardPage() {
             <div className="pt-2.5 border-t border-slate-100 flex items-center justify-between text-xs">
               <span className="text-slate-500 font-medium">Direct Joins:</span>
               <strong className="text-blue-700 font-bold">
-                {isInactive ? 'Locked' : `${kpis.directsCount || 0} People`}
+                {`${kpis.directsCount || 0} People`}
               </strong>
             </div>
           </div>
